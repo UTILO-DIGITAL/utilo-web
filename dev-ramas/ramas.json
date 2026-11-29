@@ -1833,7 +1833,7 @@
   "konamigas": {
    "rama": "main y las ramas abiertas",
    "commit": "534ea511",
-   "fecha": "2026-11-28T12:21:21.412Z",
+   "fecha": "2026-11-29T12:34:48.369Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
