@@ -1261,14 +1261,14 @@
    "tarea": "T0396",
    "titulo": "Ligas no deja recuperar dos veces un partido ni mover una jornada a la fase final",
    "pr": null,
-   "commit": "b5c7d884",
-   "ultimo": "T0396: Ligas no deja recuperar dos veces un partido ni mover una jornada a la fase final",
+   "commit": "3c44ac28",
+   "ultimo": "T0396: En el móvil, la cabecera de una tabla ancha ya no tapa sus primeras filas",
    "quien": "Javi Canela",
-   "fecha": "2026-12-02T12:30:35.846Z",
+   "fecha": "2026-12-02T13:26:30.374Z",
    "toca": [
     "konamigas"
    ],
-   "comun": false,
+   "comun": true,
    "paginas": [
     {
      "ruta": "dev/konamigas/",
@@ -1342,7 +1342,7 @@
      "entrar": [
       "google"
      ],
-     "cambia": false
+     "cambia": true
     },
     {
      "ruta": "dev/area/",
@@ -1434,7 +1434,7 @@
        "nombre": "Admin"
       }
      ],
-     "cambia": false
+     "cambia": true
     },
     {
      "ruta": "dev/telas/",
@@ -1452,7 +1452,7 @@
      ],
      "motor": true,
      "local": true,
-     "cambia": false
+     "cambia": true
     },
     {
      "ruta": "dev/telas/catalogo/",
