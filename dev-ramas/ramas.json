@@ -2174,9 +2174,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "main y las ramas abiertas",
-   "commit": "534ea511",
-   "fecha": "2026-11-29T12:34:48.369Z",
+   "rama": "T0762-prueba-ligas-fecha",
+   "commit": "b364acd2",
+   "fecha": "2026-12-02T10:29:31.902Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
