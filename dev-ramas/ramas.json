@@ -1827,6 +1827,57 @@
     ]
    },
    "rama": "T0753-metodo"
+  },
+  "casa-abuela.T0756-aviso-al-cerrar": {
+   "tarea": "T0756",
+   "titulo": "Cerrar un evento mientras se guarda ya no se lleva el aviso",
+   "pr": 126,
+   "commit": "7ed978b",
+   "ultimo": "T0756: Cerrar un evento mientras se guarda ya no se lleva el aviso",
+   "quien": "Javi Canela",
+   "fecha": "2026-12-02T09:41:28.652Z",
+   "toca": [
+    "personal"
+   ],
+   "comun": false,
+   "paginas": [
+    {
+     "ruta": "",
+     "nombre": "Casa Abuela",
+     "iniciativa": "personal",
+     "proyecto": "",
+     "repo": "casa-abuela",
+     "carga": [],
+     "local": true,
+     "cambia": true,
+     "personas": [
+      {
+       "id": "carmen",
+       "nombre": "Carmen · lleva la web"
+      },
+      {
+       "id": "abuela",
+       "nombre": "Abuela"
+      },
+      {
+       "id": "pablo",
+       "nombre": "Pablo · nieto"
+      },
+      {
+       "id": "luis",
+       "nombre": "Luis · pareja de Carmen"
+      },
+      {
+       "id": "rosa",
+       "nombre": "Rosa · servicio"
+      }
+     ]
+    }
+   ],
+   "migraciones": {},
+   "principal": false,
+   "rama": "T0756-aviso-al-cerrar",
+   "repo": "casa-abuela"
   }
  },
  "bases": {
