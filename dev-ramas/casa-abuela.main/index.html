@@ -1309,7 +1309,7 @@
     <p>Esta web es un ejemplo; en <a href="https://utilo.digital" target="_blank" rel="noopener">utilo.digital</a> podéis ver lo que hacemos. Si conocéis a alguien a quien le vendría bien algo así, escribidnos a <a href="mailto:utilo.digital@gmail.com">utilo.digital@gmail.com</a>.</p>
   </section>
   <p class="salir-sencillo" id="salir-sencillo" hidden><button type="button" class="enlace" data-salir-sencillo>Salir de la vista sencilla</button></p>
-  <footer>Hecho con cariño por Utilo · v5.37</footer>
+  <footer>Hecho con cariño por Utilo · v5.38</footer>
 </div>
 <!-- v5.12: lo que flota, fuera de .pagina: con su zoom, algunos Chrome lo sacaban de la pantalla -->
 <div class="flotantes">
@@ -3609,14 +3609,14 @@
         '<button type="button" class="ev-chip' + (diasAbiertos[p.id] ? ' listo' : dd ? ' parcial' : ' todos') + '" data-ev-dias="' + esc(e.id) + '|' + esc(p.id) + '" aria-expanded="' + !!diasAbiertos[p.id] + '"' + (!diasAbiertos[p.id] && !dd ? ' aria-label="Va todos los días. Elegir días" title="Va todos los días · tocar para elegir días">' + ICONO_CALENDARIO : '>' + esc(diasAbiertos[p.id] ? 'Listo' : textoDias(dd))) + '</button>') : '';  /* v5.27: todos los días, un icono discreto (una línea) */  // v4.68: abierto, «Listo» (los días ya se ven debajo)
       const tiene = !!notaDe(e, p.id);
       const lapiz = !soloVer && (st || tiene) ? '<button type="button" class="ev-lapiz' + (tiene ? ' con-nota' : '') + '" data-ev-nota="' + esc(e.id) + '|' + esc(p.id) + '" aria-label="' + (tiene ? 'Cambiar la nota de ' : 'Añadir una nota de ') + esc(p.apodo) + '" title="' + (tiene ? 'Tiene nota' : 'Añadir una nota') + '">' + ICONO_LAPIZ + '</button>' : '';  // v4.68
-      return '<li class="ev-fila" style="padding-left:' + (x.nivel * 18) + 'px"><span class="ev-nombre">' + esc(p.apodo) + '</span>' + lapiz + chip +
+      return '<li class="ev-fila" data-ev-fila="' + esc(p.id) + '" style="padding-left:' + (x.nivel * 18) + 'px"><span class="ev-nombre">' + esc(p.apodo) + '</span>' + lapiz + chip +
         (soloVer ? '<span class="ev-estado">' + (st === 'si' ? '<span class="ev-marca si" role="img" aria-label="va">' + ICONO_SI + '</span>' : st === 'no' ? '<span class="ev-marca no" role="img" aria-label="no va">' + ICONO_NO + '</span>' : '<span class="ev-marca nada" role="img" aria-label="sin contestar"></span>') + '</span>' :
           '<span class="ev-bots"><button type="button" class="ev-si" data-ev-p="' + esc(e.id) + '|' + esc(p.id) + '|si" aria-pressed="' + (st === 'si') + '" aria-label="' + esc(p.apodo) + ' va" title="Va">' + ICONO_SI + '</button>' +
           '<button type="button" class="ev-no" data-ev-p="' + esc(e.id) + '|' + esc(p.id) + '|no" aria-pressed="' + (st === 'no') + '" aria-label="' + esc(p.apodo) + ' no puede" title="No puede">' + ICONO_NO + '</button></span>') +
         (chip && !soloVer && diasAbiertos[p.id] ? botonesDias(e, p.id, '¿Qué días?') : '') +
         '</li>';
     };
-    return '<p class="evento-cuando">' + esc(fechaEvento(e)) + '</p>' +
+    return '<div class="ev-cabeza"><p class="evento-cuando">' + esc(fechaEvento(e)) + '</p>' +  // v5.38 (T0758): lo de encima de la lista, en un bloque (ver repintarEv)
       (e.lugar ? '<p class="con-icono-txt">' + ICONO_SITIO + '<span><b>Dónde:</b> ' + esc(e.lugar) + '</span></p>' : '') +
       (e.texto ? '<p class="evento-texto">' + esc(e.texto) + '</p>' : '') +
       (!pasado ? (function () {  // v4.51: lo primero, si vas tú
@@ -3632,7 +3632,7 @@
         return diaCortoEv(f) + ': ' + (n === 1 ? 'va 1' : 'van ' + n);
       }).join(' · ')) + '</p>' : '') +
       listaNotas(e, 0, !pasado) +  // v4.68
-      (modoAbuela() ? '' : '<p class="ayuda">En verde, quien va; en rojo, quien no puede; sin marcar, quien aún no ha contestado.' + (servicioYo() ? ' Tú contesta arriba, en «¿Vas?».' : ' Puedes contestar también por otros (por tus hijos, por ejemplo).') + (varios ? ' Si alguien va solo algún día, toca el calendario junto a su nombre.' : '') + ' Con el lápiz, una nota.</p>') +
+      (modoAbuela() ? '' : '<p class="ayuda">En verde, quien va; en rojo, quien no puede; sin marcar, quien aún no ha contestado.' + (servicioYo() ? ' Tú contesta arriba, en «¿Vas?».' : ' Puedes contestar también por otros (por tus hijos, por ejemplo).') + (varios ? ' Si alguien va solo algún día, toca el calendario junto a su nombre.' : '') + ' Con el lápiz, una nota.</p>') + '</div>' +
       // v4.30: una sola lista: cada familia con sus números y, al tocar «Ver», quién es justo debajo
       '<div class="ev-resumen">' + porFamiliaEvento(e).map(function (x) {
         return '<details class="ev-familia" data-fam="' + esc(x.f) + '"' + (abiertasEv[x.f] ? ' open' : '') + '><summary>' +
@@ -3724,6 +3724,7 @@
   function abrirDetalleEvento(id) {
     Object.keys(abiertasEv).forEach(function (k) { delete abiertasEv[k]; });
     Object.keys(diasAbiertos).forEach(function (k) { delete diasAbiertos[k]; });
+    anclaEv.fila = ''; anclaEv.cabeza = 0; anclaEv.pie = 0;  // v5.38 (T0758)
     const e = evento(id);
     if (!e) return;
     abrirDialogo('<div class="dlg-cab"><h2 id="dlg-titulo">' + esc(e.nombre) + '</h2></div><div class="dlg-cuerpo" id="dlg-ev-detalle" data-ev="' + esc(e.id) + '">' + htmlDetalleEvento(e) + '</div>' +
@@ -3765,7 +3766,51 @@
    */
   const ESPERA_COLA_EV = 800;
   const colaEv = { cambios: [], copia: '', enviando: false, reloj: 0, ultimo: null };
-  function repintarEv() { const d = $('dlg-ev-detalle'); if (d && evento(d.dataset.ev)) d.innerHTML = htmlDetalleEvento(evento(d.dataset.ev)); }
+  /*
+   * v5.38 (T0758): la lista no salta al contestar. Al repintar, lo de encima de la lista cambia de alto (tu recuadro gana
+   * los días y la nota; sale la línea «lun 14: van …») y empujaba la lista: con el dedo rápido, el siguiente toque caía en
+   * otra persona. Ahora se mira dónde estaba en la pantalla la fila tocada (o, si se ha tocado arriba, la primera de la
+   * lista que se ve) y se corre la pantalla para que siga ahí. Si no se puede correr lo bastante (arriba del todo, o la
+   * lista es corta y ya está abajo del todo), lo de arriba guarda su alto o la lista gana aire al final, mientras el
+   * detalle siga abierto.
+   */
+  const anclaEv = { fila: '', cabeza: 0, pie: 0 };
+  document.addEventListener('click', function (ev) {
+    const f = ev.target.closest && ev.target.closest('#dlg-ev-detalle .ev-fila');
+    anclaEv.fila = f ? f.dataset.evFila : '';
+  }, true);
+  function anclaDetalleEv(d) {
+    const caja = d.getBoundingClientRect();
+    const ve = function (el) { const r = el.getBoundingClientRect(); return r.bottom > caja.top && r.top < caja.bottom; };
+    let el = anclaEv.fila ? d.querySelector('.ev-fila[data-ev-fila="' + CSS.escape(anclaEv.fila) + '"]') : null;
+    // las filas antes que las familias: la cabecera de una familia abierta se queda pegada arriba y no sirve de referencia
+    if (!el || !ve(el)) el = Array.prototype.find.call(d.querySelectorAll('.ev-resumen .ev-fila'), ve) || Array.prototype.find.call(d.querySelectorAll('.ev-resumen details:not([open]) > summary'), ve);
+    if (!el) return null;
+    const sel = el.dataset.evFila ? '.ev-fila[data-ev-fila="' + CSS.escape(el.dataset.evFila) + '"]' : '.ev-familia[data-fam="' + CSS.escape(el.parentNode.dataset.fam) + '"] > summary';
+    return { sel: sel, top: el.getBoundingClientRect().top };
+  }
+  function repintarEv() {
+    const d = $('dlg-ev-detalle');
+    if (!d || !evento(d.dataset.ev)) return;
+    const ancla = anclaDetalleEv(d), cab = d.querySelector('.ev-cabeza'), altoCab = cab ? cab.offsetHeight : 0;
+    d.innerHTML = htmlDetalleEvento(evento(d.dataset.ev));
+    const nueva = d.querySelector('.ev-cabeza');
+    const lista = d.querySelector('.ev-resumen');
+    if (nueva && anclaEv.cabeza) nueva.style.minHeight = anclaEv.cabeza + 'px';
+    if (lista && anclaEv.pie) lista.style.paddingBottom = anclaEv.pie + 'px';
+    if (!ancla) return;
+    // lo que se ha movido, en unidades del scroll: con el zoom de las vistas (Ágil, Cómoda, la abuela), la pantalla y el scroll no miden igual
+    const escala = d.getBoundingClientRect().height / d.offsetHeight || 1;
+    const mover = function () { const el = d.querySelector(ancla.sel); return el ? (el.getBoundingClientRect().top - ancla.top) / escala : 0; };
+    // solo se toca el scroll si hace falta: el iPhone lo redondea a píxeles enteros y tocarlo de más ya mueve 1 px
+    const correr = function () { const m = mover(); if (Math.abs(m) >= 0.5) d.scrollTop += m; return mover(); };
+    const falta = correr();
+    if (falta < -2 && nueva && altoCab > nueva.offsetHeight) {  // encoge arriba del todo: guarda el alto
+      anclaEv.cabeza = altoCab; nueva.style.minHeight = altoCab + 'px'; correr();
+    } else if (falta > 2 && lista) {  // crece con la lista abajo del todo: aire al final para poder bajar
+      anclaEv.pie += Math.ceil(falta); lista.style.paddingBottom = anclaEv.pie + 'px'; correr();
+    }
+  }
   /** Las respuestas en cola, por evento y una por persona (la última), en el orden en que se marcaron */
   function juntarColaEv(cambios) {
     const porEv = {}, orden = [];
@@ -4036,7 +4081,7 @@
     else if (b.dataset.evP) { const x = b.dataset.evP.split('|'); confirmarEnEvento(x[0], x[1], x[2] === 'si'); }
     else if (b.dataset.evDias) {  // v4.67
       const x = b.dataset.evDias.split('|'); diasAbiertos[x[1]] = !diasAbiertos[x[1]];
-      const d = $('dlg-ev-detalle'); if (d && evento(x[0])) d.innerHTML = htmlDetalleEvento(evento(x[0]));
+      repintarEv();  // v5.38 (T0758): con el ancla, como al marcar
     } else if (b.dataset.evDia) { const x = b.dataset.evDia.split('|'); marcarDiaEvento(x[0], x[1], x[2], !!b.closest('.evento-card')); }
     else if (b.dataset.evCompartir) abrirCompartir('ev:' + b.dataset.evCompartir);  // v4.71
     else if (b.dataset.evDiaYo) { const x = b.dataset.evDiaYo.split('|'); marcarYoEnDia(x[0], x[1], x[2] === 'si'); }  // v4.76
