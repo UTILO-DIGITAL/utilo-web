@@ -1260,11 +1260,11 @@
   "T0396-ligas-dev-perfiles": {
    "tarea": "T0396",
    "titulo": "Ligas no deja recuperar dos veces un partido ni mover una jornada a la fase final",
-   "pr": null,
-   "commit": "3c44ac28",
-   "ultimo": "T0396: En el móvil, la cabecera de una tabla ancha ya no tapa sus primeras filas",
+   "pr": 443,
+   "commit": "4b9ad97d",
+   "ultimo": "T0396: Documentar cuándo un partido aplazado está recuperado y qué es una jornada",
    "quien": "Javi Canela",
-   "fecha": "2026-12-02T13:26:30.374Z",
+   "fecha": "2026-12-02T13:31:15.131Z",
    "toca": [
     "konamigas"
    ],
