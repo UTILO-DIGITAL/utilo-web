@@ -5157,7 +5157,14 @@
     } catch (e) { /* nunca molesta */ }
   }
   // El aviso «close» llega un momento después: si para entonces ya se ha abierto otra ventana, no se vacía (v4.12)
-  $dlg.addEventListener('close', function () { if (!$dlg.open) $dlg.innerHTML = ''; });
+  $dlg.addEventListener('close', function () {
+    if ($dlg.open) return;
+    // T0756: el aviso puede estar dentro (aviso() lo mete con la ventana abierta): sale antes de vaciarla, o el «Guardado.»
+    // que llega después no tiene dónde ir, da un error y descuadra los guardados pendientes
+    const t = $('toast');
+    if (t && $dlg.contains(t)) document.body.appendChild(t);  // y sigue a la vista: «Guardando…» hasta el «Guardado.»
+    $dlg.innerHTML = '';
+  });
   let dlgComprobar = null;
   const hayQuePerder = function () { if (!dlgComprobar) return dlgCambiado; try { return dlgComprobar(); } catch (e) { return dlgCambiado; } };
   let dlgCambiado = false;  // v4.91: si has escrito algo, tocar fuera pregunta antes de cerrar
@@ -5993,7 +6000,10 @@
 
   let temporizador = null;
   function aviso(t, ms) {
-    const $t = $('toast');
+    let $t = $('toast');
+    if (!$t) {  // T0756: si se perdió con una ventana, otro igual (un aviso nunca rompe lo que viene detrás)
+      $t = document.createElement('div'); $t.id = 'toast'; $t.className = 'toast'; $t.setAttribute('role', 'status'); $t.setAttribute('aria-live', 'polite'); $t.hidden = true;
+    }
     // v4.91: con una ventana abierta, el aviso va dentro de ella (si no, queda detrás del fondo oscuro)
     const dentro = $dlg.open ? $dlg : document.body;
     if ($t.parentNode !== dentro) dentro.appendChild($t);
