@@ -1550,9 +1550,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0762-prueba-ligas-fecha",
-   "commit": "b364acd2",
-   "fecha": "2026-12-02T10:29:31.902Z",
+   "rama": "T0396-ligas-dev-perfiles",
+   "commit": "b5c7d884",
+   "fecha": "2026-12-02T12:33:41.510Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1574,7 +1574,8 @@
     "20261112140000_clasificacion_baja.sql",
     "20261112150000_ligas_premios.sql",
     "20261112155900_fase_final_columnas.sql",
-    "20261112160000_fase_final.sql"
+    "20261112160000_fase_final.sql",
+    "20261202120000_ligas_recuperada.sql"
    ]
   },
   "utilo": {
