@@ -51,6 +51,9 @@ const V = yo => ({ desde: iso(-7), hasta: iso(14), yo });
     p('(T) - Carmen').pareja === '(T+1) - Luis' && p('(T) - Carmen').casados === 'Sí' && p('(N) - Pablo').hijoDe === '(T) - Carmen' && p('(N) - Marcos').hijoDe === '(T) - Elena');
   const ex = (d.eventos || []).find(e => e.nombre === 'Excursión a la sierra');
   ver('la excursión, con quién va y quién no', !!ex && ex.van.includes('(T) - Carmen') && ex.van.includes('(N) - Pablo') && (ex.noVan || ex.no_van || []).includes('(T) - Elena'));
+  // T0761: varios eventos seguidos sin contestar (uno de varios días), para ver que las tarjetas no saltan al contestar
+  const sinNadie = ['Cine con los primos', 'Fin de semana en la playa', 'Comida de Navidad'].map(n => (d.eventos || []).find(e => e.nombre === n));
+  ver('tres eventos más, sin contestar, uno de varios días', sinNadie.every(e => e && !e.van.length && !(e.noVan || e.no_van || []).length) && sinNadie[1].desde !== sinNadie[1].hasta);
   let err = ''; try { await a.w.MESA_PREVIEW.llamar('noExiste', [], ''); } catch (e) { err = e.message; }
   ver('un error del Apps Script llega a la web como error', /Acción no válida/.test(err));
   await a.w.MESA_PREVIEW.llamar('guardarDia', [iso(1), { nota: 'Nota de DEV' }, '(T) - Carmen', V('(T) - Carmen')], '');

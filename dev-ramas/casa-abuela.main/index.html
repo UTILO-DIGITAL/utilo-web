@@ -346,6 +346,12 @@
   .ev-estado-yo.si { color: var(--color-principal-oscuro); }
   .ev-estado-yo.no { color: var(--color-error); }
   .ev-estado-yo .ico-marca { width: 18px; height: 18px; }
+  .ev-estado-yo.nada { color: var(--color-texto-suave); font-weight: 700; }
+  /* v5.39 (T0761): dos líneas fijas (lo tuyo y sus enlaces), contestes o no: la tarjeta no cambia de alto */
+  .ev-mio .ev-estado-yo, .ev-mio-acc { min-height: 22px; line-height: 22px; white-space: nowrap; overflow: hidden; }
+  .ev-mio .ev-estado-yo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ev-mio-acc { display: flex; align-items: center; gap: 16px; height: 32px; margin: 0; font-size: 14px; }
+  .ev-mio-acc .enlace { margin: 0; padding: 5px 0; min-height: 0; line-height: 22px; font-size: 14px; }
   .mc-eventos { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
   .mc-eventos span { color: var(--color-texto-suave); font-size: 14px; }
   .tu-vas { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 2px; padding: 6px 6px 6px 10px; border-radius: 10px; background: var(--color-principal-claro); }
@@ -1309,7 +1315,7 @@
     <p>Esta web es un ejemplo; en <a href="https://utilo.digital" target="_blank" rel="noopener">utilo.digital</a> podéis ver lo que hacemos. Si conocéis a alguien a quien le vendría bien algo así, escribidnos a <a href="mailto:utilo.digital@gmail.com">utilo.digital@gmail.com</a>.</p>
   </section>
   <p class="salir-sencillo" id="salir-sencillo" hidden><button type="button" class="enlace" data-salir-sencillo>Salir de la vista sencilla</button></p>
-  <footer>Hecho con cariño por Utilo · v5.38</footer>
+  <footer>Hecho con cariño por Utilo · v5.39</footer>
 </div>
 <!-- v5.12: lo que flota, fuera de .pagina: con su zoom, algunos Chrome lo sacaban de la pantalla -->
 <div class="flotantes">
@@ -3588,9 +3594,22 @@
       '<button type="button" class="accion ev-ver-btn" data-ev-ver="' + esc(e.id) + '">Ver quién va</button>' +
       (modoAbuela() && !pasado && !enEscritorio() && cuentaEvento(e).faltan ? '<button type="button" class="accion ev-preguntar" data-ev-preguntar="' + esc(e.id) + '">' + ICONO_COMPARTIR + 'Preguntar a los que faltan</button>' : '') +  // v5.36 (T0622): la abuela, directo a WhatsApp
       (modoAbuela() ? '' : '<button type="button" class="accion ev-compartir" data-ev-compartir="' + esc(e.id) + '" aria-label="Compartir por WhatsApp" title="Compartir">' + ICONO_COMPARTIR + '</button>') + '</div>' +  // v4.71
-      (pasado || modoAbuela() || !(voy || noVoy) ? '' : '<div class="ev-mio"><p class="ev-estado-yo ' + (voy ? 'si' : 'no') + '">' + (voy ? ICONO_SI + 'Has dicho que vas' + (diasDe(e, yo) ? ' (' + textoDias(diasDe(e, yo)) + ')' : '') : ICONO_NO + 'Has dicho que no puedes') + '</p>' +  // v4.68: tus días y tu nota, sin abrir el evento
-        (voy && diasDelEvento(e).length > 1 ? botonesDias(e, yo, 'Qué días vas:') : '') + lineaNota(e, yo) + '</div>') +
+      (pasado || modoAbuela() ? '' : filaMiaEvento(e, voy, noVoy)) +  // v4.68: tus días y tu nota, sin abrir el evento
       '</article>';
+  }
+  /*
+   * v5.39 (T0761): lo tuyo, bajo los botones, siempre con el mismo alto: sin contestar, «Aún no has contestado» en el
+   * mismo sitio que luego dice «Has dicho que vas». Así decir «Voy» o «No voy» no hace crecer la tarjeta ni baja las de
+   * debajo. Los días, detrás de «Elegir días» (se abren al tocarlo, no solos al decir «Voy»).
+   */
+  const diasTarjeta = {};
+  function filaMiaEvento(e, voy, noVoy) {
+    const varios = diasDelEvento(e).length > 1, dd = diasDe(e, yo), abiertos = voy && varios && diasTarjeta[e.id];
+    const acc = (voy && varios ? '<button type="button" class="enlace" data-ev-dias-tarjeta="' + esc(e.id) + '" aria-expanded="' + !!abiertos + '">' + (abiertos ? 'Listo' : 'Elegir días') + '</button>' : '') +
+      (voy || noVoy ? '<button type="button" class="enlace" data-ev-nota="' + esc(e.id) + '|' + esc(yo) + '">' + (notaDe(e, yo) ? 'Cambiar tu nota' : '+ Añadir una nota') + '</button>' : '');
+    return '<div class="ev-mio"><p class="ev-estado-yo ' + (voy ? 'si' : noVoy ? 'no' : 'nada') + '">' +
+      (voy ? ICONO_SI + '<span>Has dicho que vas' + (dd ? ' (' + esc(textoDias(dd)) + ')' : varios ? ' (todos los días)' : '') + '</span>' : noVoy ? ICONO_NO + '<span>Has dicho que no puedes</span>' : persona(yo) ? '<span>Aún no has contestado</span>' : '') + '</p>' +
+      '<p class="ev-mio-acc">' + acc + '</p>' + (abiertos ? botonesDias(e, yo, 'Qué días vas:') : '') + '</div>';
   }
   /* v4.28: el detalle de un evento: dónde, cuándo y quién va, por familias, con lo que falta por confirmar */
   function htmlDetalleEvento(e) {
@@ -3940,7 +3959,28 @@
   }
   function yoSinContestar(e) { return !!(yo && persona(yo)) && !servicioYo() && e.van.indexOf(yo) === -1 && e.noVan.indexOf(yo) === -1; }  // v5.18: al servicio no se le piden los eventos de la familia
   function sinContestar(e) { return yoSinContestar(e) || pendientesMios(e).length > 0; }
-  document.addEventListener('click', function (ev) { const b = ev.target.closest('[data-ev-filtro]'); if (!b) return; evFiltro = b.dataset.evFiltro; pintarEventos(); });
+  document.addEventListener('click', function (ev) { const b = ev.target.closest('[data-ev-filtro]'); if (!b) return; evFiltro = b.dataset.evFiltro; vaciar(quedanEv); pintarEventos(); });
+  /*
+   * v5.39 (T0761): en «Por confirmar», lo que acabas de contestar se queda en su sitio (con «Has dicho que vas») hasta
+   * que cambias de pestaña: si se iba, la tarjeta de debajo subía justo bajo el dedo y el siguiente toque caía en ella.
+   */
+  const quedanEv = {};
+  function vaciar(o) { Object.keys(o).forEach(function (k) { delete o[k]; }); }
+  /*
+   * v5.39 (T0761): la tarjeta tocada no se mueve. Si al repintar cambia algo encima de sus botones (la línea «Ruiz: va 1»,
+   * tus notas), la pantalla se corre lo mismo, como la lista del detalle (T0758) pero con el scroll de la página.
+   */
+  const anclaTarjeta = { id: '' };
+  document.addEventListener('click', function (ev) {
+    const c = ev.target.closest && ev.target.closest('#eventos-lista .evento-card');
+    anclaTarjeta.id = c ? c.id : '';
+  }, true);
+  function topTarjeta() {
+    const c = anclaTarjeta.id && document.getElementById(anclaTarjeta.id), b = c && c.querySelector('.evento-botones');
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight ? r.top : null;
+  }
   $('ev-q').addEventListener('input', function () { pintarEventos(); });  // v5.23
   function colocarBuscador(activo, pos) {  // v5.24: dentro de la fila de Próximos · Pasados, sin perder el foco ni lo escrito
     const q = $('ev-q'), sitio = $('ev-hueco-buscar'), l = $('ev-buscar');
@@ -3951,6 +3991,7 @@
   function pintarEventos() {
     const $l = $('eventos-lista');
     if (!$l) return;
+    const antes = topTarjeta();  // v5.39 (T0761): antes de sacar el buscador, que ya mueve la lista
     // v5.24: el buscador vive dentro de la lista; antes de repintarla se saca (y se recuerda si estabas escribiendo)
     const qFoco = document.activeElement === $('ev-q'), qPos = $('ev-q').selectionStart;
     if ($('ev-buscar').parentNode !== $('vista-eventos')) $('vista-eventos').insertBefore($('ev-buscar'), $l);
@@ -3960,11 +4001,12 @@
     const prox = proximasFechas();
     // v4.80: pestañitas: por confirmar, próximos, pasados y las fechas (cumpleaños…), para no tener que bajar
     const porConfirmar = proximos.filter(sinContestar);
-    if (!evFiltro) evFiltro = porConfirmar.length ? 'confirmar' : 'proximos';
-    if (evFiltro === 'confirmar' && !porConfirmar.length && !modoAbuela()) evFiltro = 'proximos';
+    if (!evFiltro) { vaciar(quedanEv); evFiltro = porConfirmar.length ? 'confirmar' : 'proximos'; }
+    const enConfirmar = proximos.filter(function (e) { return sinContestar(e) || quedanEv[e.id]; });  // v5.39 (T0761)
+    if (evFiltro === 'confirmar' && !enConfirmar.length && !modoAbuela()) evFiltro = 'proximos';
     // v4.89: arriba, Eventos o Fechas señaladas (son cosas distintas); dentro de Eventos, por confirmar, próximos y pasados
-    const pest = [modoAbuela() || !persona(yo) || !porConfirmar.length ? null : ['confirmar', 'Por confirmar', porConfirmar.length], /* v5.18: a cero, no sale */ ['proximos', 'Próximos', proximos.length], ['pasados', 'Pasados', pasados.length]].filter(Boolean);
-    let lista = evFiltro === 'confirmar' ? porConfirmar : evFiltro === 'pasados' ? pasados : proximos;
+    const pest = [modoAbuela() || !persona(yo) || !enConfirmar.length ? null : ['confirmar', 'Por confirmar', porConfirmar.length], /* v5.18: a cero, no sale */ ['proximos', 'Próximos', proximos.length], ['pasados', 'Pasados', pasados.length]].filter(Boolean);
+    let lista = evFiltro === 'confirmar' ? enConfirmar : evFiltro === 'pasados' ? pasados : proximos;
     const enFechas = evFiltro === 'fechas';
     // v5.23: buscar en todos los eventos (pasados y futuros) por nombre, sitio, texto, mes o año: «Navidad 2025»
     $('ev-buscar').hidden = enFechas;
@@ -3974,6 +4016,7 @@
       const t = sinAcentos([e.nombre, e.lugar, e.texto, fechaEvento(e), e.desde.slice(0, 4), e.hasta.slice(0, 4)].join(' '));
       return palabras.every(function (w) { return t.indexOf(w) !== -1; });
     }).sort(function (a, b) { return b.desde.localeCompare(a.desde); });
+    if (evFiltro === 'confirmar' && !buscando) lista.forEach(function (e) { quedanEv[e.id] = true; });
     $('ev-anadir').hidden = enFechas || vista !== 'eventos';  // v4.92; v5.12: y solo en Eventos: en las fechas señaladas no se añaden eventos
     $l.innerHTML = '<div class="ev-secciones" role="tablist"><button type="button" role="tab" data-ev-filtro="' + (porConfirmar.length && !modoAbuela() ? 'confirmar' : 'proximos') + '" aria-selected="' + !enFechas + '">Eventos</button>' + /* v5.18: el número, una vez */
         '<button type="button" role="tab" data-ev-filtro="fechas" aria-selected="' + enFechas + '">Fechas señaladas</button></div>' +
@@ -3987,6 +4030,8 @@
         : lista.length ? '<div class="ev-lista">' + lista.map(tarjetaEvento).join('') + '</div>'
         : '<p class="vacio">' + (buscando ? 'Ningún evento con eso. Prueba con otra palabra o solo el año.' : evFiltro === 'pasados' ? 'Aún no ha pasado ningún evento.' : evFiltro === 'confirmar' ? '¡Lo tienes todo contestado!' : 'No hay ningún evento a la vista. Añade el primero: una comida especial, una excursión, un viaje…') + '</p>');
     colocarBuscador(qFoco, qPos);
+    const despues = antes === null ? null : topTarjeta();
+    if (despues !== null && Math.abs(despues - antes) >= 0.5) scrollBy(0, despues - antes);  // v5.39 (T0761): el iPhone redondea: solo si hace falta
   }
   function abrirEvento(e) {
     const h = hoy();
@@ -4070,7 +4115,7 @@
   $('ev-anadir').addEventListener('click', function () { abrirEvento(null); });
   document.addEventListener('click', function (ev) {
     if (ev.target.closest('[data-salir-sencillo]')) { salirSencillo(); return; }
-    const b = ev.target.closest('[data-ev-tuyos], [data-ev-voy], [data-ev-novoy], [data-ev-ver], [data-ev-p], [data-ev-dias], [data-ev-dia], [data-ev-nota], [data-ev-compartir], [data-ev-preguntar], [data-ev-dia-yo]');
+    const b = ev.target.closest('[data-ev-tuyos], [data-ev-voy], [data-ev-novoy], [data-ev-ver], [data-ev-p], [data-ev-dias], [data-ev-dia], [data-ev-nota], [data-ev-compartir], [data-ev-preguntar], [data-ev-dia-yo], [data-ev-dias-tarjeta]');
     if (!b) return;
     if (b.dataset.evPreguntar) { abrirWhatsApp(mensajeEv(b.dataset.evPreguntar, 'faltan')); return; }  // v5.36 (T0622): la abuela, a los que faltan
     if (modoAbuela() && !b.dataset.evVer) return;  // v4.35: en el modo sencillo, solo ver
@@ -4078,6 +4123,7 @@
     if (b.dataset.evVoy) apuntarEv(b.dataset.evVoy, true);
     else if (b.dataset.evNovoy) apuntarEv(b.dataset.evNovoy, false);
     else if (b.dataset.evVer) abrirDetalleEvento(b.dataset.evVer);
+    else if (b.dataset.evDiasTarjeta) { diasTarjeta[b.dataset.evDiasTarjeta] = !diasTarjeta[b.dataset.evDiasTarjeta]; pintarEventos(); }  // v5.39 (T0761)
     else if (b.dataset.evP) { const x = b.dataset.evP.split('|'); confirmarEnEvento(x[0], x[1], x[2] === 'si'); }
     else if (b.dataset.evDias) {  // v4.67
       const x = b.dataset.evDias.split('|'); diasAbiertos[x[1]] = !diasAbiertos[x[1]];

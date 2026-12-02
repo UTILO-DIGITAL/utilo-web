@@ -137,6 +137,10 @@
             llamar('apuntarEvento', [ev.id, '(N) - Pablo', true, '(T) - Carmen', V]);
             llamar('apuntarEvento', [ev.id, '(T) - Elena', false, '(T) - Carmen', V]);
           }
+          // T0761: varios eventos sin contestar seguidos, para ver que las tarjetas no saltan al decir «Voy» o «No voy»
+          llamar('guardarEvento', [{ nombre: 'Cine con los primos', desde: iso(3), hasta: iso(3), cuando: 'CENA', texto: '' }, '(T) - Elena', V]);
+          llamar('guardarEvento', [{ nombre: 'Fin de semana en la playa', desde: iso(8), hasta: iso(10), cuando: 'DIA', texto: 'Casa de Elena' }, '(T) - Elena', V]);
+          llamar('guardarEvento', [{ nombre: 'Comida de Navidad', desde: iso(23), hasta: iso(23), cuando: 'COMIDA', texto: 'En casa de la abuela' }, '(A) - Abuela', V]);
         } catch (e) { console.warn('[DEV] No se han podido inventar los eventos:', e.message); }
       }
       guardar(hojas);
