@@ -39,7 +39,10 @@
     if (v === '' || v == null || isNaN(Number(v))) return '';
     return campo === 'ENVIO_ARANCEL' ? Number(v).toFixed(2).replace('.', ',') : String(v).replace('.', ',');
   }
-  function norm(s) { return String(s == null ? '' : s).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  /** T0736 · Sin tildes ni mayúsculas: la del núcleo (UN.plano; en Node, las pruebas, la de nucleo.js). */
+  var UNT = null;
+  function plano(s) { return (UNT || (UNT = typeof module !== 'undefined' && module.exports ? require('../../nucleo/nucleo.js') : window.UN)).plano(s); }
+  function norm(s) { return plano(s).trim(); }
   /** Las opciones de una lista, en su orden (ORDEN; si no tiene, por nombre). */
   function ordenadas(fs) {
     return (fs || []).filter(function (f) { return f && String(f.NOMBRE == null ? '' : f.NOMBRE).trim(); }).slice().sort(function (a, b) {
@@ -81,7 +84,7 @@
     '.ta-aj-lista{display:flex;flex-direction:column;gap:var(--e1)}' +
     '.ta-aj-chips{display:flex;flex-wrap:wrap;gap:var(--e2)}' +
     '.ta-aj-chip{border:1px solid var(--color-borde-campo);border-radius:999px;background:var(--color-superficie);color:var(--color-texto);padding:6px 12px;min-height:36px;font:inherit;font-size:14px;cursor:pointer}' +
-    '.ta-aj-chip:hover{border-color:var(--color-principal-oscuro)}' +
+    '@media (hover:hover){.ta-aj-chip:hover{border-color:var(--color-principal-oscuro)}}' +
     '.ta-aj-mas{border-style:dashed;color:var(--color-principal-oscuro)}' +
     '.ta-aj-nueva{display:flex;gap:var(--e2);align-items:center;flex-wrap:wrap}.ta-aj-nueva input{font-size:16px;min-width:12em}';
 

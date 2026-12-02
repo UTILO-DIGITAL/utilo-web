@@ -37,6 +37,32 @@
  */
 (function () {
   'use strict';
+  /** T0736 · Sin tildes ni mayúsculas, para buscar y comparar: «Ébano» → «ebano». La misma para todas las secciones (UN.plano),
+   *  buscar.js y elegir.js; catalogo.js, la página pública, lleva la suya. Mantiene la longitud (para resaltar lo que casa:
+   *  los saltos de línea y tabuladores, espacios) y no recorta: quien compara valores, con .trim(). null o undefined son '';
+   *  el 0, «0». En Node (las pruebas), solo esto, cumpleCifra y nombreCifra (T0751). */
+  function plano(s) {
+    var t = s == null ? '' : String(s);
+    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\S ]/g, ' ').slice(0, t.length);
+  }
+  /** T0283 · T0751 · Las versiones con novedades sin ver aquí (vs, la más reciente primero; vista, la última vista o null). La
+   *  primera vez (null) o si la vista ya no está, desde la última que trae novedades; si no, las de después de la vista. */
+  function versionesSinVer(vs, vista) {
+    var i = -1;
+    vs.forEach(function (x, k) { if (i < 0 && x.v === vista) i = k; });
+    var con = vs.filter(function (x) { return (x.novedades || []).length; });
+    if (vista === null || vista === undefined) return con.slice(0, 1);
+    return (i < 0 ? vs : vs.slice(0, i)).filter(function (x) { return (x.novedades || []).length; });
+  }
+  /** T0751 · Más de NOVEDADES_CORTA líneas sin ver: { version, lineas: lo principal (o sus 5 primeras), total }; si no, null. */
+  var NOVEDADES_CORTA = 8;
+  function novedadesCortas(sv) {
+    var total = sv.reduce(function (n, x) { return n + (x.novedades || []).length; }, 0);
+    if (!sv.length || total <= NOVEDADES_CORTA) return null;
+    var x = sv[0], p = Array.isArray(x.principal) && x.principal.length ? x.principal : (x.novedades || []).slice(0, 5);
+    return { version: x, lineas: p, total: total };
+  }
+  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { plano: plano, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas }; return; }
   var C = window.KANBAN || {};
   var CLAVE = 'nucleo_' + (C.clave || 'negocio');
   // Raíz de utilo-web (…/utilo-web/): de aquí cuelgan nucleo/, kanban4/, estilos/ y la carpeta de cada negocio.
@@ -49,6 +75,70 @@
     document.head.appendChild(mDev);
   }
   var MENU_CLAVE = 'kanbanMenuPlegado'; // el mismo que kanban4/app.js (T0225): cada dispositivo recuerda cómo dejó el menú
+
+  /* T0740 · La letra sigue el tamaño de texto del iPhone y el iPad (Ajustes › Pantalla y brillo › Tamaño del texto), en las
+     apps que lo piden (KANBAN.letraDelSistema). La hoja da los tamaños en px; se agrandan o se achican todos a la vez, como
+     el «aA» de Safari, con -webkit-text-size-adjust (--letra-sistema, en body.u de base.css): el tamaño de
+     -apple-system-body entre 17 px, el normal de iOS. Solo con pantalla táctil: en el Mac, -apple-system-body es la letra
+     de escritorio (13 px). Entre 85 % y 140 %, para que no se rompa lo que tiene alto fijo. Se vuelve a mirar al volver a
+     la app (por si se ha cambiado en Ajustes). */
+  function ajustarLetra() {
+    if (!C.letraDelSistema || !window.CSS || !CSS.supports('font', '-apple-system-body')) return;
+    if (!window.matchMedia || !matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+    var de = document.documentElement, p = document.createElement('span');
+    de.style.removeProperty('--letra-sistema'); // se mide sin el ajuste de antes
+    p.style.cssText = 'font:-apple-system-body;-webkit-text-size-adjust:100%;position:absolute;visibility:hidden';
+    p.textContent = 'x';
+    de.appendChild(p);
+    var px = parseFloat(getComputedStyle(p).fontSize);
+    p.remove();
+    if (px > 0) de.style.setProperty('--letra-sistema', proporcionLetra(px) + '%');
+  }
+  function proporcionLetra(px) { return Math.round(Math.max(0.85, Math.min(1.4, px / 17)) * 100); }
+  ajustarLetra();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') ajustarLetra(); });
+
+  /* T0740 · Modo oscuro, voluntario, en las apps que lo tienen (KANBAN.modoOscuro): quien entra elige en Perfil › Aspecto
+     Claro (lo de siempre, por defecto), Oscuro o Como el móvil (sigue al sistema, también si cambia con la app abierta). Cada
+     dispositivo recuerda lo suyo. Se pone <html data-tema="oscuro"> y los colores están en base.css y en la marca.css. */
+  var TEMA_CLAVE = 'nucleo_tema_' + (C.clave || 'negocio');
+  var TEMAS = [['claro', 'Claro'], ['oscuro', 'Oscuro'], ['sistema', 'Como el móvil']];
+  function temaElegido() {
+    var t = ''; try { t = localStorage.getItem(TEMA_CLAVE) || ''; } catch (e) {}
+    return /^(claro|oscuro|sistema)$/.test(t) ? t : 'claro';
+  }
+  var SISTEMA_OSCURO = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function aplicarTema() {
+    if (!C.modoOscuro) return;
+    var t = temaElegido(), oscuro = t === 'oscuro' || (t === 'sistema' && !!(SISTEMA_OSCURO && SISTEMA_OSCURO.matches));
+    var de = document.documentElement;
+    if (oscuro) de.setAttribute('data-tema', 'oscuro'); else de.removeAttribute('data-tema');
+    // La barra de Safari y del iPhone, del color del fondo.
+    var tc = document.querySelector('meta[name="theme-color"]'), fondo = getComputedStyle(de).getPropertyValue('--color-fondo').trim();
+    if (tc && fondo) tc.setAttribute('content', fondo);
+  }
+  aplicarTema();
+  if (SISTEMA_OSCURO) {
+    var alCambiar = function () { if (temaElegido() === 'sistema') aplicarTema(); };
+    if (SISTEMA_OSCURO.addEventListener) SISTEMA_OSCURO.addEventListener('change', alCambiar); else if (SISTEMA_OSCURO.addListener) SISTEMA_OSCURO.addListener(alCambiar);
+  }
+  /** El bloque «Aspecto» de Perfil (vacío si la app no tiene modo oscuro): el interruptor de tres, como el de Calcular precio. */
+  function htmlAspecto() {
+    if (!C.modoOscuro) return '';
+    var t = temaElegido();
+    return '<section class="pf-bloque pf-aspecto"><h2 class="n-grupo">Aspecto</h2>' +
+      '<div class="pr-seg" role="group" aria-label="Aspecto de la app">' + TEMAS.map(function (x) {
+        return '<button type="button" data-n-tema="' + x[0] + '" aria-pressed="' + (t === x[0]) + '">' + x[1] + '</button>';
+      }).join('') + '</div>' +
+      '<p class="u-nota">«Como el móvil» la pone oscura cuando el móvil o el ordenador lo están. Se recuerda en este dispositivo.</p></section>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-n-tema]');
+    if (!b) return;
+    try { localStorage.setItem(TEMA_CLAVE, b.getAttribute('data-n-tema')); } catch (err) {}
+    aplicarTema();
+    [].forEach.call(document.querySelectorAll('[data-n-tema]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+  });
 
   var ICONO_PERFIL = '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>';
   var ICONO_SECCION = '<circle cx="12" cy="12" r="3"/>';
@@ -259,6 +349,7 @@
     if (r.como && r.como.correo) o.como = { correo: r.como.correo, persona: r.como.persona || r.como.correo }; // T0273
     if (r.uso && r.uso.app && r.uso.url) o.uso = { app: String(r.uso.app), url: String(r.uso.url), clave: String(r.uso.clave || '') }; // T0682
     if (r.buscar && Array.isArray(r.buscar.grupos) && r.buscar.grupos.length) o.buscar = r.buscar; // T0685: la lupa (nucleo.buscar)
+    if (r.partes && typeof r.partes === 'object') o.partes = r.partes; // T0742: las tablas que se leen por partes (nucleo.partes)
     if (r.ocultar && Array.isArray(r.ocultar.tablas)) o.ocultar = { tablas: r.ocultar.tablas, refs: r.ocultar.refs || {}, filas: r.ocultar.filas || {}, columnas: r.ocultar.columnas || {} }; // T0650; T0671: columnas
     return o;
   }
@@ -285,6 +376,18 @@
   /* ---------- el marco ---------- */
 
   var cred = null;          // quién ha entrado y sus secciones (lo guardado y, después, lo que dice el motor)
+  /* T0749 · Si el menú ya lo ha dicho el motor en esta carga (false mientras se ve el guardado de la última vez y aún no ha
+   * contestado: con la sesión caducada, hasta que se toca «Continuar»). Personalizar no se enseña hasta entonces, para no
+   * enseñar secciones de antes de un cambio del menú (T0688: Clientes y Prospección, ya Marcas). */
+  var alDia = false;
+  /** T0749 · El motor ha contestado y el menú no ha cambiado: Personalizar sale donde esperaba (Perfil del marco: [data-n-pers];
+   *  la sección Perfil: el evento «un-al-dia» del document). */
+  function ponerAlDia() {
+    if (alDia) return;
+    alDia = true;
+    [].forEach.call(document.querySelectorAll('[data-n-pers]'), function (d) { d.innerHTML = htmlPersonalizarDentro(); });
+    try { document.dispatchEvent(new CustomEvent('un-al-dia')); } catch (e) {}
+  }
   var actual = '';          // sección abierta
   var abierta = null;       // { id, def } de la sección abierta (para cerrarla al cambiar)
   var DEF = {};             // secciones registradas: ID → { abrir, cerrar }
@@ -293,6 +396,8 @@
   var T = null;             // tablas al momento (kanban4/tablas.js), una copia para todas las secciones
 
   window.UN = {
+    /** T0736 · Sin tildes ni mayúsculas, con la misma longitud (ver plano, arriba): la forma de buscar de todas las secciones. */
+    plano: plano,
     /** Cada sección se registra al cargar su JS: UN.registrar('EJEMPLO', { abrir: function (el, ctx) {}, cerrar: function () {} }). */
     registrar: function (id, def) { DEF[String(id).toUpperCase()] = def; },
     /**
@@ -307,6 +412,8 @@
     },
     /** T0283: el bloque «Versión» de Perfil (vacío si no hay versión: DEV, local sin ejemplo). */
     htmlVersion: function () { return htmlVersion(); },
+    /** T0740: el bloque «Aspecto» de Perfil (Claro, Oscuro o Como el móvil); vacío si la app no tiene modo oscuro. */
+    htmlAspecto: function () { return htmlAspecto(); },
     /**
      * T0599 · El orden del menú que ha elegido quien personaliza (la sección Listado lo guarda para todos): ids de las
      * secciones. Se recuerda en el dispositivo, para pintar el menú en ese orden desde el principio, y se vuelve a pintar.
@@ -335,7 +442,7 @@
   function tablas() {
     if (T) return T;
     // T0275: la copia del dispositivo es de quien ha entrado (sin correo, solo en memoria).
-    T = window.UT.crear({ llamar: llamar, clave: C.clave || 'negocio', persona: copiaDe(cred), aviso: aviso });
+    T = window.UT.crear({ llamar: llamar, clave: C.clave || 'negocio', persona: copiaDe(cred), aviso: aviso, partes: (cred && cred.partes) || {} }); // T0742: partes
     T.en('cambio', function (tabla, info) {
       (oyentes[actual] || []).forEach(function (f) { try { f(tabla, info); } catch (e) { if (window.console) console.error(e); } });
       contarCifras(tabla); // T0412
@@ -378,7 +485,8 @@
     document.body.classList.toggle('u-menu-plegado', plegado);
     var et = plegado ? 'Desplegar el menú' : 'Plegar el menú', p = partirMenu(menu());
     function enlace(s) {
-      return '<a href="?s=' + encodeURIComponent(s.id.toLowerCase()) + '" data-sx="' + texto(s.id) + '" title="' + texto(s.titulo) + '">' +
+      // T0749: draggable="false", para que al mantener apretado iOS no lo levante para arrastrarlo (con -webkit-user-drag en nucleo-2.css).
+      return '<a href="?s=' + encodeURIComponent(s.id.toLowerCase()) + '" data-sx="' + texto(s.id) + '" title="' + texto(s.titulo) + '" draggable="false">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true">' + (s.icono || ICONO_SECCION) + '</svg><span>' + texto(s.titulo) +
         (s.id === 'PERFIL' ? '<span class="sx-quien">' + texto(cred.persona) + '</span>' : '') + '</span>' +
         (s.cifra ? '<span class="bj-n hay" data-cifra="' + texto(s.id) + '" hidden></span>' : '') + '</a>'; // T0412
@@ -424,7 +532,9 @@
   }
 
   /** Pinta el marco entero y abre la sección de la URL (o la primera). */
-  function marco(c) {
+  /** guardado: true si c es lo guardado de la última vez, sin que el motor lo haya dicho en esta carga (T0749). */
+  function marco(c, guardado) {
+    alDia = !guardado;
     if (T && T.persona() !== copiaDe(c)) soltarTablas();  // T0275: otra persona, otra copia
     if (cerrarVersiones) cerrarVersiones(false);           // T0283: la ventana de novedades se va con el body; sin darla por vista
     cred = c;
@@ -451,9 +561,11 @@
    * cambia algo en las tablas de «directo» (Realtime). Sin nada que contar, no se ve. */
   var cifrasDirecto = [];
   /** T0710 · Las condiciones de una cifra («si»), como las de Listado: es, no, vacio y, en una fecha, desde y hasta en días
-   * desde hoy (incluidos; «dias» es el «dias» de la cifra). Sin condiciones, todas. */
-  function cumpleCifra(f, si, dias) {
-    function norm(v) { return String(v == null ? '' : v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+   * desde hoy (incluidos; «dias» es el «dias» de la cifra). Sin condiciones, todas.
+   * T0751 · nombre(campo, valor): en una columna que apunta a otra tabla (ID_ESTADO), el nombre de esa fila («Hecha»); «es» y
+   * «no» valen con el nombre, como en Listado, o con el código guardado (EST04). */
+  function cumpleCifra(f, si, dias, nombre) {
+    function norm(v) { return plano(v).trim(); }
     function lista(x) { return Array.isArray(x) ? x : [x]; }
     function dia(v) {
       if (v instanceof Date) return isNaN(v) ? null : new Date(v.getFullYear(), v.getMonth(), v.getDate());
@@ -466,24 +578,51 @@
     var h = new Date(); h = new Date(h.getFullYear(), h.getMonth(), h.getDate());
     return (si || []).every(function (c) {
       var v = f[c.campo], vac = norm(v) === '';
-      if (c.es !== undefined && lista(c.es).map(norm).indexOf(norm(v)) < 0) return false;
-      if (c.no !== undefined && lista(c.no).map(norm).indexOf(norm(v)) >= 0) return false;
+      var n = nombre && !vac ? nombre(c.campo, v) : undefined, vs = [norm(v)].concat(n !== undefined && n !== null ? [norm(n)] : []);
+      function hay(x) { var l = lista(x).map(norm); return vs.some(function (y) { return l.indexOf(y) >= 0; }); }
+      if (c.es !== undefined && !hay(c.es)) return false;
+      if (c.no !== undefined && hay(c.no)) return false;
       if (c.vacio !== undefined && vac !== !!c.vacio) return false;
       if (c.desde !== undefined || c.hasta !== undefined) {
         var x = dia(v); if (!x) return false;
-        var n = Math.round((x - h) / 864e5);
-        if (c.desde !== undefined && n < d(c.desde)) return false;
-        if (c.hasta !== undefined && n > d(c.hasta)) return false;
+        var k = Math.round((x - h) / 864e5);
+        if (c.desde !== undefined && k < d(c.desde)) return false;
+        if (c.hasta !== undefined && k > d(c.hasta)) return false;
       }
       return true;
     });
+  }
+  /** T0751 · El nombre de lo guardado en una columna con referencia (refs: { ID_ESTADO: 'ESTADOS_TAREA' }), como lo enseña
+   *  Listado: NOMBRE, TITULO o DETALLE de esa fila. fila(tabla, id) la busca. Sin refs, null (se compara lo guardado). */
+  function nombreCifra(refs, fila) {
+    if (!refs || !fila || !Object.keys(refs).length) return null;
+    return function (campo, v) {
+      if (!refs[campo]) return undefined;
+      var x = fila(refs[campo], v);
+      if (!x) return undefined;
+      var k = ['NOMBRE', 'TITULO', 'DETALLE'].filter(function (y) { return x[y] !== undefined && x[y] !== null && String(x[y]).trim() !== ''; })[0];
+      return k ? String(x[k]) : undefined;
+    };
+  }
+  /** T0752 · Si la sección abre en «Mías» (cifra.mias: { campo, sinNadie }, de su MIAS) y en el equipo hay alguien más, la cifra
+   *  cuenta solo las filas de quien entra, como la lista al abrirla (esMia de Listado): la de su correo y la que no es de nadie,
+   *  si administra o su perfil está en sinNadie. Sin eso, todas. q: { correo, perfil, admin, equipo }. */
+  function miaCifra(mias, q) {
+    var yo = String((q && q.correo) || '').trim().toLowerCase();
+    var otro = ((q && q.equipo) || []).some(function (p) { var c = String((p && p.correo) || '').trim().toLowerCase(); return c && c !== yo; });
+    if (!mias || !mias.campo || !otro) return function () { return true; };
+    return function (f) {
+      var v = String((f && f[mias.campo]) || '').trim().toLowerCase();
+      return v ? v === yo : !!q.admin || (mias.sinNadie || []).indexOf(String(q.perfil || '')) >= 0;
+    };
   }
   function contarCifras(tabla) {
     if (!cred || !T) return;
     menu().forEach(function (s) {
       var c = s.cifra;
       if (!c || (tabla && tabla !== c.tabla)) return;
-      var n = T.filas(c.tabla).filter(function (f) { return Object.keys(c.donde || {}).every(function (k) { return f[k] === c.donde[k]; }) && cumpleCifra(f, c.si, c.dias); }).length;
+      var nom = nombreCifra(c.refs, T.fila ? function (t, id) { return T.fila(t, id); } : null), mia = miaCifra(c.mias, cred);
+      var n = T.filas(c.tabla).filter(function (f) { return Object.keys(c.donde || {}).every(function (k) { return f[k] === c.donde[k]; }) && mia(f) && cumpleCifra(f, c.si, c.dias, nom); }).length;
       var b = document.querySelector('[data-cifra="' + s.id + '"]');
       if (!b) return;
       b.textContent = n ? String(n) : ''; b.hidden = !n;
@@ -497,7 +636,8 @@
     cifrasDirecto = [];
     menu().filter(function (s) { return s.cifra; }).forEach(function (s) {
       var c = s.cifra, t = tablas(), espera = 0;
-      t.leer([c.tabla]).then(function () { contarCifras(c.tabla); }, function () {});
+      var refs = Object.keys(c.refs || {}).map(function (k) { return c.refs[k]; }); // T0751: para saber sus nombres
+      t.leer([c.tabla].concat(refs)).then(function () { contarCifras(c.tabla); }, function () {});
       if (c.directo && c.directo.length && window.UG && typeof window.UG.enDirecto === 'function') {
         var d = window.UG.enDirecto(c.directo, function () {
           if (espera) return;
@@ -516,12 +656,9 @@
   function marcarVista() { var v = cred && cred.versiones && cred.versiones[0]; if (v) try { localStorage.setItem(vista(), v.v); } catch (e) {} }
   var cerrarVersiones = null; // la ventana abierta: cerrarVersiones(darPorVista)
 
-  /** Las versiones con novedades que no se han visto en este dispositivo (la primera vez, solo la actual, si trae). */
-  function sinVer() {
-    var vs = (cred && cred.versiones) || [], vista = leerVista(), i = -1;
-    vs.forEach(function (x, k) { if (i < 0 && x.v === vista) i = k; });
-    return (vista === null ? vs.slice(0, 1) : i < 0 ? vs : vs.slice(0, i)).filter(function (x) { return (x.novedades || []).length; });
-  }
+  /** Las versiones con novedades que no se han visto en este dispositivo. La primera vez, solo la última que trae novedades
+   *  (T0751: aunque después haya salido una de arreglos, que no trae; antes, si la última no traía, no se veía nada). */
+  function sinVer() { return versionesSinVer((cred && cred.versiones) || [], leerVista()); }
 
   /** El bloque «Versión» de Perfil: cuál es y, si hay lista, el botón para ver las novedades. */
   function htmlVersion() {
@@ -533,23 +670,40 @@
         (nuevas ? ' <span class="n-nuevo">' + (nuevas === 1 ? 'nueva' : nuevas + ' nuevas') + '</span>' : '') + '</button></div>' : '') + '</section>';
   }
 
-  /** La ventana con las versiones publicadas y sus novedades, la más reciente arriba. Las no vistas, marcadas «Nueva». */
-  function verVersiones() {
+  /** La ventana con las versiones publicadas y sus novedades, la más reciente arriba. Las no vistas, marcadas «Nueva».
+   *  T0751 · Al entrar (corta: true), si lo nuevo pasa de NOVEDADES_CORTA líneas, solo lo principal de la última y «Ver todas
+   *  las novedades», que abre la lista entera en la misma ventana. */
+  function verVersiones(corta) {
     if (!cred || !(cred.versiones || []).length || $('n-ver-velo')) return;
-    var nuevas = sinVer().map(function (x) { return x.v; }), antes = document.activeElement;
+    var sv = sinVer(), nuevas = sv.map(function (x) { return x.v; }), antes = document.activeElement;
+    var resumen = corta ? novedadesCortas(sv) : null;
     var velo = document.createElement('div');
     velo.className = 'u-velo abierto'; velo.id = 'n-ver-velo';
-    velo.innerHTML = '<div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="n-ver-t"><div class="n-ventana">' +
-      '<h2 id="n-ver-t">' + (nuevas.length ? 'Novedades' : 'Versiones') + '</h2>' +
-      '<ol class="n-versiones">' + cred.versiones.map(function (x, k) {
+    function todas() {
+      return '<ol class="n-versiones">' + cred.versiones.map(function (x, k) {
         var ns = x.novedades || [], primera = k === cred.versiones.length - 1;
         return '<li><h3>Versión ' + texto(x.v) + (nuevas.indexOf(x.v) >= 0 ? ' <span class="n-nuevo">Nueva</span>' : '') +
           (x.fecha ? ' <small>' + texto(x.fecha) + '</small>' : '') + '</h3>' +
           (ns.length ? '<ul>' + ns.map(function (n) { return '<li>' + texto(n) + '</li>'; }).join('') + '</ul>'
             : '<p class="u-nota">' + (primera ? 'Primera versión.' : 'Arreglos y mejoras por dentro: nada cambia en cómo se usa.') + '</p>') + '</li>';
-      }).join('') + '</ol>' +
-      '<div class="n-botones"><button type="button" class="u-btn u-btn-accion" id="n-ver-cerrar">Entendido</button></div></div></div>';
+      }).join('') + '</ol>';
+    }
+    function corto() {
+      var x = resumen.version;
+      return '<ol class="n-versiones"><li><h3>Versión ' + texto(x.v) + ' <span class="n-nuevo">Nueva</span>' + (x.fecha ? ' <small>' + texto(x.fecha) + '</small>' : '') + '</h3>' +
+        '<p class="u-nota">Lo principal:</p><ul>' + resumen.lineas.map(function (n) { return '<li>' + texto(n) + '</li>'; }).join('') + '</ul></li></ol>';
+    }
+    velo.innerHTML = '<div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="n-ver-t"><div class="n-ventana">' +
+      '<h2 id="n-ver-t">' + (nuevas.length ? 'Novedades' : 'Versiones') + '</h2>' +
+      '<div id="n-ver-lista">' + (resumen ? corto() : todas()) + '</div>' +
+      '<div class="n-botones">' + (resumen ? '<button type="button" class="u-btn" id="n-ver-todas">Ver todas las novedades (' + resumen.total + ')</button>' : '') +
+      '<button type="button" class="u-btn u-btn-accion" id="n-ver-cerrar">Entendido</button></div></div></div>';
     document.body.appendChild(velo);
+    if (resumen) $('n-ver-todas').onclick = function () {
+      $('n-ver-lista').innerHTML = todas();
+      this.parentNode.removeChild(this);
+      $('n-ver-cerrar').focus();
+    };
     function cerrar(darPorVista) {
       cerrarVersiones = null;
       document.removeEventListener('keydown', tecla, true);
@@ -598,7 +752,7 @@
 
   /** Al entrar: si hay novedades sin ver, la ventana se abre sola (una vez; viendo como otra persona, no). */
   function avisarVersiones() {
-    if (cred && !cred.como && sinVer().length) verVersiones();
+    if (cred && !cred.como && sinVer().length) verVersiones(true);
   }
 
   /* ---------- T0273 · entrar como otra persona ---------- */
@@ -612,12 +766,18 @@
   }
   /** Lo que ocupa la franja (--tope), para que lo que se queda fijo arriba al bajar (cabeceras de tabla…) quede debajo. */
   var obsTope = null;
+  // T0752: y --alto-cab, lo que ocupa la cabecera de la sección cuando se queda fija arriba (en el móvil, nucleo-2.css), para
+  // que lo demás que se pega arriba quede debajo de ella.
   function tope() {
     if (obsTope) { obsTope.disconnect(); obsTope = null; }
-    var f = $('n-como'), poner = function () { document.body.style.setProperty('--tope', (f ? f.offsetHeight : 0) + 'px'); };
-    if (!f) { document.body.style.removeProperty('--tope'); return; }
+    var f = $('n-como'), c = document.querySelector('.n-cab');
+    var poner = function () {
+      var st = document.body.style, fija = c && window.getComputedStyle(c).position === 'sticky';
+      if (f) st.setProperty('--tope', f.offsetHeight + 'px'); else st.removeProperty('--tope');
+      if (fija) st.setProperty('--alto-cab', c.offsetHeight + 'px'); else st.removeProperty('--alto-cab');
+    };
     poner();
-    if (window.ResizeObserver) { obsTope = new ResizeObserver(poner); obsTope.observe(f); }
+    if (window.ResizeObserver && (f || c)) { obsTope = new ResizeObserver(poner); if (f) obsTope.observe(f); if (c) obsTope.observe(c); }
   }
 
   /** La ventana para elegir como quién entrar: las personas de la tabla de accesos (solo quien administra; lo comprueba el motor). */
@@ -687,7 +847,7 @@
     if (c && c.como) soltarTablas(copiaDe(c), true);
     var g = leer();
     if (!g || !g.persona) { acceso(msg || ''); return; }
-    marco(g);
+    marco(g, true);
     comprobar();
     if (msg) aviso(msg);
   }
@@ -806,6 +966,7 @@
       // T0420: la sección de la que vienes ({ id, titulo }, o null si se ha entrado directo) y volver a ella como estaba.
       desde: (function () { var d = history.state && history.state.desde, x = d && seccion(d); return x ? { id: x.id, titulo: x.titulo } : null; })(),
       volver: function () { history.back(); },
+      alDia: function () { return alDia; }, // T0749: si el menú (secciones) ya lo ha dicho el motor en esta carga
       correo: cred.correo || '', secciones: todas().map(function (x) {
         if (x.enPerfil) return { id: x.id, titulo: x.titulo, icono: x.icono || '', enPerfil: true };
         // T0644: las que esta persona personaliza (Listado: quien administra o su perfil en PERSONALIZAN) salen en su Perfil.
@@ -881,9 +1042,11 @@
   function personaliza(x) {
     return (x.base || x.id) === 'LISTADO' && !x.enPerfil && (!!cred.admin || ((x.config || {}).PERSONALIZAN || []).indexOf(cred.perfil) >= 0);
   }
-  /** T0644 · Personalizar en el Perfil del marco (sin sección PERFIL), como en la sección Perfil: una línea por sección. */
-  function htmlPersonalizar() {
-    var ss = todas().filter(personaliza);
+  /** T0644 · Personalizar en el Perfil del marco (sin sección PERFIL), como en la sección Perfil: una línea por sección.
+   *  T0749: en su caja (data-n-pers), vacía hasta que el motor dice el menú (alDia). */
+  function htmlPersonalizar() { return '<div data-n-pers>' + (alDia ? htmlPersonalizarDentro() : '') + '</div>'; }
+  function htmlPersonalizarDentro() {
+    var ss = cred ? todas().filter(personaliza) : [];
     if (!ss.length) return '';
     return '<section class="pf-pers"><h2 class="n-grupo">Personalizar</h2><p class="u-nota">El orden del menú, qué vistas ve cada sección y con cuántos días avisa.</p>' +
       '<ul class="pf-pers-l">' + ss.map(function (x) {
@@ -909,7 +1072,7 @@
       (window.UG.avisos && !cred.como ? '<div class="n-avisos" id="n-avisos"></div>' : '') +
       (dentro.length ? '<div class="n-botones">' + dentro.map(function (s) {
         return '<a class="u-btn" href="?s=' + encodeURIComponent(s.id.toLowerCase()) + '" data-sx="' + texto(s.id) + '">' + texto(s.titulo) + '</a>';
-      }).join('') + '</div>' : '') + htmlPersonalizar() + '</div>' + htmlVersion();
+      }).join('') + '</div>' : '') + htmlPersonalizar() + '</div>' + htmlAspecto() + htmlVersion(); // T0740: Aspecto
   }
 
   function conCodigo() { return !!(window.UG.formas && window.UG.formas().indexOf('codigo') >= 0); }
@@ -1088,7 +1251,7 @@
       var nuevo = credDe(r);
       nuevo.correo = nuevo.correo || cred.correo;
       if (como && !nuevo.como) { volver(); return; }
-      if (JSON.stringify(nuevo) === JSON.stringify(cred)) return;
+      if (JSON.stringify(nuevo) === JSON.stringify(cred)) { ponerAlDia(); return; }
       if (como) guardarComo(nuevo); else guardar(nuevo);
       marco(nuevo);
     }, function (e) {
@@ -1156,7 +1319,16 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('n-sx-mas') && $('n-sx-mas').getAttribute('aria-expanded') === 'true') { verMas(false); $('n-sx-mas').focus(); } }); // T0629
   try { history.scrollRestoration = 'manual'; } catch (e) {} // T0420: dónde estabas lo pone abrir() (alSitio)
-  window.addEventListener('popstate', function () { if (cred) abrir(pedida() || menu()[0].id, false); });
+  // T0732 (R50): si atrás (o adelante) se queda en la misma sección, se le pregunta antes a ella (def.atras): la ficha abierta
+  // se cierra (o se vuelve a abrir) sin pintar la sección de nuevo. Si no lo resuelve (false), se abre como siempre.
+  window.addEventListener('popstate', function () {
+    if (!cred) return;
+    var id = pedida() || menu()[0].id;
+    if (abierta && abierta.id === id && abierta.def && typeof abierta.def.atras === 'function') {
+      try { if (abierta.def.atras(history.state || {})) return; } catch (e) {}
+    }
+    abrir(id, false);
+  });
 
   /* ---------- arranque ---------- */
 
@@ -1193,7 +1365,7 @@
       // T0273: si en esta pestaña estaba viendo como otra persona (y es la misma cuenta), sigue igual.
       var como = leerComo();
       if (como && (!como.como || bajo(como.como.correo) !== bajo(guardada.correo))) { borrarComo(); como = null; }
-      marco(como || guardada);  // al momento, con lo guardado
+      marco(como || guardada, true);  // al momento, con lo guardado (T0749: sin Personalizar hasta que conteste el motor)
       comprobar();      // y por detrás, con el motor
     } else { borrarComo(); acceso(''); }
   }

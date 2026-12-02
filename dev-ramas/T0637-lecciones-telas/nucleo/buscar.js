@@ -20,8 +20,9 @@
   'use strict';
   var POR_GRUPO = 4, MAX_GRUPO = 50, ESPERA = 120; // T0722: ms tras la última tecla
 
-  /** Sin tildes ni mayúsculas, con la misma longitud (para resaltar donde toca): «Ébano» → «ebano». */
-  function plano(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\S ]/g, ' ').slice(0, String(s == null ? '' : s).length); }
+  /** Sin tildes ni mayúsculas, con la misma longitud (para resaltar donde toca): «Ébano» → «ebano». La del núcleo (T0736: UN.plano). */
+  var UNT = null;
+  function plano(s) { return (UNT || (UNT = typeof module !== 'undefined' && module.exports ? require('./nucleo.js') : window.UN)).plano(s); }
   function palabras(q) { return plano(q).split(/\s+/).filter(Boolean); }
   function vacio(v) { return v === null || v === undefined || String(v).trim() === ''; }
   function texto(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -103,7 +104,8 @@
       if (!codigo) return; // sin código no se puede abrir
       var textos = [];
       (g.buscar || []).forEach(function (b, k) {
-        if (b.tabla) (deOtra[k] && deOtra[k][codigo] || []).forEach(function (v) { textos.push({ t: v, titulo: b.titulo }); });
+        // T0730: con «con», se cruza por esa columna de la fila (la composición de una tela, por su diseño).
+        if (b.tabla) (deOtra[k] && deOtra[k][b.con ? String(f[b.con]) : codigo] || []).forEach(function (v) { textos.push({ t: v, titulo: b.titulo }); });
         else { var v = valor(b.campo); if (!vacio(v)) textos.push({ t: String(v), titulo: b.titulo }); }
       });
       var detalle = (g.detalle || []).map(function (d) { return textoDetalle(d, valor(d.campo)); }).filter(Boolean);
@@ -236,6 +238,23 @@
       pintar();
     });
   }
+  /**
+   * T0742 · De las tablas que se leen por partes (nucleo.partes: SEGUIMIENTO), al escribir algo también lo antiguo: se busca ya en
+   * lo que hay y, cuando llega lo de antes, se rehacen sus índices (una nota de hace años también se encuentra).
+   */
+  function antiguo(a) {
+    var o = a.o, T = o.tablas, vis = lista(o);
+    if (!T.faltaAntiguo) return;
+    var ts = [];
+    (o.grupos || []).forEach(function (g) { if (T.faltaAntiguo(g.tabla) && ts.indexOf(g.tabla) < 0) ts.push(g.tabla); });
+    ts.forEach(function (t) {
+      T.leerAntiguo(t).then(function () {
+        if (A !== a || !a.indices) return;
+        a.indices = a.indices.map(function (x) { return x.g.tabla === t ? { g: x.g, filas: indice(x.g, T, o.ocultar, vis) } : x; });
+        pintar();
+      }, function () {});
+    });
+  }
 
   function pintar() {
     var a = A, q = a.q.value, ps = palabras(q), o = a.o, vis = lista(o);
@@ -244,6 +263,7 @@
       return;
     }
     if (!a.indices) { a.res.innerHTML = '<div class="bu-vacio" role="status"><div class="u-carga"></div></div>'; return; }
+    if (!a.antiguo) { a.antiguo = true; antiguo(a); } // T0742: lo de antes, al buscar algo (no solo por abrir)
     var rs = buscar(a.indices, q);
     if (!rs.length) {
       a.res.innerHTML = '<div class="bu-vacio"><p>Nada con «' + texto(q.trim()) + '».</p><p>Prueba con una parte del nombre o con otra palabra (no hace falta poner tildes).</p></div>';
