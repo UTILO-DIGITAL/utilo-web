@@ -1834,11 +1834,11 @@
   "casa-abuela.T0758-lista-evento-sin-saltos": {
    "tarea": "T0758",
    "titulo": "La lista de un evento ya no salta al contestar",
-   "pr": null,
-   "commit": "5164f44",
-   "ultimo": "T0758: La lista de un evento ya no salta al contestar",
+   "pr": 127,
+   "commit": "9207bdf",
+   "ultimo": "T0758: En el iPhone, la lista tampoco se mueve (sin tocar el scroll de más)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-02T10:01:12.304Z",
+   "fecha": "2026-12-02T10:07:58.938Z",
    "toca": [
     "personal"
    ],

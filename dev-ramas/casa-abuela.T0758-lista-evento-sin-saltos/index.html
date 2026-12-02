@@ -3802,12 +3802,13 @@
     // lo que se ha movido, en unidades del scroll: con el zoom de las vistas (Ágil, Cómoda, la abuela), la pantalla y el scroll no miden igual
     const escala = d.getBoundingClientRect().height / d.offsetHeight || 1;
     const mover = function () { const el = d.querySelector(ancla.sel); return el ? (el.getBoundingClientRect().top - ancla.top) / escala : 0; };
-    d.scrollTop += mover();
-    const falta = mover();
-    if (falta < -1 && nueva && altoCab > nueva.offsetHeight) {  // encoge arriba del todo: guarda el alto
-      anclaEv.cabeza = altoCab; nueva.style.minHeight = altoCab + 'px'; d.scrollTop += mover();
-    } else if (falta > 1 && lista) {  // crece con la lista abajo del todo: aire al final para poder bajar
-      anclaEv.pie += Math.ceil(falta); lista.style.paddingBottom = anclaEv.pie + 'px'; d.scrollTop += mover();
+    // solo se toca el scroll si hace falta: el iPhone lo redondea a píxeles enteros y tocarlo de más ya mueve 1 px
+    const correr = function () { const m = mover(); if (Math.abs(m) >= 0.5) d.scrollTop += m; return mover(); };
+    const falta = correr();
+    if (falta < -2 && nueva && altoCab > nueva.offsetHeight) {  // encoge arriba del todo: guarda el alto
+      anclaEv.cabeza = altoCab; nueva.style.minHeight = altoCab + 'px'; correr();
+    } else if (falta > 2 && lista) {  // crece con la lista abajo del todo: aire al final para poder bajar
+      anclaEv.pie += Math.ceil(falta); lista.style.paddingBottom = anclaEv.pie + 'px'; correr();
     }
   }
   /** Las respuestas en cola, por evento y una por persona (la última), en el orden en que se marcaron */
