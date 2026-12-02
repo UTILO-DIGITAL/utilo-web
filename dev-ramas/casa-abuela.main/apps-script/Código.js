@@ -52,7 +52,7 @@ const HOJA_ERRORES = 'MESA_ERRORES';  // v5.32 (T0591): CUANDO | QUIEN_ID | ACCI
 const MAX_ERRORES = 200, MAX_CAMBIOS_CONTROL = 1000, MAX_LEER_CONTROL = 6000, DIAS_CONTROL = 14;  // Control: al menos los 1000 últimos y todo lo de 14 días
 // Dónde va «quién lo hace» en los argumentos de cada acción (getDatos lo lleva dentro, en .yo)
 const QUIEN_EN_ = { guardarPersona: 2, guardarPersonas: 1, guardarDia: 2, guardarEvento: 1, getAjustes: 0, getPremios: 0, guardarAjustes: 1,
-  borrarEvento: 1, apuntarEvento: 3, notaEvento: 3, guardarAusencia: 4, crearPersona: 1, darDeBaja: 1, avisoWeb: 0, activarAvisos: 1, quitarAvisos: 1 };
+  borrarEvento: 1, apuntarEvento: 3, apuntarEventos: 2, notaEvento: 3, guardarAusencia: 4, crearPersona: 1, darDeBaja: 1, avisoWeb: 0, activarAvisos: 1, quitarAvisos: 1 };
 const HOJA_VISITAS = 'MESA_VISITAS';  // v4.58: PERSONA_ID | ULTIMA_VEZ | VECES (la última vez que cada uno abrió la web; como mucho, una vez por hora)  // v4.28: los eventos (castañada, PortAventura…) con quién va
 const TURNOS = ['COMIDA', 'CENA', 'DORMIR'];
 // v5.28 (T0586): las visitas, ir por la mañana o por la tarde sin comer ni cenar. Se apuntan como un turno más
@@ -121,6 +121,7 @@ const API_ = {
   guardarAjustes: function (a) { return guardarAjustes(a[0], a[1], a[2], a[3]); },
   borrarEvento: function (a) { return borrarEvento(a[0], a[1], a[2]); },
   apuntarEvento: function (a) { return apuntarEvento(a[0], a[1], a[2], a[3], a[4], a[5]); },  // v4.67: a[5], los días
+  apuntarEventos: function (a) { return apuntarEventos(a[0], a[1], a[2], a[3]); },  // v5.40 (T0756): varias respuestas de una vez
   notaEvento: function (a) { return notaEvento(a[0], a[1], a[2], a[3], a[4]); },  // v4.68
   misNumeros: function (a) { return misNumeros(a[0]); },  // v4.79
   guardarAusencia: function (a) { return guardarAusencia(a[0], a[1], a[2], a[3], a[4], a[5]); },
@@ -1859,34 +1860,54 @@ function borrarEvento(id, quien, vista) {
 
 /** va: true (va), false (no va) o null (sin decir); dias (v4.67, si va): los días que va de un evento de varios días (nada = todos) */
 function apuntarEvento(id, personaId, va, quien, vista, dias) {
+  return apuntarEventos(id, [[personaId, va, dias]], quien, vista);
+}
+
+/**
+ * v5.40 (T0756): varias respuestas a un evento de una vez, [[personaId, va, dias], …], con un solo bloqueo y un solo guardado.
+ * La web junta lo que se marca seguido (contestar por varios de la familia): antes iba una petición por persona, todas a la vez,
+ * y con muchas la cola del bloqueo pasaba de 20 segundos («Ahora mismo hay otra persona guardando»).
+ * Si una no vale, no se guarda ninguna. La misma persona dos veces: vale la última.
+ */
+const MAX_RESPUESTAS_EVENTO = 200;
+function apuntarEventos(id, cambios, quien, vista) {
+  if (!Array.isArray(cambios) || !cambios.length) throw new Error('No hay nada que guardar.');
+  if (cambios.length > MAX_RESPUESTAS_EVENTO) throw new Error('Son demasiadas respuestas de una vez. Guarda unas pocas y sigue.');
   return conBloqueo_(function (ss) {
     const config = leerConfig_(ss);
     const todos = leerPersonas_(ss, config.excluir).concat(leerEditores_(ss, config.excluir));
     const autor = autor_(todos, quien);
-    soloLoSuyo_(autor, personaId);  // v4.86
-    const p = todos.filter(function (t) { return t.id === personaId; })[0];
-    if (!p) throw new Error('No encontramos ese nombre en la lista.');
     const tabla = abrirEventos_(ss);
     const x = filaEvento_(tabla, id);
     const alias = resolverAlias_(ss);
-    const van = listaIds_(x.v[6]).map(alias).filter(function (i) { return i !== personaId; });
-    const noVan = listaIds_(x.v[7]).map(alias).filter(function (i) { return i !== personaId; });
-    if (va === true) van.push(personaId); else if (va === false) noVan.push(personaId);
-    // v4.67: los días sueltos (solo si va, el evento es de varios días y no son todos)
     const desde = x.v[2], hasta = x.v[3] || x.v[2];
     const todosDias = [];
     for (let f = desde; esFecha_(f) && f <= hasta && todosDias.length <= MAX_DIAS_EVENTO; f = sumarDias_(f, 1)) todosDias.push(f);
-    const suyos = va === true && Array.isArray(dias) ? todosDias.filter(function (f) { return dias.indexOf(f) !== -1; }) : [];
-    if (va === true && Array.isArray(dias) && !suyos.length) throw new Error('Marca al menos un día (o, si no va ninguno, «no va»).');
+    let van = listaIds_(x.v[6]).map(alias), noVan = listaIds_(x.v[7]).map(alias);
     const porDias = leerDiasEv_(x.v[13], alias);
-    delete porDias[personaId];
-    if (suyos.length && suyos.length < todosDias.length) porDias[personaId] = suyos;
+    const lineas = [];
+    cambios.forEach(function (c) {
+      c = Array.isArray(c) ? c : [];
+      const personaId = c[0], va = c[1] === true ? true : c[1] === false ? false : null, dias = c[2];
+      soloLoSuyo_(autor, personaId);  // v4.86
+      const p = todos.filter(function (t) { return t.id === personaId; })[0];
+      if (!p) throw new Error('No encontramos ese nombre en la lista.');
+      van = van.filter(function (i) { return i !== personaId; });
+      noVan = noVan.filter(function (i) { return i !== personaId; });
+      if (va === true) van.push(personaId); else if (va === false) noVan.push(personaId);
+      // v4.67: los días sueltos (solo si va, el evento es de varios días y no son todos)
+      const suyos = va === true && Array.isArray(dias) ? todosDias.filter(function (f) { return dias.indexOf(f) !== -1; }) : [];
+      if (va === true && Array.isArray(dias) && !suyos.length) throw new Error('Marca al menos un día (o, si no va ninguno, «no va»).');
+      delete porDias[personaId];
+      if (suyos.length && suyos.length < todosDias.length) porDias[personaId] = suyos;
+      const soloDias = porDias[personaId] ? ' (solo ' + porDias[personaId].map(ddmm_).join(', ') + ')' : '';
+      lineas.push(p.apodo + (va === true ? ' va a ' : va === false ? ' no va a ' : ' sin decir si va a ') + x.v[1] + soloDias);
+    });
     x.v[6] = van.join('; '); x.v[7] = noVan.join('; '); x.v[13] = textoDiasEv_(porDias); x.cambiada = true;
     tabla.guardar();
     tituloEv_(ss, 14, 'DIAS');  // v4.67: el título de la columna nueva
     olvidar_('eventos');
-    const soloDias = porDias[personaId] ? ' (solo ' + porDias[personaId].map(ddmm_).join(', ') + ')' : '';
-    registrar_(ss, autor, [p.apodo + (va === true ? ' va a ' : va === false ? ' no va a ' : ' sin decir si va a ') + x.v[1] + soloDias]);
+    registrar_(ss, autor, lineas);
     return datos_(ss, vista || {});
   });
 }

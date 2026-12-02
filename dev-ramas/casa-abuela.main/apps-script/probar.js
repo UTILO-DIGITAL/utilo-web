@@ -27,7 +27,7 @@ const pad = n => String(n).padStart(2, '0');
 // La fecha, siempre la de HOY (las pruebas no dependen del día en que se pasan)
 const ctx = contexto({ hojas, uuid: () => 'u' + Math.random().toString(36).slice(2, 8), formatDate: (d, tz, f) => f === 'yyyy-MM-dd' ? HOY : HOY + 'T10:00:00' });
 const ss = ctx.ss;
-ctx.__ = ejecutar(codigo, ctx, ' darDeBaja, crearPersona, getDatos, guardarPersona, guardarEvento, borrarEvento, apuntarEvento, notaEvento, misNumeros, getPremios, guardarPersonas, getAjustes, guardarAjustes, api_, activarAvisos, quitarAvisos, revisarAvisos, probarAvisos, cambiosAvisos_, textoAvisos_ '.split(', '));
+ctx.__ = ejecutar(codigo, ctx, ' darDeBaja, crearPersona, getDatos, guardarPersona, guardarEvento, borrarEvento, apuntarEvento, apuntarEventos, notaEvento, misNumeros, getPremios, guardarPersonas, getAjustes, guardarAjustes, api_, activarAvisos, quitarAvisos, revisarAvisos, probarAvisos, cambiosAvisos_, textoAvisos_ '.split(', '));
 const R = ctx.__;
 const ver = (t, ok) => { console.log((ok ? '✔ ' : '✘ ') + t); if (!ok) process.exitCode = 1; };
 const V = { desde: '2026-11-09', hasta: '2026-11-22', yo: '(T) - Mercedes' };
@@ -249,6 +249,28 @@ ver('si no va, fuera sus días', !evt.dias[M_] && evt.noVan.indexOf(M_) !== -1);
 const porApi = R.api_('apuntarEvento', [ev1.id, M_, true, M_, V2, ['2026-12-21']]);
 evt = ((JSON.parse(porApi.getContent ? porApi.getContent() : JSON.stringify(porApi)).r || {}).eventos || []).find(e => e.id === ev1.id) || R.getDatos(V2).eventos.find(e => e.id === ev1.id);
 ver('los días también llegan por la API', (evt.dias[M_] || []).join() === '2026-12-21');
+// T0756: varias respuestas de una vez (contestar por varios de la familia seguidos), con un solo guardado
+const NA_ = '(N) - Nacio';
+const cambiosAntes = hojas.MESA_CAMBIOS.filas.length;
+d = R.apuntarEventos(ev1.id, [[JP_, false], [NA_, true, ['2026-12-19']], [M_, null]], M_, V2);
+evt = d.eventos.find(e => e.id === ev1.id);
+ver('varias de una vez: cada una con lo suyo', evt.noVan.join() === JP_ && evt.van.join() === NA_ && evt.dias[NA_].join() === '2026-12-19' && !evt.dias[M_]);
+ver('y una línea por persona en el registro', hojas.MESA_CAMBIOS.filas.length === cambiosAntes + 3 && /Jordi P no va a/.test(hojas.MESA_CAMBIOS.filas[cambiosAntes][3]) && /Nacio va a .*\(solo 19\/12\)/.test(hojas.MESA_CAMBIOS.filas[cambiosAntes + 1][3]));
+d = R.apuntarEventos(ev1.id, [[JP_, true], [JP_, false], [JP_, true]], M_, V2);
+evt = d.eventos.find(e => e.id === ev1.id);
+ver('la misma persona dos veces: vale la última, sin repetirse', evt.van.filter(x => x === JP_).length === 1 && evt.noVan.indexOf(JP_) === -1);
+const antesMal = JSON.stringify(R.getDatos(V2).eventos.find(e => e.id === ev1.id));
+err = ''; try { R.apuntarEventos(ev1.id, [[M_, true], ['(X) - Nadie', true]], M_, V2); } catch (e) { err = e.message; }
+ver('si una no vale, no se guarda ninguna', /No encontramos ese nombre/.test(err) && JSON.stringify(R.getDatos(V2).eventos.find(e => e.id === ev1.id)) === antesMal);
+err = ''; try { R.apuntarEventos(ev1.id, [], M_, V2); } catch (e) { err = e.message; }
+ver('sin respuestas, aviso claro', /No hay nada que guardar/.test(err));
+err = ''; try { R.apuntarEventos(ev1.id, Array(201).fill([M_, true]), M_, V2); } catch (e) { err = e.message; }
+ver('demasiadas de una vez, aviso claro', /demasiadas respuestas/.test(err));
+err = ''; try { R.apuntarEventos('no-existe', [[M_, true]], M_, V2); } catch (e) { err = e.message; }
+ver('un evento que ya no está, aviso claro', /ya no está/.test(err));
+const porApiVarias = R.api_('apuntarEventos', [ev1.id, [[M_, true], [JP_, null]], M_, V2]);
+evt = (porApiVarias.r.eventos || []).find(e => e.id === ev1.id) || {};
+ver('varias también por la API', porApiVarias.ok && evt.van.indexOf(M_) !== -1 && evt.van.indexOf(JP_) === -1);
 // v4.68: notas
 d = R.notaEvento(ev1.id, M_, 'Llego el domingo a las 11', JP_, V2);
 evt = d.eventos.find(e => e.id === ev1.id);

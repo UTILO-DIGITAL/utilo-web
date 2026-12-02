@@ -3313,7 +3313,7 @@
   let actFiltro = 'todo', actPersona = '';
   const FILTROS_ACT = [['todo', 'Todo'], ['comidas', 'Comidas y visitas'], ['eventos', 'Eventos'], ['dias', 'Notas del día'], ['personas', 'Personas'], ['deshechos', 'Corregidos'], ['errores', 'Errores']];
   const ACCION_ERROR = { guardarPersona: 'al apuntarse o cambiar a alguien', guardarPersonas: 'al apuntar a varios', guardarDia: 'al guardar el día', guardarEvento: 'al guardar un evento',
-    apuntarEvento: 'al contestar un evento', notaEvento: 'al poner una nota en un evento', borrarEvento: 'al quitar un evento', guardarAusencia: 'al marcar que la abuela no está',
+    apuntarEvento: 'al contestar un evento', apuntarEventos: 'al contestar un evento', notaEvento: 'al poner una nota en un evento', borrarEvento: 'al quitar un evento', guardarAusencia: 'al marcar que la abuela no está',
     crearPersona: 'al añadir a alguien', darDeBaja: 'al quitar a alguien', guardarAjustes: 'al guardar los ajustes', getDatos: 'al abrir la web', getAjustes: 'al abrir Control', getPremios: 'al ver los premios', web: 'en la web' };
   /* Ir a Actividad con solo lo de una persona (desde Uso y desde Premios) */
   function verActividadDe(id) {
@@ -3748,22 +3748,63 @@
       const nuevo = dias ? true : actual === va ? null : va;  // v4.67: con días, sigue yendo
       e.dias = e.dias || {}; delete e.dias[personaId];
       if (dias && dias.length < diasDelEvento(e).length) e.dias[personaId] = dias;
-      const copia = JSON.stringify(datos);
+      if (!colaEv.copia) { colaEv.copia = JSON.stringify(datos); pendientes++; }  // T0756: lo de antes de la primera respuesta sin guardar; la cola cuenta como un guardado hasta que se vacía
       e.van = e.van.filter(function (x) { return x !== personaId; }); e.noVan = e.noVan.filter(function (x) { return x !== personaId; });
       if (nuevo === true) e.van.push(personaId); else if (nuevo === false) e.noVan.push(personaId);
-      const repintar = function () { const d = $('dlg-ev-detalle'); if (d && d.dataset.ev === id && evento(id)) d.innerHTML = htmlDetalleEvento(evento(id)); };
-      repintar(); pintar();
-      pendientes++;
+      repintarEv(); pintar();
+      colaEv.cambios.push([id, personaId, nuevo, dias || null]);
       aviso('Guardando…', 0);
-      llamar('apuntarEvento', [id, personaId, nuevo, yo, rango()].concat(dias ? [dias] : [])).then(function (d) {
-        pendientes--;
-        if (pendientes === 0) { datos = d; guardarLocal(); pintar(); repintar(); aviso('Guardado.'); }
-      }).catch(function (err) {
-        pendientes--;
-        if (pendientes === 0) { datos = JSON.parse(copia); pintar(); repintar(); }
-        if (esErrorClave(err)) { pedirClave(err); return; }
-        aviso('No se ha guardado. ' + mensajeError(err), 9000);
-      });
+      enviarColaEv(false);
+    });
+  }
+  /*
+   * T0756: las respuestas a eventos se guardan juntas. Antes, cada toque mandaba su petición a la vez que las demás;
+   * al contestar por muchos de la familia seguidos, la cola del bloqueo del Apps Script pasaba de 20 segundos y salía
+   * «Ahora mismo hay otra persona guardando». Ahora se espera un momento por si se marca a alguien más, y mientras va
+   * una petición, lo nuevo espera y sale después en una sola (una por evento).
+   */
+  const ESPERA_COLA_EV = 800;
+  const colaEv = { cambios: [], copia: '', enviando: false, reloj: 0, ultimo: null };
+  function repintarEv() { const d = $('dlg-ev-detalle'); if (d && evento(d.dataset.ev)) d.innerHTML = htmlDetalleEvento(evento(d.dataset.ev)); }
+  /** Las respuestas en cola, por evento y una por persona (la última), en el orden en que se marcaron */
+  function juntarColaEv(cambios) {
+    const porEv = {}, orden = [];
+    cambios.forEach(function (c) {
+      if (!porEv[c[0]]) { porEv[c[0]] = {}; orden.push(c[0]); }
+      delete porEv[c[0]][c[1]];
+      porEv[c[0]][c[1]] = c[3] ? [c[1], c[2], c[3]] : [c[1], c[2]];
+    });
+    return orden.map(function (id) { return { id: id, cambios: Object.keys(porEv[id]).map(function (k) { return porEv[id][k]; }) }; });
+  }
+  /** Si el Apps Script aún no tiene apuntarEventos (la web llega antes), las mismas respuestas de una en una, nunca a la vez */
+  function llamarApuntarEventos(grupo) {
+    return llamar('apuntarEventos', [grupo.id, grupo.cambios, yo, rango()]).catch(function (err) {
+      if (!/Acción no válida/.test(String((err && err.message) || ''))) throw err;
+      return grupo.cambios.reduce(function (p, c) {
+        return p.then(function () { return llamar('apuntarEvento', [grupo.id, c[0], c[1], yo, rango()].concat(c[2] ? [c[2]] : [])); });
+      }, Promise.resolve());
+    });
+  }
+  function enviarColaEv(ya) {
+    clearTimeout(colaEv.reloj);
+    if (colaEv.enviando || !colaEv.cambios.length) return;
+    if (!ya) { colaEv.reloj = setTimeout(function () { enviarColaEv(true); }, ESPERA_COLA_EV); return; }
+    const grupo = juntarColaEv(colaEv.cambios)[0];
+    colaEv.cambios = colaEv.cambios.filter(function (c) { return c[0] !== grupo.id; });
+    colaEv.enviando = true;
+    llamarApuntarEventos(grupo).then(function (d) {
+      colaEv.enviando = false; colaEv.ultimo = d;
+      if (colaEv.cambios.length) { enviarColaEv(true); return; }
+      colaEv.copia = ''; colaEv.ultimo = null; pendientes--;
+      if (pendientes === 0) { datos = d; guardarLocal(); pintar(); repintarEv(); aviso('Guardado.'); }
+    }).catch(function (err) {
+      colaEv.enviando = false; pendientes--;
+      // lo que ya se guardó se queda (la última respuesta del servidor); lo que no, vuelve a como estaba
+      const antes = colaEv.ultimo || JSON.parse(colaEv.copia || 'null');
+      colaEv.cambios = []; colaEv.copia = ''; colaEv.ultimo = null;
+      if (antes && pendientes === 0) { datos = antes; pintar(); repintarEv(); }
+      if (esErrorClave(err)) { pedirClave(err); return; }
+      aviso('No se ha guardado. ' + mensajeError(err), 9000);
     });
   }
   /* v4.28: lo que viene en los próximos 30 días: cumpleaños, aniversarios, recuerdos y días de cada año */
