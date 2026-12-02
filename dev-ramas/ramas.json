@@ -2119,57 +2119,6 @@
     ]
    },
    "rama": "T0762-prueba-ligas-fecha"
-  },
-  "casa-abuela.T0761-tarjetas-eventos-quietas": {
-   "tarea": "T0761",
-   "titulo": "Las tarjetas de Eventos ya no saltan al decir «Voy» o «No voy»",
-   "pr": 128,
-   "commit": "66d0828",
-   "ultimo": "T0761: Las tarjetas de Eventos ya no saltan al decir «Voy» o «No voy»",
-   "quien": "Javi Canela",
-   "fecha": "2026-12-02T10:27:55.765Z",
-   "toca": [
-    "personal"
-   ],
-   "comun": false,
-   "paginas": [
-    {
-     "ruta": "",
-     "nombre": "Casa Abuela",
-     "iniciativa": "personal",
-     "proyecto": "",
-     "repo": "casa-abuela",
-     "carga": [],
-     "local": true,
-     "cambia": true,
-     "personas": [
-      {
-       "id": "carmen",
-       "nombre": "Carmen · lleva la web"
-      },
-      {
-       "id": "abuela",
-       "nombre": "Abuela"
-      },
-      {
-       "id": "pablo",
-       "nombre": "Pablo · nieto"
-      },
-      {
-       "id": "luis",
-       "nombre": "Luis · pareja de Carmen"
-      },
-      {
-       "id": "rosa",
-       "nombre": "Rosa · servicio"
-      }
-     ]
-    }
-   ],
-   "migraciones": {},
-   "principal": false,
-   "rama": "T0761-tarjetas-eventos-quietas",
-   "repo": "casa-abuela"
   }
  },
  "bases": {
