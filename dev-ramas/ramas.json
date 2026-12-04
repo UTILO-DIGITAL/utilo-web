@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "c4de8e85",
-   "ultimo": "Merge pull request #459 from UTILO-DIGITAL/T0819-equipos-jugadoras",
+   "commit": "5a6d1db7",
+   "ultimo": "Merge pull request #460 from UTILO-DIGITAL/T0469-fase-final-al-generar",
    "quien": "",
-   "fecha": "2026-12-04T19:58:10.789Z",
+   "fecha": "2026-12-04T20:08:14.767Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -280,7 +280,8 @@
      "20261205100000_temporada.sql",
      "20261205120000_equipos_tablas.sql",
      "20261205120100_equipos.sql",
-     "20261205120200_equipos_sancion_texto.sql"
+     "20261205120200_equipos_sancion_texto.sql",
+     "20261205140000_fase_final_al_generar.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
