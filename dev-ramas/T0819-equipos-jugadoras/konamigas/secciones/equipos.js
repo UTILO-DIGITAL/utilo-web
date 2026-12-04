@@ -398,7 +398,7 @@
 
       el.classList.add('aj5', 'eq5');
       el.innerHTML = '<div class="aj5-barra eq5-barra">' +
-          (SOCIO ? '<div class="u-pestanas" role="tablist"><button type="button" role="tab" data-vista="equipos">Equipos</button><button type="button" role="tab" data-vista="jugadoras">Jugadoras</button></div>' : '<h2 class="eq5-tit">Equipos</h2>') +
+          (SOCIO ? '<div class="u-pestanas" role="tablist"><button type="button" role="tab" data-vista="equipos">Equipos</button><button type="button" role="tab" data-vista="jugadoras">Jugadoras</button></div>' : '') +
           '<label class="aj5-busca eq5-busca"><span class="u-oculto">Buscar</span><input type="search" id="eq-busca" autocomplete="off"></label>' +
           '<button type="button" class="u-btn" id="eq-filtros">' + ICO.filtro + '<span>Filtros</span></button>' +
           '<label class="aj5-temp" id="eq-temp-l"><span class="u-oculto">Temporada</span><select id="eq-temp"></select></label>' +

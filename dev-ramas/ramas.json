@@ -1305,10 +1305,10 @@
    "tarea": "T0819",
    "titulo": "Equipos y jugadoras en la plataforma de Konamigas, sobre Supabase",
    "pr": null,
-   "commit": "89c7fe4e",
-   "ultimo": "T0819: Deshacer tras dar por bueno o posponer; en Por revisar, un solo botón rosa y los campos en palabras; por qué no se publican las fotos de una menor",
+   "commit": "d1765480",
+   "ultimo": "T0819: Lo que debe, con el tipo de la sanción («Sanción por no presentado del 28/09»); sin el título repetido en la vista del gestor",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T19:34:01.434Z",
+   "fecha": "2026-12-04T19:36:50.906Z",
    "toca": [
     "konamigas"
    ],
@@ -1574,7 +1574,8 @@
      "20261204160001_veterania.sql",
      "20261204170000_inscripciones_correos.sql",
      "20261205120000_equipos_tablas.sql",
-     "20261205120100_equipos.sql"
+     "20261205120100_equipos.sql",
+     "20261205120200_equipos_sancion_texto.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

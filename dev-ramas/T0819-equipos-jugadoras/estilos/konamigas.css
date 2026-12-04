@@ -1390,7 +1390,6 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 @media (min-width: 900px) { .u .aj5-movil { display: none !important; } }
 
 /* ---------- T0819 · Equipos de la plataforma (konamigas/secciones/equipos.js): usa los de Ajustes (.aj5-*) y estos ---------- */
-.u .eq5-barra .eq5-tit { margin: 0; font-size: 22px; flex: 0 0 auto; }
 .u .eq5-barra .eq5-busca { flex: 1 1 260px; margin: 0; max-width: 420px; }
 .u .eq5-barra .u-pestanas { flex: 0 0 auto; }
 .u .eq5-mas { text-decoration: none; margin-left: auto; }
