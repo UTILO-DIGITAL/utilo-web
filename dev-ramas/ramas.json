@@ -1631,9 +1631,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0818-preparar-temporada",
-   "commit": "021ffc2f",
-   "fecha": "2026-12-04T16:57:29.838Z",
+   "rama": "T0819-equipos-jugadoras",
+   "commit": "aab7ff25",
+   "fecha": "2026-12-04T19:13:17.026Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1671,7 +1671,9 @@
     "20261204210150_movimientos_borrado_tablas.sql",
     "20261204210160_iva_trimestres_tablas.sql",
     "20261204210200_economia.sql",
-    "20261205100000_temporada.sql"
+    "20261205100000_temporada.sql",
+    "20261205120000_equipos_tablas.sql",
+    "20261205120100_equipos.sql"
    ]
   },
   "utilo": {
