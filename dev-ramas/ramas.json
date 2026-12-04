@@ -1553,8 +1553,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0814-historial-cambios",
-   "commit": "f9b82cc1",
-   "fecha": "2026-12-04T10:56:28.385Z",
+   "commit": "2e0eb6ac",
+   "fecha": "2026-12-04T11:08:00.453Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
