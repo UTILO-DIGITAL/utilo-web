@@ -909,7 +909,7 @@
         var esp = especial(dia.fecha), juegan = dia.ps.filter(function (p) { return FUERA.indexOf(p.ESTADO) < 0 && p.ESTADO !== 'Libre'; }).length;
         if (esp) h += '<p class="lg-pav lg-pav-ficha ' + (juegan ? 'lg-av-no" role="alert">Ojo: este día es ' + texto(esp.toLowerCase()) + ' y tiene ' + juegan + (juegan === 1 ? ' partido.' : ' partidos.') + ' Si no se juega, aplázalos o cambia la jornada de fecha.' : 'lg-av-si">' + texto(esp)) + '</p>';
         if (dia.jr && !porDia) h += '<p class="u-nota">Día sin jornada: aquí se juegan partidos aplazados de otras jornadas.</p>';
-        h += '<div class="lg-lista">' + dia.ps.slice().sort(function (a, b) { return orden(cuando(a), cuando(b)) || orden(campo(a.ID_CAMPO), campo(b.ID_CAMPO)); })
+        h += '<div class="lg-lista">' + dia.ps.slice().sort(function (a, b) { return orden(cuando(a), cuando(b)) || campo(a.ID_CAMPO).localeCompare(campo(b.ID_CAMPO), 'es', { numeric: true }); })
           .map(function (p) { return htmlPartido(p, todas); }).join('');
         if (jornada !== null && !F.busca) {
           var pj = partidosLiga(idL).filter(function (p) { return num(p.JORNADA) === jornada && !p.ID_PARTIDO_ORIGEN; });
@@ -1057,8 +1057,15 @@
       function htmlCuadro() {
         var k = M.kopa, ps = partidosLiga(M.actual.liga.ID).filter(function (p) { return p.CRUCE; });
         if (!ps.length) return cabKopa() + '<p class="u-vacio">El cuadro sale al guardar el calendario de la competición (Temporada).</p>';
+        // Un empate sin penaltis en una Kopa que lo decide por la mejor clasificada: pasa la que va antes en las cabezas.
+        var ganaK = function (p) {
+          var w = ganaLado(p);
+          if (w || !conMarcador(p) || num(p.GOLES_LOCAL) !== num(p.GOLES_VISITANTE) || k.f.empate === 'Penaltis' || isFinite(num(p.PENALTIS_LOCAL))) return w;
+          var o = k.hoyEn.s.concat(k.hoyEn.z), a = o.indexOf(String(p.ID_INSCRIPCION_LOCAL)), b = o.indexOf(String(p.ID_INSCRIPCION_VISITANTE));
+          return (a < 0 ? 999 : a) <= (b < 0 ? 999 : b) ? 'l' : 'v';
+        };
         var linea = function (p, lado) {
-          var id = lado === 'l' ? p.ID_INSCRIPCION_LOCAL : p.ID_INSCRIPCION_VISITANTE, g = lado === 'l' ? p.GOLES_LOCAL : p.GOLES_VISITANTE, gana = ganaLado(p) === lado;
+          var id = lado === 'l' ? p.ID_INSCRIPCION_LOCAL : p.ID_INSCRIPCION_VISITANTE, g = lado === 'l' ? p.GOLES_LOCAL : p.GOLES_VISITANTE, gana = ganaK(p) === lado;
           var hk = !id && !k.acabados ? kopaHoy(lado === 'l' ? p.ORIGEN_LOCAL : p.ORIGEN_VISITANTE) : '';
           return '<span class="lg-cu-l' + (id ? '' : ' lg-cu-fut') + (gana ? ' lg-gana' : '') + '"><span>' + (id ? punto(id) + texto(equipo(id)) : texto(ladoKopa(p, lado)) + (hk ? ' <small>(hoy, ' + texto(equipo(hk)) + ')</small>' : '')) + '</span>' +
             '<b class="u-cifra">' + (conMarcador(p) ? num(g) : '') + '</b></span>';
@@ -1069,9 +1076,10 @@
             return '<section class="lg-cu-r"><h3 class="lg-sub">' + texto((r.ronda === 'Semifinal' ? 'Semifinales' : r.ronda) + ': ' + fechaDia(p0.FECHA).toLowerCase() + (r.ps.length === 1 ? ', ' + String(p0.HORA || '').slice(0, 5) : '')) + '</h3>' +
               r.ps.map(function (p) {
                 var pen = conMarcador(p) && isFinite(num(p.PENALTIS_LOCAL)) && isFinite(num(p.PENALTIS_VISITANTE)) ? num(p.PENALTIS_LOCAL) + '–' + num(p.PENALTIS_VISITANTE) : '';
-                var w = ganaLado(p), quien = w ? equipo(w === 'l' ? p.ID_INSCRIPCION_LOCAL : p.ID_INSCRIPCION_VISITANTE) : '';
+                var w = ganaK(p), quien = w ? equipo(w === 'l' ? p.ID_INSCRIPCION_LOCAL : p.ID_INSCRIPCION_VISITANTE) : '';
+                var mejor = !pen && w && !ganaLado(p) ? (p.RONDA === 'Final' ? 'Empate: gana ' : 'Empate: pasa ') + quien + ', la mejor clasificada' : '';
                 return '<button type="button" class="lg-cu-p" data-p="' + texto(p.ID) + '" aria-label="' + texto(nombreCruce(p.CRUCE) + ': ' + titulo(p)) + '">' + linea(p, 'l') + linea(p, 'v') +
-                  (p.ESTADO === 'Libre' ? '<small class="lg-cu-pen">Pasa sin jugar</small>' : pen ? '<small class="lg-cu-pen">' + texto('Penaltis ' + pen + (quien ? ': pasa ' + quien : '')) + '</small>' : '') + '</button>';
+                  (p.ESTADO === 'Libre' ? '<small class="lg-cu-pen">Pasa sin jugar</small>' : mejor ? '<small class="lg-cu-pen">' + texto(mejor) + '</small>' : pen ? '<small class="lg-cu-pen">' + texto('Penaltis ' + pen + (quien ? ': pasa ' + quien : '')) + '</small>' : '') + '</button>';
               }).join('') + '</section>';
           }).join('') + '</div>';
         }).join('') + '<p class="u-nota">Se rellena solo con cada acta. ' + texto(k.f.empate === 'Penaltis' ? 'Un empate pide los penaltis en el acta.' : 'Un empate lo gana la mejor clasificada.') + '</p>';

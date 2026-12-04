@@ -1993,12 +1993,12 @@
   },
   "T0820-kopa-grupos-eliminatoria": {
    "tarea": "T0820",
-   "titulo": "La Kopa en la base: grupos, cuadro, clasificación conjunta, calendario, descanso y lluvia",
-   "pr": null,
-   "commit": "672e9bac",
-   "ultimo": "T0820: Pruebas en node de la Kopa: sorteo, cuadro, calendario con 24 y 27, y Ligas",
+   "titulo": "La Kopa con grupos y eliminatoria, de los grupos a la campeona",
+   "pr": 464,
+   "commit": "b61480e6",
+   "ultimo": "T0820: Montajes al día",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T21:04:09.798Z",
+   "fecha": "2026-12-04T21:25:56.708Z",
    "toca": [
     "konamigas"
    ],

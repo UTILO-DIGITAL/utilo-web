@@ -1660,7 +1660,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 
 /* T0820 · la Kopa en Temporada: los días con sus campos, el sorteo de los grupos y su calendario */
 .u .tp-k-dia { font: 700 12px var(--fuente-texto); color: var(--color-suave); margin: var(--e3) var(--e3) var(--e1); }
-.u .tp-k-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--e3); margin: var(--e3) 0; }
+.u .tp-k-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--e3); margin: var(--e3) 0; }
 .u .tp-k-gr { background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); padding: var(--e2) var(--e3); }
 .u .tp-k-gr h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin: 0 0 var(--e1); }
 .u .tp-k-gr h3 span { color: var(--color-suave); font-size: 12px; font-weight: 600; }
@@ -1672,7 +1672,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 
 /* T0820 · la Kopa en Ligas: los grupos, la conjunta y el cuadro (maqueta de T0813, «21 de marzo: eliminatoria») */
 .u .lg-k-grupos { display: grid; gap: 0 var(--e5); }
-@media (min-width: 900px) { .u .lg-k-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .u .lg-k-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .u .lg-k-conj tr.lg-k-pasa td:first-child { box-shadow: inset 3px 0 0 var(--estado-co); }
 .u .lg-k-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; color: var(--color-suave); background: var(--color-fondo); white-space: nowrap; }
 .u .lg-k-tag.lg-k-si { color: var(--estado-co); background: color-mix(in srgb, var(--estado-co) 12%, var(--color-superficie)); }

@@ -1350,7 +1350,7 @@
         if (!S.sorteo || S.sorteo.comp !== c.ID) S.sorteo = { comp: c.ID, semilla: 1 + Math.floor(Math.random() * 99999), grupos: cerrados ? deAhora() : null, tocado: false };
         if (!S.sorteo.grupos) S.sorteo.grupos = sortearGrupos(conf, f.equipos, S.sorteo.semilla);
         var G = S.sorteo.grupos, ix = indice(conf), editable = !conCal;
-        var tam = G.map(function (g) { return g.equipos.length; }), dispar = Math.max.apply(null, tam.concat([0])) - Math.min.apply(null, tam.concat([0])) > 1;
+        var tam = G.map(function (g) { return g.equipos.length; }), dispar = tam.length > 1 && Math.max.apply(null, tam) - Math.min.apply(null, tam) > 1;
         var fuera = conf.filter(function (e) { return !G.some(function (g) { return g.equipos.indexOf(e.ID) >= 0; }); });
         var sub = conf.length ? pl(conf.length, 'equipo confirmado', 'equipos confirmados') + ' en ' + pl(G.length, 'grupo', 'grupos') + (G.length ? ' de ' + f.equipos : '') + ', sorteados mezclando niveles' : 'Aún no hay equipos confirmados';
         var botones = editable && conf.length >= 4 ? '<div class="n-botones"><button type="button" class="u-btn" data-k-sortear>Sortear de nuevo</button>' +
@@ -1409,7 +1409,7 @@
       function diaKopaHtml(f, ps, abierta, fk, ng) {
         var cruces = ps.filter(function (p) { return p.CRUCE; }).length;
         return '<details class="tp-jor"' + (abierta ? ' open' : '') + '><summary><b>' + texto(diaLargo(f)) + '</b><span>' + texto(pl(ps.length, 'partido', 'partidos') + (cruces === ps.length ? ', eliminatoria' : cruces ? ', grupos y eliminatoria' : ', grupos')) + '</span></summary>' +
-          ps.slice().sort(function (a, b) { return orden(a.HORA + nomCampo(a.ID_CAMPO), b.HORA + nomCampo(b.ID_CAMPO)); }).map(function (p) {
+          ps.slice().sort(function (a, b) { return orden(a.HORA, b.HORA) || String(nomCampo(a.ID_CAMPO)).localeCompare(String(nomCampo(b.ID_CAMPO)), 'es', { numeric: true }); }).map(function (p) {
             var que = p.CRUCE ? nombreCruce(p.CRUCE) : (M.ixLiga[p.GRUPO] || {}).NOMBRE || '';
             var quien = (p.LOCAL ? nomEq(p.LOCAL) : origenKopa(p.OL, fk, ng)) + ' – ' + (p.VISITANTE ? nomEq(p.VISITANTE) : origenKopa(p.OV, fk, ng));
             return '<div class="tp-p tp-p-k"><span>' + texto(p.HORA) + '</span><span>' + texto(nomCampo(p.ID_CAMPO)) + '</span><span><small>' + texto(que) + '</small>' + texto(quien) + '</span></div>';
