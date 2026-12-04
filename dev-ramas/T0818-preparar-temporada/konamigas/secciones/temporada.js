@@ -404,6 +404,8 @@
       var fs = sinArb[a], ap = (M.ixStaff[a] || {}).APODO || a;
       r.avisos.push({ t: ap + ' no puede ' + (fs.length === 1 ? 'el ' + fecha(fs[0], true) : pl(fs.length, 'día', 'días')), d: pl(fs.length, 'partido sale', 'partidos salen') + ' sin árbitro: ponlo luego en Ligas.' });
     });
+    var sinA = hs.slice(0, porJ).filter(function (h) { return !h.ID_ARBITRO; }).length;
+    if (sinA) r.avisos.push({ t: pl(sinA, 'horario sin árbitro', 'horarios sin árbitro'), d: 'Sus partidos salen sin árbitro: ponlo en el horario (paso Ligas) antes de guardar, o luego en Ligas.' });
     if (porJ && hs.length > porJ) r.bien.push({ t: pl(hs.length - porJ, 'horario libre', 'horarios libres') + ' cada jornada', d: 'Para recuperar aplazados.' });
     if (ult && r.jornadas.length > 2) {
       var seguidas = 0;
@@ -495,7 +497,7 @@
    * 'repartir', 'jornadas', 'horarios').
    */
   function enJuego(M, comp) {
-    var c = M.ixComp[comp] || {}, out = [];
+    var c = M.ixComp[comp] || {}, out = [], grupos = {}, orden1 = [];
     M.ligas.filter(function (l) { return l.ID_COMPETICION === comp; }).sort(function (a, b) { return DIAS.indexOf(a.DIA_SEMANA) - DIAS.indexOf(b.DIA_SEMANA) || entero(a.NIVEL) - entero(b.NIVEL); }).forEach(function (l) {
       var hs = M.huecos.filter(function (h) { return h.ID_LIGA === l.ID; }), id = ideal(hs.length, c.PARTIDOS_EQUIPO);
       var n = M.insc.filter(function (i) { return i.ID_LIGA === l.ID && i.ESTADO === 'Confirmada'; }).length;
@@ -504,8 +506,17 @@
       if (entero(l.NUM_JORNADAS) && esp && entero(l.NUM_JORNADAS) !== esp) out.push({ t: l.NOMBRE + ' dice ' + l.NUM_JORNADAS + ' jornadas y le salen ' + esp, d: pl(n, 'equipo', 'equipos') + (id && id.vueltas === 2 ? ' a dos vueltas' : ' a una vuelta'), que: 'jornadas', liga: l.ID, valor: esp });
       hs.forEach(function (h) {
         var f = fueraDeFranja(h, l.MINUTOS_PARTIDO, c.ID_TEMPORADA, M.ct, M.disp);
-        if (f) out.push({ t: l.NOMBRE + ': un horario a las ' + hora(h.HORA) + ' en ' + ((M.ixCampos[h.ID_CAMPO] || {}).NOMBRE || h.ID_CAMPO), d: f, que: 'horarios', liga: l.ID });
+        if (!f) return;
+        // Juntos los del mismo campo y el mismo motivo: con 14 ligas, uno por horario sería una pared de avisos.
+        var k = h.ID_CAMPO + '|' + f, g = grupos[k];
+        if (!g) { g = grupos[k] = { campo: h.ID_CAMPO, motivo: f, n: 0, ligas: [], liga: l.ID }; orden1.push(k); }
+        g.n++; if (g.ligas.indexOf(l.NOMBRE) < 0) g.ligas.push(l.NOMBRE);
       });
+    });
+    orden1.forEach(function (k) {
+      var g = grupos[k], nom = (M.ixCampos[g.campo] || {}).NOMBRE || g.campo, fuera = /no está en la temporada/.test(g.motivo);
+      out.push({ t: fuera ? nom + ' no está contratado en la temporada' : nom + ': ' + g.motivo.charAt(0).toLowerCase() + g.motivo.slice(1),
+        d: pl(g.n, 'horario', 'horarios') + ' de ' + g.ligas.slice(0, 3).join(', ') + (g.ligas.length > 3 ? ' y ' + (g.ligas.length - 3) + ' más' : ''), que: fuera ? 'campos' : 'horarios', liga: g.liga });
     });
     return out;
   }
@@ -519,9 +530,12 @@
     var hs = M.huecos.filter(function (h) { return ligas[h.ID_LIGA] && h.DIA_SEMANA === dia; });
     var cts = M.ct.filter(function (x) { return x.ID_TEMPORADA === temp && x.ESTADO !== 'Descartado'; });
     var conFr = function (ct) { return M.disp.some(function (d) { return d.ID_CAMPO_TEMPORADA === ct.ID && d.DIA_SEMANA === dia; }); };
-    var campos = cts.filter(function (ct) { return conFr(ct) || hs.some(function (h) { return h.ID_CAMPO === ct.ID_CAMPO; }); }).map(function (ct) {
-      var c = M.ixCampos[ct.ID_CAMPO] || {}, i = M.ixIns[c.ID_INSTALACION] || {};
-      return { id: ct.ID_CAMPO, ct: ct.ID, nombre: c.NOMBRE || ct.ID_CAMPO, sitio: i.NOMBRE_CORTO || i.NOMBRE || '' };
+    // Los contratados con franjas ese día y los que ya usa alguna liga aunque no estén contratados (salen sin abrir).
+    var ids = cts.filter(function (ct) { return conFr(ct) || hs.some(function (h) { return h.ID_CAMPO === ct.ID_CAMPO; }); }).map(function (ct) { return ct.ID_CAMPO; });
+    hs.forEach(function (h) { if (ids.indexOf(h.ID_CAMPO) < 0) ids.push(h.ID_CAMPO); });
+    var campos = ids.map(function (id) {
+      var ct = cts.filter(function (x) { return x.ID_CAMPO === id; })[0], c = M.ixCampos[id] || {}, i = M.ixIns[c.ID_INSTALACION] || {};
+      return { id: id, ct: ct ? ct.ID : '', nombre: c.NOMBRE || id, sitio: i.NOMBRE_CORTO || i.NOMBRE || '', fuera: !ct };
     }).sort(function (a, b) { return String(a.sitio + a.nombre).localeCompare(String(b.sitio + b.nombre), 'es'); });
     var horas = hs.map(function (h) { return hora(h.HORA); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
     var mins = 45; Object.keys(ligas).forEach(function (k) { mins = entero(ligas[k].MINUTOS_PARTIDO) || mins; });
@@ -558,7 +572,7 @@
       repartir: { ok: ligas.length > 0 && cerradas.length === ligas.length && !sinLiga, texto: !ligas.length ? 'Sin ligas' : cerradas.length + ' de ' + pl(ligas.length, 'liga cerrada', 'ligas cerradas') + (sinLiga ? '; ' + pl(sinLiga, 'equipo sin liga', 'equipos sin liga') : '') },
       avisar: { ok: cerradas.length > 0 && nAv === nEq && !nGr, texto: !cerradas.length ? 'Cuando haya ligas cerradas' : nAv + ' de ' + nEq + ' capitanas' + (nGr ? '; ' + pl(nGr, 'grupo', 'grupos') + ' por crear' : '') },
       colores: { ok: cerradas.length > 0 && nCon === nCol && !avisoCol, texto: !cerradas.length ? 'Cuando haya ligas cerradas' : nCon + ' de ' + nCol + ' con color' + (avisoCol ? '; ojo, faltan colores' : '') },
-      calendario: { ok: !genera || (ligas.length > 0 && conCal === ligas.length), texto: !genera ? 'Por eliminatorias, en Ligas' : conCal + ' de ' + pl(ligas.length, 'liga', 'ligas') + ' con calendario' },
+      calendario: { ok: !genera || (ligas.length > 0 && conCal === ligas.length), texto: !genera ? 'Por eliminatorias, en Ligas' : !ligas.length ? 'Sin ligas' : conCal + ' de ' + pl(ligas.length, 'liga', 'ligas') + ' con calendario' },
       enjuego: { ok: !ej.length, texto: ej.length ? pl(ej.length, 'cosa que no cuadra', 'cosas que no cuadran') : 'Todo cuadra' }
     };
   }
@@ -804,9 +818,9 @@
           return ops.length ? '<label class="tp-mover"><span class="u-oculto">Mover ' + texto(e.nombre) + ' a</span><select data-rp-mover="' + texto(e.ID) + '">' + opciones(ops, '', 'Mover a') + '</select></label>' : '';
         };
         var linea = function (e, g, rdx) {
-          var mo = g ? mejorOtra(e, g, rdx) : 0;
+          var mo = g && !g.cerrada ? mejorOtra(e, g, rdx) : 0;
           return '<div class="tp-eq' + (cambio[e.ID] ? ' tp-nuevo' : '') + '"><button type="button" class="tp-eq-n" data-eq-ver="' + texto(e.ID) + '"><b>' + texto(e.nombre) + '</b>' +
-            '<small>' + (e.nivel ? 'Nivel ' + e.nivel + ': ' : '') + texto(e.nivelCorto) + (g ? '' : '. ' + texto(e.dias.length ? e.dias.map(function (d) { return d.dia.toLowerCase(); }).join(', ') : 'cualquier día')) + '</small>' +
+            '<small>' + (e.nivel ? 'Nivel ' + e.nivel + ': ' : '') + texto(e.nivelCorto) + (g ? '' : '. ' + texto(cuandoPuede(e))) + '</small>' +
             (mo ? '<small class="aj5-debe">Le iría mejor el nivel ' + mo + '</small>' : '') + '</button>' +
             (e.conf ? '' : pill('Sin señal', 'pr')) + tag(e) + mover(e, g) + '</div>';
         };
@@ -832,6 +846,10 @@
         return cab('Repartir ' + nomComp(c), 'Cada equipo, a una liga de su día y su nivel. Cerrada una liga, sus equipos quedan fijos.',
             puedeProp ? '<button type="button" class="u-btn u-btn-accion" data-rp-proponer>Proponer el reparto del ' + texto(dia) + '</button>' : '') +
           pestanas(dias, S.dia, 'data-tp-dia') + banner + '<div class="tp-rp">' + izq + der + '</div>';
+      }
+      function cuandoPuede(e) {
+        var d = e.dias.map(function (x) { return x.dia.toLowerCase(); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+        return !d.length ? 'Cualquier día' : d.length === 1 ? 'Solo ' + d[0] : 'Puede ' + d.slice(0, -1).join(', ') + ' y ' + d[d.length - 1];
       }
       function verEquipo(id) {
         var i = M.ixInsc[id]; if (!i) return;
@@ -865,7 +883,7 @@
         var semana = !!S.cuFecha, cu = cuadrante(M, M.temp.ID, dia, S.cuFecha);
         var c = l ? M.ixComp[l.ID_COMPETICION] : null, mias = l ? M.huecos.filter(function (h) { return h.ID_LIGA === l.ID; }).length : 0;
         var id = c ? ideal(mias, c.PARTIDOS_EQUIPO) : null, mas = c ? ideal(mias + 1, c.PARTIDOS_EQUIPO) : null, libres = [];
-        var tabla = cu.campos.length ? '<div class="tp-cu-w"><table class="tp-cu"><thead><tr><th></th>' + cu.campos.map(function (k) { return '<th>' + texto(k.nombre) + '<small>' + texto(k.sitio) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+        var tabla = cu.campos.length ? '<div class="tp-cu-w"><table class="tp-cu"><thead><tr><th></th>' + cu.campos.map(function (k) { return '<th>' + texto(k.nombre) + '<small>' + texto(k.fuera ? 'No contratado' : k.sitio) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
           cu.horas.map(function (hh) {
             return '<tr><th>' + texto(hh) + '</th>' + cu.campos.map(function (k) {
               var x = cu.celda(hh, k.id), nombre = x.liga ? corto(x.liga) : '';
@@ -953,7 +971,7 @@
           (descansa.length ? ' · descansa ' + descansa.map(nomEq).join(', ') : '') + '</span></summary>' +
           ps.slice().sort(function (a, b) { return orden(a.HORA + a.ID_CAMPO, b.HORA + b.ID_CAMPO); }).map(function (p) {
             return '<div class="tp-p"><span>' + texto(p.HORA) + '</span><span>' + texto(nomCampo(p.ID_CAMPO)) + '</span><span>' + texto(nomEq(p.LOCAL) + ' – ' + nomEq(p.VISITANTE)) + '</span>' +
-              (p.ID_ARBITRO ? '' : '<small class="aj5-debe">Sin árbitro</small>') + '</div>';
+              '</div>';
           }).join('') + '</details>';
       }
       function jornadasConSaltos(g) {
@@ -1057,7 +1075,9 @@
             '<h3 class="tp-h3">En juego: ' + (ej.length ? pl(ej.length, 'cosa que no cuadra', 'cosas que no cuadran') : 'todo cuadra') + '</h3>' +
             (ej.length ? '<div class="aj5-ap">' + ej.map(function (x, i) {
               var b = x.que === 'repartir' ? 'Repartir' : x.que === 'jornadas' ? 'Ponerle ' + x.valor : 'Horarios';
-              return '<div class="aj5-per">' + ICO_AVISO + '<span><b>' + texto(x.t) + '</b><small>' + texto(x.d) + '</small></span><span class="aj5-fin"><button type="button" class="u-btn" data-ej="' + texto(c.ID + '|' + i) + '">' + texto(b) + '</button></span></div>';
+              var boton = x.que === 'campos' ? '<a class="u-btn" href="?s=ajustes&pestana=instalaciones&temporada=' + encodeURIComponent(c.ID_TEMPORADA) + '" data-sx="AJUSTES">Contratarlo</a>'
+                : '<button type="button" class="u-btn" data-ej="' + texto(c.ID + '|' + i) + '">' + texto(b) + '</button>';
+              return '<div class="aj5-per">' + ICO_AVISO + '<span><b>' + texto(x.t) + '</b><small>' + texto(x.d) + '</small></span><span class="aj5-fin">' + boton + '</span></div>';
             }).join('') + '</div>' : '') + '</section>';
         }).join('');
         var lado = '';

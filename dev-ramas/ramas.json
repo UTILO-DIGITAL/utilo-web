@@ -1628,10 +1628,10 @@
    "tarea": "T0818",
    "titulo": "Preparar la temporada en Temporada: repartir, cerrar, avisar, colores, calendario, cuadrante y semana",
    "pr": null,
-   "commit": "992c1c82",
-   "ultimo": "T0818: Preparar la temporada en Temporada: repartir, cerrar, avisar, colores, calendario, cuadrante y semana",
+   "commit": "e5b94675",
+   "ultimo": "T0818: Avisos de En juego juntos por campo, un aviso de horarios sin árbitro y campos de 2027-2028 en los datos de ejemplo",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T16:28:08.065Z",
+   "fecha": "2026-12-04T16:39:36.161Z",
    "toca": [
     "konamigas"
    ],
