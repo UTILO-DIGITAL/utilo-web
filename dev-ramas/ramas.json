@@ -1568,10 +1568,10 @@
    "tarea": "T0816",
    "titulo": "Inscripciones de Konamigas sobre Supabase, con la autorización del tutor de 15 a 17",
    "pr": 452,
-   "commit": "df0c69f9",
-   "ultimo": "T0816: En catalán y en inglés, el día de la liga de cada equipo, traducido",
+   "commit": "8f89673b",
+   "ultimo": "T0816: La prueba del día de la liga traducido, en la página del tutor (la lista de equipos no la pinta el navegador falso)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T15:36:03.280Z",
+   "fecha": "2026-12-04T15:36:23.880Z",
    "toca": [
     "konamigas"
    ],
