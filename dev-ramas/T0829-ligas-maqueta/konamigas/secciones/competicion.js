@@ -665,6 +665,7 @@
         fn.textContent = n ? String(n) : ''; fn.hidden = !n;
         $('lg-fil').style.display = soloArbitro && M.temporadas.length < 2 ? 'none' : ''; // a quien solo arbitra, Filtros solo le deja elegir temporada
         $('lg-viendo').textContent = !M.tempo ? '' : soloArbitro && M.todas ? 'Tus partidos de todas las ligas, temporada ' + M.tempo.NOMBRE :
+          soloArbitro && !M.ligasArb.length ? 'Temporada ' + M.tempo.NOMBRE : // sin ligas suyas, no se nombra una que no es suya
           (M.todas ? 'Todas las ligas' : M.actual ? ligaCompleta(M.actual.liga.ID) : 'Sin ligas') + ' · ' + M.tempo.NOMBRE + (F.mios && !soloArbitro && staff.yo && S.tab === 'PARTIDOS' ? ' · solo mis partidos' : '');
         if (!M.tempo) { cont.innerHTML = '<p class="u-vacio">Todavía no hay temporadas.</p>'; return; }
         if (!M.actual) { cont.innerHTML = '<p class="u-vacio">Esta temporada todavía no tiene ligas.</p>'; return; }

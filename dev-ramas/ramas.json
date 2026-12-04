@@ -1297,10 +1297,10 @@
    "tarea": "T0829",
    "titulo": "Ligas como en la maqueta: «Mis partidos» para el árbitro y cifras en columna",
    "pr": 449,
-   "commit": "10a3da49",
-   "ultimo": "T0829: Al día con main (T0847, T0816, T0843)",
+   "commit": "91a0f2db",
+   "ultimo": "T0829: Sin ligas suyas, arriba solo la temporada (no una liga que no es del árbitro)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T16:09:48.811Z",
+   "fecha": "2026-12-04T16:20:07.079Z",
    "toca": [
     "konamigas"
    ],
