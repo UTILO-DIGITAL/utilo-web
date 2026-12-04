@@ -1653,10 +1653,10 @@
    "tarea": "T0821",
    "titulo": "Cobrar la señal y la inscripción de cada equipo, sobre Supabase",
    "pr": null,
-   "commit": "7cc362fb",
-   "ultimo": "T0821: Cobrar la señal y la inscripción de cada equipo, sobre Supabase",
+   "commit": "d64974bd",
+   "ultimo": "T0821: Lo que debe cada equipo, de una vez para todos (más rápido en DEV); euros con miles y nombres únicos en el seed",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T20:56:13.593Z",
+   "fecha": "2026-12-04T21:06:02.661Z",
    "toca": [
     "konamigas"
    ],
@@ -1935,7 +1935,8 @@
      "20261205140000_fase_final_al_generar.sql",
      "20261205150000_inscribir_codigo.sql",
      "20261205170000_cobros_tablas.sql",
-     "20261205170100_cobros.sql"
+     "20261205170100_cobros.sql",
+     "20261205170200_cobros_de_una_vez.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
