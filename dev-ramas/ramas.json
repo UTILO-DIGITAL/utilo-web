@@ -1651,12 +1651,12 @@
   },
   "T0821-cobros-equipos": {
    "tarea": "T0821",
-   "titulo": "Cobrar la señal y la inscripción de cada equipo, sobre Supabase",
-   "pr": null,
-   "commit": "d64974bd",
-   "ultimo": "T0821: Lo que debe cada equipo, de una vez para todos (más rápido en DEV); euros con miles y nombres únicos en el seed",
+   "titulo": "Cobrar la señal y la inscripción de cada equipo",
+   "pr": 463,
+   "commit": "459f4bb1",
+   "ultimo": "T0821: Contrato, CLAUDE.md del módulo y lo que hay que hacer al publicar",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T21:06:08.751Z",
+   "fecha": "2026-12-04T21:16:24.925Z",
    "toca": [
     "konamigas"
    ],
