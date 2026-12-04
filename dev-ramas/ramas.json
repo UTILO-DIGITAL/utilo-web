@@ -1622,10 +1622,10 @@
    "tarea": "T0817",
    "titulo": "Tablas de Economía en Supabase: caja de cada gestor, facturas que no cambian ni se borran y rectificativas",
    "pr": null,
-   "commit": "9a100fca",
-   "ultimo": "T0817: Las pruebas de Economía, independientes de las competiciones y ligas del seed (T0816)",
+   "commit": "ac0ee227",
+   "ultimo": "T0817: Qué hay que saber para tocar la Economía de la plataforma",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T16:22:26.215Z",
+   "fecha": "2026-12-04T16:22:46.370Z",
    "toca": [
     "konamigas"
    ],
