@@ -1622,10 +1622,10 @@
    "tarea": "T0817",
    "titulo": "Tablas de Economía en Supabase: caja de cada gestor, facturas que no cambian ni se borran y rectificativas",
    "pr": null,
-   "commit": "482f8d53",
-   "ultimo": "T0817: La página de DEV de Konamigas, con el montaje nuevo",
+   "commit": "9a100fca",
+   "ultimo": "T0817: Las pruebas de Economía, independientes de las competiciones y ligas del seed (T0816)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T15:58:31.837Z",
+   "fecha": "2026-12-04T16:22:26.215Z",
    "toca": [
     "konamigas"
    ],
@@ -1770,6 +1770,29 @@
      "cambia": true
     },
     {
+     "ruta": "dev/konamigas/inscribir/",
+     "nombre": "Inscripciones",
+     "iniciativa": "konamigas",
+     "proyecto": "konamigas/inscribir",
+     "carga": [
+      "web/konamigas/icono-180.png",
+      "web/konamigas/icono-192.png",
+      "web/konamigas/inscribir/inscripciones.css",
+      "web/konamigas/inscribir/inscripciones.js",
+      "web/konamigas/inscribir/montaje.js",
+      "web/konamigas/inscribir/textos.js",
+      "web/konamigas/marca.css"
+     ],
+     "clave": "dev-konamigas-inscribir",
+     "supabase": {
+      "url": "https://bizkhbuahaqmxmlrdios.supabase.co",
+      "clave": "sb_publishable_-7pWx7lxVtCygyO-hYLhOA_IfA_xCLF",
+      "nombre": "konamigas-dev"
+     },
+     "publica": true,
+     "cambia": true
+    },
+    {
      "ruta": "dev/listado/",
      "nombre": "App de ejemplo",
      "iniciativa": "telas",
@@ -1860,9 +1883,13 @@
      "20261202120000_ligas_recuperada.sql",
      "20261204120000_historial.sql",
      "20261204130000_historial_gestor.sql",
+     "20261204130001_inscripciones.sql",
      "20261204150000_ajustes_tablas.sql",
      "20261204150100_ajustes.sql",
      "20261204150200_ajustes_traer_camisetas.sql",
+     "20261204160000_inscripciones.sql",
+     "20261204160001_veterania.sql",
+     "20261204170000_inscripciones_correos.sql",
      "20261204210000_economia_tablas.sql",
      "20261204210100_economia_reglas.sql",
      "20261204210150_movimientos_borrado_tablas.sql",

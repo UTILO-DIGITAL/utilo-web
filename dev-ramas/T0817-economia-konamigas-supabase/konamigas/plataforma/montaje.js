@@ -340,6 +340,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "DESCANSO_CADA",
       "tipo": "numero"
+     },
+     {
+      "nombre": "INSCRIPCION_DESDE",
+      "tipo": "fecha"
      }
     ],
     "restricciones": {
@@ -2313,7 +2317,8 @@ window.NUCLEO_MONTAJE = {
       "obligatoria": true,
       "valores": [
        "Activa",
-       "Baja"
+       "Baja",
+       "Pendiente"
       ]
      },
      {
