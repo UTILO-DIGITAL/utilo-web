@@ -335,3 +335,45 @@ body:has(.ins-barra.siempre:not([hidden])) .ins-pie { padding-bottom: 96px; }
 
 /* T0816 · Dentro de la app «Utilo DEV», su barra va abajo: la del resumen se pone encima de ella (en producción no hay marco). */
 html.dev-app .ins-barra { bottom: var(--dev-abajo); }
+
+/* T0836 · El equipo que ya juega: entrar con el código, elegir equipo, quién viene y «Dentro» (maquetas de T0813 y T0836).
+   Página pública: toda la marca (la banda con el color del equipo, la palabra pintada sobre el azul). */
+.ins-cod { margin: 4px 0 8px; }
+.ins-cod .ins-boton { margin: 12px 0 4px; }
+.ins-cod-num { font: var(--peso-titulos) 26px/1 var(--fuente-titulos); letter-spacing: .4em; text-align: center; max-width: 280px; }
+.ins-enl { border: 0; background: none; padding: 6px 0; color: var(--color-principal-oscuro); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; }
+.ins-cod-eq { background: var(--eq, var(--color-principal)); color: #fff; border-radius: var(--radio); padding: 18px 20px; margin: 0 0 8px; }
+.ins-cod-eq.claro { color: var(--color-principal); box-shadow: inset 0 0 0 1.5px var(--color-tarjeta-cab); }
+.ins-cod-eq h1 { font: 400 34px/1 var(--fuente-destacar); color: inherit; margin: 0 0 6px; }
+.ins-cod-eq p { margin: 0; }
+.ins-cod-equipos { display: grid; gap: 10px; }
+.ins-cod-tarjeta { display: block; width: 100%; text-align: left; min-height: 64px; padding: 12px 14px 12px 18px; border: 2px solid var(--color-tarjeta-cab); border-left: 8px solid var(--eq, var(--color-tarjeta-cab));
+  border-radius: var(--radio); background: var(--color-superficie); color: var(--color-texto); font: inherit; cursor: pointer; }
+.ins-cod-tarjeta b { display: block; font-size: 18px; }
+.ins-cod-tarjeta small { display: block; opacity: .8; }
+.ins-cod-tarjeta:hover { border-color: var(--color-principal); }
+.ins-cod-tarjeta.ya { opacity: .6; }
+.ins-cod-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--color-tarjeta-cab); }
+.ins-cod-linea b { flex: 1; }
+.ins-cod-lista { border-top: 1px solid var(--color-tarjeta-cab); }
+.ins-cod-jug { display: grid; grid-template-columns: 40px minmax(0, 1fr) 32px; gap: 10px; align-items: center; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--color-tarjeta-cab); cursor: pointer; }
+.ins-cod-jug .d { font: var(--peso-titulos) 22px/1 var(--fuente-titulos); text-align: right; font-variant-numeric: tabular-nums; }
+.ins-cod-jug .n b { display: block; }
+.ins-cod-jug .n small { display: block; font-size: 14px; opacity: .8; }
+.ins-cod-jug input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ins-cod-jug .ck { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #9AA6C4; display: grid; place-items: center; }
+.ins-cod-jug input:checked + .ck { background: var(--color-principal); border-color: var(--color-principal); }
+.ins-cod-jug input:checked + .ck::after { content: ''; width: 7px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+.ins-cod-jug input:focus-visible + .ck { outline: 3px solid var(--color-destacado); outline-offset: 2px; }
+.ins-cod-jug input:disabled + .ck { opacity: .55; }
+.ins-cod-jug .ck.no { border-style: dashed; opacity: .4; }
+.ins-cod-jug.off { cursor: default; opacity: .7; }
+.ins-centro { text-align: center; }
+.ins-cod-fin { background: var(--color-principal); color: var(--color-sobre-principal); border-radius: var(--radio); padding: 28px 22px; }
+.ins-cod-fin h1 { color: #fff; font-size: 24px; margin: 0 0 12px; }
+.ins-cod-fin a, .ins-cod-fin .ins-hecho b { color: #fff; }
+.ins-cod-pintada { font: 400 44px/1 var(--fuente-destacar); color: var(--color-destacado); margin: 0 0 8px; }
+.ins-cod-fin-pie { border-top: 1px solid rgba(255, 255, 255, .25); margin-top: 18px; padding-top: 16px; }
+.ins-cod-fin .ins-boton.secundario { background: transparent; color: #fff; border-color: #fff; }
+.ins-cod-fin .ins-enlace input { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.ins-cod-fin .ins-enlace button { background: var(--color-destacado); color: var(--color-principal); }

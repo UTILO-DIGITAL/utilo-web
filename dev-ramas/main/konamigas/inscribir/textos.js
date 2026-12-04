@@ -56,7 +56,8 @@ window.INS_TEXTOS.es = {
   equipo: {
     titulo: 'Inscribir a mi equipo', para: 'Lo rellena la capitana, una vez por equipo.',
     competicion: 'Competición', competicionAyuda: '¿En qué liga os queréis inscribir?',
-    jugado: '¿Habéis jugado antes en Konamigas?', jugadoSi: 'Sí', jugadoNo: 'No, somos nuevas',
+    jugado: '¿Ya jugáis en la Liga Konamigas?', jugadoSi: 'Sí, ya jugamos', jugadoNo: 'No, somos nuevas',
+    jugadoSiAyuda: 'Te mandamos un código al correo y os salen vuestros datos y vuestras jugadoras.', jugadoSiManual: 'Elegid vuestro equipo de la lista.', jugadoNoAyuda: 'Rellenáis la inscripción entera.',
     anterior: '¿Cuál era vuestro equipo?', anteriorAyuda: 'Sale con la última temporada y la liga en que jugó, por si hay dos con el mismo nombre. Si sois la unión de varios equipos, elegid uno y contadlo en los comentarios.',
     buscarAnterior: 'Escribe el nombre de tu equipo', yaInscrito: 'Ya está inscrito en esta competición', sinTemporadas: 'Sin temporadas jugadas', noAnterior: 'No encontramos ese equipo. Escribe otra parte del nombre o marca «No, somos nuevas».',
     nombre: 'Nombre del equipo', nombreAyuda: 'Máximo 20 caracteres, espacios incluidos. Se podrá cambiar más adelante. Si dos equipos eligen el mismo nombre, se queda el que antes complete la inscripción. Por ejemplo: AMIGAS DEL COLE ✅, PELOTUDAS ✅, LAS MAS AMAS DE BCN FC ❌ (22 caracteres).',
@@ -185,6 +186,32 @@ window.INS_TEXTOS.es = {
     actualizar: 'Ver cómo está ahora', noEnlace: 'Este enlace no es válido. Pedid el vuestro a Konamigas.', cogidoYa: 'Otro equipo acaba de coger ese color. Elegid otro.', aunNo: 'Los colores de vuestra liga aún no se han abierto.'
   },
 
+  // T0836 · El equipo que ya juega: la capitana entra con un código a su correo.
+  codigo: {
+    correo: 'Correo de la capitana', pedir: 'Mandarme el código', enviando: 'Enviando…', enviado: 'Te hemos mandado un código a {C}.',
+    codigo: 'Código del correo', llega: 'Llega en un minuto. Mira también en Promociones.', entrar: 'Entrar', entrando: 'Entrando…', otro: 'Mandarme otro código',
+    noLlega: '¿No te llega? Si con este correo no tenemos a ninguna capitana, no se manda: prueba con otro o', entera: 'Rellenar la inscripción entera',
+    buzon: 'Ver el buzón de pruebas', sinBuzon: 'Aquí no hay buzón de pruebas para este correo (solo los de @ejemplo.com; en DEV, después de entrar con tu Google en la app Utilo DEV).', buzonVacio: 'No ha llegado nada a este correo: si no es de ninguna capitana, no se manda.',
+    cifras: 'El código son las cifras que te han llegado al correo.', mal: 'Ese código no vale: puede que te hayas equivocado en una cifra o que haya caducado. Pide otro si hace falta.',
+    muchos: 'Has pedido muchos códigos seguidos: espera unos minutos y vuelve a probar.', caducada: 'Tu sesión ha caducado: pide otro código.', eligeComp: 'Elige primero la competición.',
+    dentro: 'Has entrado con {C}.', seguir: 'Seguir', otroCorreo: 'Usar otro correo', atras: 'Volver',
+    sinTitulo: 'No sale ningún equipo con este correo', sinTexto: 'Con {C} no eres capitana de ningún equipo de esta temporada ni de la pasada.',
+    sinOtra: 'Si la capitana es otra, que entre ella con su correo. Si es otro correo tuyo, prueba con ese.', probarOtro: 'Probar con otro correo',
+    enteraAyuda: 'Ahí podéis elegir vuestro equipo de otros años de la lista, como hasta ahora.',
+    elegir: 'Hola, {N}. ¿Qué equipo apuntas?', yaEn: 'Ya está en {C}', jugadoras: '{N} jugadoras',
+    jugaisDia: 'Jugáis en la liga los {D}', jugaisEn: 'Jugasteis en {C}', nivel: 'nivel {N}',
+    yaTitulo: '{E} ya está en {C}', yaTexto: 'Lo apuntasteis el {F}. No hace falta volver a hacerlo.', dentroN: 'Jugadoras dentro',
+    nuevas: 'Si se une alguna nueva, que se apunte con vuestro enlace:', otroEquipo: 'Apuntar a otro equipo', cambiado: '¿Algo ha cambiado?',
+    dias: '¿Qué días os va bien el año que viene?', diasOtra: '¿Qué días os va bien?', diasAyuda: 'Salen marcados los de este año.', sinFactura: 'Sin factura', factura: 'Factura',
+    quienViene: '¿Quién viene a {C}?', quienSigue: '¿Quién sigue?', capitana: 'Capitana', menor: 'Menor de 18: su madre, padre o tutor lo autoriza por correo',
+    sinTutor: 'Menor de 18 sin su tutor: que se apunte ella con vuestro enlace', conOtro: 'Ya va a {C} con {E}: solo con un equipo',
+    capitanaOtro: 'Tú ya vas a {C} con {E}: cada jugadora, solo con un equipo. Si tenéis que cambiar algo, escríbenos.',
+    vienen: 'Vienen {N} de {T}', pocas: 'Solo vienen {N}', pocasTexto: 'Un equipo necesita al menos {M} jugadoras. Podéis apuntaros igual y que las demás se unan con vuestro enlace.',
+    apuntar: 'Apuntar a {E}', apuntando: 'Apuntando…', senalPlaza: 'Señal de {S} para reservar la plaza',
+    hecho: 'Dentro', hechoEn: '{E}, en {C}', hechoSenal: 'Para confirmar la plaza os escribiremos por WhatsApp para pedir la señal de {S}.', hechoSin: 'Os escribiremos por WhatsApp para confirmar la plaza.',
+    hechoCorreo: 'Te lo hemos mandado todo a {C}.', dentroUna: '1 jugadora ya está dentro', dentroVarias: 'Las {N} jugadoras ya están dentro',
+    pendientes: '{L}: cuando su madre, padre o tutor lo autorice. Ya le hemos escrito.'
+  },
   despedida: '¡VIVA LA VIDA! ¡VIVA KONAMI Y, SOBRE TODO, VIVA VOSOTRAS!',
   animo: '¡Asegura la plaza de tu equipo!'
 };
@@ -229,7 +256,8 @@ window.INS_TEXTOS.ca = {
   equipo: {
     titulo: 'Inscriure el meu equip', para: 'Ho omple la capitana, una vegada per equip.',
     competicion: 'Competició', competicionAyuda: 'A quina lliga us voleu inscriure?',
-    jugado: 'Heu jugat abans a Konamigas?', jugadoSi: 'Sí', jugadoNo: 'No, som noves',
+    jugado: 'Ja jugueu a la Lliga Konamigas?', jugadoSi: 'Sí, ja hi juguem', jugadoNo: 'No, som noves',
+    jugadoSiAyuda: "T'enviem un codi al correu i us surten les vostres dades i les vostres jugadores.", jugadoSiManual: "Trieu el vostre equip de la llista.", jugadoNoAyuda: "Ompliu la inscripció sencera.",
     anterior: 'Quin era el vostre equip?', anteriorAyuda: "Surt amb l'última temporada i la lliga on va jugar, per si n'hi ha dos amb el mateix nom. Si sou la unió de diversos equips, trieu-ne un i expliqueu-ho als comentaris.",
     buscarAnterior: 'Escriu el nom del teu equip', yaInscrito: 'Ja està inscrit en aquesta competició', sinTemporadas: 'Sense temporades jugades', noAnterior: "No trobem aquest equip. Escriu una altra part del nom o marca «No, som noves».",
     nombre: "Nom de l'equip", nombreAyuda: "Màxim 20 caràcters, espais inclosos. Es podrà canviar més endavant. Si dos equips trien el mateix nom, es queda el que abans completi la inscripció. Per exemple: AMIGAS DEL COLE ✅, PELOTUDAS ✅, LAS MAS AMAS DE BCN FC ❌ (22 caràcters).",
@@ -358,6 +386,32 @@ window.INS_TEXTOS.ca = {
     actualizar: 'Veure com està ara', noEnlace: 'Aquest enllaç no és vàlid. Demaneu el vostre a Konamigas.', cogidoYa: 'Un altre equip acaba d’agafar aquest color. Trieu-ne un altre.', aunNo: 'Els colors de la vostra lliga encara no s’han obert.'
   },
 
+  // T0836 · L'equip que ja juga: la capitana entra amb un codi al seu correu.
+  codigo: {
+    correo: 'Correu de la capitana', pedir: "Envia'm el codi", enviando: 'Enviant…', enviado: "T'hem enviat un codi a {C}.",
+    codigo: 'Codi del correu', llega: 'Arriba en un minut. Mira també a Promocions.', entrar: 'Entrar', entrando: 'Entrant…', otro: "Envia'm un altre codi",
+    noLlega: "No t'arriba? Si amb aquest correu no tenim cap capitana, no s'envia: prova amb un altre o", entera: 'Omplir la inscripció sencera',
+    buzon: 'Veure la bústia de proves', sinBuzon: "Aquí no hi ha bústia de proves per a aquest correu (només els de @ejemplo.com; a DEV, després d'entrar amb el teu Google a l'app Utilo DEV).", buzonVacio: "No ha arribat res a aquest correu: si no és de cap capitana, no s'envia.",
+    cifras: "El codi són les xifres que t'han arribat al correu.", mal: "Aquest codi no val: potser t'has equivocat en una xifra o ha caducat. Demana'n un altre si cal.",
+    muchos: "Has demanat molts codis seguits: espera uns minuts i torna-ho a provar.", caducada: 'La sessió ha caducat: demana un altre codi.', eligeComp: 'Tria primer la competició.',
+    dentro: 'Has entrat amb {C}.', seguir: 'Continuar', otroCorreo: 'Fer servir un altre correu', atras: 'Tornar',
+    sinTitulo: 'No surt cap equip amb aquest correu', sinTexto: "Amb {C} no ets capitana de cap equip d'aquesta temporada ni de la passada.",
+    sinOtra: "Si la capitana és una altra, que entri ella amb el seu correu. Si és un altre correu teu, prova amb aquest.", probarOtro: 'Provar amb un altre correu',
+    enteraAyuda: "Allà podeu triar el vostre equip d'altres anys de la llista, com fins ara.",
+    elegir: 'Hola, {N}. Quin equip apuntes?', yaEn: 'Ja és a {C}', jugadoras: '{N} jugadores',
+    jugaisDia: 'Jugueu a la lliga els {D}', jugaisEn: 'Vau jugar a {C}', nivel: 'nivell {N}',
+    yaTitulo: '{E} ja és a {C}', yaTexto: "El vau apuntar el {F}. No cal tornar-ho a fer.", dentroN: 'Jugadores dins',
+    nuevas: "Si se n'hi afegeix alguna de nova, que s'apunti amb el vostre enllaç:", otroEquipo: 'Apuntar un altre equip', cambiado: 'Ha canviat alguna cosa?',
+    dias: "Quins dies us va bé l'any que ve?", diasOtra: 'Quins dies us va bé?', diasAyuda: "Surten marcats els d'aquest any.", sinFactura: 'Sense factura', factura: 'Factura',
+    quienViene: 'Qui ve a {C}?', quienSigue: 'Qui continua?', capitana: 'Capitana', menor: 'Menor de 18: la seva mare, pare o tutor ho autoritza per correu',
+    sinTutor: "Menor de 18 sense el seu tutor: que s'apunti ella amb el vostre enllaç", conOtro: 'Ja va a {C} amb {E}: només amb un equip',
+    capitanaOtro: "Tu ja vas a {C} amb {E}: cada jugadora, només amb un equip. Si heu de canviar alguna cosa, escriu-nos.",
+    vienen: 'Hi venen {N} de {T}', pocas: 'Només hi venen {N}', pocasTexto: "Un equip necessita almenys {M} jugadores. Us podeu apuntar igualment i que les altres s'hi afegeixin amb el vostre enllaç.",
+    apuntar: 'Apuntar {E}', apuntando: 'Apuntant…', senalPlaza: 'Paga i senyal de {S} per reservar la plaça',
+    hecho: 'Dins', hechoEn: '{E}, a {C}', hechoSenal: 'Per confirmar la plaça us escriurem per WhatsApp per demanar-vos la paga i senyal de {S}.', hechoSin: 'Us escriurem per WhatsApp per confirmar la plaça.',
+    hechoCorreo: "T'ho hem enviat tot a {C}.", dentroUna: '1 jugadora ja hi és dins', dentroVarias: 'Les {N} jugadores ja hi són dins',
+    pendientes: "{L}: quan la seva mare, pare o tutor ho autoritzi. Ja li hem escrit."
+  },
   despedida: 'VISCA LA VIDA! VISCA KONAMI I, SOBRETOT, VISQUEU VOSALTRES!',
   animo: "Assegura la plaça del teu equip!"
 };
@@ -402,7 +456,8 @@ window.INS_TEXTOS.en = {
   equipo: {
     titulo: 'Register my team', para: 'Captains only, once per team.',
     competicion: 'Competition', competicionAyuda: 'Which league do you want to join?',
-    jugado: 'Have you played in Konamigas before?', jugadoSi: 'Yes', jugadoNo: "No, we're new",
+    jugado: 'Do you already play in the Konamigas League?', jugadoSi: 'Yes, we already play', jugadoNo: "No, we're new",
+    jugadoSiAyuda: "We'll email you a code and your details and players will appear.", jugadoSiManual: 'Choose your team from the list.', jugadoNoAyuda: 'You fill in the whole form.',
     anterior: 'What was your team called?', anteriorAyuda: 'Shown with its last season and league, in case two share a name. If you are several teams joining together, choose one and tell us in the comments.',
     buscarAnterior: 'Type your team\'s name', yaInscrito: 'Already registered in this competition', sinTemporadas: 'No seasons played', noAnterior: 'We can\'t find that team. Type another part of the name or choose "No, we\'re new".',
     nombre: 'Team name', nombreAyuda: 'Up to 20 characters, spaces included. You can change it later. If two teams choose the same name, the first to complete the registration keeps it. For example: AMIGAS DEL COLE ✅, PELOTUDAS ✅, LAS MAS AMAS DE BCN FC ❌ (22 characters).',
@@ -531,6 +586,32 @@ window.INS_TEXTOS.en = {
     actualizar: 'See how it is now', noEnlace: 'This link is not valid. Ask Konamigas for yours.', cogidoYa: 'Another team has just taken that colour. Choose another one.', aunNo: 'Colours in your league are not open yet.'
   },
 
+  // T0836 · The team that already plays: the captain gets in with a code sent to her email.
+  codigo: {
+    correo: "Captain's email", pedir: 'Send me the code', enviando: 'Sending…', enviado: "We've sent a code to {C}.",
+    codigo: 'Code from the email', llega: 'It arrives within a minute. Check Promotions too.', entrar: 'Enter', entrando: 'Entering…', otro: 'Send me another code',
+    noLlega: "Not arriving? If no captain has this email, nothing is sent: try another one or", entera: 'Fill in the whole form',
+    buzon: 'See the test inbox', sinBuzon: 'There is no test inbox here for this email (only @ejemplo.com; in DEV, after signing in with your Google in the Utilo DEV app).', buzonVacio: "Nothing has arrived for this email: if it isn't a captain's, nothing is sent.",
+    cifras: 'The code is the digits you received by email.', mal: "That code doesn't work: you may have mistyped a digit or it has expired. Ask for another if needed.",
+    muchos: "You've asked for many codes in a row: wait a few minutes and try again.", caducada: 'Your session has expired: ask for another code.', eligeComp: 'Choose the competition first.',
+    dentro: "You're in with {C}.", seguir: 'Continue', otroCorreo: 'Use another email', atras: 'Back',
+    sinTitulo: 'No team comes up with this email', sinTexto: "With {C} you aren't the captain of any team this season or last.",
+    sinOtra: "If someone else is the captain, she should enter with her email. If you have another email, try that one.", probarOtro: 'Try another email',
+    enteraAyuda: 'There you can choose your team from previous years in the list, as before.',
+    elegir: 'Hi {N}. Which team are you signing up?', yaEn: 'Already in {C}', jugadoras: '{N} players',
+    jugaisDia: 'You play in the league on {D}s', jugaisEn: 'You played in {C}', nivel: 'level {N}',
+    yaTitulo: '{E} is already in {C}', yaTexto: "You signed up on {F}. There's no need to do it again.", dentroN: 'Players in',
+    nuevas: 'If anyone new joins, she signs up with your link:', otroEquipo: 'Sign up another team', cambiado: 'Has something changed?',
+    dias: 'Which days suit you next year?', diasOtra: 'Which days suit you?', diasAyuda: "This year's are ticked.", sinFactura: 'No invoice', factura: 'Invoice',
+    quienViene: "Who's coming to {C}?", quienSigue: "Who's staying?", capitana: 'Captain', menor: 'Under 18: her parent or guardian authorises it by email',
+    sinTutor: 'Under 18 with no guardian on file: she signs up herself with your link', conOtro: 'Already going to {C} with {E}: only one team',
+    capitanaOtro: "You're already going to {C} with {E}: each player, only one team. If something needs changing, write to us.",
+    vienen: '{N} of {T} coming', pocas: 'Only {N} coming', pocasTexto: 'A team needs at least {M} players. You can sign up anyway and the rest can join with your link.',
+    apuntar: 'Sign up {E}', apuntando: 'Signing up…', senalPlaza: '{S} deposit to hold your place',
+    hecho: "You're in", hechoEn: '{E}, in {C}', hechoSenal: "To confirm your place we'll message you on WhatsApp to ask for the {S} deposit.", hechoSin: "We'll message you on WhatsApp to confirm your place.",
+    hechoCorreo: "We've sent everything to {C}.", dentroUna: '1 player is already in', dentroVarias: 'All {N} players are already in',
+    pendientes: "{L}: once her parent or guardian authorises it. We've already written to them."
+  },
   despedida: 'LONG LIVE LIFE! LONG LIVE KONAMI AND, ABOVE ALL, LONG LIVE YOU!',
   animo: "Secure your team's place!"
 };

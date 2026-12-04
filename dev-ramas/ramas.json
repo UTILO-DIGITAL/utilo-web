@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "5a6d1db7",
-   "ultimo": "Merge pull request #460 from UTILO-DIGITAL/T0469-fase-final-al-generar",
+   "commit": "f92b8ff9",
+   "ultimo": "Merge pull request #461 from UTILO-DIGITAL/T0836-inscribir-con-codigo",
    "quien": "",
-   "fecha": "2026-12-04T20:08:14.767Z",
+   "fecha": "2026-12-04T20:18:24.027Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -281,7 +281,8 @@
      "20261205120000_equipos_tablas.sql",
      "20261205120100_equipos.sql",
      "20261205120200_equipos_sancion_texto.sql",
-     "20261205140000_fase_final_al_generar.sql"
+     "20261205140000_fase_final_al_generar.sql",
+     "20261205150000_inscribir_codigo.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
