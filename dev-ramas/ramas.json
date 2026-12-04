@@ -1953,9 +1953,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0817-economia-konamigas-supabase",
-   "commit": "ac0ee227",
-   "fecha": "2026-12-04T16:26:29.636Z",
+   "rama": "T0818-preparar-temporada",
+   "commit": "992c1c82",
+   "fecha": "2026-12-04T16:31:21.073Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1992,7 +1992,8 @@
     "20261204210100_economia_reglas.sql",
     "20261204210150_movimientos_borrado_tablas.sql",
     "20261204210160_iva_trimestres_tablas.sql",
-    "20261204210200_economia.sql"
+    "20261204210200_economia.sql",
+    "20261205100000_temporada.sql"
    ]
   },
   "utilo": {
