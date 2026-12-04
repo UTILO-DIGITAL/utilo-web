@@ -1993,9 +1993,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0838-tareas-konamigas",
-   "commit": "979bf6dc",
-   "fecha": "2026-12-04T20:34:03.346Z",
+   "rama": "T0821-cobros-equipos",
+   "commit": "7cc362fb",
+   "fecha": "2026-12-04T20:59:01.609Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2041,7 +2041,9 @@
     "20261205140000_fase_final_al_generar.sql",
     "20261205150000_inscribir_codigo.sql",
     "20261205160000_tareas_tablas.sql",
-    "20261205160100_tareas.sql"
+    "20261205160100_tareas.sql",
+    "20261205170000_cobros_tablas.sql",
+    "20261205170100_cobros.sql"
    ]
   },
   "utilo": {
