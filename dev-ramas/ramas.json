@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "0ad86b4b",
-   "ultimo": "Merge pull request #456 from UTILO-DIGITAL/T0817-economia-konamigas-supabase",
+   "commit": "20ffaf55",
+   "ultimo": "Merge pull request #457 from UTILO-DIGITAL/T0818-preparar-temporada",
    "quien": "",
-   "fecha": "2026-12-04T16:43:52.350Z",
+   "fecha": "2026-12-04T19:08:12.475Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -274,7 +274,8 @@
      "20261204210100_economia_reglas.sql",
      "20261204210150_movimientos_borrado_tablas.sql",
      "20261204210160_iva_trimestres_tablas.sql",
-     "20261204210200_economia.sql"
+     "20261204210200_economia.sql",
+     "20261205100000_temporada.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

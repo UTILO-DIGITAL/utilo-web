@@ -81,7 +81,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "d4808e3a34",
+   "version": "c20285517f",
    "perfiles": [
     "socio"
    ],
@@ -90,7 +90,11 @@ window.NUCLEO_MONTAJE = {
     "ajustes_temporada_nueva",
     "ajustes_traer_temporada",
     "ajustes_temporada_quitar",
-    "ajustes_arbitro_horario"
+    "ajustes_arbitro_horario",
+    "temporada_repartir",
+    "temporada_calendario",
+    "temporada_calendario_deshacer",
+    "temporada_avisar"
    ]
   },
   {
@@ -179,6 +183,129 @@ window.NUCLEO_MONTAJE = {
      ],
      "colores_codigo_key": [
       "CODIGO"
+     ]
+    }
+   },
+   "MODELOS_COMPETICION": {
+    "db": "modelos_competicion",
+    "clave": "ID",
+    "prefijo": "MCO",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "COMPETICIONES"
+     },
+     {
+      "nombre": "ID_MODELO",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "MODELOS"
+     },
+     {
+      "nombre": "CAMISETAS_INCLUIDAS",
+      "tipo": "numero",
+      "obligatoria": true
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "modelos_competicion_pkey": [
+      "ID"
+     ],
+     "modelos_competicion_id_formato": [
+      "ID"
+     ],
+     "modelos_competicion_id_competicion_fkey": [
+      "ID_COMPETICION"
+     ],
+     "modelos_competicion_id_modelo_fkey": [
+      "ID_MODELO"
+     ],
+     "modelos_competicion_id_competicion_id_modelo_key": [
+      "ID_COMPETICION",
+      "ID_MODELO"
+     ]
+    }
+   },
+   "CATALOGO": {
+    "db": "catalogo",
+    "clave": "ID",
+    "prefijo": "CAT",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_PROVEEDOR",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "CONTRAPARTES"
+     },
+     {
+      "nombre": "ID_MODELO",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "MODELOS"
+     },
+     {
+      "nombre": "ID_COLOR",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "COLORES"
+     },
+     {
+      "nombre": "CODIGO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PRECIO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ACTIVO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "catalogo_pkey": [
+      "ID"
+     ],
+     "catalogo_id_formato": [
+      "ID"
+     ],
+     "catalogo_id_proveedor_fkey": [
+      "ID_PROVEEDOR"
+     ],
+     "catalogo_id_modelo_fkey": [
+      "ID_MODELO"
+     ],
+     "catalogo_id_color_fkey": [
+      "ID_COLOR"
+     ],
+     "catalogo_id_proveedor_id_modelo_id_color_key": [
+      "ID_PROVEEDOR",
+      "ID_MODELO",
+      "ID_COLOR"
      ]
     }
    },
@@ -1507,6 +1634,79 @@ window.NUCLEO_MONTAJE = {
      ]
     }
    },
+   "DISPONIBILIDAD_STAFF": {
+    "db": "disponibilidad_staff",
+    "clave": "ID",
+    "prefijo": "DST",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_STAFF",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "STAFF"
+     },
+     {
+      "nombre": "DIA_SEMANA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Lunes",
+       "Martes",
+       "Miércoles",
+       "Jueves",
+       "Viernes",
+       "Sábado",
+       "Domingo"
+      ]
+     },
+     {
+      "nombre": "HORA_DESDE",
+      "tipo": "hora",
+      "obligatoria": true
+     },
+     {
+      "nombre": "HORA_HASTA",
+      "tipo": "hora",
+      "obligatoria": true
+     },
+     {
+      "nombre": "FECHA_DESDE",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "FECHA_HASTA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "disponibilidad_staff_pkey": [
+      "ID"
+     ],
+     "disponibilidad_staff_id_formato": [
+      "ID"
+     ],
+     "disponibilidad_staff_id_staff_fkey": [
+      "ID_STAFF"
+     ],
+     "disponibilidad_staff_dia_semana_valores": [
+      "DIA_SEMANA"
+     ]
+    }
+   },
    "CONFIG": {
     "db": "config",
     "clave": "ID",
@@ -2199,6 +2399,215 @@ window.NUCLEO_MONTAJE = {
      ],
      "iva_trimestres_inicio_key": [
       "INICIO"
+     ]
+    }
+   },
+   "INSCRIPCIONES_EQUIPOS": {
+    "db": "inscripciones_equipos",
+    "clave": "ID",
+    "prefijo": "IE",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_EQUIPO",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "EQUIPOS"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "COMPETICIONES"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "ref",
+      "ref": "LIGAS"
+     },
+     {
+      "nombre": "NOMBRE_EQUIPO",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_CAPITANA",
+      "tipo": "ref",
+      "ref": "JUGADORAS"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "lista",
+      "valores": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ]
+     },
+     {
+      "nombre": "EXPERIENCIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DISPONIBILIDAD",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PREFERENCIA_HORARIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMENTARIOS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NUM_JUGADORAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "BUSCA_JUGADORAS",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CUANTAS_BUSCA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "FACTURA_NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_NIF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_DIRECCION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_EMAIL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COLOR",
+      "tipo": "ref",
+      "ref": "COLORES"
+     },
+     {
+      "nombre": "ID_RESPONSABLE",
+      "tipo": "ref",
+      "ref": "STAFF"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Solicitada",
+       "Confirmada",
+       "Baja"
+      ]
+     },
+     {
+      "nombre": "FECHA_INSCRIPCION",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ORIGEN",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Formulario",
+       "Clasificación",
+       "Histórico",
+       "Manual"
+      ]
+     },
+     {
+      "nombre": "ID_INSCRIPCION_ORIGEN",
+      "tipo": "ref",
+      "ref": "INSCRIPCIONES_EQUIPOS"
+     },
+     {
+      "nombre": "MENSAJE_INICIAL_ENVIADO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "GRUPO_CREADO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "EN_XPORTY",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     },
+     {
+      "nombre": "AVISO_LIGA_ENVIADO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "FASE_FINAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TEXTOS_VERSION",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {
+     "inscripciones_equipos_pkey": [
+      "ID"
+     ],
+     "inscripciones_equipos_id_formato": [
+      "ID"
+     ],
+     "inscripciones_equipos_id_equipo_fkey": [
+      "ID_EQUIPO"
+     ],
+     "inscripciones_equipos_id_competicion_fkey": [
+      "ID_COMPETICION"
+     ],
+     "inscripciones_equipos_id_liga_fkey": [
+      "ID_LIGA"
+     ],
+     "inscripciones_equipos_id_capitana_fkey": [
+      "ID_CAPITANA"
+     ],
+     "inscripciones_equipos_nivel_valores": [
+      "NIVEL"
+     ],
+     "inscripciones_equipos_id_color_fkey": [
+      "ID_COLOR"
+     ],
+     "inscripciones_equipos_id_responsable_fkey": [
+      "ID_RESPONSABLE"
+     ],
+     "inscripciones_equipos_estado_valores": [
+      "ESTADO"
+     ],
+     "inscripciones_equipos_origen_valores": [
+      "ORIGEN"
+     ],
+     "inscripciones_equipos_id_inscripcion_origen_fkey": [
+      "ID_INSCRIPCION_ORIGEN"
+     ],
+     "inscripciones_equipos_id_equipo_id_competicion_key": [
+      "ID_EQUIPO",
+      "ID_COMPETICION"
      ]
     }
    },
@@ -3514,6 +3923,58 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "ID_COMPETICION",
       "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "TEMPORADA_NIVELES": {
+    "db": "temporada_niveles",
+    "clave": "ID_INSCRIPCION_EQUIPO",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PUESTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "EQUIPOS",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "TEMPORADA_CALENDARIOS_ANTERIORES": {
+    "db": "temporada_calendarios_anteriores",
+    "clave": "ID_LIGA",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAMBIADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PRIMERA",
+      "tipo": "fecha"
      }
     ],
     "restricciones": {}
