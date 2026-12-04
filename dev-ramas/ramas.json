@@ -2335,9 +2335,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0821-cobros-equipos",
-   "commit": "7cc362fb",
-   "fecha": "2026-12-04T20:59:01.609Z",
+   "rama": "T0820-kopa-grupos-eliminatoria",
+   "commit": "672e9bac",
+   "fecha": "2026-12-04T21:07:37.988Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2385,7 +2385,9 @@
     "20261205160000_tareas_tablas.sql",
     "20261205160100_tareas.sql",
     "20261205170000_cobros_tablas.sql",
-    "20261205170100_cobros.sql"
+    "20261205170100_cobros.sql",
+    "20261206120000_kopa_tablas.sql",
+    "20261206120100_kopa.sql"
    ]
   },
   "utilo": {
