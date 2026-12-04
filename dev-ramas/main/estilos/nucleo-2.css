@@ -649,9 +649,10 @@ body.u { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
   .sx.u-sx a[data-sx=PERFIL] { padding-top: var(--e1); padding-bottom: var(--e1); }
   .sx.u-sx .sx-quien { font-size: 12px; color: var(--color-suave); }
   .sx.u-sx .sx-plegar { width: 32px; height: 32px; }
-  /* El número de atrasadas (o de nuevas), teja macizo: es lo único de color del menú. */
+  /* El número de atrasadas (o de nuevas), teja macizo: es lo único de color del menú. T0835: una marca con el menú oscuro
+     lo cambia con --color-contador-menu y --color-sobre-contador-menu (Konamigas: blanco con la cifra en marino). */
   .sx.u-sx a .bj-n, .sx.u-sx a .bj-n.hay, .sx.u-sx a[aria-current=page] .bj-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; text-align: center;
-    background: var(--est-teja); color: var(--sobre-estado); font: 600 12px/20px var(--fuente-texto); }
+    background: var(--color-contador-menu, var(--est-teja)); color: var(--color-sobre-contador-menu, var(--sobre-estado)); font: 600 12px/20px var(--fuente-texto); }
 }
 /* El móvil: la barra de abajo en blanco; la abierta, en el color de la marca y con el icono en el de acción. */
 @media (max-width: 699px) {
