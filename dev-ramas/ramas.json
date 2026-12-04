@@ -1554,8 +1554,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0814-historial-cambios",
-   "commit": "2e0eb6ac",
-   "fecha": "2026-12-04T11:08:00.453Z",
+   "commit": "92ab746a",
+   "fecha": "2026-12-04T11:17:43.458Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1579,7 +1579,8 @@
     "20261112155900_fase_final_columnas.sql",
     "20261112160000_fase_final.sql",
     "20261202120000_ligas_recuperada.sql",
-    "20261204120000_historial.sql"
+    "20261204120000_historial.sql",
+    "20261204130000_historial_gestor.sql"
    ]
   },
   "utilo": {
