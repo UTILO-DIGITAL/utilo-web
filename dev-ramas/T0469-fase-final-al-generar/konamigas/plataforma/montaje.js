@@ -49,6 +49,38 @@ window.NUCLEO_MONTAJE = {
    }
   },
   {
+   "id": "EQUIPOS",
+   "modulo": "equipos",
+   "titulo": "Equipos",
+   "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16.5 14.3c2.4.1 4 1.7 4.5 4.6\"/>",
+   "web": "konamigas/secciones/equipos.js",
+   "version": "60f4c458e6",
+   "perfiles": [
+    "socio",
+    "gestor"
+   ],
+   "config": {},
+   "api": [
+    "equipos_aviso",
+    "equipos_aviso_deshacer",
+    "equipos_casilla",
+    "equipos_editar",
+    "equipos_jugadora",
+    "equipos_dorsal",
+    "equipos_cambiar",
+    "equipos_unir",
+    "equipos_revision",
+    "equipos_colocar",
+    "equipos_ya_no_busca",
+    "equipos_fotos_subidas",
+    "equipos_foto",
+    "historial_fila"
+   ],
+   "cubos": [
+    "fotos"
+   ]
+  },
+  {
    "id": "ECONOMIA",
    "modulo": "finanzas",
    "titulo": "Economía",
@@ -2611,6 +2643,93 @@ window.NUCLEO_MONTAJE = {
      ]
     }
    },
+   "FOTOS": {
+    "db": "fotos",
+    "clave": "ID",
+    "prefijo": "FOT",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_JUGADORA",
+      "tipo": "ref",
+      "ref": "JUGADORAS"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "ref",
+      "ref": "INSCRIPCIONES_EQUIPOS"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "TEMPORADAS"
+     },
+     {
+      "nombre": "ARCHIVO_URL",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE_ORIGINAL",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Vinculada",
+       "Sin vincular"
+      ]
+     },
+     {
+      "nombre": "PUBLICABLE",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "MOTIVO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "fotos_pkey": [
+      "ID"
+     ],
+     "fotos_id_formato": [
+      "ID"
+     ],
+     "fotos_id_jugadora_fkey": [
+      "ID_JUGADORA"
+     ],
+     "fotos_id_inscripcion_equipo_fkey": [
+      "ID_INSCRIPCION_EQUIPO"
+     ],
+     "fotos_id_temporada_fkey": [
+      "ID_TEMPORADA"
+     ],
+     "fotos_estado_valores": [
+      "ESTADO"
+     ],
+     "fotos_archivo_url_key": [
+      "ARCHIVO_URL"
+     ]
+    }
+   },
    "EQUIPOS_INSCRITOS": {
     "db": "equipos_inscritos",
     "clave": "ID",
@@ -3975,6 +4094,594 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "PRIMERA",
       "tipo": "fecha"
+     }
+    ],
+    "restricciones": {}
+   },
+   "EQUIPOS_LISTA": {
+    "db": "equipos_lista",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR_HEX",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CAPITANA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA_TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "JUGADORAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "MINIMO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "EDAD_MEDIA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "VETERANIA_MEDIA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DISPONIBILIDAD",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMENTARIOS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_RESPONSABLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "RESPONSABLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "BUSCA_JUGADORAS",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CUANTAS_BUSCA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GRUPO_CREADO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "EN_XPORTY",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FOTOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DEBE",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DEBE_TEXTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "AVISOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "FECHA_INSCRIPCION",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "FACTURA_NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_NIF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_DIRECCION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_EMAIL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_GESTOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GESTOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GESTOR_TELEFONO",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "LIGAS_RESUMEN_EQUIPOS": {
+    "db": "ligas_resumen_equipos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "JUGADORAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "EDAD_MEDIA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DEBEN",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ID_GESTOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GESTOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GESTOR_TELEFONO",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "JUGADORAS_LISTA": {
+    "db": "jugadoras_lista",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DORSAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TALLA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EDAD",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "FECHA_NACIMIENTO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "TIPO_DOCUMENTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NUM_DOCUMENTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EMAIL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "IDIOMA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TEMPORADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DESDE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ACEPTA_NORMAS",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ACEPTA_DATOS",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ACEPTA_RESPONSABILIDAD",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ACEPTA_DERECHOS_IMAGEN",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "TUTOR_AUTORIZA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "TUTOR_FOTOS",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "PUBLICABLE",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "EN_XPORTY",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "EN_CONTACTOS_GOOGLE",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PERSONALIZADA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ID_CAMISETA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAMISETA_ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FOTOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "AVISOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "BUSCA_EQUIPO",
+      "tipo": "booleano"
+     }
+    ],
+    "restricciones": {}
+   },
+   "EQUIPOS_AVISOS": {
+    "db": "equipos_avisos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TITULO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DETALLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FIRMA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DATOS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "HASTA",
+      "tipo": "fecha"
+     }
+    ],
+    "restricciones": {}
+   },
+   "BUSCAN_EQUIPO": {
+    "db": "buscan_equipo",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EDAD",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DISPONIBILIDAD",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PORTERA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "EN_BANCO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "EQUIPOS_INTERES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "INTERESA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMENTARIOS",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "POR_REVISAR": {
+    "db": "por_revisar",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_REGISTRO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TITULO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DETALLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CANDIDATOS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "OPCIONES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     }
+    ],
+    "restricciones": {}
+   },
+   "FOTOS_SIN_VINCULAR": {
+    "db": "fotos_sin_vincular",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ARCHIVO_URL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE_ORIGINAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MOTIVO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "SUGERIDAS",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}

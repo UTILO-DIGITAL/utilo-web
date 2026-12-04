@@ -1395,6 +1395,94 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 }
 @media (min-width: 900px) { .u .aj5-movil { display: none !important; } }
 
+/* ---------- T0819 · Equipos de la plataforma (konamigas/secciones/equipos.js): usa los de Ajustes (.aj5-*) y estos ---------- */
+.u .eq5-barra .eq5-busca { flex: 1 1 260px; margin: 0; max-width: 420px; }
+.u .eq5-barra .u-pestanas { flex: 0 0 auto; }
+.u .eq5-mas { text-decoration: none; margin-left: auto; }
+.u .eq5-chips { display: flex; flex-wrap: wrap; gap: var(--e2); margin: 0 0 var(--e3); }
+.u .eq5-chips:empty { display: none; }
+.u .eq5-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--e3); border: 1px solid var(--color-linea); border-radius: 99px; background: var(--color-superficie); font: 600 12px/1 var(--fuente-texto); color: var(--color-texto); cursor: pointer; }
+.u .eq5-chip span[aria-hidden] { color: var(--color-suave); }
+.u .eq5-eq { display: flex; align-items: center; gap: var(--e2); min-width: 0; }
+.u .eq5-sw { flex: none; width: 6px; height: 28px; border-radius: 3px; background: var(--eq, transparent); }
+.u .eq5-sw.sin { box-shadow: inset 0 0 0 1.5px var(--color-borde-campo); }
+.u .eq5-sw.blanco { box-shadow: inset 0 0 0 1px var(--color-borde-campo); }
+.u .eq5-pr { color: var(--estado-pr); font-weight: 600; }
+.u .eq5-ck { width: 20px; height: 20px; accent-color: var(--color-principal); }
+.u .eq5-liga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e5); padding: var(--e3) var(--e4); margin: 0 0 var(--e3); background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); font-size: 14px; }
+.u .eq5-liga > b { font: 700 16px/1.2 var(--fuente-titulos, inherit); }
+.u .eq5-liga > span { display: flex; flex-direction: column; line-height: 1.2; }
+.u .eq5-liga > span small { color: var(--color-suave); font-size: 12px; }
+.u .eq5-liga .eq5-gestor { flex-direction: row; align-items: center; gap: var(--e2); margin-left: auto; }
+.u .eq5-wa { display: inline-flex; align-items: center; gap: 4px; color: var(--color-texto); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.u .eq5-wa .u-icono { width: 16px; height: 16px; }
+.u a.eq5-wa-b { text-decoration: none; }
+.u .eq5-izq { min-width: 0; }
+.u .eq5-motivo { display: block; font-size: 12px; font-weight: 600; color: var(--estado-pr); }
+@media (max-width: 899px) { .u .eq5-motivo { display: none; } }
+.u .eq5-tambien { margin-top: var(--e4); }
+.u button.aj5-per, .u a.aj5-per { width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+.u .eq5-tambien > .aj5-per:first-child { border-top: 0; }
+.u .eq5-ir .u-icono { width: 16px; height: 16px; color: var(--color-suave); vertical-align: middle; }
+.u .eq5-aviso { flex-direction: column; align-items: stretch; border-left-color: var(--estado-pr); }
+.u .eq5-arreglo { gap: var(--e1) var(--e2); flex-wrap: wrap; }
+.u .eq5 .aj5-partida:not(.aj5-con) { grid-template-columns: minmax(0, 1fr); }
+.u .eq5-arreglo .u-btn { min-height: 36px; font-size: 14px; }
+.u .eq5-msg { margin: 0; padding: var(--e2) var(--e3); background: color-mix(in srgb, var(--estado-co) 12%, var(--color-superficie)); border-radius: var(--radio) var(--radio) var(--radio) 2px; font-size: 14px; white-space: pre-line; }
+.u .aj5-ap > .eq5-msg { margin: var(--e2) var(--e3); }
+.u .eq5-fbot { flex-wrap: nowrap; flex: none; }
+.u .eq5-fbot .u-btn { min-height: 36px; padding: 0 var(--e2); }
+.u .eq5-cita { margin: 0 var(--e3) var(--e3); padding: var(--e1) var(--e3); border-left: 3px solid var(--color-linea); font-size: 14px; }
+.u .eq5-cita small { display: block; color: var(--color-suave); font-size: 12px; }
+.u .eq5-casilla { padding: 0 var(--e3); border-top: 1px solid var(--color-linea); }
+.u .aj5-ap > h3 + .eq5-casilla { border-top: 0; }
+.u .eq5-casilla small { margin-left: auto; color: var(--color-suave); font-size: 12px; white-space: nowrap; }
+.u .eq5-dor { flex: none; min-width: 2ch; font-weight: 700; text-align: right; }
+.u .eq5-peq { display: inline !important; color: var(--color-suave); font-size: 12px; }
+.u .eq5-mas-j { color: var(--color-suave); }
+.u .eq5-fotos { display: flex; flex-wrap: wrap; gap: var(--e2); padding: var(--e2) var(--e3); }
+.u .eq5-foto { position: relative; width: 64px; height: 64px; flex: none; border: 0; border-radius: var(--radio); background: var(--color-tarjeta-cab) center / cover no-repeat; cursor: pointer; padding: 0; }
+.u .eq5-foto-g { display: block; width: 100%; height: 260px; cursor: default; background-size: contain; }
+.u .eq5-foto-mas { display: grid; place-items: center; background: var(--color-superficie); border: 1px dashed var(--color-borde-campo); color: var(--color-suave); }
+.u .eq5-foto-et { position: absolute; left: var(--e1); bottom: var(--e1); background: var(--color-superficie); border-radius: 4px; padding: 0 6px; font-size: 12px; font-weight: 600; }
+.u .eq5-nota { margin: 0; padding: var(--e2) var(--e3); font-size: 14px; white-space: pre-line; }
+.u .eq5-doc { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.u .eq5-si { flex: none; width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--color-borde-campo); display: inline-grid; place-items: center; }
+.u .eq5-si.on { background: var(--color-principal); border-color: var(--color-principal); }
+.u .eq5-si.on::after { content: ''; width: 8px; height: 4px; border: 2px solid var(--color-sobre-principal); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.u .eq5-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e1) var(--e3); margin: 0 0 var(--e3); }
+.u .eq5-sub h2 { margin: 0; font-size: 22px; }
+.u .eq5-sub .aj5-atras { flex-basis: 100%; }
+.u .eq5-fotosv { display: grid; gap: var(--e4); max-width: 920px; }
+.u .eq5-dia { display: inline-flex; align-items: center; gap: var(--e2); margin: 0 0 var(--e3); }
+.u .eq5-revisar > p { color: var(--color-texto); font-size: 14px; }
+.u .eq5-radios { display: grid; }
+.u .eq5-radio { display: flex; gap: var(--e2); align-items: flex-start; min-height: 44px; padding: var(--e2) 0; border-top: 1px solid var(--color-linea); font-size: 14px; cursor: pointer; }
+.u .eq5-radio:first-child { border-top: 0; }
+.u .eq5-radio input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--color-principal); }
+.u .eq5-radio small { display: block; color: var(--color-suave); font-size: 12px; }
+.u .eq5-det summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.u .eq5-pospuestos { margin: 0 0 var(--e3); font-size: 14px; color: var(--color-suave); }
+.u .eq5-pospuestos summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.u .eq5-ligas { max-height: 280px; overflow-y: auto; border: 1px solid var(--color-linea); border-radius: var(--radio); margin-top: var(--e2); }
+.u .eq5-gd { padding: var(--e1) var(--e3); font: 700 12px/1.3 var(--fuente-texto); color: var(--color-suave); background: var(--color-bloque); text-transform: uppercase; }
+.u .eq5-opl { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: var(--e2); min-height: 44px; padding: 0 var(--e3); border: 0; border-top: 1px solid var(--color-linea); background: var(--color-superficie); font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.u .eq5-opl:first-child { border-top: 0; }
+.u .eq5-opl small { color: var(--color-suave); font-size: 12px; }
+.u .eq5-opl.on { background: color-mix(in srgb, var(--color-accion) 10%, var(--color-superficie)); font-weight: 700; }
+@media (min-width: 900px) {
+  .u .eq5-fotosv { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .u .eq5-foto-g { height: 360px; }
+}
+@media (max-width: 899px) {
+  .u .eq5-pc { display: none; }
+  .u .eq5 .aj5-grp td { display: table-cell; }
+  .u .eq5-barra .eq5-busca { flex-basis: 100%; max-width: none; order: 5; }
+  .u .eq5-mas { position: fixed; right: var(--e4); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 20; width: 52px; height: 52px; padding: 0; border-radius: 50%; justify-content: center; box-shadow: 0 6px 16px rgba(2, 2, 82, .22); }
+  .u .eq5-mas span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .u .eq5-liga .eq5-gestor { margin-left: 0; flex-basis: 100%; }
+  .u .aj5-con-ficha .eq5-chips, .u .aj5-con-ficha .eq5-liga, .u .aj5-con-ficha .eq5-tambien { display: none; }
+}
 /* T0818 · Temporada, lo de después de preparar (web/konamigas/secciones/temporada.js): Repartir, el cuadrante del día, el
    calendario de una liga, Avisar, Colores, la vista Semana y el mes de Fechas. Mismas piezas que .aj5; los colores de estado,
    cada uno para una cosa: verde va, naranja le falta algo, rojo no puede. */
