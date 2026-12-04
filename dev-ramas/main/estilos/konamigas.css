@@ -1551,3 +1551,21 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .ec5-piden { flex-direction: column; }
   .u .ec5-p { border-left: 0; border-top: 1px solid var(--color-linea); padding: var(--e2) 0; }
 }
+/* T0817 · Economía en el móvil: la cabecera de una tabla con desplazamiento lateral no se pega (se montaba sobre la primera fila),
+   las columnas marcadas no salen (ec5-oN) y lo suyo va en la línea de abajo (ec5-movil); «Piden algo» sin huecos. */
+.u .ec5-t th { position: static; }
+.u .ec5-movil { display: none; }
+@media (max-width: 639px) {
+  .u .ec5-movil { display: inline; }
+  .u .ec5-movil-b { display: block; margin: 0 0 2px; }
+  .u .ec5-t td .u-btn { white-space: normal; padding: 4px 8px; min-height: 36px; font-size: 13px; max-width: 96px; }
+  .u .ec5-o1 th:nth-child(1), .u .ec5-o1 td:nth-child(1), .u .ec5-o2 th:nth-child(2), .u .ec5-o2 td:nth-child(2), .u .ec5-o3 th:nth-child(3), .u .ec5-o3 td:nth-child(3),
+  .u .ec5-o4 th:nth-child(4), .u .ec5-o4 td:nth-child(4), .u .ec5-o5 th:nth-child(5), .u .ec5-o5 td:nth-child(5) { display: none; }
+  .u .ec5-t .aj5-grp td { display: table-cell; }
+  .u .ec5-t th, .u .ec5-t td { padding-left: var(--e2); padding-right: var(--e2); }
+  .u .ec5-p { flex: none; }
+  .u .ec5-piden-t { padding: var(--e1) 0; }
+  .u .ec5-preparar .u-btn { white-space: normal; height: auto; text-align: left; }
+  .u .ec5-hist td:first-child { white-space: normal; }
+  .u .ec5-partidas tr.ec5-g td:first-child { white-space: nowrap; }
+}
