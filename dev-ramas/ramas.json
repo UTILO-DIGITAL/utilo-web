@@ -1646,9 +1646,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0469-fase-final-al-generar",
-   "commit": "2bf47a36",
-   "fecha": "2026-12-04T19:57:52.283Z",
+   "rama": "main",
+   "commit": "c4de8e85",
+   "fecha": "2026-12-04T20:03:07.979Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
