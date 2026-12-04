@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "4d2720a3",
-   "ultimo": "Merge pull request #444 from UTILO-DIGITAL/T0812-limpiar-copias",
+   "commit": "1f3ea0f5",
+   "ultimo": "Merge pull request #445 from UTILO-DIGITAL/T0814-historial-cambios",
    "quien": "",
-   "fecha": "2026-12-04T09:23:57.283Z",
+   "fecha": "2026-12-04T11:23:33.857Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -233,7 +233,9 @@
      "20261112140000_clasificacion_baja.sql",
      "20261112155900_fase_final_columnas.sql",
      "20261112160000_fase_final.sql",
-     "20261202120000_ligas_recuperada.sql"
+     "20261202120000_ligas_recuperada.sql",
+     "20261204120000_historial.sql",
+     "20261204130000_historial_gestor.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
