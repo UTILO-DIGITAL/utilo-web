@@ -1270,10 +1270,10 @@
    "tarea": "T0829",
    "titulo": "Ligas como en la maqueta: «Mis partidos» para el árbitro y cifras en columna",
    "pr": 449,
-   "commit": "01b914ee",
-   "ultimo": "T0829: En el móvil, Pts de Clasificación a la vista sin desplazar la tabla",
+   "commit": "76fea446",
+   "ultimo": "T0829: Al día con main (T0843, T0815, T0837)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T14:05:06.871Z",
+   "fecha": "2026-12-04T14:37:51.984Z",
    "toca": [
     "konamigas"
    ],
@@ -1290,6 +1290,8 @@
       "web/konamigas/marca.css",
       "web/konamigas/plataforma/montaje.js",
       "web/konamigas/secciones/competicion.js",
+      "web/konamigas/secciones/configuracion.js",
+      "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
       "web/nucleo/nucleo.js",
       "web/nucleo/supabase.js"
@@ -1305,6 +1307,7 @@
       "socio",
       "gestor",
       "arbitro",
+      "staff",
       "capitana",
       "jugadora"
      ],
@@ -1503,7 +1506,10 @@
      "20261112160000_fase_final.sql",
      "20261202120000_ligas_recuperada.sql",
      "20261204120000_historial.sql",
-     "20261204130000_historial_gestor.sql"
+     "20261204130000_historial_gestor.sql",
+     "20261204150000_ajustes_tablas.sql",
+     "20261204150100_ajustes.sql",
+     "20261204150200_ajustes_traer_camisetas.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
