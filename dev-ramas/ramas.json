@@ -1895,9 +1895,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0829-ligas-maqueta",
-   "commit": "100ba54c",
-   "fecha": "2026-12-04T15:05:05.781Z",
+   "rama": "T0816-inscripciones-supabase",
+   "commit": "ef226b78",
+   "fecha": "2026-12-04T15:09:19.005Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
