@@ -1580,7 +1580,7 @@
   "utilo": {
    "rama": "main y las ramas abiertas",
    "commit": "a2c23801",
-   "fecha": "2026-12-03T03:07:04.250Z",
+   "fecha": "2026-12-04T04:49:00.835Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
