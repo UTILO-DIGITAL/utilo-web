@@ -1896,8 +1896,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0816-inscripciones-supabase",
-   "commit": "9e91679f",
-   "fecha": "2026-12-04T14:21:20.339Z",
+   "commit": "ef226b78",
+   "fecha": "2026-12-04T14:44:52.113Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
