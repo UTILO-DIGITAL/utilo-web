@@ -1632,10 +1632,10 @@
    "tarea": "T0817",
    "titulo": "La Economía se puede usar en el móvil y guarda los cambios del presupuesto",
    "pr": 458,
-   "commit": "69f515fb",
-   "ultimo": "T0817: Economía en el móvil sin columnas que se salen, «Piden algo» sin huecos y los detalles de la prueba en DEV",
+   "commit": "ca702eba",
+   "ultimo": "T0817: Al día con main (T0818)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T19:17:21.012Z",
+   "fecha": "2026-12-04T19:22:58.965Z",
    "toca": [
     "konamigas"
    ],
@@ -1905,7 +1905,8 @@
      "20261204210150_movimientos_borrado_tablas.sql",
      "20261204210160_iva_trimestres_tablas.sql",
      "20261204210200_economia.sql",
-     "20261204230000_ids_y_cajas.sql"
+     "20261204230000_ids_y_cajas.sql",
+     "20261205100000_temporada.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
