@@ -1295,12 +1295,12 @@
   },
   "T0817-economia-konamigas-supabase": {
    "tarea": "T0817",
-   "titulo": "Tablas de Economía en Supabase: caja de cada gestor, facturas que no cambian ni se borran y rectificativas",
-   "pr": null,
-   "commit": "ac0ee227",
-   "ultimo": "T0817: Qué hay que saber para tocar la Economía de la plataforma",
+   "titulo": "La Economía de Konamigas en la plataforma, con todo lo de hoy",
+   "pr": 456,
+   "commit": "3c4a708c",
+   "ultimo": "T0817: Al día con main (T0829, T0841)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T16:22:46.370Z",
+   "fecha": "2026-12-04T16:29:36.280Z",
    "toca": [
     "konamigas"
    ],
