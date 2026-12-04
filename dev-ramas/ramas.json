@@ -1568,10 +1568,10 @@
    "tarea": "T0816",
    "titulo": "Inscripciones de Konamigas sobre Supabase, con la autorización del tutor de 15 a 17",
    "pr": 452,
-   "commit": "9e91679f",
-   "ultimo": "T0816: Veteranía de la jugadora y correos que Konamigas retoca sin programar",
+   "commit": "ef226b78",
+   "ultimo": "T0816: Datos y pruebas de las inscripciones, con las reglas de Ajustes (T0815)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T14:18:27.659Z",
+   "fecha": "2026-12-04T14:41:25.942Z",
    "toca": [
     "konamigas"
    ],
@@ -1588,6 +1588,8 @@
       "web/konamigas/marca.css",
       "web/konamigas/plataforma/montaje.js",
       "web/konamigas/secciones/competicion.js",
+      "web/konamigas/secciones/configuracion.js",
+      "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
       "web/nucleo/nucleo.js",
       "web/nucleo/supabase.js"
@@ -1603,6 +1605,7 @@
       "socio",
       "gestor",
       "arbitro",
+      "staff",
       "capitana",
       "jugadora"
      ],
@@ -1829,6 +1832,9 @@
      "20261204120000_historial.sql",
      "20261204130000_historial_gestor.sql",
      "20261204130001_inscripciones.sql",
+     "20261204150000_ajustes_tablas.sql",
+     "20261204150100_ajustes.sql",
+     "20261204150200_ajustes_traer_camisetas.sql",
      "20261204160000_inscripciones.sql",
      "20261204160001_veterania.sql",
      "20261204170000_inscripciones_correos.sql"
