@@ -1123,13 +1123,16 @@
     if (enviando) return;
     enviando = true;
     if (b) b.parar(true);
-    var b = f.querySelector('#ins-enviar'), antes = b.textContent;
-    b.disabled = true; b.innerHTML = '<span class="ins-punto"></span> ' + esc(texto); avisar('');
+    // T0816: el botón, con su nombre: con «var b» pisaba al borrador y, si el servidor contestaba con un error, b.parar
+    // fallaba, el aviso no salía y el botón se quedaba en «Enviando…».
+    var bt = f.querySelector('#ins-enviar'), antes = bt.textContent;
+    bt.disabled = true; bt.innerHTML = '<span class="ins-punto"></span> ' + esc(texto); avisar('');
     promesa.catch(function (e) {
       if (b) b.parar(false);
       avisar(mensaje(e));
-      document.getElementById('ins-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }).then(function () { enviando = false; if (document.body.contains(b)) { b.disabled = false; b.textContent = antes; } });
+      var caja = document.getElementById('ins-error');
+      if (caja && caja.scrollIntoView) caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).then(function () { enviando = false; if (document.body.contains(bt)) { bt.disabled = false; bt.textContent = antes; } });
   }
 
   /* ---------- arrancar ---------- */

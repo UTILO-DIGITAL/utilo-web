@@ -209,6 +209,8 @@
   /** T0644 · Personalizar (el orden del menú, qué vistas se ven y los días de los avisos), aquí y no en cada sección: una
    *  línea por sección que se personaliza, que abre su ventana. */
   function htmlPersonalizar(ctx) {
+    // T0749: con el menú guardado de la última vez, aún sin la respuesta del motor, nada (sus secciones pueden ser las de antes).
+    if (typeof ctx.alDia === 'function' && !ctx.alDia()) return '';
     var ss = (ctx.secciones || []).filter(function (s) { return s.personaliza; });
     if (!ss.length) return '';
     return '<section class="pf-bloque pf-pers"><h2 class="n-grupo">Personalizar</h2>' +
@@ -264,13 +266,20 @@
         visto = d;
         // T0270: en el ordenador, lo tuyo a la izquierda y tu cuenta, lo que va dentro y la versión en una columna a la
         // derecha; en el móvil, una debajo de la otra, en el mismo orden de siempre.
-        el.innerHTML = '<div class="pf">' + htmlQuien(ctx) + '<div class="pf-cols"><div class="pf-col">' +
-          // Sin tareas abiertas, el bloque de tareas va después de lo demás: arriba, lo que hay que hacer.
-          (d ? (d.tareas && !d.tareas.error && !d.tareas.abiertas ? bloques(d) + htmlTareas(d.tareas, d.hoy, ctx)
-            : htmlTareas(d.tareas, d.hoy, ctx) + bloques(d)) : cargando()) + '</div>' +
+        // Sin tareas abiertas, el bloque de tareas va después de lo demás: arriba, lo que hay que hacer.
+        var izq = d ? (d.tareas && !d.tareas.error && !d.tareas.abiertas ? bloques(d) + htmlTareas(d.tareas, d.hoy, ctx)
+          : htmlTareas(d.tareas, d.hoy, ctx) + bloques(d)) : cargando();
+        // T0752: sin nada a la izquierda (Telas: sin tareas ni bloques), una sola columna; antes, la izquierda vacía.
+        el.innerHTML = '<div class="pf">' + htmlQuien(ctx) + '<div class="pf-cols' + (String(izq).trim() ? '' : ' pf-una') + '">' +
+          (String(izq).trim() ? '<div class="pf-col">' + izq + '</div>' : '') +
           '<div class="pf-col pf-lado">' + htmlPersonalizar(ctx) + (window.UN.htmlAspecto ? window.UN.htmlAspecto() : '') + htmlCuenta(ctx) + htmlDentro(ctx) + (window.UN.htmlVersion ? window.UN.htmlVersion() : '') + // T0283: versión y novedades
           '<p class="u-nota pf-hora" id="pf-hora">' + (d ? 'Al día a las ' + hora(d.leido) + '.' : '') + '</p></div></div></div>';
       }
+      // T0749: cuando el motor dice que el menú no ha cambiado, sale Personalizar (si cambia, el marco abre el Perfil de nuevo).
+      document.addEventListener('un-al-dia', function alDia() {
+        if (!el.isConnected) { document.removeEventListener('un-al-dia', alDia); return; }
+        pintar(visto);
+      });
       var guardado = leer(ctx);
       pintar(guardado); // al momento: lo de la última vez (o quién eres, si es la primera)
       if (guardado) el.querySelector('#pf-hora').textContent = 'Al día a las ' + hora(guardado.leido) + '. Poniéndolo al día…';
