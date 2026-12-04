@@ -1,10 +1,13 @@
 {
-  "version": "5.34-1.0",
+  "version": "5.35-1.0",
   "versiones": [
     {
-      "v": "5.34-1.0",
+      "v": "5.35-1.0",
       "fecha": "04/12/2026",
-      "novedades": []
+      "novedades": [
+        "La Economía ya está en la plataforma: los cobros y los gastos, quién tiene el dinero, las facturas, el IVA de cada trimestre, el presupuesto y lo que deja cada liga, en un solo sitio.",
+        "Preparar la temporada de principio a fin: repartir los equipos por nivel y día, cerrar cada liga, avisar a las capitanas, abrir los colores y sacar el calendario de cada liga, con lo que falta siempre a la vista."
+      ]
     }
   ]
 }
