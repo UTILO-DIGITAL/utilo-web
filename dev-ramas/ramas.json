@@ -1976,8 +1976,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0819-equipos-jugadoras",
-   "commit": "d1765480",
-   "fecha": "2026-12-04T19:40:00.262Z",
+   "commit": "e4bc8e70",
+   "fecha": "2026-12-04T19:54:37.365Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
