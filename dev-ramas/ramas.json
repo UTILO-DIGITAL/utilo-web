@@ -1554,12 +1554,12 @@
   },
   "T0816-inscripciones-supabase": {
    "tarea": "T0816",
-   "titulo": "Inscripciones de Konamigas sobre Supabase, con el tutor de 15 a 17",
-   "pr": null,
-   "commit": "d31dc73d",
-   "ultimo": "T0816: Inscripciones de Konamigas sobre Supabase, con el tutor de 15 a 17",
+   "titulo": "Inscripciones de Konamigas sobre Supabase, con la autorización del tutor de 15 a 17",
+   "pr": 452,
+   "commit": "9e91679f",
+   "ultimo": "T0816: Veteranía de la jugadora y correos que Konamigas retoca sin programar",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T13:13:34.916Z",
+   "fecha": "2026-12-04T14:18:27.659Z",
    "toca": [
     "konamigas"
    ],
@@ -1817,7 +1817,9 @@
      "20261204120000_historial.sql",
      "20261204130000_historial_gestor.sql",
      "20261204130001_inscripciones.sql",
-     "20261204160000_inscripciones.sql"
+     "20261204160000_inscripciones.sql",
+     "20261204160001_veterania.sql",
+     "20261204170000_inscripciones_correos.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

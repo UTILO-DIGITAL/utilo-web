@@ -738,6 +738,9 @@
         '<label class="ins-si solo-equipo"><input type="checkbox" name="NOMBRE_PUBLICO" value="si"> <span>' + esc(legal('nombre_publico', t('jugadora.nombrePublico'))) + '</span></label>' +
         '<label class="ins-si"><input type="checkbox" name="SIN_NOVEDADES" value="si"> <span>' + esc(legal('sin_novedades', t('jugadora.sinNovedades'))) + '</span></label></div>' +
       '<h2>' + esc(t('jugadora.ultimo')) + '</h2>' +
+      // T0837 (G-C2): la veteranía, como en el Google Form de antes; con equipo, obligatoria. Se guarda el valor en castellano.
+      '<div class="solo-equipo">' + grupo('TEMPORADAS', t('jugadora.temporadas'), '<div class="ins-opciones">' +
+        t('jugadora.temporadasOpciones').map(function (x, i) { return ficha('radio', 'TEMPORADAS', TT.es.jugadora.temporadasOpciones[i], esc(x)); }).join('') + '</div>') + '</div>' +
       campo('COMO_NOS_CONOCIO', t('jugadora.conocio'), '<select id="COMO_NOS_CONOCIO" name="COMO_NOS_CONOCIO"><option value="">' + esc(t('jugadora.conocioElige')) + '</option>' +
         t('jugadora.conocioOpciones').map(function (x, i) { return '<option value="' + esc(TT.es.jugadora.conocioOpciones[i]) + '">' + esc(x) + '</option>'; }).join('') + '</select>', '', true) +
       campo('COMENTARIOS', t('jugadora.comentarios'), '<textarea id="COMENTARIOS" name="COMENTARIOS" maxlength="1000"></textarea>', t('jugadora.comentariosAyuda'), true) +
@@ -888,7 +891,7 @@
         NUM_DOCUMENTO: valor(f, 'NUM_DOCUMENTO'), PREFIJO: valor(f, 'PREFIJO_TELEFONO'), TELEFONO: valor(f, 'TELEFONO'), EMAIL: valor(f, 'EMAIL'), INSTAGRAM: valor(f, 'INSTAGRAM'),
         DORSAL: combo && combo !== 'OTRA' ? combo.split('|')[0] : valor(f, 'DORSAL'), TALLA: combo && combo !== 'OTRA' ? combo.split('|')[1] : valor(f, 'TALLA'),
         NIVEL: marcadas(f, 'NIVEL')[0] || '', DISPONIBILIDAD: marcadas(f, 'DISPONIBILIDAD_SE'), PORTERA: !!marcadas(f, 'PORTERA').length, EN_BANCO: !!marcadas(f, 'EN_BANCO').length, BANCO_TELEFONO: !!marcadas(f, 'EN_BANCO').length && !!marcadas(f, 'BANCO_TELEFONO').length,
-        INFO_SEGURO: !!marcadas(f, 'INFO_SEGURO').length, IDIOMA: marcadas(f, 'IDIOMA')[0] || LANG, EMAIL_2: valor(f, 'EMAIL_2'), COMO_NOS_CONOCIO: valor(f, 'COMO_NOS_CONOCIO'), COMENTARIOS: valor(f, 'COMENTARIOS'), web: valor(f, 'web') };
+        INFO_SEGURO: !!marcadas(f, 'INFO_SEGURO').length, IDIOMA: marcadas(f, 'IDIOMA')[0] || LANG, EMAIL_2: valor(f, 'EMAIL_2'), COMO_NOS_CONOCIO: valor(f, 'COMO_NOS_CONOCIO'), TEMPORADAS: marcadas(f, 'TEMPORADAS')[0] || '', COMENTARIOS: valor(f, 'COMENTARIOS'), web: valor(f, 'web') };
       Object.keys(A).forEach(function (k) { v[k] = !!(f.elements[k] && f.elements[k].checked); });
       if (!v.SIN_EQUIPO) v.ACEPTA_DATOS = v.ACEPTA_NORMAS; // T0816: en el equipo, una sola casilla (privacidad y normas, T0411)
       v.NOMBRE_PUBLICO = !v.SIN_EQUIPO && !!marcadas(f, 'NOMBRE_PUBLICO').length;
@@ -946,6 +949,7 @@
       if (v.SIN_EQUIPO) filas.push([t(R + 'nivel'), v.NIVEL, true, 'NIVEL'], [t(R + 'dias'), v.DISPONIBILIDAD.map(dia).join(', '), true, 'DISPONIBILIDAD_SE'],
         [t(R + 'interesan'), interes.map(function (x) { return x.nombre; }).join(', '), false, 'ins-interes'], [t(R + 'datos'), v.ACEPTA_DATOS ? t(R + 'aceptado') : '', true, 'ACEPTA_DATOS']);
       else filas.push([t(R + 'camiseta'), v.DORSAL && v.TALLA && !pr.DORSAL ? t(R + 'camisetaV', { D: v.DORSAL, T: v.TALLA }) + (personalizada() ? ' (' + t(R + 'mas10') + ')' : '') : '', true, 'ins-camiseta'],
+        [t(R + 'temporadas'), v.TEMPORADAS ? t('jugadora.temporadasOpciones')[TT.es.jugadora.temporadasOpciones.indexOf(v.TEMPORADAS)] || v.TEMPORADAS : '', true, 'TEMPORADAS'],
         [t(R + 'aceptado'), ok === oblig.length ? t(R + 'todo') : ok ? t(R + 'deN', { A: ok, B: oblig.length }) : '', true, primeraSin]);
       resumen(filas);
     }
@@ -1013,6 +1017,7 @@
       if (ie && ie !== 'SIN' && !combo) mal.push('COMBINACION');
       if (combo === 'OTRA' && !v.DORSAL) mal.push('DORSAL');
       if (ie && ie !== 'SIN' && !v.TALLA) mal.push('TALLA');
+      if (ie && ie !== 'SIN' && !v.TEMPORADAS) mal.push('TEMPORADAS');
       Object.keys(avisarCampos(v)).forEach(function (k) { if (mal.indexOf(k) < 0) mal.push(k); });
       oblig.forEach(function (k) { if (!v[k] && (!v.SIN_EQUIPO || k === 'ACEPTA_DATOS')) mal.push(k); });
       if (esMenor(v.FECHA_NACIMIENTO)) ['TUTOR_NOMBRE', 'TUTOR_DOCUMENTO', 'TUTOR_EMAIL'].forEach(function (k) { if (!v[k] && mal.indexOf(k) < 0) mal.push(k); });
@@ -1020,7 +1025,7 @@
       if (v.SIN_EQUIPO && !v.DISPONIBILIDAD.length) mal.push('DISPONIBILIDAD_SE');
       if (mal.length) return marcarMal(f, mal, mal.every(function (k) { return /^ACEPTA_/.test(k); })
         ? t(v.SIN_EQUIPO ? 'jugadora.errores.aceptaDatos' : 'jugadora.errores.acepta') : t('general.revisa'),
-        { TIENE: t('jugadora.errores.tienes'), ID_INSCRIPCION_EQUIPO: t('jugadora.errores.equipo'), COMBINACION: t('jugadora.errores.combinacion'), NIVEL: t('jugadora.errores.nivel'),
+        { TIENE: t('jugadora.errores.tienes'), ID_INSCRIPCION_EQUIPO: t('jugadora.errores.equipo'), COMBINACION: t('jugadora.errores.combinacion'), NIVEL: t('jugadora.errores.nivel'), TEMPORADAS: t('jugadora.errores.temporadas'),
           DISPONIBILIDAD_SE: t('jugadora.errores.dias'), ACEPTA_NORMAS: t('jugadora.errores.aceptaUna'), ACEPTA_DATOS: t('jugadora.errores.aceptaUna'), ACEPTA_RESPONSABILIDAD: t('jugadora.errores.aceptaUna') });
       v.EXTRA = personalizada();
       enviar(f, t('general.enviando'), llamar('inscripcionesJugadora', [v]).then(function (r) { b.borrar(); if (v.SIN_EQUIPO) elegidos(null); hechoJugadora(r, v); }), b);
