@@ -1549,9 +1549,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0396-ligas-dev-perfiles",
-   "commit": "b5c7d884",
-   "fecha": "2026-12-02T12:33:41.510Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "a2c23801",
+   "fecha": "2026-12-04T04:49:31.390Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
