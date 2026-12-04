@@ -1953,8 +1953,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0817-economia-konamigas-supabase",
-   "commit": "482f8d53",
-   "fecha": "2026-12-04T16:03:58.212Z",
+   "commit": "ac0ee227",
+   "fecha": "2026-12-04T16:26:29.636Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
