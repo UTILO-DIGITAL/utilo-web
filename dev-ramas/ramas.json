@@ -1647,9 +1647,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0469-fase-final-al-generar",
-   "commit": "4e4b1532",
-   "fecha": "2026-12-04T20:06:54.736Z",
+   "rama": "T0836-inscribir-con-codigo",
+   "commit": "5b897bee",
+   "fecha": "2026-12-04T20:15:28.033Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1692,7 +1692,8 @@
     "20261205120000_equipos_tablas.sql",
     "20261205120100_equipos.sql",
     "20261205120200_equipos_sancion_texto.sql",
-    "20261205140000_fase_final_al_generar.sql"
+    "20261205140000_fase_final_al_generar.sql",
+    "20261205150000_inscribir_codigo.sql"
    ]
   },
   "utilo": {
