@@ -1964,9 +1964,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0817-economia-arreglos",
-   "commit": "69f515fb",
-   "fecha": "2026-12-04T19:20:53.082Z",
+   "rama": "T0819-equipos-jugadoras",
+   "commit": "1feee7f3",
+   "fecha": "2026-12-04T19:23:55.519Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
