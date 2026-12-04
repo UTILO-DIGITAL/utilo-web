@@ -1554,10 +1554,10 @@
    "tarea": "T0834",
    "titulo": "El protocolo de diseño separa lo público (con marca) de lo operativo (limpio)",
    "pr": 447,
-   "commit": "ed89f031",
-   "ultimo": "T0834: El protocolo de diseño separa lo público (con toda la marca) de lo operativo (limpio y sin cara de IA)",
+   "commit": "454d3373",
+   "ultimo": "T0834: Criterio del menú del ordenador: el color principal de la marca si es oscuro y apagado",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T11:27:00.956Z",
+   "fecha": "2026-12-04T11:39:50.438Z",
    "toca": [],
    "comun": false,
    "paginas": [
