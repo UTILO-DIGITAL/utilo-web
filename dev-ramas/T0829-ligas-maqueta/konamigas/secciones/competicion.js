@@ -314,6 +314,15 @@
     });
   }
   /**
+   * T0829 · Quien solo arbitra ve «Mis partidos»: todos sus roles son árbitro o «staff» (T0815: el de todo el staff en activo,
+   * que solo deja entrar; solo con él, alguien recién dado de alta que aún no pita). Con gestor, capitana o admin, Ligas.
+   * Lo mismo que dice seccion.titulos del modulo.json para el título.
+   */
+  function esSoloArbitro(roles) {
+    return (roles || []).length > 0 && roles.every(function (r) { return r.rol === 'arbitro' || r.rol === 'staff'; });
+  }
+
+  /**
    * T0829 · Las ligas de quien solo arbitra (las de sus partidos; yo: su ID_STAFF, vacío = todos los que ve) y la que se
    * enseña en Clasificación y Goleadoras: la elegida entre las suyas o, si no, la de su próximo partido desde hoy (o la del
    * último, si ya no le queda ninguno). lis: las de ligasDe. Vuelve { ligas, actual } (actual null sin ligas suyas).
@@ -470,7 +479,7 @@
     temporadaActual: temporadaActual, ligasDe: ligasDe, conMarcador: conMarcador, resultadoDe: resultadoDe, incompleto: incompleto, jornadas: jornadas,
     diasDeJuego: diasDeJuego, resumenDia: resumenDia, diaInicial: diaInicial, descansan: descansan, equiposDe: equiposDe, golesEquipo: golesEquipo,
     queEs: queEs, faseDe: faseDe, ganaLado: ganaLado, bloquesFase: bloquesFase, bloquesPuestos: bloquesPuestos, quedaLiga: quedaLiga, crucesBloque: crucesBloque, huecoFase: huecoFase, sancionesDe: sancionesDe, dineroSancion: dineroSancion, multaDe: multaDe, staffDe: staffDe, coloresDe: coloresDe, jugadorasDe: jugadorasDe,
-    plantilla: plantilla, ligasArbitro: ligasArbitro, clasificacion: clasificacion, resumenGoles: resumenGoles, goleadoras: goleadoras, golesJugadora: golesJugadora, textoAviso: textoAviso,
+    plantilla: plantilla, ligasArbitro: ligasArbitro, esSoloArbitro: esSoloArbitro, clasificacion: clasificacion, resumenGoles: resumenGoles, goleadoras: goleadoras, golesJugadora: golesJugadora, textoAviso: textoAviso,
     grupoHoja: grupoHoja, lista: lista, elegirEn: elegirEn, TABLAS: TABLAS, CAMBIA: CAMBIA };
   if (typeof window === 'undefined' || !window.UN) { if (typeof module !== 'undefined') module.exports = CALC; return; }
 
@@ -533,7 +542,7 @@
       // T0829 · Para quien solo arbitra, la sección es «Mis partidos» (seccion.titulos): sus partidos de todas las ligas, sin
       // elegir liga ni «Todos / Solo los míos»; Clasificación y Goleadoras, de la liga de su próximo partido o de la que toque
       // entre las suyas. Un árbitro que también gestiona ve Ligas como el gestor.
-      var soloArbitro = !publica && (ctx.roles || []).length > 0 && ctx.roles.every(function (r) { return r.rol === 'arbitro'; });
+      var soloArbitro = !publica && esSoloArbitro(ctx.roles);
       // Desde otra sección (?partido=PAR…) se abre la ficha de ese partido.
       var url = new URL(location.href), pedido = url.searchParams.get('partido') || '';
       if (pedido) { url.searchParams.delete('partido'); history.replaceState(history.state, '', url.pathname + url.search); }
