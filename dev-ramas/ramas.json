@@ -1628,10 +1628,10 @@
    "tarea": "T0818",
    "titulo": "Preparar la temporada en Temporada: repartir, cerrar, avisar, colores, calendario, cuadrante y semana",
    "pr": null,
-   "commit": "c4dcd3b4",
-   "ultimo": "T0818: El cuadrante marca en naranja los horarios en un campo cerrado o fuera de hora",
+   "commit": "e3829846",
+   "ultimo": "T0818: El mes de Fechas, más estrecho y con los festivos en gris",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T16:43:26.158Z",
+   "fecha": "2026-12-04T16:43:45.099Z",
    "toca": [
     "konamigas"
    ],
