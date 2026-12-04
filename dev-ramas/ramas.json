@@ -1875,9 +1875,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0814-historial-cambios",
-   "commit": "92ab746a",
-   "fecha": "2026-12-04T11:17:43.458Z",
+   "rama": "T0816-inscripciones-supabase",
+   "commit": "d31dc73d",
+   "fecha": "2026-12-04T13:17:17.842Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1902,7 +1902,9 @@
     "20261112160000_fase_final.sql",
     "20261202120000_ligas_recuperada.sql",
     "20261204120000_historial.sql",
-    "20261204130000_historial_gestor.sql"
+    "20261204130000_historial_gestor.sql",
+    "20261204130001_inscripciones.sql",
+    "20261204160000_inscripciones.sql"
    ]
   },
   "utilo": {
