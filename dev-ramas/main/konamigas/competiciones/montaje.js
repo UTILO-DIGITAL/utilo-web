@@ -550,6 +550,10 @@ window.NUCLEO_MONTAJE = {
       "nombre": "MOTIVO",
       "tipo": "texto",
       "obligatoria": true
+     },
+     {
+      "nombre": "REVISAR",
+      "tipo": "booleano"
      }
     ],
     "restricciones": {

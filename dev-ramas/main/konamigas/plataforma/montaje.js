@@ -8,6 +8,7 @@ window.NUCLEO_MONTAJE = {
   "socio",
   "gestor",
   "arbitro",
+  "staff",
   "capitana",
   "jugadora"
  ],
@@ -41,6 +42,44 @@ window.NUCLEO_MONTAJE = {
    ],
    "servidor": [
     "justificante"
+   ]
+  },
+  {
+   "id": "TEMPORADA",
+   "modulo": "temporada",
+   "titulo": "Temporada",
+   "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
+   "web": "konamigas/secciones/temporada.js",
+   "version": "d4808e3a34",
+   "perfiles": [
+    "socio"
+   ],
+   "config": {},
+   "api": [
+    "ajustes_temporada_nueva",
+    "ajustes_traer_temporada",
+    "ajustes_temporada_quitar",
+    "ajustes_arbitro_horario"
+   ]
+  },
+  {
+   "id": "AJUSTES",
+   "modulo": "configuracion",
+   "titulo": "Ajustes",
+   "icono": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>",
+   "web": "konamigas/secciones/configuracion.js",
+   "version": "03900a0bfb",
+   "perfiles": [
+    "socio"
+   ],
+   "config": {},
+   "api": [
+    "ajustes_persona",
+    "ajustes_baja",
+    "ajustes_arbitro_horario",
+    "ajustes_precio_campo",
+    "ajustes_cerrar_campo",
+    "ajustes_usos"
    ]
   }
  ],
@@ -158,6 +197,42 @@ window.NUCLEO_MONTAJE = {
      ]
     }
    },
+   "FORMATOS": {
+    "db": "formatos",
+    "clave": "ID",
+    "prefijo": "FOR",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "DESCRIPCION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "formatos_pkey": [
+      "ID"
+     ],
+     "formatos_id_formato": [
+      "ID"
+     ],
+     "formatos_nombre_key": [
+      "NOMBRE"
+     ]
+    }
+   },
    "COMPETICIONES": {
     "db": "competiciones",
     "clave": "ID",
@@ -259,6 +334,70 @@ window.NUCLEO_MONTAJE = {
      "competiciones_id_temporada_nombre_key": [
       "ID_TEMPORADA",
       "NOMBRE"
+     ]
+    }
+   },
+   "COMPETICIONES_ORIGEN": {
+    "db": "competiciones_origen",
+    "clave": "ID",
+    "prefijo": "COR",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "COMPETICIONES"
+     },
+     {
+      "nombre": "ID_COMPETICION_ORIGEN",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "COMPETICIONES"
+     },
+     {
+      "nombre": "CRITERIO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Todos",
+       "Campeones",
+       "No campeones",
+       "Manual"
+      ]
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "competiciones_origen_pkey": [
+      "ID"
+     ],
+     "competiciones_origen_id_formato": [
+      "ID"
+     ],
+     "competiciones_origen_id_competicion_fkey": [
+      "ID_COMPETICION"
+     ],
+     "competiciones_origen_id_competicion_origen_fkey": [
+      "ID_COMPETICION_ORIGEN"
+     ],
+     "competiciones_origen_criterio_valores": [
+      "CRITERIO"
+     ],
+     "competiciones_origen_id_competicion_id_competicion_origen_key": [
+      "ID_COMPETICION",
+      "ID_COMPETICION_ORIGEN"
      ]
     }
    },
@@ -519,6 +658,224 @@ window.NUCLEO_MONTAJE = {
      ]
     }
    },
+   "CAMPOS_TEMPORADA": {
+    "db": "campos_temporada",
+    "clave": "ID",
+    "prefijo": "CTP",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "TEMPORADAS"
+     },
+     {
+      "nombre": "ID_CAMPO",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "CAMPOS"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Candidato",
+       "Negociando",
+       "Contratado",
+       "Descartado"
+      ]
+     },
+     {
+      "nombre": "PRECIO_HORA",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "TIPO_IVA",
+      "tipo": "lista",
+      "valores": [
+       "21%",
+       "10%",
+       "4%",
+       "0%"
+      ]
+     },
+     {
+      "nombre": "CONDICIONES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "campos_temporada_pkey": [
+      "ID"
+     ],
+     "campos_temporada_id_formato": [
+      "ID"
+     ],
+     "campos_temporada_id_temporada_fkey": [
+      "ID_TEMPORADA"
+     ],
+     "campos_temporada_id_campo_fkey": [
+      "ID_CAMPO"
+     ],
+     "campos_temporada_estado_valores": [
+      "ESTADO"
+     ],
+     "campos_temporada_tipo_iva_valores": [
+      "TIPO_IVA"
+     ],
+     "campos_temporada_id_temporada_id_campo_key": [
+      "ID_TEMPORADA",
+      "ID_CAMPO"
+     ]
+    }
+   },
+   "CAMPOS_PRECIOS": {
+    "db": "campos_precios",
+    "clave": "ID",
+    "prefijo": "CPR",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_CAMPO_TEMPORADA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "CAMPOS_TEMPORADA"
+     },
+     {
+      "nombre": "FECHA_DESDE",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "PRECIO_HORA",
+      "tipo": "importe",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO_IVA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "21%",
+       "10%",
+       "4%",
+       "0%"
+      ]
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "campos_precios_pkey": [
+      "ID"
+     ],
+     "campos_precios_id_formato": [
+      "ID"
+     ],
+     "campos_precios_id_campo_temporada_fkey": [
+      "ID_CAMPO_TEMPORADA"
+     ],
+     "campos_precios_tipo_iva_valores": [
+      "TIPO_IVA"
+     ],
+     "campos_precios_id_campo_temporada_fecha_desde_key": [
+      "ID_CAMPO_TEMPORADA",
+      "FECHA_DESDE"
+     ]
+    }
+   },
+   "DISPONIBILIDAD_CAMPOS": {
+    "db": "disponibilidad_campos",
+    "clave": "ID",
+    "prefijo": "DCA",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_CAMPO_TEMPORADA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "CAMPOS_TEMPORADA"
+     },
+     {
+      "nombre": "DIA_SEMANA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Lunes",
+       "Martes",
+       "Miércoles",
+       "Jueves",
+       "Viernes",
+       "Sábado",
+       "Domingo"
+      ]
+     },
+     {
+      "nombre": "HORA_DESDE",
+      "tipo": "hora",
+      "obligatoria": true
+     },
+     {
+      "nombre": "HORA_HASTA",
+      "tipo": "hora",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     },
+     {
+      "nombre": "FECHA_DESDE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "FECHA_HASTA",
+      "tipo": "fecha"
+     }
+    ],
+    "restricciones": {
+     "disponibilidad_campos_pkey": [
+      "ID"
+     ],
+     "disponibilidad_campos_id_formato": [
+      "ID"
+     ],
+     "disponibilidad_campos_id_campo_temporada_fkey": [
+      "ID_CAMPO_TEMPORADA"
+     ],
+     "disponibilidad_campos_dia_semana_valores": [
+      "DIA_SEMANA"
+     ]
+    }
+   },
    "CALENDARIO": {
     "db": "calendario",
     "clave": "FECHA",
@@ -544,6 +901,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "LOG",
       "tipo": "log"
+     },
+     {
+      "nombre": "REVISAR",
+      "tipo": "booleano"
      }
     ],
     "restricciones": {
@@ -1074,6 +1435,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "PERSONA",
       "tipo": "persona"
+     },
+     {
+      "nombre": "FECHA_BAJA",
+      "tipo": "fecha"
      }
     ],
     "restricciones": {
@@ -1134,6 +1499,100 @@ window.NUCLEO_MONTAJE = {
     "restricciones": {
      "config_pkey": [
       "ID"
+     ]
+    }
+   },
+   "TARIFAS": {
+    "db": "tarifas",
+    "clave": "ID",
+    "prefijo": "TAR",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "TEMPORADAS"
+     },
+     {
+      "nombre": "CONCEPTO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Inscripción equipo",
+       "Árbitro partido",
+       "Gestor partido",
+       "Gestor jornada",
+       "Camiseta"
+      ]
+     },
+     {
+      "nombre": "REF_ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "UNIDADES_DESDE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "UNIDADES_HASTA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PRECIO",
+      "tipo": "importe",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO_IVA",
+      "tipo": "lista",
+      "valores": [
+       "21%",
+       "10%",
+       "4%",
+       "0%"
+      ]
+     },
+     {
+      "nombre": "FECHA_DESDE",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "FECHA_HASTA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "tarifas_pkey": [
+      "ID"
+     ],
+     "tarifas_id_formato": [
+      "ID"
+     ],
+     "tarifas_id_temporada_fkey": [
+      "ID_TEMPORADA"
+     ],
+     "tarifas_concepto_valores": [
+      "CONCEPTO"
+     ],
+     "tarifas_tipo_iva_valores": [
+      "TIPO_IVA"
+     ],
+     "tarifas_id_temporada_concepto_ref_id_unidades_desde_fe_be286e3b": [
+      "ID_TEMPORADA",
+      "CONCEPTO",
+      "REF_ID",
+      "UNIDADES_DESDE",
+      "FECHA_DESDE"
      ]
     }
    },
@@ -1591,6 +2050,102 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "CARTA_USADA_FECHA",
+      "tipo": "fecha"
+     }
+    ],
+    "restricciones": {}
+   },
+   "PERSONAS_AJUSTES": {
+    "db": "personas_ajustes",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PERSONA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE_COMPLETO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CORREO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TALLA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ES_ARBITRO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ES_GESTOR",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ES_SOCIO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ACTIVO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "FECHA_ALTA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "FECHA_BAJA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "GUARDA_DINERO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ENTRAR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAJA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "SALDO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "SALDO_DESDE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "PITADOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "LIGAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PROXIMO_PARTIDO",
       "tipo": "fecha"
      }
     ],
