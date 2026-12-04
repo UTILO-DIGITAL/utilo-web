@@ -2172,9 +2172,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0816-inscripciones-supabase",
-   "commit": "d31dc73d",
-   "fecha": "2026-12-04T13:17:17.842Z",
+   "rama": "T0815-ajustes-konamigas-supabase",
+   "commit": "a854f5b4",
+   "fecha": "2026-12-04T13:29:19.370Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2201,6 +2201,8 @@
     "20261204120000_historial.sql",
     "20261204130000_historial_gestor.sql",
     "20261204130001_inscripciones.sql",
+    "20261204150000_ajustes_tablas.sql",
+    "20261204150100_ajustes.sql",
     "20261204160000_inscripciones.sql"
    ]
   },
