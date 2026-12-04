@@ -36,7 +36,7 @@
     var casan = q.length < BUSCAR_MIN ? [] : (lista || []).filter(function (e) { return e.id !== sel && norm(e.nombre).indexOf(q) >= 0; });
     return elegido.concat(casan).slice(0, Math.max(BUSCAR_MAX, elegido.length));
   }
-  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { buscarAnteriores: buscarAnteriores }; return; }
+  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { buscarAnteriores: buscarAnteriores, ejemploNombre: ejemploNombre, nombreDelEjemplo: nombreDelEjemplo }; return; }
 
   var C = window.KANBAN || {};
   var TT = window.INS_TEXTOS || {};
@@ -75,6 +75,16 @@
    * T0816 · Un texto legal de la base (inscribir.textos, el borrador de T0411 hasta que lo revise el abogado): en el idioma
    * elegido; si falta, en castellano; si tampoco, el de textos.js (otra). vars: { JUGADORA: … } rellena {JUGADORA}.
    */
+  /**
+   * T0816 · El ejemplo «Ana G.» del texto del nombre público (de la base) dice el de quien se inscribe en cuanto ha escrito
+   * su nombre y su primer apellido («Nora P.»); sin ellos, el ejemplo. html: el texto ya escapado.
+   */
+  function ejemploNombre(html) { return String(html).split('Ana G.').join('<span data-ejemplo-nombre>Ana G.</span>'); }
+  function nombreDelEjemplo(f) {
+    var n = valor(f, 'NOMBRE').split(/\s+/)[0] || '', a = valor(f, 'APELLIDO_1');
+    var x = n && a ? n.charAt(0).toUpperCase() + n.slice(1) + ' ' + a.charAt(0).toUpperCase() + '.' : 'Ana G.';
+    [].forEach.call(f.querySelectorAll('[data-ejemplo-nombre]'), function (el) { el.textContent = x; });
+  }
   function legal(clave, otra, vars) {
     var T = (datos && datos.textos) || {}, v = (T[LANG] || {})[clave] || (T.es || {})[clave] || otra || '';
     return vars ? String(v).replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? vars[k] : m; }) : v;
@@ -735,7 +745,7 @@
       }).join('') +
       // T0816 · Las opcionales nuevas de T0411: el nombre entero en lo público y no recibir novedades.
       '<div class="ins-acepta" data-campo="OPCIONALES"><h3>' + esc(t('jugadora.opcionales')) + ' <span class="opc">(' + esc(t('general.opcional')) + ')</span></h3>' +
-        '<label class="ins-si solo-equipo"><input type="checkbox" name="NOMBRE_PUBLICO" value="si"> <span>' + esc(legal('nombre_publico', t('jugadora.nombrePublico'))) + '</span></label>' +
+        '<label class="ins-si solo-equipo"><input type="checkbox" name="NOMBRE_PUBLICO" value="si"> <span>' + ejemploNombre(esc(legal('nombre_publico', t('jugadora.nombrePublico')))) + '</span></label>' +
         '<label class="ins-si"><input type="checkbox" name="SIN_NOVEDADES" value="si"> <span>' + esc(legal('sin_novedades', t('jugadora.sinNovedades'))) + '</span></label></div>' +
       '<h2>' + esc(t('jugadora.ultimo')) + '</h2>' +
       // T0837 (G-C2): la veteranía, como en el Google Form de antes; con equipo, obligatoria. Se guarda el valor en castellano.
@@ -972,6 +982,7 @@
       avisarCampos(lo()); alDia();
     });
     f.addEventListener('input', function (ev) {
+      if (ev.target.name === 'NOMBRE' || ev.target.name === 'APELLIDO_1') nombreDelEjemplo(f);
       if (ev.target.id === 'buscar-equipo') listaEquipos();
       quitarMal(ev.target);
       if (ev.target.name === 'DORSAL' || ((ev.target.name === 'EMAIL' || ev.target.name === 'EMAIL_2' || ev.target.name === 'NUM_DOCUMENTO') && f.querySelector('[data-campo="' + ev.target.name + '"].mal'))) avisarCampos(lo());
@@ -986,6 +997,7 @@
       estadoTodo(); alDia();
     });
     f.addEventListener('change', function (ev) { if (/^ACEPTA_/.test(ev.target.name)) estadoTodo(); });
+    nombreDelEjemplo(f); // con un borrador guardado, ya con su nombre
     var cambiar = document.getElementById('ins-cambiar');
     if (cambiar) cambiar.addEventListener('click', function () { document.getElementById('ins-elegir').hidden = false; document.getElementById('ins-enlace-eq').hidden = true; });
     var deCero = document.getElementById('ins-de-cero');
