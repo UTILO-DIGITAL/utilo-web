@@ -1260,12 +1260,12 @@
   },
   "T0814-historial-cambios": {
    "tarea": "T0814",
-   "titulo": "Historial de quién cambia qué en la base de Konamigas",
-   "pr": null,
-   "commit": "f9b82cc1",
-   "ultimo": "T0814: Historial de quién cambia qué en la base de Konamigas",
+   "titulo": "Apuntar quién cambia qué en la base de Konamigas",
+   "pr": 445,
+   "commit": "2e0eb6ac",
+   "ultimo": "T0814: El gestor ve el último cambio de lo que ve en sus fichas",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T10:53:44.080Z",
+   "fecha": "2026-12-04T11:05:23.612Z",
    "toca": [
     "konamigas"
    ],
