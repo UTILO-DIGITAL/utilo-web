@@ -1270,10 +1270,10 @@
    "tarea": "T0829",
    "titulo": "Ligas como en la maqueta: «Mis partidos» para el árbitro y cifras en columna",
    "pr": 449,
-   "commit": "d0ddbfe8",
-   "ultimo": "T0829: «Mis partidos» también con el rol staff de T0815",
+   "commit": "100ba54c",
+   "ultimo": "T0829: Los días de la tira de todas las ligas, con dos letras (protocolo de diseño 1.5)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T14:39:38.132Z",
+   "fecha": "2026-12-04T14:40:26.432Z",
    "toca": [
     "konamigas"
    ],
