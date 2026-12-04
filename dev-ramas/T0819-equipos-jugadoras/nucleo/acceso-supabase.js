@@ -339,7 +339,7 @@
       var secciones = (M.secciones || []).filter(function (s) {
         return admin || s.perfiles === 'todos' || (Array.isArray(s.perfiles) && s.perfiles.some(function (p) { return mios.indexOf(p) >= 0; }));
       }).map(function (s) {
-        var o = { id: s.id, titulo: s.titulo, icono: s.icono, web: s.web, version: s.version, config: s.config || {} };
+        var o = { id: s.id, titulo: tituloDe(s, mios), icono: s.icono, web: s.web, version: s.version, config: s.config || {} };
         if (s.enPerfil) o.enPerfil = true;
         if (s.menu === false) o.menu = false;
         if (s.cifra) o.cifra = s.cifra; // T0412: el número del menú (nucleo.js · cifras)
@@ -353,6 +353,12 @@
         perfilEnMenu: M.perfilEnMenu !== false   // T0415: false, Perfil fuera del menú (con el nombre de la cabecera)
       };
     });
+  }
+  /** T0829 · El título de una sección para quien entra: el de sus «titulos» si todos sus roles dicen el mismo (Ligas es
+   *  «Mis partidos» para quien solo arbitra); si no, el de siempre. */
+  function tituloDe(s, mios) {
+    var t = s.titulos || {}, x = t[mios[0]];
+    return x && mios.every(function (r) { return t[r] === x; }) ? x : s.titulo;
   }
   function pos(orden, rol) { var i = orden.indexOf(rol); return i < 0 ? 99 : i; }
 
