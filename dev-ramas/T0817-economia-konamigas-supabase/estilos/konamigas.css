@@ -1388,3 +1388,51 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .aj5-ocultar2 .aj5-grp td { display: table-cell; }
 }
 @media (min-width: 900px) { .u .aj5-movil { display: none !important; } }
+
+/* ---------- T0817 · Economía de la plataforma (finanzas.js): sobre la lista y la ficha de Ajustes (.aj5-*) ---------- */
+.u .ec5-n:empty { display: none; }
+.u .ec5-n { margin-left: 4px; font-size: 12px; font-weight: 700; color: var(--estado-pr); }
+.u .ec5-vistas { display: inline-flex; border: 1px solid var(--color-linea); border-radius: var(--radio); overflow: hidden; margin: 0 0 var(--e3); }
+.u .ec5-vistas button { border: 0; background: var(--color-superficie); color: var(--color-texto); font: 600 14px var(--fuente-texto); padding: 6px 14px; min-height: 36px; cursor: pointer; }
+.u .ec5-vistas button + button { border-left: 1px solid var(--color-linea); }
+.u .ec5-vistas button[aria-pressed="true"] { background: var(--color-principal); color: var(--color-sobre-principal); }
+.u .ec5-sel, .u .ec5-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin: 0 0 var(--e3); }
+.u .ec5-filtros select, .u .ec5-sel select { min-height: 36px; }
+.u .ec5-filtros .u-btn.ec5-on { background: var(--color-principal); color: var(--color-sobre-principal); border-color: var(--color-principal); }
+.u .ec5-piden { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0 0 var(--e3); border: 1px solid var(--color-linea); border-left: 4px solid var(--estado-pr);
+  border-radius: var(--radio); background: var(--color-superficie); padding: var(--e2) var(--e3); }
+.u .ec5-piden-t { font: var(--peso-titulos) 12px var(--fuente-titulos); color: var(--color-suave); align-self: center; padding-right: var(--e3); }
+.u .ec5-p { flex: 1 1 180px; min-width: 0; text-align: left; border: 0; border-left: 1px solid var(--color-linea); background: none; padding: 2px var(--e3); font: 14px var(--fuente-texto); color: var(--color-texto); cursor: pointer; }
+.u .ec5-p b { display: block; font-weight: 600; }
+.u .ec5-p small { display: block; font-size: 12px; color: var(--color-suave); }
+.u .ec5-cif { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e4); margin: 0 0 var(--e2); }
+.u .ec5-cif small { display: block; font-size: 12px; color: var(--color-suave); }
+.u .ec5-cif b { display: block; font: 800 22px var(--fuente-titulos); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.u .ec5-cif em { display: block; font-style: normal; font-size: 12px; color: var(--color-suave); }
+.u .ec5-frase { margin: 0 0 var(--e3); font-size: 14px; }
+.u .ec5-frase { color: var(--color-bien); }
+.u .ec5-frase.ec5-peor { color: var(--color-error); }
+.u .ec5-partidas tr.ec5-g, .u .ec5-partidas tr.ec5-sub { cursor: pointer; }
+.u .ec5-partidas tr.ec5-g td { font-weight: 600; }
+.u .ec5-partidas tr.ec5-sub td { color: var(--color-suave); }
+.u .ec5-partidas tr.ec5-sub td:first-child { padding-left: 28px; }
+.u tr.ec5-pasa td:first-child { box-shadow: inset 3px 0 0 var(--color-error); }
+.u .ec5-fl { display: inline-block; width: 14px; color: var(--color-suave); }
+.u .ec5-barra { display: inline-flex; align-items: center; gap: var(--e2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.u .ec5-b { display: block; width: 120px; height: 8px; border-radius: 4px; background: var(--color-linea); overflow: hidden; }
+.u .ec5-b i { display: block; height: 100%; background: var(--color-principal); }
+.u .ec5-b i.ec5-mal { background: var(--color-error); }
+.u .ec5-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); margin-top: var(--e3); }
+.u .ec5-neg { color: var(--color-error); }
+.u .ec5-sube { color: var(--color-bien); }
+.u .ec5-mas { color: var(--estado-ec); }
+.u .ec5-tach { text-decoration: line-through; }
+.u .ec5-falta { color: var(--estado-pr); }
+.u .aj5-per.ec5-suave { color: var(--color-suave); font-size: 12px; min-height: 32px; }
+@media (max-width: 899px) {
+  .u .ec5-cif { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); }
+  .u .ec5-dos { grid-template-columns: minmax(0, 1fr); }
+  .u .ec5-b { width: 60px; }
+  .u .ec5-piden { flex-direction: column; }
+  .u .ec5-p { border-left: 0; border-top: 1px solid var(--color-linea); padding: var(--e2) 0; }
+}

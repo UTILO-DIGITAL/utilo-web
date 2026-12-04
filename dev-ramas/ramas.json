@@ -1595,14 +1595,14 @@
    "tarea": "T0817",
    "titulo": "Tablas de Economía en Supabase: caja de cada gestor, facturas que no cambian ni se borran y rectificativas",
    "pr": null,
-   "commit": "bdef0143",
-   "ultimo": "T0817: Lo que deja cada liga: calendario entero, gastos comunes por equipos y copas incluidas a su liga de origen",
+   "commit": "482f8d53",
+   "ultimo": "T0817: La página de DEV de Konamigas, con el montaje nuevo",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T15:25:30.179Z",
+   "fecha": "2026-12-04T15:58:17.236Z",
    "toca": [
     "konamigas"
    ],
-   "comun": false,
+   "comun": true,
    "paginas": [
     {
      "ruta": "dev/konamigas/",
@@ -1616,6 +1616,7 @@
       "web/konamigas/plataforma/montaje.js",
       "web/konamigas/secciones/competicion.js",
       "web/konamigas/secciones/configuracion.js",
+      "web/konamigas/secciones/finanzas.js",
       "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
       "web/nucleo/nucleo.js",
