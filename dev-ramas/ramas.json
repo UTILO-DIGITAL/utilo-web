@@ -1262,10 +1262,10 @@
    "tarea": "T0814",
    "titulo": "Apuntar quién cambia qué en la base de Konamigas",
    "pr": 445,
-   "commit": "2e0eb6ac",
-   "ultimo": "T0814: El gestor ve el último cambio de lo que ve en sus fichas",
+   "commit": "92ab746a",
+   "ultimo": "T0814: Lo del gestor, en su propia migración (DEV ya tenía la primera)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T11:05:23.612Z",
+   "fecha": "2026-12-04T11:15:34.664Z",
    "toca": [
     "konamigas"
    ],
@@ -1494,7 +1494,8 @@
      "20261112155900_fase_final_columnas.sql",
      "20261112160000_fase_final.sql",
      "20261202120000_ligas_recuperada.sql",
-     "20261204120000_historial.sql"
+     "20261204120000_historial.sql",
+     "20261204130000_historial_gestor.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
