@@ -1303,10 +1303,10 @@
    "tarea": "T0818",
    "titulo": "Preparar la temporada en Temporada: repartir, cerrar, avisar, colores, calendario, cuadrante y semana",
    "pr": null,
-   "commit": "58a8cb06",
-   "ultimo": "T0818: Las clases tp- de Temporada en la prueba de estilos y el festivo de la prueba sin chocar con seed.sql",
+   "commit": "021ffc2f",
+   "ultimo": "T0818: Qué hay que saber de lo de después de preparar en Temporada",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T16:51:12.995Z",
+   "fecha": "2026-12-04T16:53:45.300Z",
    "toca": [
     "konamigas"
    ],
