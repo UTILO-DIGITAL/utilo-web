@@ -179,7 +179,7 @@
   function fechasCorta(c) { return c.inicio === c.fin ? fechaLarga(c.inicio) : t('detalle.del', { A: fechaLarga(c.inicio), B: fechaLarga(c.fin) }); }
   /** Una lista de días como se escribe: «Lunes, martes y jueves». */
   function listaTxt(xs) {
-    xs = xs.map(function (x, i) { return i ? x.charAt(0).toLowerCase() + x.slice(1) : x; });
+    xs = xs.map(function (x, i) { return i && LANG !== 'en' ? x.charAt(0).toLowerCase() + x.slice(1) : x; }); // en inglés, los días con mayúscula
     return xs.length > 1 ? xs.slice(0, -1).join(', ') + ' ' + t('general.y') + ' ' + xs[xs.length - 1] : xs.join('');
   }
   /** Un teléfono para leerlo: «+34 611 000 041» (revisión, 41). */
@@ -401,7 +401,7 @@
     if (!datos) return;
     cabecera();
     var p = parametros();
-    if (p.autorizar) return pintarTutor(p);
+    if (p.autorizar || /[?&]autorizar=/.test(location.search)) return pintarTutor(p); // vacío también: «no es válido», no la portada
     if (p.f === 'equipo') return pintarEquipo(p);
     if (p.f === 'jugadora') return pintarJugadora(p);
     if (p.f === 'banco') return pintarBanco(p);
@@ -427,7 +427,7 @@
     });
     var nota = { ultimas: t('plazas.ultimasCorto'), completo: t('plazas.completoCorto') };
     var q = 'f=equipo&c=' + encodeURIComponent(c.id);
-    var diasHtml = Object.keys(dias).map(function (d, i) { var x = dia(d); x = i ? x.charAt(0).toLowerCase() + x.slice(1) : x; return esc(x) + (nota[dias[d]] ? '<span class="ins-est es-' + dias[d] + '">' + esc(nota[dias[d]]) + '</span>' : ''); });
+    var diasHtml = Object.keys(dias).map(function (d, i) { var x = dia(d); x = i && LANG !== 'en' ? x.charAt(0).toLowerCase() + x.slice(1) : x; return esc(x) + (nota[dias[d]] ? '<span class="ins-est es-' + dias[d] + '">' + esc(nota[dias[d]]) + '</span>' : ''); });
     diasHtml = diasHtml.length > 1 ? diasHtml.slice(0, -1).join(', ') + ' ' + esc(t('general.y')) + ' ' + diasHtml[diasHtml.length - 1] : diasHtml.join('');
     return '<article class="ins-comp"><h3>' + esc(c.nombre) + '</h3>' +
       '<p class="ins-precio">' + (c.precio ? esc(euros(c.precio.importe)) + '<small>' + esc((c.precio.iva && c.precio.iva !== '0%' ? t('general.iva') + ' ' : '') + t('general.porEquipo')) + '</small>' : '<small>' + esc(t('general.precioConfirmar')) + '</small>') + '</p>' +

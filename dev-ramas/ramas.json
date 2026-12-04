@@ -1568,10 +1568,10 @@
    "tarea": "T0816",
    "titulo": "Inscripciones de Konamigas sobre Supabase, con la autorización del tutor de 15 a 17",
    "pr": 452,
-   "commit": "ef226b78",
-   "ultimo": "T0816: Datos y pruebas de las inscripciones, con las reglas de Ajustes (T0815)",
+   "commit": "22363603",
+   "ultimo": "T0816: Lo que ha visto Javi en el plan de pruebas de DEV",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T14:41:25.942Z",
+   "fecha": "2026-12-04T15:10:56.686Z",
    "toca": [
     "konamigas"
    ],

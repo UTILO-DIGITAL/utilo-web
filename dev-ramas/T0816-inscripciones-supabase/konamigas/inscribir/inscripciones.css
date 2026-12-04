@@ -332,3 +332,6 @@ body:has(.ins-barra.siempre:not([hidden])) .ins-pie { padding-bottom: 96px; }
 .ins-legal-cita { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--color-tarjeta-cab); font-size: 14px; }
 .ins-legal-basica { font-size: 13px; margin: 20px 0 0; opacity: .85; }
 .ins-si-opc { font-weight: 400; }
+
+/* T0816 · Dentro de la app «Utilo DEV», su barra va abajo: la del resumen se pone encima de ella (en producción no hay marco). */
+html.dev-app .ins-barra { bottom: var(--dev-abajo); }
