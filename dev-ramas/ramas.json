@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "d8599d5a",
-   "ultimo": "Merge pull request #458 from UTILO-DIGITAL/T0817-economia-arreglos",
+   "commit": "c4de8e85",
+   "ultimo": "Merge pull request #459 from UTILO-DIGITAL/T0819-equipos-jugadoras",
    "quien": "",
-   "fecha": "2026-12-04T19:33:16.235Z",
+   "fecha": "2026-12-04T19:58:10.789Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -23,6 +23,7 @@
       "web/konamigas/plataforma/montaje.js",
       "web/konamigas/secciones/competicion.js",
       "web/konamigas/secciones/configuracion.js",
+      "web/konamigas/secciones/equipos.js",
       "web/konamigas/secciones/finanzas.js",
       "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
@@ -276,7 +277,10 @@
      "20261204210160_iva_trimestres_tablas.sql",
      "20261204210200_economia.sql",
      "20261204230000_ids_y_cajas.sql",
-     "20261205100000_temporada.sql"
+     "20261205100000_temporada.sql",
+     "20261205120000_equipos_tablas.sql",
+     "20261205120100_equipos.sql",
+     "20261205120200_equipos_sancion_texto.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
