@@ -1419,7 +1419,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .eq5-ir .u-icono { width: 16px; height: 16px; color: var(--color-suave); vertical-align: middle; }
 .u .eq5-aviso { flex-direction: column; align-items: stretch; border-left-color: var(--estado-pr); }
 .u .eq5-arreglo { gap: var(--e1) var(--e2); flex-wrap: wrap; }
-.u .eq5 .aj5-partida { grid-template-columns: minmax(0, 1fr); }
+.u .eq5 .aj5-partida:not(.aj5-con) { grid-template-columns: minmax(0, 1fr); }
 .u .eq5-arreglo .u-btn { min-height: 36px; font-size: 14px; }
 .u .eq5-msg { margin: 0; padding: var(--e2) var(--e3); background: color-mix(in srgb, var(--estado-co) 12%, var(--color-superficie)); border-radius: var(--radio) var(--radio) var(--radio) 2px; font-size: 14px; white-space: pre-line; }
 .u .aj5-ap > .eq5-msg { margin: var(--e2) var(--e3); }

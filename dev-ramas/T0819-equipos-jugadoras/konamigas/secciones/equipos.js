@@ -539,7 +539,7 @@
             '<td class="u-tabla-t"><span class="eq5-eq">' + sw(e) + '<span>' + texto(e.NOMBRE) + '<small class="aj5-movil">' + texto(lineaEquipo(e)) + '</small></span></span></td>' +
             '<td class="eq5-pc">' + (porLiga ? texto(segunda) : segunda.replace(/^([^<]*)/, function (x) { return texto(x); })) + '</td>' +
             '<td class="num eq5-pc' + (f ? ' eq5-pr' : '') + '">' + texto(jugadorasTxt(e, pocas)) + '</td>' +
-            '<td class="num ' + (num(e.DEBE) > 0 ? 'aj5-debe' : f ? 'eq5-pr' : 'aj5-suave') + '">' + texto(num(e.DEBE) > 0 ? debeTxt(e) : f ? (window.innerWidth < 900 ? 'Falta' + (f > 1 ? 'n ' : ' ') + f : 'Al día') : 'Al día') + '</td>' +
+            '<td class="num ' + (num(e.DEBE) > 0 ? 'aj5-debe' : f && window.innerWidth < 900 ? 'eq5-pr' : 'aj5-suave') + '">' + texto(num(e.DEBE) > 0 ? debeTxt(e) : f && window.innerWidth < 900 ? 'Falta' + (f > 1 ? 'n ' : ' ') + f : 'Al día') + '</td>' +
             (conCasilla ? '<td class="num"><input type="checkbox" class="eq5-ck" aria-label="' + texto(S.F.sinGrupo ? 'En el grupo de WhatsApp' : 'En Xporty') + '" data-casilla="' + (S.F.sinGrupo ? 'GRUPO_CREADO' : 'EN_XPORTY') +
               '" data-ie="' + texto(e.ID) + '" data-ij=""' + (si(S.F.sinGrupo ? e.GRUPO_CREADO : e.EN_XPORTY) ? ' checked' : '') + '></td>' : '') + '</tr>';
         }, nada2);
