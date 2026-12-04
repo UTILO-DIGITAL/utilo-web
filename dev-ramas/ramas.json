@@ -2223,9 +2223,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0816-inscripciones-supabase",
-   "commit": "ef226b78",
-   "fecha": "2026-12-04T15:09:19.005Z",
+   "rama": "T0817-economia-konamigas-supabase",
+   "commit": "482f8d53",
+   "fecha": "2026-12-04T16:03:58.212Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2257,7 +2257,12 @@
     "20261204150200_ajustes_traer_camisetas.sql",
     "20261204160000_inscripciones.sql",
     "20261204160001_veterania.sql",
-    "20261204170000_inscripciones_correos.sql"
+    "20261204170000_inscripciones_correos.sql",
+    "20261204210000_economia_tablas.sql",
+    "20261204210100_economia_reglas.sql",
+    "20261204210150_movimientos_borrado_tablas.sql",
+    "20261204210160_iva_trimestres_tablas.sql",
+    "20261204210200_economia.sql"
    ]
   },
   "utilo": {
