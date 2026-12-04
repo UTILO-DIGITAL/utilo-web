@@ -1495,3 +1495,6 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .tp-semana.tp-con-lado { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; }
   .u .tp-lado { position: sticky; top: calc(var(--tope, 0px) + var(--e3)); }
 }
+/* T0818 · En el móvil, la cabecera de una pantalla con su botón (Proponer el reparto, Guardar el calendario) baja a otra línea. */
+.u .aj5-fcab { flex-wrap: wrap; }
+.u .aj5-fcab > div:first-child { flex: 1 1 16em; min-width: 0; }

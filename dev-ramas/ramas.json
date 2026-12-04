@@ -1303,10 +1303,10 @@
    "tarea": "T0818",
    "titulo": "Preparar la temporada en Temporada: repartir, cerrar, avisar, colores, calendario, cuadrante y semana",
    "pr": null,
-   "commit": "e3829846",
-   "ultimo": "T0818: El mes de Fechas, más estrecho y con los festivos en gris",
+   "commit": "e7936afc",
+   "ultimo": "T0818: En el móvil, la cabecera con su botón baja a otra línea",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T16:43:45.099Z",
+   "fecha": "2026-12-04T16:45:45.632Z",
    "toca": [
     "konamigas"
    ],
