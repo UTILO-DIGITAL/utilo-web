@@ -82,7 +82,12 @@
   /** «Lunes 7/12». */
   function diaCorto(s) { var d = deIso(s); return d ? DIAS[(d.getDay() + 6) % 7] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) : ''; }
   function num(v) { return typeof v === 'number' ? v : String(v == null ? '' : v).trim() === '' ? NaN : Number(String(v).replace(',', '.')); }
-  function euros(n) { n = Math.round(num(n) * 100) / 100; return isNaN(n) ? '' : (n % 1 ? n.toFixed(2).replace('.', ',') : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')) + ' €'; }
+  function euros(n) {
+    n = Math.round(num(n) * 100) / 100;
+    if (isNaN(n)) return '';
+    var p = Math.abs(n).toFixed(n % 1 ? 2 : 0).split('.');
+    return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '') + ' €';
+  }
   function si(v) { return v === true || v === 'true'; }
   function indice(filas, k) { var o = {}; (filas || []).forEach(function (f) { o[String(f[k || 'ID'])] = f; }); return o; }
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
@@ -216,7 +221,7 @@
     var titulo = c.TIPO === 'Devolución' ? 'Devolución' : nombres.length ? nombres.map(function (n, i) { return i ? n.toLowerCase() : n; }).join(nombres.length > 2 ? ', ' : ' y ').replace(/, ([^,]*)$/, ' y $1') : 'Cobro';
     if (c.PARA === 'Señal' && nombres.length === 1 && nombres[0] === 'De más') titulo = 'Señal (repetida)';
     var facturas = ps.map(function (x) { return x.factura; }).filter(Boolean).filter(function (f, i, a) { return a.indexOf(f) === i; });
-    return { titulo: titulo, detalle: euros(Math.abs(num(c.IMPORTE))) + ' el ' + fecha(c.FECHA, true) + ', ' + (c.FORMA ? c.FORMA.toLowerCase() + ' a ' : 'de ') + (c.CUENTA || 'la cuenta') +
+    return { titulo: titulo, detalle: euros(Math.abs(num(c.IMPORTE))) + ' el ' + fecha(c.FECHA, true) + ', ' + (c.FORMA ? (c.FORMA === 'Bizum' ? c.FORMA : c.FORMA.toLowerCase()) + ' a ' : 'de ') + (c.CUENTA || 'la cuenta') +
       (facturas.length ? '. Factura ' + facturas.join(', ') : ''), anulado: !!c.ANULADO };
   }
 

@@ -1486,6 +1486,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .eq5-seg .eq5-radio:has(input:focus-visible) { outline: 2px solid var(--color-accion); outline-offset: -2px; }
 .u .eq5-dm { margin: var(--e2) 0 0; }
 .u .eq5-msg-l { max-height: 50vh; overflow-y: auto; margin: var(--e3) 0; }
+.u .eq5 .aj5-fin .u-btn-texto { white-space: nowrap; flex: none; }
 @media (min-width: 900px) {
   .u .eq5-fotosv { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .u .eq5-foto-g { height: 360px; }
