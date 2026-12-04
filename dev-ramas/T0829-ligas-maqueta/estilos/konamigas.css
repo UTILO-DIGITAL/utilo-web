@@ -614,7 +614,9 @@ body.u-con-barra .rp-toast { bottom: calc(var(--alto-barra, 64px) + var(--e2) + 
 .u .lg-h-libre:not([aria-checked=true]) { border-color: var(--color-principal-oscuro); }
 .u .lg-h-libre small { color: var(--color-principal-oscuro); font-weight: 600; }
 .u .lg-clas td.num:last-child { font-size: 15px; }
-@media (max-width: 639px) { .u .lg-clas th, .u .lg-clas td { padding-left: var(--e1); padding-right: var(--e1); } .u .lg-clas td:first-child, .u .lg-clas th:first-child { padding-left: var(--e2); } }
+/* En el móvil, las columnas de cifras estrechas para que Pts se vea sin desplazar la tabla. Con .u-tabla en el selector:
+   nucleo-2.css va después y pone 14 px a cada lado de toda celda de tabla (T0829). */
+@media (max-width: 639px) { .u .u-tabla.lg-clas th, .u .u-tabla.lg-clas td { padding-left: var(--e1); padding-right: var(--e1); } .u .u-tabla.lg-clas td:first-child, .u .u-tabla.lg-clas th:first-child { padding-left: var(--e2); } .u .u-tabla.lg-clas td.num:not(:first-child), .u .u-tabla.lg-clas th.num:not(:first-child) { padding-left: var(--e2); } .u .u-tabla.lg-clas td:nth-last-child(2), .u .u-tabla.lg-clas th:nth-last-child(2) { padding-right: var(--e2); } }
 .u .lg-clas td:first-child, .u .lg-clas th:first-child { width: 1%; }
 .u .lg-ranking { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-linea); }
 .u .lg-ranking li { display: flex; align-items: center; gap: var(--e3); padding: var(--e2) 0; border-bottom: 1px solid var(--color-linea); }

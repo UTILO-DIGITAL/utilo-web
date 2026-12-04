@@ -1263,11 +1263,11 @@
   "T0829-ligas-maqueta": {
    "tarea": "T0829",
    "titulo": "Ligas como en la maqueta: «Mis partidos» para el árbitro y cifras en columna",
-   "pr": null,
-   "commit": "d6aa311b",
-   "ultimo": "T0829: Ligas como en la maqueta: «Mis partidos» para el árbitro y cifras en columna",
+   "pr": 449,
+   "commit": "01b914ee",
+   "ultimo": "T0829: En el móvil, Pts de Clasificación a la vista sin desplazar la tabla",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T13:00:33.040Z",
+   "fecha": "2026-12-04T14:05:06.871Z",
    "toca": [
     "konamigas"
    ],
