@@ -19,7 +19,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ligas",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "e318222612",
+   "version": "5a10b6e08c",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -42,6 +42,37 @@ window.NUCLEO_MONTAJE = {
    ],
    "servidor": [
     "justificante"
+   ],
+   "titulos": {
+    "arbitro": "Mis partidos",
+    "staff": "Mis partidos"
+   }
+  },
+  {
+   "id": "ECONOMIA",
+   "modulo": "finanzas",
+   "titulo": "Economía",
+   "icono": "<path d=\"M17.5 6.2A7 7 0 1 0 17.5 17.8\"/><path d=\"M4.5 10.5h9M4.5 13.5h9\"/>",
+   "web": "konamigas/secciones/finanzas.js",
+   "version": "6ffa2cceaf",
+   "perfiles": [
+    "socio"
+   ],
+   "config": {},
+   "api": [
+    "economia_apuntar",
+    "economia_contraparte_nueva",
+    "economia_borrar",
+    "economia_recuperar",
+    "economia_emitir",
+    "economia_anular",
+    "economia_rectificar",
+    "economia_pasar",
+    "economia_resolver_caja",
+    "economia_pagar_staff",
+    "economia_preparar_presupuesto",
+    "economia_reparto",
+    "economia_repartir"
    ]
   },
   {
@@ -1706,6 +1737,509 @@ window.NUCLEO_MONTAJE = {
      ]
     }
    },
+   "MOVIMIENTOS": {
+    "db": "movimientos",
+    "clave": "ID",
+    "prefijo": "MOV",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Ingreso",
+       "Gasto",
+       "Interno"
+      ]
+     },
+     {
+      "nombre": "CONCEPTO",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_CATEGORIA",
+      "tipo": "ref",
+      "ref": "CATEGORIAS"
+     },
+     {
+      "nombre": "BASE",
+      "tipo": "importe",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO_IVA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "21%",
+       "10%",
+       "4%",
+       "0%"
+      ]
+     },
+     {
+      "nombre": "ID_CUENTA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "CUENTAS"
+     },
+     {
+      "nombre": "ID_CUENTA_DESTINO",
+      "tipo": "ref",
+      "ref": "CUENTAS"
+     },
+     {
+      "nombre": "ID_CONTRAPARTE",
+      "tipo": "ref",
+      "ref": "CONTRAPARTES"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "TEMPORADAS"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "ref",
+      "ref": "COMPETICIONES"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "ref",
+      "ref": "LIGAS"
+     },
+     {
+      "nombre": "REF_TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "REF_ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_FACTURA",
+      "tipo": "ref",
+      "ref": "FACTURAS"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "BORRADO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "MOTIVO_BORRADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "movimientos_pkey": [
+      "ID"
+     ],
+     "movimientos_id_formato": [
+      "ID"
+     ],
+     "movimientos_tipo_valores": [
+      "TIPO"
+     ],
+     "movimientos_id_categoria_fkey": [
+      "ID_CATEGORIA"
+     ],
+     "movimientos_tipo_iva_valores": [
+      "TIPO_IVA"
+     ],
+     "movimientos_id_cuenta_fkey": [
+      "ID_CUENTA"
+     ],
+     "movimientos_id_cuenta_destino_fkey": [
+      "ID_CUENTA_DESTINO"
+     ],
+     "movimientos_id_contraparte_fkey": [
+      "ID_CONTRAPARTE"
+     ],
+     "movimientos_id_temporada_fkey": [
+      "ID_TEMPORADA"
+     ],
+     "movimientos_id_competicion_fkey": [
+      "ID_COMPETICION"
+     ],
+     "movimientos_id_liga_fkey": [
+      "ID_LIGA"
+     ],
+     "movimientos_id_factura_fkey": [
+      "ID_FACTURA"
+     ]
+    }
+   },
+   "CATEGORIAS": {
+    "db": "categorias",
+    "clave": "ID",
+    "prefijo": "CAT",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Ingreso",
+       "Gasto"
+      ]
+     },
+     {
+      "nombre": "GRUPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "categorias_pkey": [
+      "ID"
+     ],
+     "categorias_id_formato": [
+      "ID"
+     ],
+     "categorias_tipo_valores": [
+      "TIPO"
+     ],
+     "categorias_nombre_key": [
+      "NOMBRE"
+     ]
+    }
+   },
+   "CUENTAS": {
+    "db": "cuentas",
+    "clave": "ID",
+    "prefijo": "CUE",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Banco",
+       "Caja",
+       "Socio"
+      ]
+     },
+     {
+      "nombre": "ID_STAFF",
+      "tipo": "ref",
+      "ref": "STAFF"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "cuentas_pkey": [
+      "ID"
+     ],
+     "cuentas_id_formato": [
+      "ID"
+     ],
+     "cuentas_tipo_valores": [
+      "TIPO"
+     ],
+     "cuentas_id_staff_fkey": [
+      "ID_STAFF"
+     ],
+     "cuentas_nombre_key": [
+      "NOMBRE"
+     ],
+     "cuentas_id_staff_key": [
+      "ID_STAFF"
+     ]
+    }
+   },
+   "CONTRAPARTES": {
+    "db": "contrapartes",
+    "clave": "ID",
+    "prefijo": "CTR",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Proveedor",
+       "Instalación",
+       "Sponsor",
+       "Staff",
+       "Gestoría",
+       "Otro"
+      ]
+     },
+     {
+      "nombre": "CONTACTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "contrapartes_pkey": [
+      "ID"
+     ],
+     "contrapartes_id_formato": [
+      "ID"
+     ],
+     "contrapartes_tipo_valores": [
+      "TIPO"
+     ],
+     "contrapartes_nombre_key": [
+      "NOMBRE"
+     ]
+    }
+   },
+   "FACTURAS": {
+    "db": "facturas",
+    "clave": "ID",
+    "prefijo": "FAC",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Emitida",
+       "Recibida",
+       "Ticket"
+      ]
+     },
+     {
+      "nombre": "NUMERO",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_CONTRAPARTE",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "CONTRAPARTES"
+     },
+     {
+      "nombre": "BASE",
+      "tipo": "importe",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO_IVA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "21%",
+       "10%",
+       "4%",
+       "0%"
+      ]
+     },
+     {
+      "nombre": "ARCHIVO_URL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_FACTURA_RECTIFICADA",
+      "tipo": "ref",
+      "ref": "FACTURAS"
+     },
+     {
+      "nombre": "REF_TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "REF_ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FISCAL_NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FISCAL_NIF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FISCAL_DIRECCION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "lista",
+      "valores": [
+       "Pendiente",
+       "Pagada",
+       "Anulada"
+      ]
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "facturas_pkey": [
+      "ID"
+     ],
+     "facturas_id_formato": [
+      "ID"
+     ],
+     "facturas_tipo_valores": [
+      "TIPO"
+     ],
+     "facturas_id_contraparte_fkey": [
+      "ID_CONTRAPARTE"
+     ],
+     "facturas_tipo_iva_valores": [
+      "TIPO_IVA"
+     ],
+     "facturas_id_factura_rectificada_fkey": [
+      "ID_FACTURA_RECTIFICADA"
+     ],
+     "facturas_estado_valores": [
+      "ESTADO"
+     ],
+     "facturas_tipo_numero_key": [
+      "TIPO",
+      "NUMERO"
+     ]
+    }
+   },
+   "PRESUPUESTOS": {
+    "db": "presupuestos",
+    "clave": "ID",
+    "prefijo": "PRS",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "TEMPORADAS"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "ref",
+      "ref": "COMPETICIONES"
+     },
+     {
+      "nombre": "ID_CATEGORIA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "CATEGORIAS"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "importe",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "presupuestos_pkey": [
+      "ID"
+     ],
+     "presupuestos_id_formato": [
+      "ID"
+     ],
+     "presupuestos_id_temporada_fkey": [
+      "ID_TEMPORADA"
+     ],
+     "presupuestos_id_competicion_fkey": [
+      "ID_COMPETICION"
+     ],
+     "presupuestos_id_categoria_fkey": [
+      "ID_CATEGORIA"
+     ],
+     "presupuestos_id_temporada_id_competicion_id_categoria_key": [
+      "ID_TEMPORADA",
+      "ID_COMPETICION",
+      "ID_CATEGORIA"
+     ]
+    }
+   },
    "TARIFAS": {
     "db": "tarifas",
     "clave": "ID",
@@ -1797,6 +2331,74 @@ window.NUCLEO_MONTAJE = {
       "REF_ID",
       "UNIDADES_DESDE",
       "FECHA_DESDE"
+     ]
+    }
+   },
+   "IVA_TRIMESTRES": {
+    "db": "iva_trimestres",
+    "clave": "ID",
+    "prefijo": "IVT",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "INICIO",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "BASE_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DEVENGADO_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DEDUCIBLE_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "RESULTADO_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "COMPENSADO_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "A_INGRESAR_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "FUENTE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DOCUMENTOS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "iva_trimestres_pkey": [
+      "ID"
+     ],
+     "iva_trimestres_id_formato": [
+      "ID"
+     ],
+     "iva_trimestres_inicio_key": [
+      "INICIO"
      ]
     }
    },
@@ -2561,6 +3163,766 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "PROXIMO_PARTIDO",
       "tipo": "fecha"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_SALDOS": {
+    "db": "economia_saldos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_STAFF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "APODO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "STAFF_ACTIVO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "SALDO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DESDE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "MOVIMIENTOS",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_RESULTADO": {
+    "db": "economia_resultado",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GRUPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ES_REPARTO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ES_PAGO_IVA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "PREVISTO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "HASTA_HOY",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PASA",
+      "tipo": "booleano"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_PENDIENTE": {
+    "db": "economia_pendiente",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "QUE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "REF_ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_FACTURA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NUMERO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "TOTAL",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ARCHIVO_URL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_MOVIMIENTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DETALLE",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_AVANCE": {
+    "db": "economia_avance",
+    "clave": "ID_COMPETICION",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "JUGADOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PARTIDOS",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_COMPETICIONES": {
+    "db": "economia_competiciones",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TODAS",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "EQUIPOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "JUGADOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PARTIDOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "AVANCE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "INGRESOS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "GASTOS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "RESULTADO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "INGRESOS_IVA",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "GASTOS_IVA",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "RESULTADO_IVA",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PRESUPUESTO_INGRESOS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PRESUPUESTO_GASTOS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PRESUPUESTO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DESVIACION",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ESPERADO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DESVIACION_ESPERADA",
+      "tipo": "importe"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_PRESUPUESTO": {
+    "db": "economia_presupuesto",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GRUPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ORIGEN",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PREVISTO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "REAL",
+      "tipo": "importe"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_PRESUPUESTO_AVISOS": {
+    "db": "economia_presupuesto_avisos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ORIGEN",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PREVISTO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "REAL",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ANTERIOR",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ESPERADO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "AVISO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONSEJO",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_IVA": {
+    "db": "economia_iva",
+    "clave": "TRIMESTRE",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "INICIO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "TRIMESTRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PLAZO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "IVA_COBRADO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "IVA_PAGADO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "RESULTADO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "INGRESOS_SIN_IVA",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "IVA_SIN_FACTURA",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PAGADO_BANCO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "IDS_PAGO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_IVA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "BASE_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DEVENGADO_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DEDUCIBLE_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "RESULTADO_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "COMPENSADO_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "A_INGRESAR_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "FUENTE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DOCUMENTOS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DIFERENCIA_303",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_RENTABILIDAD": {
+    "db": "economia_rentabilidad",
+    "clave": "ID_LIGA",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PARTIDOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "JUGADOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "INGRESOS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "CAMPOS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "CAMPOS_COPA",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ARBITROS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "GESTION",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "MARGEN",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "MARGEN_EQUIPO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "OTROS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "GENERALES",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "RESULTADO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "RESULTADO_EQUIPO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "MARGEN_PCT",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ORDEN",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "STAFF_CAJA": {
+    "db": "staff_caja",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_MOVIMIENTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CUENTA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_STAFF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "CONCEPTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DE_A",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "importe"
+     }
+    ],
+    "restricciones": {}
+   },
+   "STAFF_RESUMEN": {
+    "db": "staff_resumen",
+    "clave": "ID_STAFF",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID_STAFF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "APODO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GANADO_ARBITRAJE",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PAGADO_ARBITRAJE",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "GANADO_GESTION",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PAGADO_GESTION",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DEBE_ARBITRAJE",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DEBE_GESTION",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DEBE",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "DE_MAS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "SIN_TARIFA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ARBITRADOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GESTIONADOS",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "STAFF_GANADO": {
+    "db": "staff_ganado",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_STAFF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONCEPTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_PARTIDO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PARTIDO_NUMERO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "importe"
+     }
+    ],
+    "restricciones": {}
+   },
+   "STAFF_PAGOS": {
+    "db": "staff_pagos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_STAFF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "CONCEPTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}

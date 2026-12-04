@@ -1303,10 +1303,10 @@
    "tarea": "T0818",
    "titulo": "Preparar la temporada en Temporada: repartir, cerrar, avisar, colores, calendario, cuadrante y semana",
    "pr": null,
-   "commit": "e7936afc",
-   "ultimo": "T0818: En el móvil, la cabecera con su botón baja a otra línea",
+   "commit": "58a8cb06",
+   "ultimo": "T0818: Las clases tp- de Temporada en la prueba de estilos y el festivo de la prueba sin chocar con seed.sql",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T16:45:45.632Z",
+   "fecha": "2026-12-04T16:51:12.995Z",
    "toca": [
     "konamigas"
    ],
@@ -1324,6 +1324,7 @@
       "web/konamigas/plataforma/montaje.js",
       "web/konamigas/secciones/competicion.js",
       "web/konamigas/secciones/configuracion.js",
+      "web/konamigas/secciones/finanzas.js",
       "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
       "web/nucleo/nucleo.js",
@@ -1570,6 +1571,11 @@
      "20261204160000_inscripciones.sql",
      "20261204160001_veterania.sql",
      "20261204170000_inscripciones_correos.sql",
+     "20261204210000_economia_tablas.sql",
+     "20261204210100_economia_reglas.sql",
+     "20261204210150_movimientos_borrado_tablas.sql",
+     "20261204210160_iva_trimestres_tablas.sql",
+     "20261204210200_economia.sql",
      "20261205100000_temporada.sql"
     ],
     "utilo": [
