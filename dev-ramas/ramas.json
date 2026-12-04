@@ -1635,8 +1635,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0818-preparar-temporada",
-   "commit": "992c1c82",
-   "fecha": "2026-12-04T16:31:21.073Z",
+   "commit": "021ffc2f",
+   "fecha": "2026-12-04T16:57:29.838Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
