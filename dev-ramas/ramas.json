@@ -1652,9 +1652,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0836-inscribir-con-codigo",
-   "commit": "5b897bee",
-   "fecha": "2026-12-04T20:15:28.033Z",
+   "rama": "T0838-tareas-konamigas",
+   "commit": "979bf6dc",
+   "fecha": "2026-12-04T20:34:03.346Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1698,7 +1698,9 @@
     "20261205120100_equipos.sql",
     "20261205120200_equipos_sancion_texto.sql",
     "20261205140000_fase_final_al_generar.sql",
-    "20261205150000_inscribir_codigo.sql"
+    "20261205150000_inscribir_codigo.sql",
+    "20261205160000_tareas_tablas.sql",
+    "20261205160100_tareas.sql"
    ]
   },
   "utilo": {
