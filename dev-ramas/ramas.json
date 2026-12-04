@@ -1634,8 +1634,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0819-equipos-jugadoras",
-   "commit": "ca9a0610",
-   "fecha": "2026-12-04T19:31:49.441Z",
+   "commit": "d1765480",
+   "fecha": "2026-12-04T19:40:00.262Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1676,7 +1676,8 @@
     "20261204230000_ids_y_cajas.sql",
     "20261205100000_temporada.sql",
     "20261205120000_equipos_tablas.sql",
-    "20261205120100_equipos.sql"
+    "20261205120100_equipos.sql",
+    "20261205120200_equipos_sancion_texto.sql"
    ]
   },
   "utilo": {
