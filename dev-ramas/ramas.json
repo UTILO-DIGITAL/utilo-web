@@ -1975,9 +1975,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0819-equipos-jugadoras",
-   "commit": "e4bc8e70",
-   "fecha": "2026-12-04T19:54:37.365Z",
+   "rama": "T0469-fase-final-al-generar",
+   "commit": "2bf47a36",
+   "fecha": "2026-12-04T19:57:52.283Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2019,7 +2019,8 @@
     "20261205100000_temporada.sql",
     "20261205120000_equipos_tablas.sql",
     "20261205120100_equipos.sql",
-    "20261205120200_equipos_sancion_texto.sql"
+    "20261205120200_equipos_sancion_texto.sql",
+    "20261205140000_fase_final_al_generar.sql"
    ]
   },
   "utilo": {
