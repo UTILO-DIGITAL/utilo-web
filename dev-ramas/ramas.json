@@ -1264,10 +1264,10 @@
    "tarea": "T0813",
    "titulo": "Diseño de las pantallas de la operativa de Konamigas",
    "pr": 446,
-   "commit": "93f967fc",
-   "ultimo": "T0813: Maqueta aprobada de las pantallas de la operativa de Konamigas",
+   "commit": "e353afab",
+   "ultimo": "T0813: Repaso del diseño de la maqueta con el protocolo de lo público y lo operativo",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T11:20:11.735Z",
+   "fecha": "2026-12-04T11:54:15.184Z",
    "toca": [
     "konamigas"
    ],
@@ -1495,7 +1495,9 @@
      "20261112140000_clasificacion_baja.sql",
      "20261112155900_fase_final_columnas.sql",
      "20261112160000_fase_final.sql",
-     "20261202120000_ligas_recuperada.sql"
+     "20261202120000_ligas_recuperada.sql",
+     "20261204120000_historial.sql",
+     "20261204130000_historial_gestor.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
