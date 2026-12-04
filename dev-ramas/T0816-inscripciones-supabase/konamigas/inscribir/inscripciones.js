@@ -90,7 +90,7 @@
     return vars ? String(v).replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? vars[k] : m; }) : v;
   }
   /** «Lunes · SCS» en el idioma: el día traducido, la sede tal cual. */
-  function opcionTxt(o) { var x = String(o).split(' · '); return dia(x[0]) + (x[1] ? ' · ' + x[1] : ''); }
+  function opcionTxt(o) { if (!o) return ''; var x = String(o).split(' · '); return dia(x[0]) + (x[1] ? ' · ' + x[1] : ''); } // también el nombre de una liga («Lunes · Oro», T0816)
 
   /* ---------- utilidades ---------- */
 
@@ -564,7 +564,7 @@
       var lista = buscarAnteriores(datos.anteriores, q, sel);
       document.getElementById('lista-anterior').innerHTML = lista.map(function (e) {
         var ya = c && (e.en || []).indexOf(c.id) >= 0;
-        var det = ya ? t('equipo.yaInscrito') : [e.temporada, e.liga].filter(Boolean).join(' · ') || t('equipo.sinTemporadas');
+        var det = ya ? t('equipo.yaInscrito') : [e.temporada, opcionTxt(e.liga)].filter(Boolean).join(' · ') || t('equipo.sinTemporadas');
         return ficha('radio', 'ID_EQUIPO', e.id, esc(e.nombre) + '<small>' + esc(det) + '</small>', e.id === sel && !ya, ya ? ' disabled' : '');
       }).join('') || (q.length < BUSCAR_MIN ? '' : '<p class="ins-ayuda">' + esc(t('equipo.noAnterior')) + '</p>');
     }
@@ -702,7 +702,7 @@
     var interes = String(p.i || '').split(',').map(function (id) { return cp && (cp.equipos || []).filter(function (e) { return e.id === id; })[0]; }).filter(Boolean);
     raiz.innerHTML = conResumen(t('jugadora.titulo'), '<p>' + esc(t('jugadora.para')) + ' <b>' + esc(t('jugadora.paga')) + '</b><br><span class="ins-ayuda">' + esc(t('jugadora.repetir')) + '</span></p><div id="ins-aviso-borrador"></div>',
       '<form id="ins-form" novalidate>' +
-      (enlace ? '<div class="ins-enlace-eq" id="ins-enlace-eq"><p>' + esc(t('jugadora.teInscribes')) + '</p><b>' + esc(enlace.nombre) + '</b><small>' + esc(cp.nombre + (enlace.liga ? ' · ' + enlace.liga : '')) + '</small>' +
+      (enlace ? '<div class="ins-enlace-eq" id="ins-enlace-eq"><p>' + esc(t('jugadora.teInscribes')) + '</p><b>' + esc(enlace.nombre) + '</b><small>' + esc(cp.nombre + (enlace.liga ? ' · ' + opcionTxt(enlace.liga) : '')) + '</small>' +
         '<button type="button" class="ins-enl" id="ins-cambiar">' + esc(t('jugadora.enlaceOtro')) + ' ' + esc(t('general.cambiar')) + '</button></div>' : '') +
       (interes.length ? '<div class="ins-interes" id="ins-interes"></div>' : '') +
       '<div id="ins-elegir"' + (enlace ? ' hidden' : '') + '>' + elegirCompeticion(p.c || '', t('jugadora.competicionAyuda'), true) + '<div id="ins-equipo"></div></div>' +
@@ -828,7 +828,7 @@
       var lista = q || verTodos || todos.length <= 8 ? todos : todos.slice(0, 8).concat(todos.slice(8).filter(function (e) { return e.id === sel; }));
       var l = document.getElementById('lista-equipos');
       l.innerHTML = lista.map(function (e) {
-        return ficha('radio', 'ID_INSCRIPCION_EQUIPO', e.id, esc(e.nombre) + (e.liga ? '<small>' + esc(e.liga) + '</small>' : ''), e.id === sel);
+        return ficha('radio', 'ID_INSCRIPCION_EQUIPO', e.id, esc(e.nombre) + (e.liga ? '<small>' + esc(opcionTxt(e.liga)) + '</small>' : ''), e.id === sel);
       }).join('') + (lista.length < todos.length ? '<button type="button" class="ins-ver-todos" id="ins-ver-todos">' + esc(t('jugadora.verTodos', { N: todos.length })) + '</button>' : '') ||
         '<p class="ins-ayuda">' + esc(c.equipos.length ? t('general.nada') : t('jugadora.todaviaNadie')) + '</p>';
       var vt = document.getElementById('ins-ver-todos');
@@ -1106,7 +1106,7 @@
     var fila = function (k, v) { return v ? '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>' : ''; };
     raiz.innerHTML = '<div class="ins-estrecho"><h1>' + esc(t('tutor.autorizarTitulo', { NOMBRE: nombre })) + '</h1>' +
       '<dl class="ins-detalle">' + fila(t('tutor.jugadora'), r.jugadora + (r.edad ? ', ' + t('tutor.anos', { N: r.edad }) : '')) +
-        fila(t('tutor.equipo'), r.equipo + (r.dorsal ? ', ' + t('tutor.dorsal', { D: r.dorsal }) : '')) + fila(t('tutor.liga'), [r.competicion, r.liga].filter(Boolean).join(', ')) + '</dl>' +
+        fila(t('tutor.equipo'), r.equipo + (r.dorsal ? ', ' + t('tutor.dorsal', { D: r.dorsal }) : '')) + fila(t('tutor.liga'), [r.competicion, opcionTxt(r.liga)].filter(Boolean).join(', ')) + '</dl>' +
       '<form id="ins-form" novalidate><div class="ins-acepta" data-campo="AUTORIZA">' +
         '<label class="ins-si"><input type="checkbox" name="AUTORIZA" value="si"> <span>' + esc(legal('tutor_autoriza', t('tutor.autoriza'), { JUGADORA: r.jugadora, COMPETICION: r.competicion })) + '</span></label>' +
         '<label class="ins-si ins-si-opc"><input type="checkbox" name="FOTOS" value="si"> <span><span class="opc">(' + esc(t('general.opcional')) + ')</span> ' + esc(legal('tutor_fotos', t('tutor.fotos'))) + '</span></label>' +
@@ -1167,7 +1167,7 @@
         ? (eqs.length ? '<div class="ins-banco">' + eqs.map(function (e) {
             var marcado = elegidos().ids.indexOf(e.id) >= 0;
             return '<article class="ins-banco-c' + (marcado ? ' marcado' : '') + '"><h3>' + esc(e.nombre) + '</h3><p class="ins-banco-n">' + esc(e.buscan ? t(B + 'buscan', { N: e.buscan }) : t(B + 'buscanAlgunas')) + '</p>' +
-              '<p class="ins-comp-d">' + esc([nomC(e.competicion), e.liga, diasTxt(e.dias), e.nivel ? t(B + 'nivel', { N: e.nivel }) : '', t(B + 'inscritas', { N: e.inscritas })].filter(Boolean).join(' · ')) + '</p>' +
+              '<p class="ins-comp-d">' + esc([nomC(e.competicion), opcionTxt(e.liga), diasTxt(e.dias), e.nivel ? t(B + 'nivel', { N: e.nivel }) : '', t(B + 'inscritas', { N: e.inscritas })].filter(Boolean).join(' · ')) + '</p>' +
               '<button type="button" class="ins-boton' + (marcado ? ' secundario' : '') + '" data-interes="' + esc(e.id) + '" data-comp="' + esc(e.competicion) + '" aria-pressed="' + marcado + '">' +
               esc(marcado ? '✓ ' + t(B + 'marcado') : t(B + 'meInteresa')) + '</button></article>';
           }).join('') + '</div>' : '<p class="ins-aviso">' + esc(t(B + 'sinEquipos')) + '</p>') +

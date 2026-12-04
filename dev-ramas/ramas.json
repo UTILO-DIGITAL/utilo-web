@@ -1568,10 +1568,10 @@
    "tarea": "T0816",
    "titulo": "Inscripciones de Konamigas sobre Supabase, con la autorización del tutor de 15 a 17",
    "pr": 452,
-   "commit": "11bc8618",
-   "ultimo": "T0816: El ejemplo del nombre público dice el nombre de quien se inscribe",
+   "commit": "df0c69f9",
+   "ultimo": "T0816: En catalán y en inglés, el día de la liga de cada equipo, traducido",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T15:13:12.654Z",
+   "fecha": "2026-12-04T15:36:03.280Z",
    "toca": [
     "konamigas"
    ],
