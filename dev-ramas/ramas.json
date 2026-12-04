@@ -2677,9 +2677,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0821-cobros-equipos",
-   "commit": "d64974bd",
-   "fecha": "2026-12-04T21:11:30.143Z",
+   "rama": "T0822-camisetas-supabase",
+   "commit": "14cc4694",
+   "fecha": "2026-12-04T21:20:29.643Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2724,13 +2724,15 @@
     "20261205120200_equipos_sancion_texto.sql",
     "20261205140000_fase_final_al_generar.sql",
     "20261205150000_inscribir_codigo.sql",
+    "20261205150001_camisetas_tablas.sql",
     "20261205160000_tareas_tablas.sql",
     "20261205160100_tareas.sql",
     "20261205170000_cobros_tablas.sql",
     "20261205170100_cobros.sql",
     "20261205170200_cobros_de_una_vez.sql",
     "20261206120000_kopa_tablas.sql",
-    "20261206120100_kopa.sql"
+    "20261206120100_kopa.sql",
+    "20261206140000_camisetas.sql"
    ]
   },
   "utilo": {
