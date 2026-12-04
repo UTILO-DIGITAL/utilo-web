@@ -302,7 +302,9 @@
         $('aj-mas').querySelector('span').textContent = { personas: 'Añadir persona', instalaciones: 'Añadir instalación', dinero: 'Añadir tarifa' }[S.tab];
         $('aj-mas').hidden = S.tab === 'dinero' && !M.temp;
         var html = S.tab === 'personas' ? htmlPersonas() : S.tab === 'instalaciones' ? htmlInstalaciones() : htmlDinero();
-        cuerpo.innerHTML = html;
+        // T0837 (L27) · Una temporada que ya acabó se puede corregir, avisando.
+        var vieja = S.tab !== 'personas' && M.temp && M.temp.FECHA_FIN < hoy();
+        cuerpo.innerHTML = (vieja ? '<div class="aj5-toca"><span><b>La temporada ' + texto(M.temp.NOMBRE) + ' ya acabó</b>Se puede corregir, pero lo que cambies aquí cambia lo que pasó.</span></div>' : '') + html;
         el.classList.toggle('aj5-con-ficha', !!S.sel && !!cuerpo.querySelector('.aj5-ficha'));
       }
       function lista(cab, grupos, fila, vacio, clase) {

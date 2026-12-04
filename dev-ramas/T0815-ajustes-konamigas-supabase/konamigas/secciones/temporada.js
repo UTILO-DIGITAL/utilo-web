@@ -18,7 +18,7 @@
   'use strict';
 
   var TABLAS = ['TEMPORADAS', 'COMPETICIONES', 'COMPETICIONES_ORIGEN', 'FORMATOS', 'LIGAS', 'HUECOS', 'INSTALACIONES', 'CAMPOS', 'CAMPOS_TEMPORADA',
-    'CAMPOS_PRECIOS', 'CALENDARIO', 'TARIFAS', 'STAFF'];
+    'CAMPOS_PRECIOS', 'DISPONIBILIDAD_CAMPOS', 'CALENDARIO', 'TARIFAS', 'STAFF'];
   var CAMBIA = {
     ajustes_temporada_nueva: ['TEMPORADAS'],
     ajustes_traer_temporada: ['TEMPORADAS', 'COMPETICIONES', 'COMPETICIONES_ORIGEN', 'LIGAS', 'HUECOS', 'CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS', 'CALENDARIO', 'TARIFAS'],
@@ -101,6 +101,21 @@
   function horarios(huecos, liga) {
     return (huecos || []).filter(function (h) { return h.ID_LIGA === liga; }).sort(function (a, b) { return DIAS.indexOf(a.DIA_SEMANA) - DIAS.indexOf(b.DIA_SEMANA) || orden(hora(a.HORA), hora(b.HORA)); });
   }
+  /** T0837 (L39) · ¿Cae un horario fuera de lo que da la instalación? Se mira la franja de su campo ese día de la semana en la
+   *  temporada (con los minutos del partido, también pasada la medianoche). Devuelve el aviso o ''. No se impide: hoy
+   *  Konamigas lo avisa y decide. */
+  function fueraDeFranja(h, minutos, temp, ct, disp) {
+    var min = function (x) { var m = /^(\d{1,2}):(\d{2})/.exec(String(x || '')); return m ? +m[1] * 60 + +m[2] : NaN; };
+    var c = (ct || []).filter(function (x) { return x.ID_TEMPORADA === temp && x.ID_CAMPO === h.ID_CAMPO; })[0];
+    if (!c) return 'Ese campo no está en la temporada';
+    var fr = (disp || []).filter(function (d) { return d.ID_CAMPO_TEMPORADA === c.ID && d.DIA_SEMANA === h.DIA_SEMANA; });
+    if (!fr.length) return 'El campo no está disponible los ' + String(h.DIA_SEMANA || '').toLowerCase();
+    var a = min(h.HORA), b = a + (num(minutos) || 0);
+    var cabe = fr.some(function (d) { var x = min(d.HORA_DESDE), y = min(d.HORA_HASTA); if (y <= x) y += 1440; return a >= x && b <= y; });
+    return cabe ? '' : 'Fuera de las horas del campo (' + fr.map(function (d) { return hora(d.HORA_DESDE) + ' a ' + hora(d.HORA_HASTA); }).join(', ') + ')';
+  }
+  /** T0837 (L27) · Una temporada que ya acabó se puede corregir, avisando. */
+  function acabada(temp, h) { return !!temp && !!temp.FECHA_FIN && temp.FECHA_FIN < (h || hoy()); }
   /** Lo que se trae de la temporada de origen: competiciones y campos (los descartados, sin marcar) y los festivos por revisar. */
   function propuestaTraer(M, origen) {
     var comps = M.comps.filter(function (c) { return c.ID_TEMPORADA === origen.ID; }).sort(function (a, b) { return orden(a.FECHA_INICIO, b.FECHA_INICIO); });
@@ -124,7 +139,7 @@
   }
 
   var CALC = { cuando: cuando, moverAnos: moverAnos, anoDespues: anoDespues, diasSinPartidos: diasSinPartidos, rango: rango, pasos: pasos,
-    horarios: horarios, propuestaTraer: propuestaTraer, temporadaDe: temporadaDe, limpio: limpio, TABLAS: TABLAS, CAMBIA: CAMBIA };
+    horarios: horarios, propuestaTraer: propuestaTraer, fueraDeFranja: fueraDeFranja, acabada: acabada, temporadaDe: temporadaDe, limpio: limpio, TABLAS: TABLAS, CAMBIA: CAMBIA };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
 
   /* ======================= pantalla ======================= */
@@ -160,7 +175,7 @@
       function preparar() {
         M = { temps: temporadas(T.filas('TEMPORADAS')), comps: T.filas('COMPETICIONES'), origen: T.filas('COMPETICIONES_ORIGEN'), formatos: T.filas('FORMATOS'),
           ligas: T.filas('LIGAS'), huecos: T.filas('HUECOS'), ins: T.filas('INSTALACIONES'), campos: T.filas('CAMPOS'), ct: T.filas('CAMPOS_TEMPORADA'),
-          cal: T.filas('CALENDARIO'), tarifas: T.filas('TARIFAS'), staff: T.filas('STAFF'), precios: T.filas('CAMPOS_PRECIOS') };
+          cal: T.filas('CALENDARIO'), tarifas: T.filas('TARIFAS'), staff: T.filas('STAFF'), precios: T.filas('CAMPOS_PRECIOS'), disp: T.filas('DISPONIBILIDAD_CAMPOS') };
         M.ixCampos = indice(M.campos); M.ixIns = indice(M.ins); M.ixComp = indice(M.comps); M.ixStaff = indice(M.staff);
         M.temp = M.temps.filter(function (t) { return t.ID === S.temp; })[0] || temporadaDe(M.temps, hoy());
         if (M.temp) S.temp = M.temp.ID;
@@ -175,7 +190,8 @@
         $('tp-temp').innerHTML = opciones(M.temps.map(function (t) { return [t.ID, 'Temporada ' + t.NOMBRE]; }), S.temp);
         $('tp-temp').parentNode.hidden = !M.temps.length;
         var html = !M.temp || S.vista === 'nueva' ? htmlNueva() : S.vista === 'fechas' ? htmlFechas() : S.vista === 'ligas' && M.ixComp[S.comp] ? htmlLigas() : htmlPasos();
-        cuerpo.innerHTML = html;
+        cuerpo.innerHTML = (M.temp && acabada(M.temp) && S.vista !== 'nueva' ? '<div class="aj5-toca"><span><b>La temporada ' + texto(M.temp.NOMBRE) + ' ya acabó</b>' +
+          'Se puede corregir, pero lo que cambies aquí cambia lo que pasó.</span></div>' : '') + html;
         botonTraer();
         el.classList.toggle('aj5-con-ficha', S.vista === 'ligas' && !!S.liga && !!cuerpo.querySelector('.aj5-ficha'));
       }
@@ -256,8 +272,9 @@
             '<button type="button" class="u-btn" data-liga-editar>Editar</button></div>' +
           (l.FECHA_CIERRE ? '<div class="aj5-toca"><span><b>Cerrada el ' + fecha(l.FECHA_CIERRE, true) + '</b>Sus equipos ya son fijos.</span></div>' : '') +
           ap('Horarios', (l.MINUTOS_PARTIDO ? l.MINUTOS_PARTIDO + ' minutos por partido' : ''), hs.length ? hs.map(function (h) {
-            var cam = M.ixCampos[h.ID_CAMPO], a = M.ixStaff[h.ID_ARBITRO];
-            return '<div class="aj5-per"><span>' + texto(h.DIA_SEMANA + ' ' + hora(h.HORA) + ', ' + (cam ? cam.NOMBRE + (M.ixIns[cam.ID_INSTALACION] ? ' (' + (M.ixIns[cam.ID_INSTALACION].NOMBRE_CORTO || M.ixIns[cam.ID_INSTALACION].NOMBRE) + ')' : '') : '')) + '</span>' +
+            var cam = M.ixCampos[h.ID_CAMPO], a = M.ixStaff[h.ID_ARBITRO], fuera = fueraDeFranja(h, l.MINUTOS_PARTIDO, c.ID_TEMPORADA, M.ct, M.disp);
+            return '<div class="aj5-per' + (fuera ? ' aj5-revisar' : '') + '"><span>' + texto(h.DIA_SEMANA + ' ' + hora(h.HORA) + ', ' + (cam ? cam.NOMBRE + (M.ixIns[cam.ID_INSTALACION] ? ' (' + (M.ixIns[cam.ID_INSTALACION].NOMBRE_CORTO || M.ixIns[cam.ID_INSTALACION].NOMBRE) + ')' : '') : '')) +
+              (fuera ? '<small class="aj5-debe">' + texto(fuera) + '</small>' : '') + '</span>' +
               '<span class="aj5-fin"><small>' + texto(a ? a.APODO : 'Sin árbitro') + '</small> <button type="button" class="u-btn u-btn-texto" data-hueco-arb="' + texto(h.ID) + '">Árbitro</button>' +
               '<button type="button" class="u-btn u-btn-texto" data-hueco-quitar="' + texto(h.ID) + '">Quitar</button></span></div>';
           }).join('') : '<p class="aj5-nota">Sin horarios: el calendario no se puede generar.</p>') +
@@ -489,7 +506,8 @@
           var h = f.querySelector('#h-hora').value, c = f.querySelector('#h-campo').value;
           if (!h || !c) { er.textContent = 'Di la hora y el campo.'; er.hidden = false; return; }
           er.hidden = true;
-          T.crear('HUECOS', { ID_LIGA: l.ID, DIA_SEMANA: l.DIA_SEMANA, HORA: h, ID_CAMPO: c }).then(function () { pintar(); }, function (x) {
+          var fuera = fueraDeFranja({ DIA_SEMANA: l.DIA_SEMANA, HORA: h, ID_CAMPO: c }, l.MINUTOS_PARTIDO, (M.ixComp[l.ID_COMPETICION] || {}).ID_TEMPORADA, M.ct, M.disp);
+          T.crear('HUECOS', { ID_LIGA: l.ID, DIA_SEMANA: l.DIA_SEMANA, HORA: h, ID_CAMPO: c }).then(function () { if (fuera) ctx.aviso('Añadido. Ojo: ' + fuera.charAt(0).toLowerCase() + fuera.slice(1)); pintar(); }, function (x) {
             var e2 = cuerpo.querySelector('#tp-hueco .u-error'); if (e2) { e2.textContent = limpio(x); e2.hidden = false; }
           });
           return;

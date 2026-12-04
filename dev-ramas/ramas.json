@@ -1874,12 +1874,12 @@
   },
   "T0815-ajustes-konamigas-supabase": {
    "tarea": "T0815",
-   "titulo": "Ajustes y Temporada de Konamigas sobre la base",
-   "pr": null,
-   "commit": "a854f5b4",
-   "ultimo": "T0815: Al día con main (T0835: menú en azul marino)",
+   "titulo": "Ajustes y Temporada de Konamigas sobre la base nueva",
+   "pr": 450,
+   "commit": "1c0150d7",
+   "ultimo": "T0815: Lo que hacía producción (T0837): modelo y pack al traer la temporada, avisos de temporada acabada y de horario fuera de las horas del campo",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T13:26:24.948Z",
+   "fecha": "2026-12-04T14:13:18.233Z",
    "toca": [
     "konamigas"
    ],
@@ -2114,7 +2114,8 @@
      "20261204120000_historial.sql",
      "20261204130000_historial_gestor.sql",
      "20261204150000_ajustes_tablas.sql",
-     "20261204150100_ajustes.sql"
+     "20261204150100_ajustes.sql",
+     "20261204150200_ajustes_traer_camisetas.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
