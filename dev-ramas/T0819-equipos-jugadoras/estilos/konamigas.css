@@ -1413,6 +1413,8 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .eq5-wa .u-icono { width: 16px; height: 16px; }
 .u a.eq5-wa-b { text-decoration: none; }
 .u .eq5-izq { min-width: 0; }
+.u .eq5-motivo { display: block; font-size: 12px; font-weight: 600; color: var(--estado-pr); }
+@media (max-width: 899px) { .u .eq5-motivo { display: none; } }
 .u .eq5-tambien { margin-top: var(--e4); }
 .u button.aj5-per, .u a.aj5-per { width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
 .u .eq5-tambien > .aj5-per:first-child { border-top: 0; }

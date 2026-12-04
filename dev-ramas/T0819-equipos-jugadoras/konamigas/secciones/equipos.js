@@ -136,6 +136,13 @@
   /** «Debe 15 €» o «Al día». */
   function debeTxt(e) { return num(e.DEBE) > 0 ? 'Debe ' + euros(e.DEBE) : 'Al día'; }
   /** ¿Pide algo? Un aviso activo o algo que debe. */
+  /** Por qué pide algo un equipo, en la fila del ordenador, si no lo dicen ya sus columnas (faltan jugadoras, lo que debe):
+   *  «Sin capitana», «Sin capitana y 1 más», o ''. */
+  function motivoEquipo(e, avs) {
+    var l = avisosEquipo(avs, e.ID).filter(function (a) { return a.TIPO !== 'pocas'; });
+    if (!l.length) return '';
+    return l[0].TITULO + (l.length > 1 ? ' y ' + (l.length - 1) + ' más' : '');
+  }
   function pideEquipo(e, avs) { return num(e.DEBE) > 0 || avisosEquipo(avs, e.ID).length > 0; }
   /** Lo que se dice de un equipo en la línea del móvil: «Miércoles, nivel 2. 15 jugadoras», «De baja. Martes, nivel 1». */
   function lineaEquipo(e) {
@@ -253,10 +260,11 @@
   /** Lo que aceptó, en palabras: [{ t, si, d }]. Con menos de 18, su tutor. */
   function acepto(j, h) {
     var l = [{ t: 'Normas, datos y responsabilidad', si: si(j.ACEPTA_NORMAS) && si(j.ACEPTA_DATOS) && si(j.ACEPTA_RESPONSABILIDAD) }];
-    var pub = publicable(j, h);
-    l.push({ t: 'Derecho de imagen', si: si(j.ACEPTA_DERECHOS_IMAGEN), d: pub ? '' : 'Sus fotos no se publican' });
-    var e = edad(j.FECHA_NACIMIENTO, h);
-    if (e != null && e < 18) l.push({ t: 'Autorización de su tutor', si: si(j.TUTOR_AUTORIZA), d: si(j.TUTOR_AUTORIZA) ? (si(j.TUTOR_FOTOS) ? '' : 'Sin fotos') : 'Falta la firma' });
+    var pub = publicable(j, h), e = edad(j.FECHA_NACIMIENTO, h), menor = e != null && e < 18;
+    // Si ella lo aceptó y no se publica, es por su tutor: se dice por qué (falta su firma o no deja fotos).
+    var porTutor = si(j.ACEPTA_DERECHOS_IMAGEN) && menor ? (si(j.TUTOR_AUTORIZA) ? 'Su tutor no deja publicarlas' : 'Hasta que firme su tutor') : 'Sus fotos no se publican';
+    l.push({ t: 'Derecho de imagen', si: si(j.ACEPTA_DERECHOS_IMAGEN), d: pub ? '' : porTutor });
+    if (menor) l.push({ t: 'Autorización de su tutor', si: si(j.TUTOR_AUTORIZA), d: si(j.TUTOR_AUTORIZA) ? (si(j.TUTOR_FOTOS) ? '' : 'Sin fotos') : 'Falta la firma' });
     return l;
   }
   /** ¿Se pueden publicar sus fotos? Lo que diga la base; si no lo dice, su derecho de imagen y, si es menor, el de su tutor. */
@@ -334,7 +342,7 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  var CALC = { temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
+  var CALC = { motivoEquipo: motivoEquipo, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
     motivos: motivos, motivoTexto: motivoTexto, opcionesPosponer: opcionesPosponer, proximoPartido: proximoPartido, partidosPorJugar: partidosPorJugar,
     jugadorasTxt: jugadorasTxt, debeTxt: debeTxt, pideEquipo: pideEquipo, lineaEquipo: lineaEquipo, filtrarEquipos: filtrarEquipos, gruposEquipos: gruposEquipos,
     ligasPorDia: ligasPorDia, edad: edad, tapar: tapar, telefono: telefono, whatsapp: whatsapp, casaJugadora: casaJugadora, filtrarJugadoras: filtrarJugadoras,
@@ -536,7 +544,7 @@
           var f = pocas ? faltan(e) : 0, baja = esBaja(e);
           var segunda = porLiga ? (e.COLOR || 'Sin color') : (e.LIGA || 'Sin liga') + (baja ? ' ' + pill('Baja', 'x') : '');
           return '<tr tabindex="0" data-sel="' + texto(e.ID) + '"' + (S.sel === e.ID ? ' aria-current="true"' : '') + (baja ? ' class="aj5-baja"' : '') + '>' +
-            '<td class="u-tabla-t"><span class="eq5-eq">' + sw(e) + '<span>' + texto(e.NOMBRE) + '<small class="aj5-movil">' + texto(lineaEquipo(e)) + '</small></span></span></td>' +
+            '<td class="u-tabla-t"><span class="eq5-eq">' + sw(e) + '<span>' + texto(e.NOMBRE) + '<small class="aj5-movil">' + texto(lineaEquipo(e)) + '</small>' + (motivoEquipo(e, M.act) ? '<small class="eq5-motivo">' + texto(motivoEquipo(e, M.act)) + '</small>' : '') + '</span></span></td>' +
             '<td class="eq5-pc">' + (porLiga ? texto(segunda) : segunda.replace(/^([^<]*)/, function (x) { return texto(x); })) + '</td>' +
             '<td class="num eq5-pc' + (f ? ' eq5-pr' : '') + '">' + texto(jugadorasTxt(e, pocas)) + '</td>' +
             '<td class="num ' + (num(e.DEBE) > 0 ? 'aj5-debe' : f && window.innerWidth < 900 ? 'eq5-pr' : 'aj5-suave') + '">' + texto(num(e.DEBE) > 0 ? debeTxt(e) : f && window.innerWidth < 900 ? 'Falta' + (f > 1 ? 'n ' : ' ') + f : 'Al día') + '</td>' +

@@ -118,7 +118,9 @@
     if (t === 'fecha') return String(x).slice(0, 10);
     if (t === 'hora') return String(x).slice(0, 5);
     if (t === 'fecha_hora') return aPared(x, zona);
-    return String(x);
+    // T0819: una columna jsonb de una vista (las opciones de una revisión, los datos de un aviso) llega como objeto: en
+    // texto, su JSON, para que la pantalla lo lea con JSON.parse (con String() sería «[object Object]»).
+    return typeof x === 'object' ? JSON.stringify(x) : String(x);
   }
   /** Valor de la web ya validado → lo que va a la API. Vacío: null (un booleano vacío es false, como la casilla del Excel). */
   function aBase(v, col, zona) {
