@@ -1438,7 +1438,8 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .tp-c a { font-weight: 400; color: inherit; }
 .u button.tp-c { cursor: pointer; }
 .u .tp-mia { background: var(--color-principal); border-color: var(--color-principal); color: var(--color-sobre-principal); }
-.u .tp-otra { background: var(--color-bloque); border-color: transparent; color: var(--color-suave); }
+.u .tp-otra { background: color-mix(in srgb, var(--color-texto) 6%, var(--color-superficie)); border-color: transparent; color: var(--color-suave); }
+.u .tp-c small { display: block; font-weight: 400; font-size: 12px; }
 .u .tp-libre { border: 1.5px dashed var(--color-accion); color: var(--color-principal); }
 .u .tp-libre2 { border-style: dashed; color: var(--color-suave); font-weight: 400; }
 .u .tp-no { background: repeating-linear-gradient(135deg, var(--color-fondo) 0 6px, var(--color-linea) 6px 8px); border-color: transparent; color: var(--color-suave); font-weight: 400; }

@@ -891,6 +891,8 @@
                 var lp = M.ixLiga[x.partido.ID_LIGA];
                 return '<td><span class="tp-c ' + (x.abierto ? 'tp-otra' : 'tp-mal') + '">' + texto(lp ? corto(lp) : '') + (x.abierto ? '' : '<a href="?s=ligas" data-sx="LIGAS">Moverlo en Ligas</a>') + '</span></td>';
               }
+              // Un horario en un campo que ese día no se da (fuera de sus horas, o cerrado esa semana): en naranja, con su liga.
+              if (x.hueco && !x.abierto) return '<td><span class="tp-c tp-mal" title="' + texto(semana ? 'Campo cerrado ese día' : 'Fuera de las horas del campo') + '">' + texto(nombre) + '<small>' + (semana ? 'Cerrado' : 'Fuera de hora') + '</small></span></td>';
               if (x.hueco && l && x.hueco.ID_LIGA === l.ID) return '<td><button type="button" class="tp-c tp-mia" data-cu-quitar="' + texto(x.hueco.ID) + '" aria-label="' + texto('Quitar el horario de las ' + hh + ' en ' + k.nombre) + '">' + texto(nombre) + '</button></td>';
               if (x.hueco) return '<td><span class="tp-c tp-otra">' + texto(nombre) + '</span></td>';
               if (!x.abierto) return '<td><span class="tp-c tp-no">' + (semana ? 'Cerrado' : 'No lo da') + '</span></td>';
@@ -908,7 +910,7 @@
           '<button type="button" role="tab" data-cu-modo="semana" aria-selected="' + semana + '">Una semana</button></div>' +
           (semana ? '<label class="u-campo"><span class="u-oculto">Día</span><input type="date" id="cu-fecha" value="' + texto(S.cuFecha) + '"></label>' : '') + '</div></div>' +
           '<div class="tp-cu-cuerpo">' + tabla + lado + '</div>' +
-          '<p class="aj5-nota">Ningún partido empieza más tarde de las 23:30. ' + (semana ? 'Rayado: el campo cerrado ese día; en naranja, un partido en un campo cerrado.' : 'Dos horarios en el mismo campo a la vez no los deja la base.') + '</p>' +
+          '<p class="aj5-nota">Ningún partido empieza más tarde de las 23:30. ' + (semana ? 'Rayado: el campo cerrado ese día; en naranja, un horario o un partido en un campo cerrado.' : 'En naranja, un horario fuera de las horas del campo. Dos horarios en el mismo campo a la vez no los deja la base.') + '</p>' +
           (l && !semana ? '<form class="aj5-nuevo tp-otra-hora" id="tp-cu-otra" novalidate><span class="u-etiqueta">Otra hora para ' + texto(l.NOMBRE) + '</span><div class="aj5-dos">' +
             '<label class="u-campo"><span class="u-oculto">Hora</span><input type="time" id="cu-hora" step="300" min="19:00" max="23:30" required></label>' +
             '<label class="u-campo"><span class="u-oculto">Campo</span><select id="cu-campo">' + opciones(cu.campos.map(function (k) { return [k.id, (k.sitio ? k.sitio + ', ' : '') + k.nombre]; }), '', 'Campo') + '</select></label></div>' +
