@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "ca4b69ac",
-   "ultimo": "Merge pull request #453 from UTILO-DIGITAL/T0843-protocolo-diseno-instagram",
+   "commit": "ef318718",
+   "ultimo": "Merge pull request #452 from UTILO-DIGITAL/T0816-inscripciones-supabase",
    "quien": "",
-   "fecha": "2026-12-04T14:36:38.195Z",
+   "fecha": "2026-12-04T15:43:39.037Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -149,6 +149,29 @@
      "cambia": true
     },
     {
+     "ruta": "dev/konamigas/inscribir/",
+     "nombre": "Inscripciones",
+     "iniciativa": "konamigas",
+     "proyecto": "konamigas/inscribir",
+     "carga": [
+      "web/konamigas/icono-180.png",
+      "web/konamigas/icono-192.png",
+      "web/konamigas/inscribir/inscripciones.css",
+      "web/konamigas/inscribir/inscripciones.js",
+      "web/konamigas/inscribir/montaje.js",
+      "web/konamigas/inscribir/textos.js",
+      "web/konamigas/marca.css"
+     ],
+     "clave": "dev-konamigas-inscribir",
+     "supabase": {
+      "url": "https://bizkhbuahaqmxmlrdios.supabase.co",
+      "clave": "sb_publishable_-7pWx7lxVtCygyO-hYLhOA_IfA_xCLF",
+      "nombre": "konamigas-dev"
+     },
+     "publica": true,
+     "cambia": true
+    },
+    {
      "ruta": "dev/listado/",
      "nombre": "App de ejemplo",
      "iniciativa": "telas",
@@ -239,9 +262,13 @@
      "20261202120000_ligas_recuperada.sql",
      "20261204120000_historial.sql",
      "20261204130000_historial_gestor.sql",
+     "20261204130001_inscripciones.sql",
      "20261204150000_ajustes_tablas.sql",
      "20261204150100_ajustes.sql",
-     "20261204150200_ajustes_traer_camisetas.sql"
+     "20261204150200_ajustes_traer_camisetas.sql",
+     "20261204160000_inscripciones.sql",
+     "20261204160001_veterania.sql",
+     "20261204170000_inscripciones_correos.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

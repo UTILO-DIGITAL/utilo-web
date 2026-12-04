@@ -130,6 +130,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "NOMBRE_PUBLICO",
       "tipo": "booleano"
+     },
+     {
+      "nombre": "SIN_NOVEDADES",
+      "tipo": "booleano"
      }
     ],
     "restricciones": {
