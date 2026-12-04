@@ -143,6 +143,14 @@
     if (!l.length) return '';
     return l[0].TITULO + (l.length > 1 ? ' y ' + (l.length - 1) + ' más' : '');
   }
+  var CAMPOS_REVISION = { NOMBRE: 'Nombre', APELLIDO_1: 'Primer apellido', APELLIDO_2: 'Segundo apellido', FECHA_NACIMIENTO: 'Nacimiento',
+    TIPO_DOCUMENTO: 'Tipo de documento', NUM_DOCUMENTO: 'Documento', TELEFONO: 'Teléfono', EMAIL: 'Correo', INSTAGRAM: 'Instagram', IDIOMA: 'Idioma' };
+  /** El detalle de una revisión, con los nombres de las columnas que trae la inscripción («INSTAGRAM:») en palabras. */
+  function detalleRevision(t) {
+    return String(t || '').replace(/\b([A-Z][A-Z0-9_]{2,})(?=:)/g, function (k) {
+      return CAMPOS_REVISION[k] || k.charAt(0) + k.slice(1).toLowerCase().replace(/_/g, ' ');
+    });
+  }
   function pideEquipo(e, avs) { return num(e.DEBE) > 0 || avisosEquipo(avs, e.ID).length > 0; }
   /** Lo que se dice de un equipo en la línea del móvil: «Miércoles, nivel 2. 15 jugadoras», «De baja. Martes, nivel 1». */
   function lineaEquipo(e) {
@@ -342,7 +350,7 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  var CALC = { motivoEquipo: motivoEquipo, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
+  var CALC = { motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
     motivos: motivos, motivoTexto: motivoTexto, opcionesPosponer: opcionesPosponer, proximoPartido: proximoPartido, partidosPorJugar: partidosPorJugar,
     jugadorasTxt: jugadorasTxt, debeTxt: debeTxt, pideEquipo: pideEquipo, lineaEquipo: lineaEquipo, filtrarEquipos: filtrarEquipos, gruposEquipos: gruposEquipos,
     ligasPorDia: ligasPorDia, edad: edad, tapar: tapar, telefono: telefono, whatsapp: whatsapp, casaJugadora: casaJugadora, filtrarJugadoras: filtrarJugadoras,
@@ -735,12 +743,12 @@
           }).join('') + '</section>' : vacio('Nadie busca equipo' + (S.buscanDia ? ' los ' + S.buscanDia.toLowerCase() : ''), 'Las que se apunten a «Busco equipo» salen aquí.'));
       }
       function htmlRevisar() {
-        return cabSub('Por revisar', M.revisar.length) + (M.revisar.length ? M.revisar.map(function (r) {
+        return cabSub('Por revisar', M.revisar.length) + (M.revisar.length ? M.revisar.map(function (r, n) {
           var ops = r.OPCIONES;
           if (typeof ops === 'string') { try { ops = JSON.parse(ops); } catch (e) { ops = []; } }
-          return '<section class="aj5-ap eq5-revisar"><h3>' + texto(r.TITULO) + ' <span>' + texto(fecha(r.FECHA, true)) + '</span></h3><p>' + texto(r.DETALLE || '') + '</p>' +
+          return '<section class="aj5-ap eq5-revisar"><h3>' + texto(r.TITULO) + ' <span>' + texto(fecha(r.FECHA, true)) + '</span></h3><p>' + texto(detalleRevision(r.DETALLE)) + '</p>' +
             '<div class="n-botones aj5-bots">' + (ops || []).map(function (o, i) {
-              return '<button type="button" class="u-btn' + (i === 0 ? ' u-btn-accion' : '') + '" data-revision="' + texto(r.ID) + '" data-valor="' + texto(o.valor) + '">' + texto(o.texto) + '</button>';
+              return '<button type="button" class="u-btn' + (n === 0 && i === 0 ? ' u-btn-accion' : '') + '" data-revision="' + texto(r.ID) + '" data-valor="' + texto(o.valor) + '">' + texto(o.texto) + '</button>';
             }).join('') + '</div></section>';
         }).join('') : vacio('Nada por revisar', 'Lo que llega de la inscripción y no se decide solo sale aquí.'));
       }
@@ -787,11 +795,25 @@
         var ms = motivos(a.TIPO);
         formulario('Dar por bueno', sujetoAviso(a), radios('f-motivo', ms.map(function (m) { return [m, m]; }), ms[0]) +
           campo('Una línea, si quieres', inp('f-linea', '', 'text', ' maxlength="140" autocomplete="off"')) +
-          '<p class="aj5-nota">No vuelve a avisar de esto. Si cambia (otra baja, otro dorsal), avisa otra vez.</p>', 'Dar por bueno', function () {
+          '<p class="aj5-nota">No vuelve a avisar de esto. Si cambia lo que avisa, avisa otra vez.</p>', 'Dar por bueno', function () {
             var m = motivoTexto(marcado('f-motivo'), val('f-linea'));
             if (!m) throw new Error('Di por qué: con una línea basta.');
-            return llamar('equipos_aviso', { clave: a.ID, accion: 'bueno', motivo: m, hasta: null }).then(function () { return 'Dado por bueno'; });
+            return llamar('equipos_aviso', { clave: a.ID, accion: 'bueno', motivo: m, hasta: null }).then(function () { deshacerAviso('Dado por bueno', a.ID); return null; });
           });
+      }
+      /** Lo que sale bien, abajo unos segundos con «Deshacer» (la maqueta, piezas): vuelve a avisar ya. */
+      var tDeshacer = 0;
+      function deshacerAviso(t, clave) {
+        var d = el.querySelector('.cm-deshacer');
+        if (!d) { d = document.createElement('div'); d.className = 'cm-deshacer'; d.setAttribute('role', 'status'); el.appendChild(d); }
+        d.innerHTML = '<span>' + texto(t) + '</span><button type="button" class="u-btn u-btn-texto" data-deshacer-aviso>Deshacer</button>';
+        d.hidden = false;
+        clearTimeout(tDeshacer);
+        tDeshacer = setTimeout(function () { d.hidden = true; }, 15000);
+        d.querySelector('button').onclick = function (ev) {
+          ev.stopPropagation(); clearTimeout(tDeshacer); d.hidden = true;
+          llamar('equipos_aviso_deshacer', { clave: clave }).then(function () { ctx.aviso('Deshecho: vuelve a avisar'); pintar(); }, function (er) { ctx.aviso(limpio(er)); });
+        };
       }
       function formPosponer(a) {
         var h = hoy();
@@ -802,7 +824,7 @@
             '<p class="aj5-nota">Hasta entonces no sale en Equipos ni en Hoy. Ese día vuelve arriba.</p>', 'Posponer', function () {
               var v = marcado('f-cuando'); if (v === '') v = val('f-dia');
               if (!v || v <= h) throw new Error('Elige un día a partir de mañana.');
-              return llamar('equipos_aviso', { clave: a.ID, accion: 'posponer', motivo: null, hasta: v }).then(function () { return 'Pospuesto hasta el ' + fecha(v, true); });
+              return llamar('equipos_aviso', { clave: a.ID, accion: 'posponer', motivo: null, hasta: v }).then(function () { deshacerAviso('Pospuesto hasta el ' + fecha(v, true), a.ID); return null; });
             }, function () { vent.onchange = function () { vent.querySelector('#f-dia-l').hidden = marcado('f-cuando') !== ''; }; });
         });
       }

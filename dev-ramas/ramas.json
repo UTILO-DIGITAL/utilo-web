@@ -1305,10 +1305,10 @@
    "tarea": "T0819",
    "titulo": "Equipos y jugadoras en la plataforma de Konamigas, sobre Supabase",
    "pr": null,
-   "commit": "ca9a0610",
-   "ultimo": "T0819: Las opciones de Por revisar y los datos de los avisos llegan a la pantalla (un jsonb en texto, como JSON); cada fila dice por qué pide algo",
+   "commit": "89c7fe4e",
+   "ultimo": "T0819: Deshacer tras dar por bueno o posponer; en Por revisar, un solo botón rosa y los campos en palabras; por qué no se publican las fotos de una menor",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T19:27:47.009Z",
+   "fecha": "2026-12-04T19:34:01.434Z",
    "toca": [
     "konamigas"
    ],
