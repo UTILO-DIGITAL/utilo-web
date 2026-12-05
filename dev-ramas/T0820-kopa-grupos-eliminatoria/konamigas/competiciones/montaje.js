@@ -190,6 +190,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "CATEGORIAS",
       "tipo": "numero"
+     },
+     {
+      "nombre": "DIAS_PAGO_FINAL",
+      "tipo": "numero"
      }
     ],
     "restricciones": {

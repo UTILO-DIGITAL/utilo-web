@@ -14,6 +14,74 @@ window.NUCLEO_MONTAJE = {
  ],
  "secciones": [
   {
+   "id": "TAREAS",
+   "modulo": "tablero",
+   "titulo": "Tareas",
+   "icono": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"2\"/><path d=\"M8 8.5l1.5 1.5 2.5-2.5M8 14.5l1.5 1.5 2.5-2.5M14.5 9h2.5M14.5 15h2.5\"/>",
+   "web": "konamigas/secciones/tablero.js",
+   "version": "9daa6263b3",
+   "perfiles": [
+    "socio",
+    "gestor",
+    "arbitro",
+    "staff"
+   ],
+   "config": {},
+   "api": [
+    "tareas_crear",
+    "tareas_editar",
+    "tareas_mover",
+    "tareas_eliminar",
+    "tareas_recuperar",
+    "tareas_en_menu"
+   ],
+   "servidor": [
+    "titulo_tarea"
+   ],
+   "menuSi": "tareas_en_menu"
+  },
+  {
+   "id": "EQUIPOS",
+   "modulo": "equipos",
+   "titulo": "Equipos",
+   "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16.5 14.3c2.4.1 4 1.7 4.5 4.6\"/>",
+   "web": "konamigas/secciones/equipos.js",
+   "version": "62f1f4cfb4",
+   "perfiles": [
+    "socio",
+    "gestor"
+   ],
+   "config": {},
+   "api": [
+    "equipos_aviso",
+    "equipos_aviso_deshacer",
+    "equipos_casilla",
+    "equipos_editar",
+    "equipos_jugadora",
+    "equipos_dorsal",
+    "equipos_cambiar",
+    "equipos_unir",
+    "equipos_revision",
+    "equipos_colocar",
+    "equipos_ya_no_busca",
+    "equipos_fotos_subidas",
+    "equipos_foto",
+    "cobros_apuntar",
+    "cobros_anular",
+    "cobros_de_mas",
+    "cobros_senal_baja",
+    "cobros_devolver",
+    "cobros_confirmar_sin_senal",
+    "cobros_mensaje",
+    "cobros_enviar",
+    "cobros_facturar",
+    "historial_fila"
+   ],
+   "cubos": [
+    "fotos"
+   ]
+  },
+  {
    "id": "LIGAS",
    "modulo": "competicion",
    "titulo": "Ligas",
@@ -49,38 +117,6 @@ window.NUCLEO_MONTAJE = {
    }
   },
   {
-   "id": "EQUIPOS",
-   "modulo": "equipos",
-   "titulo": "Equipos",
-   "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16.5 14.3c2.4.1 4 1.7 4.5 4.6\"/>",
-   "web": "konamigas/secciones/equipos.js",
-   "version": "60f4c458e6",
-   "perfiles": [
-    "socio",
-    "gestor"
-   ],
-   "config": {},
-   "api": [
-    "equipos_aviso",
-    "equipos_aviso_deshacer",
-    "equipos_casilla",
-    "equipos_editar",
-    "equipos_jugadora",
-    "equipos_dorsal",
-    "equipos_cambiar",
-    "equipos_unir",
-    "equipos_revision",
-    "equipos_colocar",
-    "equipos_ya_no_busca",
-    "equipos_fotos_subidas",
-    "equipos_foto",
-    "historial_fila"
-   ],
-   "cubos": [
-    "fotos"
-   ]
-  },
-  {
    "id": "ECONOMIA",
    "modulo": "finanzas",
    "titulo": "Economía",
@@ -113,7 +149,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "e8aa1495cf",
+   "version": "b427a33d6a",
    "perfiles": [
     "socio"
    ],
@@ -139,7 +175,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ajustes",
    "icono": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>",
    "web": "konamigas/secciones/configuracion.js",
-   "version": "03900a0bfb",
+   "version": "710f1b27df",
    "perfiles": [
     "socio"
    ],
@@ -550,6 +586,10 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "CATEGORIAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DIAS_PAGO_FINAL",
       "tipo": "numero"
      }
     ],
@@ -2030,6 +2070,23 @@ window.NUCLEO_MONTAJE = {
       "tipo": "texto"
      },
      {
+      "nombre": "ID_COBRO",
+      "tipo": "ref",
+      "ref": "COBROS"
+     },
+     {
+      "nombre": "PARTE",
+      "tipo": "lista",
+      "valores": [
+       "Señal",
+       "Inscripción",
+       "Redondeo",
+       "Camisetas",
+       "De más",
+       "Devolución"
+      ]
+     },
+     {
       "nombre": "LOG",
       "tipo": "log"
      }
@@ -2070,6 +2127,16 @@ window.NUCLEO_MONTAJE = {
      ],
      "movimientos_id_factura_fkey": [
       "ID_FACTURA"
+     ],
+     "movimientos_id_cobro_fkey": [
+      "ID_COBRO"
+     ],
+     "movimientos_parte_valores": [
+      "PARTE"
+     ],
+     "movimientos_id_cobro_parte_key": [
+      "ID_COBRO",
+      "PARTE"
      ]
     }
    },
@@ -2586,6 +2653,291 @@ window.NUCLEO_MONTAJE = {
      ]
     }
    },
+   "TAREAS_EQUIPO": {
+    "db": "tareas_equipo",
+    "clave": "ID",
+    "prefijo": "T",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "EPICA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "de": "EPICAS_EQUIPO.EPICA"
+     },
+     {
+      "nombre": "TITULO",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "P",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "!",
+       "!!",
+       "!!!",
+       "!!!!"
+      ]
+     },
+     {
+      "nombre": "T",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "XS",
+       "S",
+       "M",
+       "L",
+       "XL"
+      ]
+     },
+     {
+      "nombre": "ASIGNADO",
+      "tipo": "persona"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "No iniciada",
+       "En curso",
+       "Bloqueada",
+       "Pendiente de revisión",
+       "Completada",
+       "Eliminada"
+      ]
+     },
+     {
+      "nombre": "FECHA_CIERRE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "DEADLINE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "DISPONIBLE_DESDE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "DESCRIPCION",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "DOCUMENTOS_RELEVANTES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONCLUSIONES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MOTIVO_BLOQUEO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "BLOQUEO_AUTO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CREADA",
+      "tipo": "fecha_hora"
+     },
+     {
+      "nombre": "CREADA_POR",
+      "tipo": "persona"
+     }
+    ],
+    "restricciones": {
+     "tareas_equipo_pkey": [
+      "ID"
+     ],
+     "tareas_equipo_id_formato": [
+      "ID"
+     ],
+     "tareas_equipo_epica_fkey": [
+      "EPICA"
+     ],
+     "tareas_equipo_p_valores": [
+      "P"
+     ],
+     "tareas_equipo_t_valores": [
+      "T"
+     ],
+     "tareas_equipo_asignado_fkey": [
+      "ASIGNADO"
+     ],
+     "tareas_equipo_estado_valores": [
+      "ESTADO"
+     ],
+     "tareas_equipo_creada_por_fkey": [
+      "CREADA_POR"
+     ]
+    }
+   },
+   "EPICAS_EQUIPO": {
+    "db": "epicas_equipo",
+    "clave": "ID",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "EPICA",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "AREA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Competición",
+       "Operaciones",
+       "Comunicación",
+       "Crecimiento",
+       "Empresa",
+       "Herramientas"
+      ]
+     },
+     {
+      "nombre": "QUE_ENTRA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "epicas_equipo_pkey": [
+      "ID"
+     ],
+     "epicas_equipo_area_valores": [
+      "AREA"
+     ],
+     "epicas_equipo_epica_key": [
+      "EPICA"
+     ]
+    }
+   },
+   "HISTORIAL_TAREAS": {
+    "db": "historial_tareas",
+    "clave": "ID",
+    "prefijo": "HT",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_TAREA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "TAREAS_EQUIPO"
+     },
+     {
+      "nombre": "CUANDO",
+      "tipo": "fecha_hora",
+      "obligatoria": true
+     },
+     {
+      "nombre": "QUIEN",
+      "tipo": "persona"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Creada",
+       "Estado",
+       "Cambio"
+      ]
+     },
+     {
+      "nombre": "ESTADO_ANTES",
+      "tipo": "lista",
+      "valores": [
+       "No iniciada",
+       "En curso",
+       "Bloqueada",
+       "Pendiente de revisión",
+       "Completada",
+       "Eliminada"
+      ]
+     },
+     {
+      "nombre": "ESTADO_DESPUES",
+      "tipo": "lista",
+      "valores": [
+       "No iniciada",
+       "En curso",
+       "Bloqueada",
+       "Pendiente de revisión",
+       "Completada",
+       "Eliminada"
+      ]
+     },
+     {
+      "nombre": "TEXTO",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ORIGEN",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Plataforma",
+       "Automático",
+       "Excel"
+      ]
+     }
+    ],
+    "restricciones": {
+     "historial_tareas_pkey": [
+      "ID"
+     ],
+     "historial_tareas_id_formato": [
+      "ID"
+     ],
+     "historial_tareas_id_tarea_fkey": [
+      "ID_TAREA"
+     ],
+     "historial_tareas_quien_fkey": [
+      "QUIEN"
+     ],
+     "historial_tareas_tipo_valores": [
+      "TIPO"
+     ],
+     "historial_tareas_estado_antes_valores": [
+      "ESTADO_ANTES"
+     ],
+     "historial_tareas_estado_despues_valores": [
+      "ESTADO_DESPUES"
+     ],
+     "historial_tareas_origen_valores": [
+      "ORIGEN"
+     ]
+    }
+   },
    "INSCRIPCIONES_EQUIPOS": {
     "db": "inscripciones_equipos",
     "clave": "ID",
@@ -2754,6 +3106,26 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "SELECCION",
       "tipo": "texto"
+     },
+     {
+      "nombre": "SENAL_BAJA",
+      "tipo": "lista",
+      "valores": [
+       "Se queda",
+       "Devolver"
+      ]
+     },
+     {
+      "nombre": "AVISO_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "RECORDATORIO_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "SIN_SENAL",
+      "tipo": "texto"
      }
     ],
     "restricciones": {
@@ -2792,6 +3164,9 @@ window.NUCLEO_MONTAJE = {
      ],
      "inscripciones_equipos_id_inscripcion_origen_fkey": [
       "ID_INSCRIPCION_ORIGEN"
+     ],
+     "inscripciones_equipos_senal_baja_valores": [
+      "SENAL_BAJA"
      ],
      "inscripciones_equipos_id_equipo_id_competicion_key": [
       "ID_EQUIPO",
@@ -4430,6 +4805,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "GESTOR_TELEFONO",
       "tipo": "texto"
+     },
+     {
+      "nombre": "VENCIDO",
+      "tipo": "numero"
      }
     ],
     "restricciones": {}
@@ -4842,6 +5221,374 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "SUGERIDAS",
       "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "PERSONAS_TAREAS": {
+    "db": "personas_tareas",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "APODO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PAPEL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PUEDO_ASIGNAR",
+      "tipo": "booleano"
+     }
+    ],
+    "restricciones": {}
+   },
+   "TAREAS_ESPERAS": {
+    "db": "tareas_esperas",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TAREA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DEPENDE_DE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ABIERTA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "LA_VES",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "TITULO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DE_QUIEN",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "COBROS_EQUIPOS": {
+    "db": "cobros_equipos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA_INSCRIPCION",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "SENAL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "INSCRIPCION",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DESCUENTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "RESTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "TIPO_IVA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "SIN_TARIFA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "FALTA_IVA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CAMISETAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "N_CAMISETAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "SENAL_PAGADA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "INSCRIPCION_PAGADA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "CAMISETAS_PAGADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DE_MAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "A_CUENTA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "POR_DEVOLVER",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DEVUELTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DEBE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "VENCE_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "VENCE_RESTO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "AVISO_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "RECORDATORIO_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "SIN_SENAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "SENAL_BAJA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_RESPONSABLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "RESPONSABLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CAPITANA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA_TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA_EMAIL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_NIF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURABLE",
+      "tipo": "booleano"
+     }
+    ],
+    "restricciones": {}
+   },
+   "COBROS_PENDIENTES": {
+    "db": "cobros_pendientes",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DONDE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "QUE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "VENCE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ID_COBRO",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "COBROS_LISTA": {
+    "db": "cobros_lista",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "FORMA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CUENTA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CUENTA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PARA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DE_MAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ANULADO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "MOTIVO_ANULADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PARTES",
+      "tipo": "json"
      }
     ],
     "restricciones": {}
