@@ -1451,11 +1451,11 @@
   "T0823-perfil-staff": {
    "tarea": "T0823",
    "titulo": "Hoy y el perfil del staff en la plataforma de Konamigas",
-   "pr": null,
-   "commit": "21d12dab",
-   "ultimo": "T0823: Hoy y el perfil del staff en la plataforma de Konamigas",
+   "pr": 470,
+   "commit": "58318242",
+   "ultimo": "T0823: Lo de la prueba en DEV: Hoy y «Tus datos» nunca con la sesión de otra persona",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T12:41:26.803Z",
+   "fecha": "2026-12-05T23:53:25.987Z",
    "toca": [
     "konamigas"
    ],
@@ -1753,7 +1753,8 @@
      "20261206150100_kopa_dias.sql",
      "20261206150200_publico_competiciones.sql",
      "20261206150300_kopa_mover_dia.sql",
-     "20261207123317_hoy.sql"
+     "20261207123317_hoy.sql",
+     "20261207123318_hoy_mis_datos.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

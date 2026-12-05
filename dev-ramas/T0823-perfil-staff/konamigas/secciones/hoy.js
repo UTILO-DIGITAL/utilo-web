@@ -268,12 +268,26 @@
     if (g && cada) cada(g.d, true);
     if (ULTIMO[k] && Date.now() - ULTIMO[k].t < 20000) return Promise.resolve(ULTIMO[k].d);
     return ctx.llamar('hoy', [como ? { como: como } : {}]).then(function (d) {
+      // La sesión de este navegador es de otra persona (otra pestaña ha entrado con otra cuenta): no se enseña lo suyo con
+      // tu nombre (prueba en DEV de T0823). Se recarga una vez para que el marco vuelva a leer quién eres.
+      if (!como && otraCuenta(ctx, d)) return Promise.reject(new Error('OTRA_CUENTA'));
       ULTIMO[k] = { t: Date.now(), d: d };
       if (!como) guardarLocal(k, { d: d });
       if (cada) cada(d, false);
       return d;
     });
   }
+
+  /** Si lo que da la base es de otra persona que la que sale en pantalla; la primera vez, recarga la página. */
+  function otraCuenta(ctx, d) {
+    var suya = d && d.persona && d.persona.id, mia = ctx.personaId;
+    if (!suya || !mia || suya === mia) { try { sessionStorage.removeItem(CLAVE + 'recarga'); } catch (e) {} return false; }
+    var ya = false;
+    try { ya = !!sessionStorage.getItem(CLAVE + 'recarga'); sessionStorage.setItem(CLAVE + 'recarga', '1'); } catch (e) {}
+    if (!ya) location.reload();
+    return true;
+  }
+  var AVISO_OTRA = 'Este navegador ha entrado con otra cuenta en otra pestaña. Vuelve a cargar la página y comprueba que arriba sale tu nombre.';
 
   function href(ir) {
     if (!ir || !ir.seccion) return '';
@@ -305,14 +319,16 @@
     var h = d.hoy, gs = grupos(d, h), p = d.persona || {}, html = '';
     // El árbitro que no pita esta semana: lo dice y le da el siguiente (o que aún no tiene).
     var pita = (d.semana || []).some(function (x) { return x.tipo === 'pitas'; });
+    var atrasado = gs.filter(function (g) { return g.id === 'atrasado'; })[0];
+    if (atrasado) html += htmlGrupo(atrasado, ves); // lo urgente, siempre arriba
     if (p.arbitro && !pita) {
       var pr = d.proximo;
       html += '<div class="hy-nada"><b>Esta semana no pitas</b><span>' + (pr ?
         'Tu próximo partido es el ' + DIAS_L[deIso(pr.cuando).getUTCDay()] + ' ' + deIso(pr.cuando).getUTCDate() + '/' + (deIso(pr.cuando).getUTCMonth() + 1) +
           ' a las ' + hora(pr.hora) + (pr.campo ? ', en ' + pr.campo : '') + ': ' + pr.detalle + '.' :
-        'Todavía no tienes ningún partido asignado. Cuando te asignen uno, sale aquí.') + '</span></div>';
+        'No tienes ningún partido más asignado. Cuando te asignen uno, sale aquí.') + '</span></div>';
     }
-    html += gs.filter(function (g) { return g.id !== 'adelante'; }).map(function (g) { return htmlGrupo(g, ves); }).join('');
+    html += gs.filter(function (g) { return g.id !== 'adelante' && g.id !== 'atrasado'; }).map(function (g) { return htmlGrupo(g, ves); }).join('');
     // Su caja, hasta que la entrega.
     var cj = d.caja;
     if (cj && Number(cj.saldo) !== 0) {
@@ -415,7 +431,7 @@
     f.onsubmit = function (e) {
       e.preventDefault();
       b.disabled = true; b.textContent = 'Guardando…'; err.textContent = '';
-      ctx.llamar('hoy_mis_datos', [{ telefono: f.tel.value, talla: f.talla.value }]).then(function (r) {
+      ctx.llamar('hoy_mis_datos', [{ telefono: f.tel.value, talla: f.talla.value, staff: st.id }]).then(function (r) {
         st.telefono = r.telefono; st.talla = r.talla;
         ctx.aviso('Tus datos, guardados.');
         alGuardar(r);
@@ -458,8 +474,10 @@
         pedir(ctx, S.como, function (d) { pintar(d); }).then(function () { $('hy-cuerpo').removeAttribute('aria-busy'); }, function (e) {
           $('hy-cuerpo').removeAttribute('aria-busy');
           if (!ctx.abierta()) return;
-          if (S.d) { ctx.aviso('No se ha podido poner al día: ' + e.message); return; }
-          $('hy-cuerpo').innerHTML = '<div class="hy-nada"><b>No se ha podido cargar Hoy</b><span>' + texto(e.message) + ' Comprueba la conexión y vuelve a abrir Hoy; si sigue, avisa a Utilo.</span></div>';
+          var otra = e.message === 'OTRA_CUENTA';
+          if (S.d && !otra) { ctx.aviso('No se ha podido poner al día: ' + e.message); return; }
+          $('hy-cuerpo').innerHTML = otra ? '<div class="hy-nada"><b>Otra cuenta en este navegador</b><span>' + texto(AVISO_OTRA) + '</span></div>' :
+            '<div class="hy-nada"><b>No se ha podido cargar Hoy</b><span>' + texto(e.message) + ' Comprueba la conexión y vuelve a abrir Hoy; si sigue, avisa a Utilo.</span></div>';
         });
       }
 
@@ -521,7 +539,9 @@
         el.innerHTML = h;
       }
       pedir(ctx, '', function (d) { pintar(d); }).catch(function (e) {
-        if (!D && document.body.contains(el)) el.innerHTML = '<p class="u-nota">No se ha podido leer lo que cobras ni tu caja: ' + texto(e.message) + ' Vuelve a abrir tu perfil para probar otra vez.</p>';
+        if (!document.body.contains(el) || (D && e.message !== 'OTRA_CUENTA')) return;
+        el.hidden = false;
+        el.innerHTML = '<p class="u-nota">' + (e.message === 'OTRA_CUENTA' ? texto(AVISO_OTRA) : 'No se ha podido leer lo que cobras ni tu caja: ' + texto(e.message) + ' Vuelve a abrir tu perfil para probar otra vez.') + '</p>';
       });
       el.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('[data-hy-editar]');
