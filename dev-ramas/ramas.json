@@ -1085,10 +1085,10 @@
    "tarea": "T0820",
    "titulo": "La Kopa por días: grupos, eliminatoria de cada día y fase final",
    "pr": 464,
-   "commit": "26280353",
-   "ultimo": "T0820: Lo de la segunda prueba en DEV: árbitro en los partidos de ejemplo de la Kopa, sin penaltis si gana la mejor clasificada, el cruce en palabras, la selección repetida antes de guardar, la campeona y los días de la Kopa",
+   "commit": "a1a3d202",
+   "ultimo": "T0820: El círculo de las opciones del acta, solo en su regla de Ligas",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T10:17:48.127Z",
+   "fecha": "2026-12-05T10:28:50.707Z",
    "toca": [
     "konamigas"
    ],

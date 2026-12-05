@@ -1715,7 +1715,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   background: color-mix(in srgb, var(--estado-co) 10%, var(--color-superficie)); font-size: 15px; }
 .u .lg-k-campeona .lg-de { display: inline; margin-left: 6px; }
 @media (max-width: 600px) { .u .lg-k-tag { padding: 1px 5px; font-size: 11px; } }
-.u .lg-que .u-check input, .u .u-check input[type=radio] { flex: none; }
+.u .lg-que .u-check input { flex: none; }
 .u .lg-de { display: block; font-size: 12px; font-weight: 400; color: var(--color-suave); }
 .u .lg-eqt .lg-de { display: inline; }
 .u h2 + .lg-de { margin-top: -6px; }
