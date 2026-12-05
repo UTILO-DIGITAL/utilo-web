@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "6eb4944e",
-   "ultimo": "Merge pull request #439 from UTILO-DIGITAL/T0753-metodo",
+   "commit": "436a4392",
+   "ultimo": "Merge pull request #465 from UTILO-DIGITAL/T0822-camisetas-supabase",
    "quien": "",
-   "fecha": "2026-12-05T00:19:32.059Z",
+   "fecha": "2026-12-05T00:45:36.977Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -23,6 +23,7 @@
       "web/konamigas/plataforma/montaje.js",
       "web/konamigas/secciones/competicion.js",
       "web/konamigas/secciones/configuracion.js",
+      "web/konamigas/secciones/equipaciones.js",
       "web/konamigas/secciones/equipos.js",
       "web/konamigas/secciones/finanzas.js",
       "web/konamigas/secciones/tablero.js",
@@ -284,13 +285,15 @@
      "20261205120200_equipos_sancion_texto.sql",
      "20261205140000_fase_final_al_generar.sql",
      "20261205150000_inscribir_codigo.sql",
+     "20261205150001_camisetas_tablas.sql",
      "20261205160000_tareas_tablas.sql",
      "20261205160100_tareas.sql",
      "20261205170000_cobros_tablas.sql",
      "20261205170100_cobros.sql",
      "20261205170200_cobros_de_una_vez.sql",
      "20261205170300_pago_final_tablas.sql",
-     "20261205170400_cobros_pago_final.sql"
+     "20261205170400_cobros_pago_final.sql",
+     "20261206140000_camisetas.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

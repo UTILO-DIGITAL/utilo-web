@@ -1675,6 +1675,122 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .ec5-partidas tr.ec5-g td:first-child { white-space: nowrap; }
 }
 
+/* ---------- T0822 · Camisetas de la plataforma (konamigas/secciones/equipaciones.js): usa los de Ajustes (.aj5-*) y estos ---------- */
+.u .cm6-barra .u-pestanas { overflow-x: auto; }
+.u .cm6-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin: 0 0 var(--e3); }
+.u .cm6-mandos .cm6-busca { flex: 1 1 180px; margin: 0; }
+.u .cm6-t th { position: static; }
+.u .cm6 .aj5-per > span:not(.aj5-fin):not(.cm6-dorsal):not(.cm6-cami) { flex: 1 1 auto; min-width: 0; }
+.u .cm6 .aj5-per > .aj5-fin { flex: none; }
+.u .cm6-cifras { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5); margin: 0 0 var(--e3); }
+.u .cm6-cifra b { display: block; font: 800 24px/1.1 var(--fuente-display, var(--fuente-titulos)); color: var(--color-principal); }
+.u .cm6-cifra span { font-size: 13px; color: var(--color-suave); }
+.u .cm6-cifra small { display: block; font-size: 12px; color: var(--color-suave); max-width: 22ch; }
+.u .cm6-cifra.cm6-mal b { color: var(--color-error); }
+.u .cm6-rojo { color: var(--color-error); }
+.u .cm6-ambar { color: var(--estado-pr); }
+.u .cm6-t .cm6-eq td:first-child { box-shadow: inset 4px 0 0 var(--m); }
+.u .cm6-fcab { border-top: 6px solid var(--m); padding-top: var(--e3); }
+.u .cm6-muestra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--m); border: 1px solid var(--color-linea); vertical-align: -1px; margin-right: 4px; }
+.u .cm6-dorsal { flex: none; width: 2.2em; text-align: center; font: 800 20px/1 var(--fuente-display, var(--fuente-titulos)); color: var(--color-principal); }
+.u .cm6-dorsal-g { width: auto; font-size: 24px; margin-right: var(--e1); }
+.u .cm6-jug { cursor: pointer; }
+@media (hover: hover) { .u .cm6-jug:hover { background: var(--color-fondo); } }
+.u .cm6-marca { min-height: 36px; font-size: 14px; border-color: var(--c); color: var(--c); font-weight: 700; }
+.u .cm6-est { font-size: 14px; font-weight: 600; color: var(--estado-ec); }
+.u .cm6-est small { display: block; font-weight: 400; color: var(--color-suave); }
+.u .cm6-e-pedir { color: var(--estado-pr); }
+.u .cm6-e-hecha { color: var(--color-suave); font-weight: 400; }
+.u .cm6-e-recuperar, .u .cm6-e-no_aparece { color: var(--color-error); }
+.u .cm6-e-quitar { color: var(--estado-pr); }
+.u .cm6-h { font-size: 13px; margin: var(--e3) 0 var(--e1); color: var(--color-suave); }
+.u .cm6-hist { display: grid; gap: 2px; }
+.u .cm6-paso { display: grid; grid-template-columns: 4em minmax(0, 1fr); column-gap: var(--e2); font-size: 14px; padding: 4px 0; }
+.u .cm6-paso > span { color: var(--color-suave); }
+.u .cm6-paso small { grid-column: 2; color: var(--color-suave); font-size: 12px; }
+.u .cm6-acc { display: grid; gap: var(--e2); }
+.u .cm6-acc .u-btn { justify-content: flex-start; text-align: left; height: auto; min-height: 48px; padding: var(--e2) var(--e3); }
+.u .cm6-acc .u-btn small { display: block; font-weight: 400; font-size: 12px; color: var(--color-suave); }
+.u .cm6-acc .cm6-peligro { color: var(--color-error); }
+.u .cm6-msg { width: 100%; font: inherit; font-size: 14px; border: 1.5px solid var(--color-borde-campo); border-radius: var(--radio); padding: var(--e2); }
+.u .cm6-lista-ck { display: grid; max-height: 50vh; overflow-y: auto; }
+.u .cm6-color > h3 { justify-content: flex-start; align-items: center; }
+.u .cm6-color > h3 > span:last-child { margin-left: auto; }
+.u .cm6-cuadro { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+.u .cm6-celda { background: var(--color-superficie); padding: var(--e1) var(--e2); min-height: 56px; border-right: 1px solid var(--color-linea); border-bottom: 1px solid var(--color-linea); }
+.u .cm6 .aj5-check small { display: block; }
+.u .cm6-celda span { display: block; font-size: 12px; color: var(--color-suave); font-weight: 600; }
+.u .cm6-celda b { display: block; font-size: 18px; }
+.u .cm6-celda small { display: block; font-size: 11px; color: var(--color-suave); line-height: 1.2; }
+.u .cm6-celda.cm6-libre { background: color-mix(in srgb, var(--estado-co) 8%, var(--color-superficie)); }
+.u .cm6-celda.cm6-libre small { color: var(--estado-co); }
+.u .cm6-celda.cm6-mal { background: color-mix(in srgb, var(--color-error) 8%, var(--color-superficie)); }
+.u .cm6-celda.cm6-mal b, .u .cm6-celda.cm6-mal small { color: var(--color-error); }
+.u .cm6-pasos { display: flex; gap: 3px; width: 84px; margin: 2px 0; }
+.u .cm6-pasos i { flex: 1; height: 5px; border-radius: 3px; background: var(--color-linea); }
+.u .cm6-pasos i.ok { background: var(--color-principal); }
+.u .cm6-pasos i.mal { background: var(--estado-pr); }
+.u .cm6-pasos-g { width: 100%; margin: 0 0 var(--e3); }
+.u .cm6-pasos-g i { height: 8px; }
+.u .cm6-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: var(--e2); }
+.u .cm6-rejilla input, .u .cm6-faltan input { width: 64px; min-height: 40px; border: 1.5px solid var(--color-borde-campo); border-radius: var(--radio); padding: 0 var(--e2); font: inherit; }
+.u .cm6-recuento { max-width: 560px; }
+.u .cm6-recuento h2 { margin: var(--e2) 0 0; font-size: 20px; }
+.u .cm6-barra-color { height: 28px; border-radius: var(--radio); background: var(--m); border: 1px solid var(--color-linea); }
+.u .cm6-cuenta select { margin-top: 4px; min-height: 36px; border: 1.5px solid var(--color-borde-campo); border-radius: var(--radio); font: inherit; font-size: 13px; }
+.u .cm6-dif { background: color-mix(in srgb, var(--estado-pr) 6%, var(--color-superficie)); }
+.u .cm6-paso-n { display: flex; align-items: center; gap: var(--e1); }
+.u .cm6-paso-n b { min-width: 2em; text-align: center; font-size: 18px; }
+.u .cm6-paso-n .u-btn { width: 44px; min-height: 44px; font-size: 20px; padding: 0; justify-content: center; }
+.u .cm6-tit { font-size: 22px; margin: 0 0 var(--e3); }
+.u .cm6-partido { width: 100%; margin: 0 0 var(--e2); }
+.u .cm6-partido small { display: block; color: var(--color-suave); }
+.u .cm6-rivales { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); margin: 0 0 var(--e2); }
+.u .cm6-rivales span { border-top: 5px solid var(--m); padding-top: var(--e1); font-weight: 700; }
+.u .cm6-cuando { margin: 0 0 var(--e3); }
+.u .cm6-ck { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--color-principal); background: var(--color-superficie); color: var(--color-principal); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.u .cm6-ck .u-icono { opacity: 0; }
+.u .cm6-ck.on { background: var(--color-principal); color: var(--color-sobre-principal); }
+.u .cm6-ck.on .u-icono { opacity: 1; }
+.u .cm6-ck:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: 2px; }
+.u .cm6-deshacer { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--e5) + env(safe-area-inset-bottom, 0px) + 56px); z-index: 30; display: flex; align-items: center; gap: var(--e3);
+  background: var(--color-principal); color: var(--color-sobre-principal); border-radius: var(--radio); padding: var(--e2) var(--e3); font-weight: 600; max-width: calc(100vw - 2 * var(--e3)); }
+.u .cm6-deshacer[hidden] { display: none; }
+.u .cm6-deshacer .u-btn { color: var(--color-destacado, var(--color-sobre-principal)); font-weight: 700; min-height: 36px; }
+@media (min-width: 900px) { .u .cm6-deshacer { bottom: var(--e5); } }
+@media (max-width: 639px) {
+  .u .cm6-pc { display: none; }
+  .u .cm6-t .aj5-grp td { display: table-cell; }
+  .u .cm6-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e2) var(--e3); }
+}
+@media (max-width: 899px) { .u .cm6.aj5-con-ficha .cm6-cifras, .u .cm6.aj5-con-ficha .cm6-mandos { display: none; } }
+/* T0822 · Lo de la versión del núcleo que se recupera: la camiseta dibujada del color del equipo con su dorsal, la barra de lo
+   entregado, los botones de filtro con su número y el cuadro del stock como el del Excel (en el ordenador). */
+.u .cm6-cami { --cm-c: var(--color-linea); position: relative; flex: none; width: 56px; height: 56px; display: grid; place-items: center; }
+.u .cm6-cami svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--cm-c); stroke: var(--color-texto); stroke-width: .5; stroke-linejoin: round; }
+.u .cm6-cami b { position: relative; margin-top: 9px; font: 800 17px/1 var(--fuente-display, var(--fuente-titulos)); color: var(--color-sobre-principal); letter-spacing: -.03em; }
+.u .cm6-cami b.cm6-cami-2 { font-size: 15px; }
+.u .cm6-cami.cm6-cami-clara b { color: var(--color-texto); }
+.u .cm6-cami-p { width: 42px; height: 42px; }
+.u .cm6-cami-p b { font-size: 13px; margin-top: 7px; }
+.u .cm6-cami-p b.cm6-cami-2 { font-size: 11px; }
+.u .cm6-fcami { display: flex; align-items: center; gap: var(--e2); }
+.u .cm6-fcami h2 { margin: 0; }
+.u .cm6-avbar { display: block; height: 5px; margin: 4px 0 0; border-radius: 3px; background: var(--color-linea); overflow: hidden; max-width: 180px; }
+.u .cm6-avbar i { display: block; height: 100%; background: var(--color-bien, var(--estado-co)); }
+.u .cm6-avance { display: block; margin-top: var(--e1); font-size: 13px; color: var(--color-suave); }
+.u .cm6-avance b { color: var(--color-texto); }
+.u .cm6-chips { display: flex; flex-wrap: wrap; gap: var(--e2); margin: 0 0 var(--e3); }
+.u .cm6-chip { min-height: 40px; padding: 0 var(--e3); border: 1px solid var(--color-borde-campo); border-radius: var(--radio); background: var(--color-superficie); color: var(--color-texto); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.u .cm6-chip span { font-weight: 400; margin-left: 2px; }
+.u .cm6-chip[aria-pressed="true"] { background: var(--color-principal); border-color: var(--color-principal); color: var(--color-sobre-principal); }
+.u .cm6-chip:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: 2px; }
+.u .cm6-tstock td:first-child { white-space: nowrap; font-weight: 600; }
+.u .cm6-tlocal input { width: 56px; min-height: 36px; border: 1.5px solid var(--color-borde-campo); border-radius: var(--radio); padding: 0 var(--e1); font: inherit; text-align: right; }
+.u .cm6-tlocal th small { display: block; font-weight: 400; }
+.u .cm6 .aj5-check .cm6-cami { margin: 0 var(--e1); }
+@media (min-width: 900px) { .u .cm6-solo-movil { display: none; } }
+@media (max-width: 899px) { .u .cm6-solo-pc { display: none; } .u .cm6-chips { flex-wrap: nowrap; overflow-x: auto; } .u .cm6-chip { flex: none; } }
 /* T0838 · Tareas (web/konamigas/secciones/tablero.js): el tablero de columnas en el ordenador, una lista por estado en el móvil,
    la ficha y los formularios con las piezas .aj5-*, y el calendario. Maqueta aprobada por Javi el 04/12/2026. Los colores de
    estado, los de siempre: gris sin empezar, azul en curso, naranja pendiente de revisión, verde hecha, rojo bloqueada. */
