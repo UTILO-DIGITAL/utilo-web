@@ -2527,9 +2527,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "main y las ramas abiertas",
-   "commit": "20bb3fd4",
-   "fecha": "2026-12-05T12:39:50.145Z",
+   "rama": "T0823-perfil-staff",
+   "commit": "21d12dab",
+   "fecha": "2026-12-05T12:55:17.553Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2591,7 +2591,8 @@
     "20261206150100_kopa_dias.sql",
     "20261206150200_publico_competiciones.sql",
     "20261206150300_kopa_mover_dia.sql",
-    "20261207120000_inscribir_kopa.sql"
+    "20261207120000_inscribir_kopa.sql",
+    "20261207123317_hoy.sql"
    ]
   },
   "utilo": {
