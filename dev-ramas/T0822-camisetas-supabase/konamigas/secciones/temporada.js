@@ -68,6 +68,12 @@
   function moverAnos(t, n) { return String(t || '').replace(/\b(20\d\d)\b/g, function (y) { return String(+y + n); }); }
   /** Un año después, en el mismo día de la semana (52 semanas). */
   function anoDespues(s) { return sumarDias(s, 364); }
+  /** T0821 · El pago final en palabras: «14 días antes de empezar (31/08/2027)»; el mismo día, «El día que empieza». Vacío: 14. */
+  function pagoFinal(c) {
+    var n = num(c && c.DIAS_PAGO_FINAL); if (isNaN(n)) n = 14;
+    var d = c && c.FECHA_INICIO ? sumarDias(c.FECHA_INICIO, -n) : '';
+    return (n === 0 ? 'El día que empieza' : n + (n === 1 ? ' día' : ' días') + ' antes de empezar') + (d ? ' (' + fecha(d) + ')' : '');
+  }
 
   /** Los días sin partidos de la temporada, juntos los seguidos con el mismo motivo: [{ desde, hasta, motivo, festivo, revisar, fechas }]. */
   function diasSinPartidos(cal, temp) {
@@ -639,7 +645,7 @@
     };
   }
 
-  var CALC = { cuando: cuando, moverAnos: moverAnos, anoDespues: anoDespues, diasSinPartidos: diasSinPartidos, rango: rango, pasos: pasos,
+  var CALC = { pagoFinal: pagoFinal, cuando: cuando, moverAnos: moverAnos, anoDespues: anoDespues, diasSinPartidos: diasSinPartidos, rango: rango, pasos: pasos,
     horarios: horarios, propuestaTraer: propuestaTraer, fueraDeFranja: fueraDeFranja, acabada: acabada, temporadaDe: temporadaDe, limpio: limpio, TABLAS: TABLAS, CAMBIA: CAMBIA,
     ideal: ideal, cuadra: cuadra, diasDe: diasDe, puedeDia: puedeDia, fuerza: fuerza, repartoDia: repartoDia, proponer: proponer, mejorOtra: mejorOtra,
     campoAbierto: campoAbierto, arbitroPuede: arbitroPuede, rondas: rondas, generar: generar, cuadroBloques: cuadroBloques, faseFinal: faseFinal, ladoFase: ladoFase, paraGuardar: paraGuardar, empezada: empezada, correoOk: correoOk,
@@ -774,6 +780,7 @@
         var lista = '<div class="aj5-lista">' + atras() + '<section class="aj5-ap"><h3>' + texto(c.NOMBRE_COMERCIAL || c.NOMBRE) + ' <span>' + texto(c.TIPO + (fmt ? ', ' + fmt.NOMBRE.toLowerCase() : '')) + '</span></h3>' +
           '<dl class="aj5-dl"><div><dt>Fechas</dt><dd>' + texto(cuando(c)) + '</dd></div><div><dt>Se paga</dt><dd>' +
           texto(si(c.INCLUIDA) ? 'Incluida' + (orig.length ? ' en ' + orig.join(', ') : '') + ', sin cobro' : 'Aparte' + (tar ? ', ' + euros(tar.PRECIO) : '') + (num(c.SENAL) > 0 ? ' con señal de ' + euros(c.SENAL) : '')) + '</dd></div>' +
+          (si(c.INCLUIDA) ? '' : '<div><dt>Pago final</dt><dd>' + texto(pagoFinal(c)) + '</dd></div>') +
           (c.PARTIDOS_EQUIPO ? '<div><dt>Partidos por equipo</dt><dd>' + texto(c.PARTIDOS_EQUIPO) + '</dd></div>' : '') +
           (c.DESCANSO_CADA ? '<div><dt>Semana para recuperar</dt><dd>Cada ' + texto(c.DESCANSO_CADA) + ' jornadas</dd></div>' : '') + '</dl></section>' +
           (ligas.length ? '<table class="u-tabla aj5-t"><thead><tr><th>' + (grupos ? 'Grupo' : 'Liga') + '</th><th>Días y horas</th><th class="num">Gestor</th></tr></thead><tbody>' + ligas.map(function (l) {
@@ -1404,7 +1411,9 @@
           '<div class="u-campo"><span class="u-etiqueta">¿Se paga?</span><div class="aj5-seg" role="radiogroup"><label><input type="radio" name="f-paga" value="aparte"' + (!c || !si(c.INCLUIDA) ? ' checked' : '') + '><span>Aparte</span></label>' +
             '<label><input type="radio" name="f-paga" value="incluida"' + (c && si(c.INCLUIDA) ? ' checked' : '') + '><span>Incluida en otra</span></label></div></div>' +
           '<div id="f-inc">' + campo('Sus equipos salen de', sel('f-orig', otras, orig, otras.length ? undefined : 'No hay otra competición'), 'No pagan inscripción.') + '</div>' +
-          '<div id="f-apa" class="aj5-dos">' + campo('Señal', inp('f-senal', c ? c.SENAL : 100, 'number', ' min="0" step="0.01" inputmode="decimal"'), 'Para confirmar un equipo.') +
+          '<div id="f-apa"><div class="aj5-dos">' + campo('Señal', inp('f-senal', c ? c.SENAL : 100, 'number', ' min="0" step="0.01" inputmode="decimal"'), 'Para confirmar un equipo.') +
+            campo('Pago final, días antes de empezar', inp('f-pago', c && c.DIAS_PAGO_FINAL !== '' && c.DIAS_PAGO_FINAL != null ? c.DIAS_PAGO_FINAL : 14, 'number', ' min="0" step="1" inputmode="numeric"'),
+              'El resto de la inscripción. Quien se inscribe más tarde, 14 días desde que se inscribe.') + '</div>' +
             campo('Partidos por equipo', inp('f-partidos', c && c.PARTIDOS_EQUIPO, 'number', ' min="1"')) + '</div>' +
           '<div class="aj5-dos">' + campo('Empieza', inp('f-inicio', c ? c.FECHA_INICIO : M.temp.FECHA_INICIO, 'date', ' min="' + M.temp.FECHA_INICIO + '" max="' + M.temp.FECHA_FIN + '"')) +
             campo('Acaba', inp('f-fin', c ? c.FECHA_FIN : M.temp.FECHA_FIN, 'date', ' min="' + M.temp.FECHA_INICIO + '" max="' + M.temp.FECHA_FIN + '"')) + '</div>' +
@@ -1412,10 +1421,11 @@
           c ? 'Guardar' : 'Añadir', function () {
             var inc = vent.querySelector('[name=f-paga]:checked').value === 'incluida';
             var v = { ID_TEMPORADA: M.temp.ID, NOMBRE: val('f-nombre'), NOMBRE_COMERCIAL: val('f-com'), TIPO: val('f-tipo'), ID_FORMATO: val('f-formato'), INCLUIDA: inc,
-              SENAL: inc || val('f-senal') === '' ? '' : num(val('f-senal')), PARTIDOS_EQUIPO: val('f-partidos') === '' ? '' : num(val('f-partidos')),
+              SENAL: inc || val('f-senal') === '' ? '' : num(val('f-senal')), DIAS_PAGO_FINAL: inc || val('f-pago') === '' ? '' : num(val('f-pago')), PARTIDOS_EQUIPO: val('f-partidos') === '' ? '' : num(val('f-partidos')),
               FECHA_INICIO: val('f-inicio'), FECHA_FIN: val('f-fin'), DESCANSO_CADA: val('f-desc') === '' ? '' : num(val('f-desc')) };
             if (!v.NOMBRE) throw new Error('Escribe su nombre.');
             if (!v.ID_FORMATO) throw new Error('Di cómo se juega.');
+            if (v.DIAS_PAGO_FINAL !== '' && !(v.DIAS_PAGO_FINAL >= 0 && v.DIAS_PAGO_FINAL % 1 === 0)) throw new Error('El pago final, en días enteros (0 o más).');
             if (inc && !val('f-orig')) throw new Error('Di de qué competición salen sus equipos.');
             var h = c ? T.actualizar('COMPETICIONES', c.ID, v).then(function () { return c.ID; })
               : T.crear('COMPETICIONES', v).then(function () { return (T.filas('COMPETICIONES').filter(function (x) { return x.ID_TEMPORADA === v.ID_TEMPORADA && x.NOMBRE === v.NOMBRE; })[0] || {}).ID; });

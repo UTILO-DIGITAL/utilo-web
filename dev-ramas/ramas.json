@@ -1433,10 +1433,10 @@
    "tarea": "T0822",
    "titulo": "Camisetas en la plataforma de Konamigas: entregas, stock, pedidos, recuento y el árbitro en su partido",
    "pr": 465,
-   "commit": "1904d4f1",
-   "ultimo": "T0822: Al día con main (T0838)",
+   "commit": "a43969bd",
+   "ultimo": "T0822: Al día con main (T0753, T0821)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T00:16:55.648Z",
+   "fecha": "2026-12-05T00:35:04.952Z",
    "toca": [
     "konamigas"
    ],
@@ -1719,6 +1719,11 @@
      "20261205150001_camisetas_tablas.sql",
      "20261205160000_tareas_tablas.sql",
      "20261205160100_tareas.sql",
+     "20261205170000_cobros_tablas.sql",
+     "20261205170100_cobros.sql",
+     "20261205170200_cobros_de_una_vez.sql",
+     "20261205170300_pago_final_tablas.sql",
+     "20261205170400_cobros_pago_final.sql",
      "20261206140000_camisetas.sql"
     ],
     "utilo": [

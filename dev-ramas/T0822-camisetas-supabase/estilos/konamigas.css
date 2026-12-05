@@ -1470,6 +1470,23 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .eq5-opl:first-child { border-top: 0; }
 .u .eq5-opl small { color: var(--color-suave); font-size: 12px; }
 .u .eq5-opl.on { background: color-mix(in srgb, var(--color-accion) 10%, var(--color-superficie)); font-weight: 700; }
+/* T0821 · Cobros (la tercera vista de Equipos): las cifras de arriba, lo que cubre un cobro, «Cómo» en una fila y el mensaje entero */
+.u .eq5-mas[hidden] { display: none; }
+.u .eq5-cifra { cursor: default; font-weight: 400; color: var(--color-suave); }
+.u .eq5-cifra b { color: var(--color-texto); font-variant-numeric: tabular-nums; }
+.u .eq5-cifra i { font-style: normal; }
+.u .eq5-cubre { border: 1px solid var(--color-linea); border-radius: var(--radio); padding: 0 var(--e3); }
+.u .eq5-cubre .aj5-per:first-child { border-top: 0; }
+.u .eq5-cubre .aj5-nota { margin: var(--e2) 0; }
+.u .eq5-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--color-linea); border-radius: var(--radio); overflow: hidden; }
+.u .eq5-seg .eq5-radio { border-top: 0; border-left: 1px solid var(--color-linea); justify-content: center; align-items: center; padding: 0 var(--e2); position: relative; }
+.u .eq5-seg .eq5-radio:first-child { border-left: 0; }
+.u .eq5-seg .eq5-radio input { position: absolute; opacity: 0; pointer-events: none; }
+.u .eq5-seg .eq5-radio:has(input:checked) { background: var(--color-principal); color: var(--color-superficie); font-weight: 600; }
+.u .eq5-seg .eq5-radio:has(input:focus-visible) { outline: 2px solid var(--color-accion); outline-offset: -2px; }
+.u .eq5-dm { margin: var(--e2) 0 0; }
+.u .eq5-msg-l { max-height: 50vh; overflow-y: auto; margin: var(--e3) 0; }
+.u .eq5 .aj5-fin .u-btn-texto { white-space: nowrap; flex: none; }
 @media (min-width: 900px) {
   .u .eq5-fotosv { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .u .eq5-foto-g { height: 360px; }

@@ -46,7 +46,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Equipos",
    "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16.5 14.3c2.4.1 4 1.7 4.5 4.6\"/>",
    "web": "konamigas/secciones/equipos.js",
-   "version": "60f4c458e6",
+   "version": "62f1f4cfb4",
    "perfiles": [
     "socio",
     "gestor"
@@ -66,6 +66,15 @@ window.NUCLEO_MONTAJE = {
     "equipos_ya_no_busca",
     "equipos_fotos_subidas",
     "equipos_foto",
+    "cobros_apuntar",
+    "cobros_anular",
+    "cobros_de_mas",
+    "cobros_senal_baja",
+    "cobros_devolver",
+    "cobros_confirmar_sin_senal",
+    "cobros_mensaje",
+    "cobros_enviar",
+    "cobros_facturar",
     "historial_fila"
    ],
    "cubos": [
@@ -170,7 +179,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "f6f5f5b0d5",
+   "version": "af6d33b0fd",
    "perfiles": [
     "socio"
    ],
@@ -706,6 +715,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "INSCRIPCION_DESDE",
       "tipo": "fecha"
+     },
+     {
+      "nombre": "DIAS_PAGO_FINAL",
+      "tipo": "numero"
      }
     ],
     "restricciones": {
@@ -2077,6 +2090,23 @@ window.NUCLEO_MONTAJE = {
       "tipo": "texto"
      },
      {
+      "nombre": "ID_COBRO",
+      "tipo": "ref",
+      "ref": "COBROS"
+     },
+     {
+      "nombre": "PARTE",
+      "tipo": "lista",
+      "valores": [
+       "Señal",
+       "Inscripción",
+       "Redondeo",
+       "Camisetas",
+       "De más",
+       "Devolución"
+      ]
+     },
+     {
       "nombre": "LOG",
       "tipo": "log"
      }
@@ -2117,6 +2147,16 @@ window.NUCLEO_MONTAJE = {
      ],
      "movimientos_id_factura_fkey": [
       "ID_FACTURA"
+     ],
+     "movimientos_id_cobro_fkey": [
+      "ID_COBRO"
+     ],
+     "movimientos_parte_valores": [
+      "PARTE"
+     ],
+     "movimientos_id_cobro_parte_key": [
+      "ID_COBRO",
+      "PARTE"
      ]
     }
    },
@@ -3082,6 +3122,26 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "TEXTOS_VERSION",
       "tipo": "texto"
+     },
+     {
+      "nombre": "SENAL_BAJA",
+      "tipo": "lista",
+      "valores": [
+       "Se queda",
+       "Devolver"
+      ]
+     },
+     {
+      "nombre": "AVISO_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "RECORDATORIO_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "SIN_SENAL",
+      "tipo": "texto"
      }
     ],
     "restricciones": {
@@ -3120,6 +3180,9 @@ window.NUCLEO_MONTAJE = {
      ],
      "inscripciones_equipos_id_inscripcion_origen_fkey": [
       "ID_INSCRIPCION_ORIGEN"
+     ],
+     "inscripciones_equipos_senal_baja_valores": [
+      "SENAL_BAJA"
      ],
      "inscripciones_equipos_id_equipo_id_competicion_key": [
       "ID_EQUIPO",
@@ -4754,6 +4817,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "GESTOR_TELEFONO",
       "tipo": "texto"
+     },
+     {
+      "nombre": "VENCIDO",
+      "tipo": "numero"
      }
     ],
     "restricciones": {}
@@ -5234,6 +5301,306 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "DE_QUIEN",
       "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "COBROS_EQUIPOS": {
+    "db": "cobros_equipos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA_INSCRIPCION",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "SENAL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "INSCRIPCION",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DESCUENTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "RESTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "TIPO_IVA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "SIN_TARIFA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "FALTA_IVA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CAMISETAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "N_CAMISETAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "SENAL_PAGADA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "INSCRIPCION_PAGADA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "CAMISETAS_PAGADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DE_MAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "A_CUENTA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "POR_DEVOLVER",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DEVUELTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DEBE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "VENCE_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "VENCE_RESTO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "AVISO_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "RECORDATORIO_SENAL",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "SIN_SENAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "SENAL_BAJA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_RESPONSABLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "RESPONSABLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CAPITANA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA_TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA_EMAIL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_NIF",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURABLE",
+      "tipo": "booleano"
+     }
+    ],
+    "restricciones": {}
+   },
+   "COBROS_PENDIENTES": {
+    "db": "cobros_pendientes",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DONDE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "QUE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "VENCE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ID_COBRO",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "COBROS_LISTA": {
+    "db": "cobros_lista",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "FORMA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CUENTA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CUENTA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PARA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DE_MAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ANULADO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "MOTIVO_ANULADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PARTES",
+      "tipo": "json"
      }
     ],
     "restricciones": {}
