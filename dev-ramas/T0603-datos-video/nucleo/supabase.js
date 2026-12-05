@@ -36,6 +36,10 @@
  *   rpc/<fn>; sb.rpc(fn, args) también (mi_acceso). Sus errores, con el prefijo y la frase de la base.
  * - T0394 · Funciones del servidor (o.servidor: las Edge Functions de la «api» de la sección, como justificante): llamar(fn,
  *   [{ args }]) va a functions/v1/<fn> con la sesión; contestan { code, message } como la base, con los mismos avisos.
+ * - T0819 · Archivos (o.cubos: los cubos del almacenamiento que declara la sección en «cubos», como las fotos de
+ *   Konamigas): llamar('archivo_subir', [{ cubo, ruta, archivo, tipo }]) → { ruta }; llamar('archivo_firmar', [{ cubo, rutas,
+ *   segundos }]) → { ruta: url } (enlaces que caducan, para un cubo privado); llamar('archivo_borrar', [{ cubo, rutas }]).
+ *   Con la sesión de quien ha entrado: quién puede lo dicen las reglas del cubo en la base.
  * Vale también en node (las pruebas y las herramientas): module.exports, con fetch de node 18+ o el que se pase.
  */
 (function (raiz) {
@@ -114,7 +118,9 @@
     if (t === 'fecha') return String(x).slice(0, 10);
     if (t === 'hora') return String(x).slice(0, 5);
     if (t === 'fecha_hora') return aPared(x, zona);
-    return String(x);
+    // T0819: una columna jsonb de una vista (las opciones de una revisión, los datos de un aviso) llega como objeto: en
+    // texto, su JSON, para que la pantalla lo lea con JSON.parse (con String() sería «[object Object]»).
+    return typeof x === 'object' ? JSON.stringify(x) : String(x);
   }
   /** Valor de la web ya validado → lo que va a la API. Vacío: null (un booleano vacío es false, como la casilla del Excel). */
   function aBase(v, col, zona) {
@@ -452,7 +458,54 @@
       });
     }
 
-    var funciones = {}, servidor = {};
+    /**
+     * T0819 · El almacenamiento de Supabase (storage/v1), con la sesión de quien ha entrado y solo en los cubos de o.cubos.
+     * subir: { cubo, ruta, archivo (Blob o File), tipo } → { ruta }; firmar: { cubo, rutas, segundos } → { ruta: url };
+     * borrar: { cubo, rutas } → { borradas }.
+     */
+    function archivo(fn, a) {
+      a = a || {};
+      var cubo = String(a.cubo || '');
+      if (!hay(cubos, cubo)) return Promise.reject(new Error('SECCION: no puedes usar los archivos de «' + cubo + '».'));
+      var raizSt = String(o.url).replace(/\/+$/, '') + '/storage/v1/';
+      var ruta = function (r) { return String(r || '').split('/').map(encodeURIComponent).join('/'); };
+      return Promise.resolve(o.token ? o.token() : '').then(function (tok) {
+        var h = { apikey: o.clave };
+        if (tok) h.Authorization = 'Bearer ' + tok;
+        if (fn === 'archivo_subir') {
+          if (!a.ruta || !a.archivo) throw new Error('VALIDAR: falta el archivo.');
+          h['Content-Type'] = a.tipo || (a.archivo && a.archivo.type) || 'application/octet-stream';
+          h['x-upsert'] = 'false';
+          return traer(raizSt + 'object/' + encodeURIComponent(cubo) + '/' + ruta(a.ruta), { method: 'POST', headers: h, body: a.archivo })
+            .then(function (r) { return leerSt(r).then(function () { return { ruta: String(a.ruta) }; }); });
+        }
+        var rutas = [].concat(a.rutas || []).map(String).filter(Boolean);
+        if (!rutas.length) return fn === 'archivo_firmar' ? {} : { borradas: 0 };
+        h['Content-Type'] = 'application/json';
+        if (fn === 'archivo_firmar') {
+          return traer(raizSt + 'object/sign/' + encodeURIComponent(cubo), { method: 'POST', headers: h, body: JSON.stringify({ expiresIn: a.segundos || 3600, paths: rutas }) })
+            .then(leerSt).then(function (l) {
+              var r = {};
+              (l || []).forEach(function (x) { if (x && x.signedURL) r[x.path] = raizSt.replace(/\/$/, '') + (x.signedURL.charAt(0) === '/' ? '' : '/') + x.signedURL; });
+              return r;
+            });
+        }
+        return traer(raizSt + 'object/' + encodeURIComponent(cubo), { method: 'DELETE', headers: h, body: JSON.stringify({ prefixes: rutas }) })
+          .then(leerSt).then(function (l) { return { borradas: (l || []).length }; });
+      });
+    }
+    function leerSt(r) {
+      return r.text().then(function (s) {
+        var j = null;
+        try { j = s ? JSON.parse(s) : null; } catch (e) { j = { message: s }; }
+        if (r.ok) return j;
+        var m = (j && (j.message || j.error)) || ('el almacenamiento ha dicho ' + r.status);
+        throw new Error((r.status === 401 || r.status === 403 ? 'SECCION: no tienes permiso para ese archivo (' : 'SECCION: no se ha podido guardar el archivo (') + m + ').');
+      });
+    }
+
+    var funciones = {}, servidor = {}, cubos = {};
+    [].concat(o.cubos || []).forEach(function (c) { cubos[String(c)] = 1; });
     [].concat(o.funciones || []).forEach(function (f) { funciones[String(f)] = 1; });
     [].concat(o.servidor || []).forEach(function (f) { servidor[String(f)] = 1; });
 
@@ -467,6 +520,7 @@
         }
         // T0386: las funciones de la base que puede llamar la sección (su «api»), con sus argumentos en un objeto.
         if (hay(funciones, fn)) return rpc(fn, args[0] || {});
+        if (/^archivo_(subir|firmar|borrar)$/.test(fn)) return archivo(fn, args[0]); // T0819: los archivos de sus cubos
         if (hay(servidor, fn)) return rpc(fn, args[0] || {}, true); // T0394: una función del servidor (justificante)
         if (o.otro) return o.otro(fn, args);
         if (hay(FN, fn)) tabla(args[0]);
