@@ -1443,8 +1443,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0820-kopa-grupos-eliminatoria",
-   "commit": "9510022a",
-   "fecha": "2026-12-05T08:20:45.464Z",
+   "commit": "6c81c4c8",
+   "fecha": "2026-12-05T09:18:38.444Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1503,7 +1503,9 @@
     "20261206130100_kopa_niveles.sql",
     "20261206140000_camisetas.sql",
     "20261206150000_kopa_dias_tablas.sql",
-    "20261206150100_kopa_dias.sql"
+    "20261206150100_kopa_dias.sql",
+    "20261206150200_publico_competiciones.sql",
+    "20261206150300_kopa_mover_dia.sql"
    ]
   },
   "utilo": {
