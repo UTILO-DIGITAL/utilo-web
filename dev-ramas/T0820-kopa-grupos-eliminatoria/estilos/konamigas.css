@@ -1710,6 +1710,10 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .tp-k-nivel { font-size: 16px; margin: var(--e4) 0 0; }
 .u .tp-k-sel { display: block; text-align: left; font: inherit; background: none; border: 0; padding: var(--e1) 0; cursor: pointer; color: inherit; min-width: 0; }
 .u .tp-k-sel:hover b, .u .tp-k-sel:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
+/* T0820 · En la web pública, la selección y, discreto, de qué equipo es («Las Invencibles») */
+.u .lg-de { display: block; font-size: 12px; font-weight: 400; color: var(--color-suave); }
+.u .lg-eqt .lg-de { display: inline; }
+.u h2 + .lg-de { margin-top: -6px; }
 
 /* ---------- T0822 · Camisetas de la plataforma (konamigas/secciones/equipaciones.js): usa los de Ajustes (.aj5-*) y estos ---------- */
 .u .cm6-barra .u-pestanas { overflow-x: auto; }

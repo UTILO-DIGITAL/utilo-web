@@ -761,7 +761,15 @@
       function nomComp(c) { return c ? String(c.NOMBRE_COMERCIAL || c.NOMBRE || c.ID) : ''; }
       function ligaCompleta(idL) { var l = M.ix.liga[idL]; return l ? nomComp(M.ix.comp[l.ID_COMPETICION]) + ' · ' + nomLiga(l) : ''; }
       /** El nombre de un equipo; en la Kopa, su selección con el de siempre al lado («Brasil (Pelotazo FC)», T0820). */
-      function equipo(id) { var e = M.ix.eq[String(id || '')]; return e ? (e.SELECCION ? conBandera(String(e.SELECCION)) + ' (' + String(e.NOMBRE_EQUIPO || e.ID) + ')' : String(e.NOMBRE_EQUIPO || e.ID)) : id ? String(id) : ''; }
+      function equipo(id) {
+        var e = M.ix.eq[String(id || '')];
+        if (!e) return id ? String(id) : '';
+        if (!e.SELECCION) return String(e.NOMBRE_EQUIPO || e.ID);
+        // Sin entrar (la web pública), solo la selección; el equipo, discreto, con deQuien (Javi, 05/12/2026).
+        return conBandera(String(e.SELECCION)) + (publica ? '' : ' (' + String(e.NOMBRE_EQUIPO || e.ID) + ')');
+      }
+      /** En la web pública, de qué equipo es una selección, pequeño debajo («Las Invencibles»); si no, nada. */
+      function deQuien(id) { var e = M.ix.eq[String(id || '')]; return publica && e && e.SELECCION ? '<small class="lg-de">' + texto(e.NOMBRE_EQUIPO || e.ID) + '</small>' : ''; }
       function persona(id) { var s = M.ix.staff[String(id || '')]; return s ? s.APODO : id ? String(id) : ''; }
       function campo(id) { var c = M.ix.cam[String(id || '')]; return c ? String(c.NOMBRE || c.ABREVIACION) : String(id || ''); }
       function campoLargo(id) { var c = M.ix.cam[String(id || '')], i = c && M.ix.ins[String(c.ID_INSTALACION || '')]; return [campo(id), i ? String(i.NOMBRE || '') : ''].filter(String).join(' · '); }
@@ -895,7 +903,7 @@
             return '<span class="lg-p' + lado + '"><span class="lg-nom"><b>' + texto(hu.txt) + '</b>' + (ya ? '<br><small>' + texto(equipo(ya)) + '</small>' : '') + '</span></span>';
           }
           if (!id) return '<span class="lg-p' + lado + (roto ? ' lg-falta' : '') + '"><span class="lg-nom">' + (roto ? 'Falta el equipo' : 'Por decidir') + '</span></span>';
-          return '<span class="lg-p' + lado + (gana ? ' lg-gana' : '') + '">' + (lado === 'l' ? '<span class="lg-nom">' + texto(equipo(id)) + '</span>' + punto(id) : punto(id) + '<span class="lg-nom">' + texto(equipo(id)) + '</span>') + '</span>';
+          return '<span class="lg-p' + lado + (gana ? ' lg-gana' : '') + '">' + (lado === 'l' ? '<span class="lg-nom">' + texto(equipo(id)) + deQuien(id) + '</span>' + punto(id) : punto(id) + '<span class="lg-nom">' + texto(equipo(id)) + deQuien(id) + '</span>') + '</span>';
         };
         var arb = p.ID_ARBITRO_REAL || p.ID_ARBITRO;
         var info = !p.ID ? '<span class="lg-pi"></span>' : '<span class="lg-pi"><b class="u-cifra">' + texto(p.HORA || '--:--') + '</b><small>' + texto(campo(p.ID_CAMPO)) + '</small>' +
@@ -968,7 +976,7 @@
         var ligasIds = [].concat.apply([], M.lis.map(function (x) { return idsEntrada(x.liga.ID); })), deAqui = idsEntrada(idL);
         var ps = M.par.filter(function (p) {
           return (todas ? ligasIds.indexOf(String(p.ID_LIGA)) >= 0 : deAqui.indexOf(String(p.ID_LIGA)) >= 0) && (!soloMios() || !staff.yo || esMio(p)) &&
-            (!F.busca || buscado(equipo(p.ID_INSCRIPCION_LOCAL) + ' ' + equipo(p.ID_INSCRIPCION_VISITANTE)));
+            (!F.busca || buscado([p.ID_INSCRIPCION_LOCAL, p.ID_INSCRIPCION_VISITANTE].map(function (x) { var e = M.ix.eq[String(x || '')]; return equipo(x) + ' ' + (e ? e.NOMBRE_EQUIPO || '' : ''); }).join(' ')));
         });
         var dias = diasDeJuego(ps);
         if (!dias.length) return h + '<p class="u-vacio">' + (F.busca ? 'Ningún partido de «' + texto(F.busca) + '».' : soloArbitro ? 'Esta temporada todavía no tienes partidos.' : F.mios && staff.yo ? 'No tienes partidos aquí. Quita «Solo mis partidos» en Filtros para ver todos.' : 'Todavía no hay partidos.') + '</p>';
@@ -1022,7 +1030,7 @@
           '<th class="u-solo-ancho" title="Los últimos 5 partidos, del más viejo al más nuevo">Últimos</th></tr></thead><tbody>' +
           cl.map(function (e) {
             var ed = M.ix.eqd[e.id] || {}, ra = htmlRacha(e.racha);
-            return '<tr><td class="num">' + (e.baja ? '–' : e.pos) + '</td><td class="u-tabla-t"><button type="button" class="lg-eqf" data-eqf="' + texto(e.id) + '"><span class="lg-eqt">' + punto(e.id) + texto(equipo(e.id)) + '</span></button>' +
+            return '<tr><td class="num">' + (e.baja ? '–' : e.pos) + '</td><td class="u-tabla-t"><button type="button" class="lg-eqf" data-eqf="' + texto(e.id) + '"><span class="lg-eqt">' + punto(e.id) + texto(equipo(e.id)) + deQuien(e.id) + '</span></button>' +
               (e.baja ? ' <span class="u-chip">Baja</span>' : '') +
               (ra ? '<div class="u-solo-movil">' + ra + '</div>' : '') + (num(ed.DEBE) > 0 ? '<div class="u-nota lg-san-nota">Debe ' + euros(ed.DEBE) + ' de multas</div>' : '') +
               (e.jugar && !e.baja ? '<div class="u-nota u-solo-ancho">' + e.jugar + ' por jugar</div>' : '') + '</td>' +
@@ -1130,7 +1138,7 @@
           '<th class="num" title="Puntos por partido">Pts/PJ</th><th class="num u-solo-ancho" title="Diferencia de goles por partido">DG/PJ</th><th class="num u-solo-ancho" title="Goles a favor por partido">GF/PJ</th><th></th></tr></thead><tbody>' +
           conj.map(function (x) {
             var id = String(x.ID_INSCRIPCION_EQUIPO), baja = siEs(x.BAJA), pasa = s.indexOf(id) >= 0, cons = z.indexOf(id) >= 0 && k.f.consolacion;
-            return '<tr' + (pasa ? ' class="lg-k-pasa"' : '') + '><td class="num">' + (baja ? '–' : num(x.ORDEN)) + '</td><td class="u-tabla-t"><button type="button" class="lg-eqf" data-eqf="' + texto(id) + '"><span class="lg-eqt">' + punto(id) + texto(equipo(id)) + '</span></button>' +
+            return '<tr' + (pasa ? ' class="lg-k-pasa"' : '') + '><td class="num">' + (baja ? '–' : num(x.ORDEN)) + '</td><td class="u-tabla-t"><button type="button" class="lg-eqf" data-eqf="' + texto(id) + '"><span class="lg-eqt">' + punto(id) + texto(equipo(id)) + deQuien(id) + '</span></button>' +
               (siEs(x.EMPATE) ? ' <span class="u-chip" title="Empatada en todo con otra: decide el sorteo">Sorteo</span>' : '') + '</td>' +
               '<td class="num">' + (baja ? 'Baja' : num(x.PUESTO) + '.º ' + texto(nomG[x.ID_LIGA] || '')) + '</td><td class="num">' + num(x.PJ) + '</td><td class="num"><b>' + dec(x.PTS_PARTIDO) + '</b></td>' +
               '<td class="num u-solo-ancho">' + dec(x.DG_PARTIDO) + '</td><td class="num u-solo-ancho">' + dec(x.GF_PARTIDO) + '</td>' +
@@ -1471,7 +1479,7 @@
             '<b class="u-cifra">' + x.a + '–' + x.b + '</b></button></li>';
         };
         var cifra = function (v, t) { return '<div><b class="u-cifra">' + texto(v) + '</b><span>' + texto(t) + '</span></div>'; };
-        var html = '<h2 id="lg-vt"><span class="lg-eqt">' + punto(e.ID) + texto(equipo(e.ID)) + '</span></h2>' +
+        var html = '<h2 id="lg-vt"><span class="lg-eqt">' + punto(e.ID) + texto(equipo(e.ID)) + '</span></h2>' + deQuien(e.ID) +
           '<p class="u-nota">' + texto([ligaCompleta(e.ID_LIGA), c.NOMBRE ? 'Color ' + c.NOMBRE.toLowerCase() : '', e.ESTADO === 'Baja' ? 'De baja' : ''].filter(String).join(' · ')) + '</p>' +
           (num(ed.DEBE) > 0 ? '<p class="lg-pav lg-pav-ficha lg-av-no">Debe ' + euros(ed.DEBE) + ' de multas.</p>' : '') +
           (fe ? '<div class="pf-cifras lg-ef-cifras">' + (fe.baja ? cifra('–', 'de baja') : cifra(fe.pos + '.º', 'de ' + clasificacion(M.clas, e.ID_LIGA).filter(function (x) { return !x.baja; }).length)) + cifra(fe.pts, fe.pts === 1 ? 'punto' : 'puntos') +
