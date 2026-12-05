@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "f92b8ff9",
-   "ultimo": "Merge pull request #461 from UTILO-DIGITAL/T0836-inscribir-con-codigo",
+   "commit": "3391d6ab",
+   "ultimo": "Merge pull request #462 from UTILO-DIGITAL/T0838-tareas-konamigas",
    "quien": "",
-   "fecha": "2026-12-04T20:18:24.027Z",
+   "fecha": "2026-12-05T00:07:00.906Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -25,6 +25,7 @@
       "web/konamigas/secciones/configuracion.js",
       "web/konamigas/secciones/equipos.js",
       "web/konamigas/secciones/finanzas.js",
+      "web/konamigas/secciones/tablero.js",
       "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
       "web/nucleo/nucleo.js",
@@ -282,7 +283,9 @@
      "20261205120100_equipos.sql",
      "20261205120200_equipos_sancion_texto.sql",
      "20261205140000_fase_final_al_generar.sql",
-     "20261205150000_inscribir_codigo.sql"
+     "20261205150000_inscribir_codigo.sql",
+     "20261205160000_tareas_tablas.sql",
+     "20261205160100_tareas.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
