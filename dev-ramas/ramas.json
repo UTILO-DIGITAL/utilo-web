@@ -2167,9 +2167,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0855-kopa-dias-seleccion",
-   "commit": "e0d0e66b",
-   "fecha": "2026-12-05T11:30:38.031Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "20bb3fd4",
+   "fecha": "2026-12-05T12:39:50.145Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
