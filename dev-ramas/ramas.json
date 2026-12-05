@@ -1082,10 +1082,10 @@
    "tarea": "T0820",
    "titulo": "La Kopa con grupos y eliminatoria, de los grupos a la campeona",
    "pr": 464,
-   "commit": "b61480e6",
-   "ultimo": "T0820: Montajes al día",
+   "commit": "d21d46b2",
+   "ultimo": "T0820: La Kopa por niveles (Oro, Plata, Bronce) como las ligas, con selecciones únicas y sin cruces del mismo grupo en la primera ronda",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T21:25:56.708Z",
+   "fecha": "2026-12-05T00:25:39.514Z",
    "toca": [
     "konamigas"
    ],
@@ -1364,7 +1364,9 @@
      "20261205140000_fase_final_al_generar.sql",
      "20261205150000_inscribir_codigo.sql",
      "20261206120000_kopa_tablas.sql",
-     "20261206120100_kopa.sql"
+     "20261206120100_kopa.sql",
+     "20261206130000_kopa_niveles_tablas.sql",
+     "20261206130100_kopa_niveles.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

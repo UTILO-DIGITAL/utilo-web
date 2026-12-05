@@ -505,15 +505,15 @@
       return (x === 1 ? 'Mejor ' : x + '.ª mejor ') + ORD_KOPA[p - 1];
     }
     var d = /^([GP]):(.+)$/.exec(String(o || ''));
-    if (d) return (d[1] === 'G' ? 'Ganadora de ' : 'Perdedora de ') + nombreCruce(d[2]).toLowerCase().replace(/^consolación: /, 'consolación, ');
+    if (d) return (d[1] === 'G' ? 'Ganadora de ' : 'Perdedora de ') + nombreCruce(d[2]).toLowerCase().replace(/^consolación: /, '');
     return 'Por decidir';
   }
   /**
    * Quién pasa y quién va a la consolación con la clasificación conjunta de ahora (kopa.cabezas de la base): s, las cabezas
    * de la eliminatoria (las GRUPO_PASAN primeras de cada grupo y las mejores siguientes), z, las demás; sin las de baja.
    */
-  function cabezasKopa(conj, comp, f, grupos) {
-    var l = (conj || []).filter(function (x) { return String(x.ID_COMPETICION) === String(comp) && !siEs(x.BAJA); })
+  function cabezasKopa(conj, comp, f, grupos, categoria) {
+    var l = (conj || []).filter(function (x) { return String(x.ID_COMPETICION) === String(comp) && String(x.CATEGORIA || '') === String(categoria || '') && !siEs(x.BAJA); })
       .map(function (x) { return { id: String(x.ID_INSCRIPCION_EQUIPO), t: num(x.PUESTO) <= f.pasan ? 0 : 1, o: num(x.ORDEN) }; })
       .sort(function (a, b) { return a.t - b.t || a.o - b.o; }).map(function (x) { return x.id; });
     var q = grupos * f.pasan + f.mejores;
@@ -642,7 +642,7 @@
         M.ligas.forEach(function (l) { if (siEs(l.ELIMINATORIA)) M.kopas[l.ID] = [String(l.ID)]; });
         M.ligas.forEach(function (l) {
           if (siEs(l.ELIMINATORIA)) return;
-          var e = M.ligas.filter(function (x) { return siEs(x.ELIMINATORIA) && x.ID_COMPETICION === l.ID_COMPETICION; })[0];
+          var e = M.ligas.filter(function (x) { return siEs(x.ELIMINATORIA) && x.ID_COMPETICION === l.ID_COMPETICION && String(x.CATEGORIA || '') === String(l.CATEGORIA || ''); })[0];
           if (e) { M.grupoDe[l.ID] = e.ID; M.kopas[e.ID].push(String(l.ID)); }
         });
         var entrada = function (idL) { return M.grupoDe[idL] || idL; };
@@ -664,7 +664,7 @@
             .sort(function (a, b) { return String(a.NOMBRE).localeCompare(String(b.NOMBRE), 'es'); });
           var f = formatoKopa(c), ps = M.par.filter(function (p) { return ids.indexOf(String(p.ID_LIGA)) >= 0; });
           var acabados = ps.some(function (p) { return !p.FASE; }) && !ps.some(function (p) { return !p.FASE && (p.ESTADO === 'Programado' || (POR_RECUPERAR.indexOf(p.ESTADO) >= 0 && !ps.some(function (r) { return String(r.ID_PARTIDO_ORIGEN) === String(p.ID) && r.ESTADO !== 'Anulado'; }))); });
-          M.kopa = { comp: c, elim: M.actual.liga.ID, ids: ids, grupos: grupos, f: f, acabados: acabados, hoyEn: cabezasKopa(M.conj, c.ID, f, grupos.length) };
+          M.kopa = { comp: c, elim: M.actual.liga.ID, cat: M.actual.liga.CATEGORIA || '', ids: ids, grupos: grupos, f: f, acabados: acabados, hoyEn: cabezasKopa(M.conj, c.ID, f, grupos.length, M.actual.liga.CATEGORIA) };
         }
       }
       /** Las ligas de una entrada de la lista: la de la eliminatoria de la Kopa trae sus grupos. */
@@ -677,10 +677,11 @@
       }
       function det(p) { return M.ix.det[p.ID] || { PUEDE: '' }; }
       function puede(p) { return String(det(p).PUEDE || '').split(',').filter(String); }
-      function nomLiga(l) { if (siEs(l.ELIMINATORIA)) return 'Grupos y eliminatoria'; return String(l.NOMBRE || l.ID) + (l.DIA_SEMANA && String(l.NOMBRE).indexOf(l.DIA_SEMANA) < 0 ? ' · ' + l.DIA_SEMANA : ''); }
+      function nomLiga(l) { if (siEs(l.ELIMINATORIA)) return (l.CATEGORIA ? l.CATEGORIA + ': g' : 'G') + 'rupos y eliminatoria'; return String(l.NOMBRE || l.ID) + (l.DIA_SEMANA && String(l.NOMBRE).indexOf(l.DIA_SEMANA) < 0 ? ' · ' + l.DIA_SEMANA : ''); }
       function nomComp(c) { return c ? String(c.NOMBRE_COMERCIAL || c.NOMBRE || c.ID) : ''; }
       function ligaCompleta(idL) { var l = M.ix.liga[idL]; return l ? nomComp(M.ix.comp[l.ID_COMPETICION]) + ' · ' + nomLiga(l) : ''; }
-      function equipo(id) { var e = M.ix.eq[String(id || '')]; return e ? String(e.NOMBRE_EQUIPO || e.ID) : id ? String(id) : ''; }
+      /** El nombre de un equipo; en la Kopa, su selección con el de siempre al lado («Brasil (Pelotazo FC)», T0820). */
+      function equipo(id) { var e = M.ix.eq[String(id || '')]; return e ? (e.SELECCION ? String(e.SELECCION) + ' (' + String(e.NOMBRE_EQUIPO || e.ID) + ')' : String(e.NOMBRE_EQUIPO || e.ID)) : id ? String(id) : ''; }
       function persona(id) { var s = M.ix.staff[String(id || '')]; return s ? s.APODO : id ? String(id) : ''; }
       function campo(id) { var c = M.ix.cam[String(id || '')]; return c ? String(c.NOMBRE || c.ABREVIACION) : String(id || ''); }
       function campoLargo(id) { var c = M.ix.cam[String(id || '')], i = c && M.ix.ins[String(c.ID_INSTALACION || '')]; return [campo(id), i ? String(i.NOMBRE || '') : ''].filter(String).join(' · '); }
@@ -1020,7 +1021,7 @@
       function cabKopa() {
         var k = M.kopa, l = M.actual.liga;
         var n = M.eq.filter(function (e) { return k.ids.indexOf(String(e.ID_LIGA)) >= 0 && e.ESTADO !== 'Baja'; }).length;
-        var datos = [k.grupos.length + ' grupos, ' + n + ' equipos', l.ID_GESTOR && !publica ? 'Gestor: ' + persona(l.ID_GESTOR) : ''].filter(String);
+        var datos = [(k.cat ? 'Nivel ' + k.cat + ': ' : '') + k.grupos.length + ' grupos, ' + n + ' equipos', l.ID_GESTOR && !publica ? 'Gestor: ' + persona(l.ID_GESTOR) : ''].filter(String);
         return '<div class="lg-cab"><p>' + texto(datos.join(' · ')) + '</p></div>';
       }
       function resumenKopa() {
@@ -1034,7 +1035,7 @@
         var k = M.kopa, h = cabKopa();
         if (!k.grupos.length) return h + '<p class="u-vacio">Todavía no hay grupos.</p>';
         h += '<div class="lg-k-grupos">' + k.grupos.map(function (l) { return '<section><h2 class="n-grupo">' + texto(l.NOMBRE) + '</h2>' + htmlClasificacion(l, true) + '</section>'; }).join('') + '</div>';
-        var s = k.hoyEn.s, z = k.hoyEn.z, conj = M.conj.filter(function (x) { return String(x.ID_COMPETICION) === String(k.comp.ID); })
+        var s = k.hoyEn.s, z = k.hoyEn.z, conj = M.conj.filter(function (x) { return k.ids.indexOf(String(x.ID_LIGA)) >= 0; })
           .filter(function (x) { return buscado(equipo(x.ID_INSCRIPCION_EQUIPO)); }).sort(function (a, b) { return num(a.ORDEN) - num(b.ORDEN); });
         var dec = function (v) { var x = num(v); return isFinite(x) ? (Math.round(x * 100) / 100).toFixed(2).replace('.', ',').replace(/,00$/, '') : '–'; };
         var nomG = {}; k.grupos.forEach(function (l) { nomG[l.ID] = String(l.NOMBRE || '').replace(/^Grupo /, ''); });

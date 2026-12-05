@@ -19,7 +19,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ligas",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "4c74ce3733",
+   "version": "73730b57b6",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -113,7 +113,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "ea8463e1e0",
+   "version": "e8aa1495cf",
    "perfiles": [
     "socio"
    ],
@@ -547,6 +547,10 @@ window.NUCLEO_MONTAJE = {
        "Penaltis",
        "Mejor clasificada"
       ]
+     },
+     {
+      "nombre": "CATEGORIAS",
+      "tipo": "numero"
      }
     ],
     "restricciones": {
@@ -717,6 +721,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "ELIMINATORIA",
       "tipo": "booleano"
+     },
+     {
+      "nombre": "CATEGORIA",
+      "tipo": "texto"
      }
     ],
     "restricciones": {
@@ -2742,6 +2750,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "TEXTOS_VERSION",
       "tipo": "texto"
+     },
+     {
+      "nombre": "SELECCION",
+      "tipo": "texto"
      }
     ],
     "restricciones": {
@@ -2924,6 +2936,10 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "FASE_FINAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "SELECCION",
       "tipo": "texto"
      }
     ],
@@ -4902,6 +4918,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "EMPATE",
       "tipo": "booleano"
+     },
+     {
+      "nombre": "CATEGORIA",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}

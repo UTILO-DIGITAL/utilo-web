@@ -1667,7 +1667,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .tp-k-eq { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); min-height: 44px; border-top: 1px solid var(--color-linea); font-size: 14px; }
 .u .tp-k-eq b { display: block; font-weight: 600; }
 .u .tp-k-eq small { color: var(--color-suave); font-size: 12px; }
-.u .tp-k-eq select { max-width: 7.5em; min-height: 36px; font-size: 12px; }
+.u .tp-k-eq select { max-width: 9.5em; min-height: 36px; font-size: 12px; flex: none; }
 .u .tp-p-k small { display: block; color: var(--color-suave); font-size: 12px; }
 
 /* T0820 · la Kopa en Ligas: los grupos, la conjunta y el cuadro (maqueta de T0813, «21 de marzo: eliminatoria») */
@@ -1690,3 +1690,6 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .lg-cu-fut { border-style: dashed; background: transparent; color: var(--color-suave); }
 .u .lg-cu-pen { display: block; font-size: 12px; color: var(--color-suave); padding: 3px 2px 0; }
 .u .lg-cu-p:focus-visible { outline: 2px solid var(--color-principal); outline-offset: 2px; border-radius: var(--radio); }
+.u .tp-k-nivel { font-size: 16px; margin: var(--e4) 0 0; }
+.u .tp-k-sel { display: block; text-align: left; font: inherit; background: none; border: 0; padding: var(--e1) 0; cursor: pointer; color: inherit; min-width: 0; }
+.u .tp-k-sel:hover b, .u .tp-k-sel:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
