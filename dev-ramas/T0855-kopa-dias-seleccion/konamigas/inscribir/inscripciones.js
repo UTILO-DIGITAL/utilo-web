@@ -570,6 +570,7 @@
     if (caja) caja.setAttribute('data-sel', '');
     [].forEach.call(f.querySelectorAll('input[name="SELECCION"]:checked'), function (x) { x.checked = false; });
     pintarSelecciones(f, c);
+    f.dispatchEvent(new Event('change')); // el resumen (y la barra del móvil) dejan de dar la selección por buena
     marcarMal(f, ['SELECCION'], mensaje(e), { SELECCION: mensaje(e) });
   }
 

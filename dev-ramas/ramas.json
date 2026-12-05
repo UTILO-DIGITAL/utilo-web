@@ -1091,12 +1091,12 @@
   },
   "T0855-kopa-dias-seleccion": {
    "tarea": "T0855",
-   "titulo": "Al apuntarse a la Kopa se elige la selección, los días que se puede y, si el equipo es nuevo, cómo se ve",
-   "pr": null,
-   "commit": "c9752dc4",
-   "ultimo": "T0855: En la Kopa, el aviso de horas dice solo la franja, sin los horarios rotativos de la liga",
+   "titulo": "Al apuntarse a la Kopa se elige la selección y los días que se puede",
+   "pr": 469,
+   "commit": "f30fdad5",
+   "ultimo": "T0855: Al día con main",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T12:22:52.396Z",
+   "fecha": "2026-12-05T23:36:33.693Z",
    "toca": [
     "konamigas"
    ],
