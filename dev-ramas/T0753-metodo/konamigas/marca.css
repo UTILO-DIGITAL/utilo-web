@@ -38,13 +38,27 @@
   --radio-punto: 1px;
   --hueco-punto: 0px;
 
-  /* T0679 (diseño 2026, dirección D): menú del ordenador teñido de azul muy claro; la sección abierta, en blanco con su
-     icono en rosa. El nombre de la app, en Montserrat gruesa y pequeña. Botón principal en semi-negrita. */
-  --color-menu: #EEF2FA;
-  --color-sobre-menu: #020252;
-  --color-linea-menu: #DCE3F1;
-  --color-menu-elegido: #FFFFFF;
-  --color-sobre-menu-elegido: #020252;
+  /* T0835 (opción B de la maqueta del menú, criterio de T0834): el menú del ordenador, relleno de su azul marino con letra
+     clara, para que se reconozca Konamigas (antes, T0679, azul muy claro); la sección abierta, un marino más claro con su
+     icono en lima (el lima va siempre sobre el azul). El número de Hoy, en blanco con la cifra en marino. En el móvil no
+     cambia nada: la barra de abajo sigue clara (nucleo-2.css). El nombre de la app, en Montserrat gruesa y pequeña, en
+     blanco y con su logo delante. Botón principal en semi-negrita. */
+  --color-menu: #020252;
+  --color-sobre-menu: #D3D6EC;
+  --color-linea-menu: #1C1C6A;
+  --color-menu-elegido: #1E1E78;
+  --color-sobre-menu-elegido: #FFFFFF;
+  --color-icono-menu: #EAFF59;
+  --color-contador-menu: #FFFFFF;
+  --color-sobre-contador-menu: #020252;
   --tam-marca: 17px;
   --peso-accion: 600;
+}
+
+/* T0835 · El logo de Konamigas delante de su nombre, en el menú del ordenador (al plegarlo se va con el nombre). Con «body»
+   delante, porque las hojas del núcleo se cargan después y, a igual peso, ganarían. */
+@media (min-width: 700px) {
+  body .sx.u-sx .sx-marca { display: flex; align-items: center; gap: 10px; color: #FFFFFF; }
+  body .sx.u-sx .sx-marca::before { content: ''; flex: none; width: 28px; height: 28px; border-radius: var(--radio);
+    background: url('icono-192.png') center / cover no-repeat; }
 }

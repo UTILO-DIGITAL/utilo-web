@@ -1077,10 +1077,10 @@
    "tarea": "T0753",
    "titulo": "Que nadie vuelva a quedarse sin entrar con Google: el método y una prueba lo vigilan",
    "pr": 439,
-   "commit": "a84ca675",
-   "ultimo": "T0753: La app de Google «Utilo web», en producción: el método lo dice y una prueba vigila que solo pida permisos no sensibles",
+   "commit": "4db53196",
+   "ultimo": "T0753: Al día con main (T0838, T0836, T0469, T0819, T0817, T0818, T0829, T0841, T0847, T0816, T0843, T0815, T0837, T0835, T0813, T0834, T0814, T0812, T0396, T0763, T0637, T0762, T0754)",
    "quien": "Javi Canela",
-   "fecha": "2026-11-22T06:29:15.278Z",
+   "fecha": "2026-12-05T00:12:43.339Z",
    "toca": [
     "konamigas",
     "utilo"
@@ -1098,6 +1098,11 @@
       "web/konamigas/marca.css",
       "web/konamigas/plataforma/montaje.js",
       "web/konamigas/secciones/competicion.js",
+      "web/konamigas/secciones/configuracion.js",
+      "web/konamigas/secciones/equipos.js",
+      "web/konamigas/secciones/finanzas.js",
+      "web/konamigas/secciones/tablero.js",
+      "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
       "web/nucleo/nucleo.js",
       "web/nucleo/supabase.js"
@@ -1113,6 +1118,7 @@
       "socio",
       "gestor",
       "arbitro",
+      "staff",
       "capitana",
       "jugadora"
      ],
@@ -1222,6 +1228,29 @@
      "cambia": false
     },
     {
+     "ruta": "dev/konamigas/inscribir/",
+     "nombre": "Inscripciones",
+     "iniciativa": "konamigas",
+     "proyecto": "konamigas/inscribir",
+     "carga": [
+      "web/konamigas/icono-180.png",
+      "web/konamigas/icono-192.png",
+      "web/konamigas/inscribir/inscripciones.css",
+      "web/konamigas/inscribir/inscripciones.js",
+      "web/konamigas/inscribir/montaje.js",
+      "web/konamigas/inscribir/textos.js",
+      "web/konamigas/marca.css"
+     ],
+     "clave": "dev-konamigas-inscribir",
+     "supabase": {
+      "url": "https://bizkhbuahaqmxmlrdios.supabase.co",
+      "clave": "sb_publishable_-7pWx7lxVtCygyO-hYLhOA_IfA_xCLF",
+      "nombre": "konamigas-dev"
+     },
+     "publica": true,
+     "cambia": false
+    },
+    {
      "ruta": "dev/listado/",
      "nombre": "App de ejemplo",
      "iniciativa": "telas",
@@ -1308,7 +1337,31 @@
      "20261112130000_ligas_baja.sql",
      "20261112140000_clasificacion_baja.sql",
      "20261112155900_fase_final_columnas.sql",
-     "20261112160000_fase_final.sql"
+     "20261112160000_fase_final.sql",
+     "20261202120000_ligas_recuperada.sql",
+     "20261204120000_historial.sql",
+     "20261204130000_historial_gestor.sql",
+     "20261204130001_inscripciones.sql",
+     "20261204150000_ajustes_tablas.sql",
+     "20261204150100_ajustes.sql",
+     "20261204150200_ajustes_traer_camisetas.sql",
+     "20261204160000_inscripciones.sql",
+     "20261204160001_veterania.sql",
+     "20261204170000_inscripciones_correos.sql",
+     "20261204210000_economia_tablas.sql",
+     "20261204210100_economia_reglas.sql",
+     "20261204210150_movimientos_borrado_tablas.sql",
+     "20261204210160_iva_trimestres_tablas.sql",
+     "20261204210200_economia.sql",
+     "20261204230000_ids_y_cajas.sql",
+     "20261205100000_temporada.sql",
+     "20261205120000_equipos_tablas.sql",
+     "20261205120100_equipos.sql",
+     "20261205120200_equipos_sancion_texto.sql",
+     "20261205140000_fase_final_al_generar.sql",
+     "20261205150000_inscribir_codigo.sql",
+     "20261205160000_tareas_tablas.sql",
+     "20261205160100_tareas.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
