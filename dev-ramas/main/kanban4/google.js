@@ -19,6 +19,8 @@
   'use strict';
   var C = window.KANBAN || {};
   var K = 'kanban_' + (C.clave || 'negocio') + '_google';
+  // T0753: solo permisos no sensibles. La app de Google «Utilo web» está En producción sin verificar: un permiso sensible
+  // (spreadsheets, drive entero, gmail…) obliga a verificarla y, mientras, nadie nuevo puede entrar. No se añade sin su tarea.
   var ALCANCE = 'openid email https://www.googleapis.com/auth/drive.file';
 
   function leer() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
