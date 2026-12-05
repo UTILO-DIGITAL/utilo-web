@@ -1653,10 +1653,10 @@
    "tarea": "T0821",
    "titulo": "Cobrar la señal y la inscripción de cada equipo",
    "pr": 463,
-   "commit": "459f4bb1",
-   "ultimo": "T0821: Contrato, CLAUDE.md del módulo y lo que hay que hacer al publicar",
+   "commit": "07fa7292",
+   "ultimo": "T0821: El pago final vence los días antes de empezar que diga cada competición (por defecto, 14)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T21:16:24.925Z",
+   "fecha": "2026-12-05T00:00:20.809Z",
    "toca": [
     "konamigas"
    ],
@@ -1936,7 +1936,9 @@
      "20261205150000_inscribir_codigo.sql",
      "20261205170000_cobros_tablas.sql",
      "20261205170100_cobros.sql",
-     "20261205170200_cobros_de_una_vez.sql"
+     "20261205170200_cobros_de_una_vez.sql",
+     "20261205170300_pago_final_tablas.sql",
+     "20261205170400_cobros_pago_final.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

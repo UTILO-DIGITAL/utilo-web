@@ -150,6 +150,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "INSCRIPCION_DESDE",
       "tipo": "fecha"
+     },
+     {
+      "nombre": "DIAS_PAGO_FINAL",
+      "tipo": "numero"
      }
     ],
     "restricciones": {
