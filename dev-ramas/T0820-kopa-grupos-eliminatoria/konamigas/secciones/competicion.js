@@ -510,9 +510,32 @@
       return (x === 1 ? 'Mejor ' : x + '.ª mejor ') + ORD_KOPA[p - 1];
     }
     var d = /^([GP]):(.+)$/.exec(String(o || ''));
-    if (d) return (d[1] === 'G' ? 'Ganadora de ' : 'Perdedora de ') + nombreCruce(d[2]).toLowerCase().replace(/, consolación: /, ': ').replace(/^consolación: /, '');
+    if (d) return (d[1] === 'G' ? 'Ganadora de ' : 'Perdedora de ') + nombreCruce(d[2]).toLowerCase();
     return 'Por decidir';
   }
+  /**
+   * T0820 · Las selecciones de la Kopa con su bandera (Javi, 05/12/2026: «que se vea más a formato mundial»). El nombre se
+   * escribe como aquí aunque se teclee «brasil» o «BRASIL»; una que no está en la lista vale igual, sin bandera.
+   */
+  var SELECCIONES = ('Alemania:DE,Arabia Saudí:SA,Argelia:DZ,Argentina:AR,Australia:AU,Austria:AT,Bélgica:BE,Bolivia:BO,Brasil:BR,Camerún:CM,' +
+    'Canadá:CA,Chile:CL,China:CN,Colombia:CO,Corea del Sur:KR,Costa de Marfil:CI,Costa Rica:CR,Croacia:HR,Cuba:CU,Dinamarca:DK,Ecuador:EC,' +
+    'Egipto:EG,Escocia:gbsct,España:ES,Estados Unidos:US,Filipinas:PH,Francia:FR,Gales:gbwls,Ghana:GH,Grecia:GR,Holanda:NL,India:IN,' +
+    'Inglaterra:gbeng,Irán:IR,Irlanda:IE,Islandia:IS,Italia:IT,Jamaica:JM,Japón:JP,Marruecos:MA,México:MX,Nigeria:NG,Noruega:NO,' +
+    'Nueva Zelanda:NZ,Países Bajos:NL,Paraguay:PY,Perú:PE,Polonia:PL,Portugal:PT,Senegal:SN,Serbia:RS,Sudáfrica:ZA,Suecia:SE,Suiza:CH,' +
+    'Túnez:TN,Turquía:TR,Ucrania:UA,Uruguay:UY,Venezuela:VE').split(',').map(function (x) { var p = x.split(':'); return { nombre: p[0], codigo: p[1] }; });
+  function claveSel(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
+  function seleccionDe(s) { var k = claveSel(s); return SELECCIONES.filter(function (x) { return claveSel(x.nombre) === k; })[0] || null; }
+  /** «Brasil» → la bandera en emoji (dos letras del país; Inglaterra, Escocia y Gales, la suya); '' si no está en la lista. */
+  function bandera(s) {
+    var x = seleccionDe(s);
+    if (!x) return '';
+    if (/^gb/.test(x.codigo)) return String.fromCodePoint.apply(null, [0x1F3F4].concat(x.codigo.split('').map(function (c) { return 0xE0000 + c.charCodeAt(0); }), [0xE007F]));
+    return String.fromCodePoint.apply(null, x.codigo.split('').map(function (c) { return 0x1F1E6 + c.charCodeAt(0) - 65; }));
+  }
+  /** Como se guarda: el nombre de la lista si es una de ellas («brasil» → «Brasil»); si no, tal cual, sin espacios de más. */
+  function seleccionLimpia(s) { var x = seleccionDe(s); return x ? x.nombre : String(s || '').replace(/\s+/g, ' ').trim(); }
+  /** La selección con su bandera delante, para enseñarla: «🇧🇷 Brasil». */
+  function conBandera(s) { var b = bandera(s); return (b ? b + ' ' : '') + String(s || ''); }
   /**
    * Quién pasa y quién va a la consolación con la clasificación conjunta de ahora (kopa.cabezas de la base): s, las cabezas
    * de la eliminatoria (las GRUPO_PASAN primeras de cada grupo y las mejores siguientes), z, las demás; sin las de baja.
@@ -523,6 +546,34 @@
       .sort(function (a, b) { return a.t - b.t || a.o - b.o; }).map(function (x) { return x.id; });
     var q = grupos * f.pasan + f.mejores;
     return { s: l.slice(0, q), z: l.slice(q) };
+  }
+  /**
+   * Como kopa.sin_repetir de la base: en la primera ronda de un día (los cruces con los dos lados de «S3@2», o «Z…» en la
+   * consolación), si se juntan dos del mismo grupo, la visitante se cambia por la de otro cruce de esa ronda, el más cercano,
+   * cuando así ninguno de los dos repite. eqs: las cabezas en orden; ps: los partidos de la eliminatoria; grupoDe(id).
+   */
+  function sinRepetirKopa(eqs, ps, letra, d, grupoDe) {
+    eqs = (eqs || []).slice();
+    var re = new RegExp('^' + letra + '(\\d+)@' + d + '$'), a = [], b = [];
+    (ps || []).filter(function (p) { return !p.ID_PARTIDO_ORIGEN && re.test(String(p.ORIGEN_LOCAL || '')) && re.test(String(p.ORIGEN_VISITANTE || '')); })
+      .map(function (p) { return [+re.exec(p.ORIGEN_LOCAL)[1], +re.exec(p.ORIGEN_VISITANTE)[1]]; })
+      .sort(function (x, y) { return x[0] - y[0]; }).forEach(function (x) { a.push(x[0] - 1); b.push(x[1] - 1); });
+    var g = eqs.map(function (id) { return grupoDe(id) || null; });
+    for (var i = 0; i < a.length; i++) {
+      if (g[a[i]] == null || g[b[i]] == null || g[a[i]] !== g[b[i]]) continue;
+      var otros = [];
+      for (var o = 0; o < a.length; o++) if (o !== i) otros.push(o);
+      otros.sort(function (x, y) { return Math.abs(x - i) - Math.abs(y - i) || y - x; });
+      for (var k = 0; k < otros.length; k++) {
+        var j = otros[k];
+        if (g[a[i]] !== g[b[j]] && g[a[j]] !== g[b[i]]) {
+          var t = eqs[b[i]]; eqs[b[i]] = eqs[b[j]]; eqs[b[j]] = t;
+          t = g[b[i]]; g[b[i]] = g[b[j]]; g[b[j]] = t;
+          break;
+        }
+      }
+    }
+    return eqs;
   }
   /**
    * Los cruces por partes y rondas, en el orden en que se juegan: lo de cada día («Martes»), la fase final y la consolación de
@@ -542,7 +593,7 @@
     return out;
   }
 
-  var CALC = { diaDe: diaDe, formatoKopa: formatoKopa, nombreCruce: nombreCruce, origenKopa: origenKopa, cabezasKopa: cabezasKopa, rondasCuadro: rondasCuadro, hoy: hoy, sumarDias: sumarDias, fecha: fecha, fechaDia: fechaDia, fechaLarga: fechaLarga, euros: euros, configuracion: configuracion,
+  var CALC = { diaDe: diaDe, formatoKopa: formatoKopa, nombreCruce: nombreCruce, origenKopa: origenKopa, cabezasKopa: cabezasKopa, sinRepetirKopa: sinRepetirKopa, rondasCuadro: rondasCuadro, hoy: hoy, sumarDias: sumarDias, fecha: fecha, fechaDia: fechaDia, fechaLarga: fechaLarga, euros: euros, configuracion: configuracion,
     temporadaActual: temporadaActual, ligasDe: ligasDe, conMarcador: conMarcador, resultadoDe: resultadoDe, incompleto: incompleto, jornadas: jornadas,
     diasDeJuego: diasDeJuego, resumenDia: resumenDia, diaInicial: diaInicial, descansan: descansan, equiposDe: equiposDe, golesEquipo: golesEquipo,
     queEs: queEs, faseDe: faseDe, ganaLado: ganaLado, bloquesFase: bloquesFase, bloquesPuestos: bloquesPuestos, quedaLiga: quedaLiga, crucesBloque: crucesBloque, huecoFase: huecoFase, sancionesDe: sancionesDe, dineroSancion: dineroSancion, multaDe: multaDe, staffDe: staffDe, coloresDe: coloresDe, jugadorasDe: jugadorasDe,
@@ -678,6 +729,10 @@
             var gd = grupos.filter(function (l) { return l.DIA_SEMANA === d; }).map(function (l) { return String(l.ID); }), pd = ps.filter(function (p) { return gd.indexOf(String(p.ID_LIGA)) >= 0; });
             acabados[d] = pd.length > 0 && !pd.some(function (p) { return p.ESTADO === 'Programado' || (POR_RECUPERAR.indexOf(p.ESTADO) >= 0 && !pd.some(function (r) { return String(r.ID_PARTIDO_ORIGEN) === String(p.ID) && r.ESTADO !== 'Anulado'; })); });
             hoyEn[d] = cabezasKopa(M.conj, c.ID, f, gd.length, M.actual.liga.CATEGORIA, d);
+            // Como la base (kopa.sin_repetir): en la primera ronda de ese día, nunca dos del mismo grupo.
+            var el = ps.filter(function (p) { return String(p.ID_LIGA) === String(M.actual.liga.ID); }), nd = NOMBRE_DIA.indexOf(d);
+            var gr = function (id) { var e = M.ix.eq[String(id)]; return e ? String(e.ID_LIGA || '') : ''; };
+            hoyEn[d] = { s: sinRepetirKopa(hoyEn[d].s, el, 'S', nd, gr), z: sinRepetirKopa(hoyEn[d].z, el, 'Z', nd, gr) };
           });
           M.kopa = { comp: c, elim: M.actual.liga.ID, cat: M.actual.liga.CATEGORIA || '', ids: ids, grupos: grupos, dias: dias, f: f, acabados: acabados, hoyEn: hoyEn };
         }
@@ -696,12 +751,17 @@
         return origenKopa(o, k.f, k.grupos.filter(function (l) { return !d || l.DIA_SEMANA === d; }).length || 1);
       }
       function det(p) { return M.ix.det[p.ID] || { PUEDE: '' }; }
-      function puede(p) { return String(det(p).PUEDE || '').split(',').filter(String); }
+      /** Las claves de «Acta y estado» (un text[] de la base): desde T0819 la capa lo da en JSON («["jugado",…]»); antes, con comas. */
+      function puede(p) {
+        var x = det(p).PUEDE;
+        if (typeof x === 'string' && x.charAt(0) === '[') { try { x = JSON.parse(x); } catch (e) { /* con comas */ } }
+        return (Array.isArray(x) ? x : String(x || '').split(',')).map(String).filter(String);
+      }
       function nomLiga(l) { if (siEs(l.ELIMINATORIA)) return (l.CATEGORIA ? l.CATEGORIA + ': g' : 'G') + 'rupos y eliminatoria'; return String(l.NOMBRE || l.ID) + (l.DIA_SEMANA && String(l.NOMBRE).indexOf(l.DIA_SEMANA) < 0 ? ' · ' + l.DIA_SEMANA : ''); }
       function nomComp(c) { return c ? String(c.NOMBRE_COMERCIAL || c.NOMBRE || c.ID) : ''; }
       function ligaCompleta(idL) { var l = M.ix.liga[idL]; return l ? nomComp(M.ix.comp[l.ID_COMPETICION]) + ' · ' + nomLiga(l) : ''; }
       /** El nombre de un equipo; en la Kopa, su selección con el de siempre al lado («Brasil (Pelotazo FC)», T0820). */
-      function equipo(id) { var e = M.ix.eq[String(id || '')]; return e ? (e.SELECCION ? String(e.SELECCION) + ' (' + String(e.NOMBRE_EQUIPO || e.ID) + ')' : String(e.NOMBRE_EQUIPO || e.ID)) : id ? String(id) : ''; }
+      function equipo(id) { var e = M.ix.eq[String(id || '')]; return e ? (e.SELECCION ? conBandera(String(e.SELECCION)) + ' (' + String(e.NOMBRE_EQUIPO || e.ID) + ')' : String(e.NOMBRE_EQUIPO || e.ID)) : id ? String(id) : ''; }
       function persona(id) { var s = M.ix.staff[String(id || '')]; return s ? s.APODO : id ? String(id) : ''; }
       function campo(id) { var c = M.ix.cam[String(id || '')]; return c ? String(c.NOMBRE || c.ABREVIACION) : String(id || ''); }
       function campoLargo(id) { var c = M.ix.cam[String(id || '')], i = c && M.ix.ins[String(c.ID_INSTALACION || '')]; return [campo(id), i ? String(i.NOMBRE || '') : ''].filter(String).join(' · '); }

@@ -1085,10 +1085,10 @@
    "tarea": "T0820",
    "titulo": "La Kopa por días: grupos, eliminatoria de cada día y fase final",
    "pr": 464,
-   "commit": "9510022a",
-   "ultimo": "T0820: Al día con main (T0822) y la prueba del sorteo de la Kopa 2027 por días",
+   "commit": "6c81c4c8",
+   "ultimo": "T0820: Lo de la prueba en DEV: acta, consulta pública, cruces sin repetir grupo en lo provisional, un día que no se juega, banderas de las selecciones",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T08:06:31.707Z",
+   "fecha": "2026-12-05T09:11:22.677Z",
    "toca": [
     "konamigas"
    ],
@@ -1382,7 +1382,9 @@
      "20261206130100_kopa_niveles.sql",
      "20261206140000_camisetas.sql",
      "20261206150000_kopa_dias_tablas.sql",
-     "20261206150100_kopa_dias.sql"
+     "20261206150100_kopa_dias.sql",
+     "20261206150200_publico_competiciones.sql",
+     "20261206150300_kopa_mover_dia.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
