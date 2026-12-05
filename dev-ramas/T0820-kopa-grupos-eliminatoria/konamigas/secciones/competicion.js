@@ -1165,7 +1165,13 @@
           return '<span class="lg-cu-l' + (id ? '' : ' lg-cu-fut') + (gana ? ' lg-gana' : '') + '"><span>' + (id ? punto(id) + texto(equipo(id)) : texto(ladoKopa(p, lado)) + (hk ? ' <small>(hoy, ' + texto(equipo(hk)) + ')</small>' : '')) + '</span>' +
             '<b class="u-cifra">' + (conMarcador(p) ? num(g) : '') + '</b></span>';
         };
-        return cabKopa() + rondasCuadro(ps).map(function (f) {
+        // La campeona (y la de la consolación de cada día), arriba, en cuanto se juega su final.
+        var campeonas = ps.filter(function (p) { return p.RONDA === 'Final' && conMarcador(p) && ganaK(p); }).sort(function (a, b) { return (a.FASE === 'Consolación') - (b.FASE === 'Consolación') || orden(String(a.CRUCE), String(b.CRUCE)); })
+          .map(function (p) {
+            var id = ganaK(p) === 'l' ? p.ID_INSCRIPCION_LOCAL : p.ID_INSCRIPCION_VISITANTE, dia = diaDe(p.CRUCE);
+            return '<p class="lg-k-campeona"><span aria-hidden="true">🏆</span> <span>' + texto(p.FASE === 'Consolación' ? 'Gana la consolación' + (dia ? ' del ' + dia.toLowerCase() : '') : 'Campeona' + (k.cat ? ' ' + k.cat : '')) + ': <b>' + texto(equipo(id)) + '</b>' + deQuien(id) + '</span></p>';
+          }).join('');
+        return cabKopa() + campeonas + rondasCuadro(ps).map(function (f) {
           return '<h2 class="n-grupo">' + texto(f.fase === 'Consolación' ? (f.dia ? f.dia + ', consolación' : 'Consolación') : f.dia ? f.dia + ': hasta semifinales' : 'Fase final') + '</h2><div class="lg-cu">' + f.rondas.map(function (r) {
             var p0 = r.ps.slice().sort(function (a, b) { return orden(cuando(a), cuando(b)); })[0];
             return '<section class="lg-cu-r"><h3 class="lg-sub">' + texto((r.ronda === 'Semifinal' ? 'Semifinales' : r.ronda) + ': ' + fechaDia(p0.FECHA).toLowerCase() + (r.ps.length === 1 ? ', ' + String(p0.HORA || '').slice(0, 5) : '')) + '</h3>' +
@@ -1541,6 +1547,9 @@
         golesDe(p.ID).forEach(function (g) { if (elegidos[g.ID_INSCRIPCION_EQUIPO]) elegidos[g.ID_INSCRIPCION_EQUIPO].push(g.ID_INSCRIPCION_JUGADORA || (String(g.NOTAS || '').trim() === PUNTUALIDAD ? '_puntualidad' : '_nadie')); });
         marcador[L] = p.ESTADO === 'Jugado' ? num(p.GOLES_LOCAL) : elegidos[L].length; marcador[V] = p.ESTADO === 'Jugado' ? num(p.GOLES_VISITANTE) : elegidos[V].length;
         var arbs = staff.staff.filter(function (s) { return s.ARBITRO && s.ACTIVO; }).map(function (s) { return s.ID; });
+        // Penaltis en un empate de la fase final; en una Kopa que lo decide la mejor clasificada, no (T0820).
+        var compK = p.CRUCE ? M.ix.comp[(M.ix.liga[p.ID_LIGA] || {}).ID_COMPETICION] : null;
+        var conPen = !!p.FASE && !(compK && formatoKopa(compK).empate !== 'Penaltis');
         [p.ID_ARBITRO, p.ID_ARBITRO_REAL].forEach(function (x) { if (x && arbs.indexOf(x) < 0) arbs.push(x); });
         var lado = function (e, k) {
           var c = color(e);
@@ -1551,7 +1560,7 @@
         };
         ventana('<h2 id="lg-vt">Acta · ' + texto(titulo(p)) + '</h2><p class="u-nota">' + texto([fechaDia(p.FECHA) + ' · ' + fecha(p.FECHA), p.HORA, campo(p.ID_CAMPO)].filter(String).join(' · ')) + '. Apunta el resultado y quién marcó cada gol.</p>' +
           '<div class="lg-acta">' + lado(L, 'Local') + lado(V, 'Visitante') + '</div>' +
-          (p.FASE ? '<div class="u-campos" id="lg-pen" hidden><p class="u-nota u-ancho">Empate en la fase final: se decide por penaltis.</p>' +
+          (conPen ? '<div class="u-campos" id="lg-pen" hidden><p class="u-nota u-ancho">Empate en la fase final: se decide por penaltis.</p>' +
             campoF('Penaltis de ' + texto(equipo(L)), '<input type="number" inputmode="numeric" min="0" step="1" id="lg-pen-l" value="' + texto(p.PENALTIS_LOCAL == null ? '' : p.PENALTIS_LOCAL) + '">') +
             campoF('Penaltis de ' + texto(equipo(V)), '<input type="number" inputmode="numeric" min="0" step="1" id="lg-pen-v" value="' + texto(p.PENALTIS_VISITANTE == null ? '' : p.PENALTIS_VISITANTE) + '">') + '</div>' : '') +
           '<div class="u-campos">' +
@@ -1594,7 +1603,7 @@
               }
             });
             var pl = null, pv = null;
-            if (p.FASE && gl === gv && gl >= 0) {
+            if (conPen && gl === gv && gl >= 0) {
               pl = parseInt(val('lg-pen-l'), 10); pv = parseInt(val('lg-pen-v'), 10);
               if (!(pl >= 0) || !(pv >= 0)) mal.push('Empate: apunta cómo acabaron los penaltis.');
               else if (pl === pv) mal.push('En los penaltis gana alguien: no pueden acabar empatados.');

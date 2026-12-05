@@ -1711,6 +1711,11 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .tp-k-sel { display: block; text-align: left; font: inherit; background: none; border: 0; padding: var(--e1) 0; cursor: pointer; color: inherit; min-width: 0; }
 .u .tp-k-sel:hover b, .u .tp-k-sel:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
 /* T0820 · En la web pública, la selección y, discreto, de qué equipo es («Las Invencibles») */
+.u .lg-k-campeona { display: flex; gap: var(--e2); align-items: baseline; margin: 0 0 var(--e3); padding: var(--e2) var(--e3); border-radius: var(--radio);
+  background: color-mix(in srgb, var(--estado-co) 10%, var(--color-superficie)); font-size: 15px; }
+.u .lg-k-campeona .lg-de { display: inline; margin-left: 6px; }
+@media (max-width: 600px) { .u .lg-k-tag { padding: 1px 5px; font-size: 11px; } }
+.u .lg-que .u-check input, .u .u-check input[type=radio] { flex: none; }
 .u .lg-de { display: block; font-size: 12px; font-weight: 400; color: var(--color-suave); }
 .u .lg-eqt .lg-de { display: inline; }
 .u h2 + .lg-de { margin-top: -6px; }

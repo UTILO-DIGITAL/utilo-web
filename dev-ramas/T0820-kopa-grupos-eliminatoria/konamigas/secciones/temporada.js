@@ -107,11 +107,11 @@
     // T0820 · Por grupos (la Kopa): el paso es el formato y los días y campos; los grupos salen del sorteo.
     var kopa = porGrupos(c), diasK = kopa ? (M.diasComp || []).filter(function (d) { return d.ID_COMPETICION === c.ID; }).map(function (d) { return d.FECHA; }).filter(function (x, i, a) { return a.indexOf(x) === i; }) : [];
     var semK = kopa ? diasKopaSemana(M, c.ID) : [], ffK = kopa ? (M.diasComp || []).filter(function (d) { return d.ID_COMPETICION === c.ID && d.FASE === 'Fase final'; }).map(function (d) { return d.FECHA; }).sort()[0] : '';
-    var semanasK = semK.length ? (M.diasComp || []).filter(function (d) { return d.ID_COMPETICION === c.ID && d.FASE !== 'Fase final' && diaSemana(d.FECHA) === semK[0]; }).map(function (d) { return d.FECHA; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length : 0;
+    var semanasK = Math.max.apply(null, [0].concat(semK.map(function (sd) { return (M.diasComp || []).filter(function (d) { return d.ID_COMPETICION === c.ID && d.FASE !== 'Fase final' && diaSemana(d.FECHA) === sd; }).map(function (d) { return d.FECHA; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length; })));
     var fk = formatoKopa(c);
     return {
       fechas: { ok: !revisar, texto: revisar ? (revisar === 1 ? '1 día por revisar' : revisar + ' días por revisar') : dias1.length ? cuando(c) + ', ' + dias1.length + ' sin partidos' : cuando(c) },
-      ligas: kopa ? { ok: semK.length > 0 && !!ffK, grupos: true, kopa: true, texto: (semK.length ? semK.join(' y ').toLowerCase().replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + pl(semanasK, 'semana', 'semanas') + (ffK ? '; fase final el ' + fecha(ffK, true) : '; falta el día de la fase final') : diasK.length ? 'Solo el día de la fase final' : 'Sin días ni campos') }
+      ligas: kopa ? { ok: semK.length > 0 && !!ffK, grupos: true, kopa: true, texto: (semK.length ? enLista(semK).toLowerCase().replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + pl(semanasK, 'semana', 'semanas') + (ffK ? '; fase final el ' + fecha(ffK, true) : '; falta el día de la fase final') : diasK.length ? 'Solo el día de la fase final' : 'Sin días ni campos') }
         : { ok: ligas.length > 0 && !sinHorarios.length, grupos: grupo === 'grupos',
         texto: !ligas.length ? 'Sin ' + (grupo === 'grupos' ? 'grupos' : 'ligas') : ligas.length + ' ' + nombre + (sinHorarios.length ? ', ' + sinHorarios.length + ' sin horarios' : '') },
       campos: { ok: contratados.length > 0, texto: contratados.length ? contratados.length + (contratados.length === 1 ? ' campo contratado' : ' campos contratados') : 'Ningún campo contratado' },
@@ -748,10 +748,15 @@
   }
   /** Los días de la semana con fechas de la Kopa (sin el de la fase final), en orden: ['Martes', 'Miércoles']. */
   function diasKopaSemana(M, comp) {
+    // Un día suelto de otro día de la semana (un martes que llovió y pasó al jueves) no hace de la Kopa una de jueves: cuentan
+    // los días de la semana con al menos la mitad de semanas que el que más tiene.
     var ds = {};
-    (M.diasComp || []).forEach(function (d) { if (d.ID_COMPETICION === comp && d.FASE !== 'Fase final') ds[diaSemana(d.FECHA)] = 1; });
-    return DIAS.filter(function (d) { return ds[d]; });
+    (M.diasComp || []).forEach(function (d) { if (d.ID_COMPETICION === comp && d.FASE !== 'Fase final') (ds[diaSemana(d.FECHA)] = ds[diaSemana(d.FECHA)] || {})[d.FECHA] = 1; });
+    var n = function (d) { return ds[d] ? Object.keys(ds[d]).length : 0 }, max = Math.max.apply(null, DIAS.map(n).concat([0]));
+    return DIAS.filter(function (d) { return n(d) > 0 && n(d) >= Math.ceil(max / 2); });
   }
+  /** «Martes», «Martes y miércoles», «Martes, miércoles y jueves». */
+  function enLista(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1]; }
   /**
    * A qué día va cada equipo (Javi, 05/12/2026: cada uno se compromete a un día): de los que dice que puede (sin decir, cualquiera)
    * y que tiene fechas, el que menos equipos lleva; primero los que pueden menos días. { ID: 'Martes' } y los que no pueden ninguno.
@@ -975,7 +980,7 @@
 
   var CALC = { pagoFinal: pagoFinal, cuando: cuando, moverAnos: moverAnos, anoDespues: anoDespues, diasSinPartidos: diasSinPartidos, rango: rango, pasos: pasos,
     porGrupos: porGrupos, esElim: esElim, resumenDias: resumenDias, formatoKopa: formatoKopa, categoriasKopa: categoriasKopa, sortearKopa: sortearKopa, resumenFormato: resumenFormato, tamanosGrupos: tamanosGrupos, sortearGrupos: sortearGrupos,
-    posiciones: posiciones, rondasKopa: rondasKopa, bandera: bandera, seleccionLimpia: seleccionLimpia, conBandera: conBandera, sitiosKopa: sitiosKopa, cuadroNivel: cuadroNivel, porDia: porDia, repartirDias: repartirDias, diasKopaSemana: diasKopaSemana, diaDe: diaDe, horariosKopa: horariosKopa, generarKopa: generarKopa, paraGuardarKopa: paraGuardarKopa,
+    posiciones: posiciones, enLista: enLista, rondasKopa: rondasKopa, bandera: bandera, seleccionLimpia: seleccionLimpia, conBandera: conBandera, sitiosKopa: sitiosKopa, cuadroNivel: cuadroNivel, porDia: porDia, repartirDias: repartirDias, diasKopaSemana: diasKopaSemana, diaDe: diaDe, horariosKopa: horariosKopa, generarKopa: generarKopa, paraGuardarKopa: paraGuardarKopa,
     nombreCruce: nombreCruce, origenKopa: origenKopa,
     horarios: horarios, propuestaTraer: propuestaTraer, fueraDeFranja: fueraDeFranja, acabada: acabada, temporadaDe: temporadaDe, limpio: limpio, TABLAS: TABLAS, CAMBIA: CAMBIA,
     ideal: ideal, cuadra: cuadra, diasDe: diasDe, puedeDia: puedeDia, fuerza: fuerza, repartoDia: repartoDia, proponer: proponer, mejorOtra: mejorOtra,
@@ -1420,7 +1425,7 @@
         var conf = M.insc.filter(function (i) { return i.ID_COMPETICION === c.ID && i.ESTADO === 'Confirmada'; }).map(function (i) { return equipo(i, M.niveles); });
         var n = conf.length, sorteo1 = gs.length ? null : sortearKopa(conf, f, 1, sem), ng = gs.length || sorteo1.length;
         var nv = (gs.length ? gs : sorteo1).map(function (l) { return l.CATEGORIA || l.categoria || ''; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length || 1;
-        var formato = ap('Cómo se juega', '', '<dl class="aj5-dl"><div><dt>Días</dt><dd>' + texto(sem.length ? sem.join(' y ').toLowerCase().replace(/^./, function (x) { return x.toUpperCase(); }) + ': cada equipo, uno de los que puede; un partido por semana' : 'Aún sin fechas') + '</dd></div>' +
+        var formato = ap('Cómo se juega', '', '<dl class="aj5-dl"><div><dt>Días</dt><dd>' + texto(sem.length ? enLista(sem).toLowerCase().replace(/^./, function (x) { return x.toUpperCase(); }) + ': cada equipo, uno de los que puede; un partido por semana' : 'Aún sin fechas') + '</dd></div>' +
             '<div><dt>Grupos</dt><dd>' + texto('De ' + f.equipos + (n ? ': ' + pl(ng, 'grupo', 'grupos') + ' con ' + n + ' equipos' + (gs.length ? '' : ' (al sortear)') : '')) + '</dd></div>' +
             '<div><dt>Niveles</dt><dd>' + texto(nv > 1 ? nv + ' por día (' + NIVELES_KOPA.slice(0, nv).join(', ') + ')' : 'Uno') + (f.categorias ? '' : ' <small>(automático: 2 con más de 16 equipos un día)</small>') + '</dd></div>' +
             '<div><dt>Partidos</dt><dd>' + texto(f.minutos + ' minutos') + '</dd></div></dl>' +
@@ -1598,14 +1603,16 @@
           '<p class="u-nota" id="f-a-aviso" hidden></p>',
           'Pasarlo', function () {
             if (!val('f-de') || !val('f-a')) throw new Error('Di los dos días.');
-            return llamar('kopa_mover_dia', { competicion: c.ID, de: val('f-de'), a: val('f-a') }).then(function (r) { return 'Pasados ' + pl(r.movidos, 'partido', 'partidos') + ' al ' + fecha(val('f-a'), true); });
+            return llamar('kopa_mover_dia', { competicion: c.ID, de: val('f-de'), a: val('f-a') }).then(function (r) { return 'Pasados ' + pl(r.movidos, 'partido', 'partidos') + ' al ' + fecha(val('f-a'), true); },
+              // La base nombra el cruce por su código («2O1»): en palabras, «Martes: octavos 1».
+              function (e) { throw new Error(String((e && e.message) || e).replace(/Así (\S+) se jugaría/, function (x, k) { return 'Así «' + nombreCruce(k) + '» se jugaría'; })); });
           }, function (f) {
             var de = f.querySelector('#f-de'), a = f.querySelector('#f-a'), av = f.querySelector('#f-a-aviso');
             // Un día que no es de la Kopa se puede (un jueves de recuperación), pero se dice: los equipos se apuntaron a su día.
             var mirar = function () {
               var d = a.value && diaSemana(a.value), fuera = d && sem.length && sem.indexOf(d) < 0;
               av.hidden = !fuera;
-              av.textContent = fuera ? 'Ojo: los ' + d.toLowerCase() + ' no son días de la Kopa (' + sem.join(' y ').toLowerCase() + '): los equipos se apuntaron a su día. Avísales antes.' : '';
+              av.textContent = fuera ? 'Ojo: los ' + d.toLowerCase() + ' no son días de la Kopa (' + enLista(sem).toLowerCase() + '): los equipos se apuntaron a su día. Avísales antes.' : '';
             };
             if (de) de.onchange = function () { a.value = propuesta(de.value); mirar(); };
             if (a) a.oninput = a.onchange = mirar;
@@ -1618,7 +1625,9 @@
           campo('Selección', inp('f-sel', i.SELECCION || '', 'text', ' placeholder="Brasil" autocomplete="off" list="f-sel-lista"') +
             '<datalist id="f-sel-lista">' + SELECCIONES.map(function (x) { return '<option value="' + texto(x.nombre) + '">'; }).join('') + '</datalist>', 'Vacía: juega con su nombre. Con una de la lista, sale con su bandera.'),
           'Guardar', function () {
-            return T.actualizar('INSCRIPCIONES_EQUIPOS', id, { SELECCION: seleccionLimpia(val('f-sel')) }).then(function () { return 'Guardado'; },
+            var nueva = seleccionLimpia(val('f-sel')), otro = nueva && M.insc.filter(function (x) { return x.ID !== id && x.ID_COMPETICION === i.ID_COMPETICION && x.ESTADO !== 'Baja' && claveSel(x.SELECCION) === claveSel(nueva); })[0];
+            if (otro) throw new Error(nueva + ' ya es la de ' + (otro.NOMBRE_EQUIPO || otro.ID) + '. Elige otra.');
+            return T.actualizar('INSCRIPCIONES_EQUIPOS', id, { SELECCION: nueva }).then(function () { return 'Guardado'; },
               function (e) { throw new Error(String((e && e.message) || e).replace(/^.*?SELECCION:\s*/, '')); });
           });
       }
