@@ -14,39 +14,31 @@ window.NUCLEO_MONTAJE = {
  ],
  "secciones": [
   {
-   "id": "LIGAS",
-   "modulo": "competicion",
-   "titulo": "Ligas",
-   "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
-   "web": "konamigas/secciones/competicion.js",
-   "version": "5a10b6e08c",
-   "perfiles": "todos",
+   "id": "TAREAS",
+   "modulo": "tablero",
+   "titulo": "Tareas",
+   "icono": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"2\"/><path d=\"M8 8.5l1.5 1.5 2.5-2.5M8 14.5l1.5 1.5 2.5-2.5M14.5 9h2.5M14.5 15h2.5\"/>",
+   "web": "konamigas/secciones/tablero.js",
+   "version": "9daa6263b3",
+   "perfiles": [
+    "socio",
+    "gestor",
+    "arbitro",
+    "staff"
+   ],
    "config": {},
    "api": [
-    "ligas_acta",
-    "ligas_partido",
-    "ligas_carta",
-    "ligas_mover",
-    "ligas_jornadas",
-    "ligas_recuperar",
-    "ligas_huecos_mover",
-    "ligas_dias_recuperar",
-    "ligas_sancion",
-    "ligas_sancion_quitar",
-    "ligas_sanciones_faltan",
-    "ligas_sancion_cuentas",
-    "ligas_sancion_pagar",
-    "ligas_sancion_despagar",
-    "ligas_fase_final",
-    "ligas_fase_final_quitar"
+    "tareas_crear",
+    "tareas_editar",
+    "tareas_mover",
+    "tareas_eliminar",
+    "tareas_recuperar",
+    "tareas_en_menu"
    ],
    "servidor": [
-    "justificante"
+    "titulo_tarea"
    ],
-   "titulos": {
-    "arbitro": "Mis partidos",
-    "staff": "Mis partidos"
-   }
+   "menuSi": "tareas_en_menu"
   },
   {
    "id": "EQUIPOS",
@@ -88,6 +80,41 @@ window.NUCLEO_MONTAJE = {
    "cubos": [
     "fotos"
    ]
+  },
+  {
+   "id": "LIGAS",
+   "modulo": "competicion",
+   "titulo": "Ligas",
+   "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
+   "web": "konamigas/secciones/competicion.js",
+   "version": "5a10b6e08c",
+   "perfiles": "todos",
+   "config": {},
+   "api": [
+    "ligas_acta",
+    "ligas_partido",
+    "ligas_carta",
+    "ligas_mover",
+    "ligas_jornadas",
+    "ligas_recuperar",
+    "ligas_huecos_mover",
+    "ligas_dias_recuperar",
+    "ligas_sancion",
+    "ligas_sancion_quitar",
+    "ligas_sanciones_faltan",
+    "ligas_sancion_cuentas",
+    "ligas_sancion_pagar",
+    "ligas_sancion_despagar",
+    "ligas_fase_final",
+    "ligas_fase_final_quitar"
+   ],
+   "servidor": [
+    "justificante"
+   ],
+   "titulos": {
+    "arbitro": "Mis partidos",
+    "staff": "Mis partidos"
+   }
   },
   {
    "id": "ECONOMIA",
@@ -144,7 +171,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ajustes",
    "icono": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>",
    "web": "konamigas/secciones/configuracion.js",
-   "version": "03900a0bfb",
+   "version": "710f1b27df",
    "perfiles": [
     "socio"
    ],
@@ -2474,6 +2501,291 @@ window.NUCLEO_MONTAJE = {
      ]
     }
    },
+   "TAREAS_EQUIPO": {
+    "db": "tareas_equipo",
+    "clave": "ID",
+    "prefijo": "T",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "EPICA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "de": "EPICAS_EQUIPO.EPICA"
+     },
+     {
+      "nombre": "TITULO",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "P",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "!",
+       "!!",
+       "!!!",
+       "!!!!"
+      ]
+     },
+     {
+      "nombre": "T",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "XS",
+       "S",
+       "M",
+       "L",
+       "XL"
+      ]
+     },
+     {
+      "nombre": "ASIGNADO",
+      "tipo": "persona"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "No iniciada",
+       "En curso",
+       "Bloqueada",
+       "Pendiente de revisión",
+       "Completada",
+       "Eliminada"
+      ]
+     },
+     {
+      "nombre": "FECHA_CIERRE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "DEADLINE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "DISPONIBLE_DESDE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "DESCRIPCION",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "DOCUMENTOS_RELEVANTES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONCLUSIONES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MOTIVO_BLOQUEO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "BLOQUEO_AUTO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CREADA",
+      "tipo": "fecha_hora"
+     },
+     {
+      "nombre": "CREADA_POR",
+      "tipo": "persona"
+     }
+    ],
+    "restricciones": {
+     "tareas_equipo_pkey": [
+      "ID"
+     ],
+     "tareas_equipo_id_formato": [
+      "ID"
+     ],
+     "tareas_equipo_epica_fkey": [
+      "EPICA"
+     ],
+     "tareas_equipo_p_valores": [
+      "P"
+     ],
+     "tareas_equipo_t_valores": [
+      "T"
+     ],
+     "tareas_equipo_asignado_fkey": [
+      "ASIGNADO"
+     ],
+     "tareas_equipo_estado_valores": [
+      "ESTADO"
+     ],
+     "tareas_equipo_creada_por_fkey": [
+      "CREADA_POR"
+     ]
+    }
+   },
+   "EPICAS_EQUIPO": {
+    "db": "epicas_equipo",
+    "clave": "ID",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "EPICA",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "AREA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Competición",
+       "Operaciones",
+       "Comunicación",
+       "Crecimiento",
+       "Empresa",
+       "Herramientas"
+      ]
+     },
+     {
+      "nombre": "QUE_ENTRA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "epicas_equipo_pkey": [
+      "ID"
+     ],
+     "epicas_equipo_area_valores": [
+      "AREA"
+     ],
+     "epicas_equipo_epica_key": [
+      "EPICA"
+     ]
+    }
+   },
+   "HISTORIAL_TAREAS": {
+    "db": "historial_tareas",
+    "clave": "ID",
+    "prefijo": "HT",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_TAREA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "TAREAS_EQUIPO"
+     },
+     {
+      "nombre": "CUANDO",
+      "tipo": "fecha_hora",
+      "obligatoria": true
+     },
+     {
+      "nombre": "QUIEN",
+      "tipo": "persona"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Creada",
+       "Estado",
+       "Cambio"
+      ]
+     },
+     {
+      "nombre": "ESTADO_ANTES",
+      "tipo": "lista",
+      "valores": [
+       "No iniciada",
+       "En curso",
+       "Bloqueada",
+       "Pendiente de revisión",
+       "Completada",
+       "Eliminada"
+      ]
+     },
+     {
+      "nombre": "ESTADO_DESPUES",
+      "tipo": "lista",
+      "valores": [
+       "No iniciada",
+       "En curso",
+       "Bloqueada",
+       "Pendiente de revisión",
+       "Completada",
+       "Eliminada"
+      ]
+     },
+     {
+      "nombre": "TEXTO",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ORIGEN",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Plataforma",
+       "Automático",
+       "Excel"
+      ]
+     }
+    ],
+    "restricciones": {
+     "historial_tareas_pkey": [
+      "ID"
+     ],
+     "historial_tareas_id_formato": [
+      "ID"
+     ],
+     "historial_tareas_id_tarea_fkey": [
+      "ID_TAREA"
+     ],
+     "historial_tareas_quien_fkey": [
+      "QUIEN"
+     ],
+     "historial_tareas_tipo_valores": [
+      "TIPO"
+     ],
+     "historial_tareas_estado_antes_valores": [
+      "ESTADO_ANTES"
+     ],
+     "historial_tareas_estado_despues_valores": [
+      "ESTADO_DESPUES"
+     ],
+     "historial_tareas_origen_valores": [
+      "ORIGEN"
+     ]
+    }
+   },
    "INSCRIPCIONES_EQUIPOS": {
     "db": "inscripciones_equipos",
     "clave": "ID",
@@ -4748,6 +5060,74 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "SUGERIDAS",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "PERSONAS_TAREAS": {
+    "db": "personas_tareas",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "APODO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NIVEL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PAPEL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PUEDO_ASIGNAR",
+      "tipo": "booleano"
+     }
+    ],
+    "restricciones": {}
+   },
+   "TAREAS_ESPERAS": {
+    "db": "tareas_esperas",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TAREA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DEPENDE_DE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ABIERTA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "LA_VES",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "TITULO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DE_QUIEN",
       "tipo": "texto"
      }
     ],
