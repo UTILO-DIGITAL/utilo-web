@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "bfc0109f",
-   "ultimo": "Merge pull request #466 from UTILO-DIGITAL/T0822-publicar",
+   "commit": "20bb3fd4",
+   "ultimo": "Merge pull request #464 from UTILO-DIGITAL/T0820-kopa-grupos-eliminatoria",
    "quien": "",
-   "fecha": "2026-12-05T00:48:49.737Z",
+   "fecha": "2026-12-05T10:38:06.132Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -293,7 +293,15 @@
      "20261205170200_cobros_de_una_vez.sql",
      "20261205170300_pago_final_tablas.sql",
      "20261205170400_cobros_pago_final.sql",
-     "20261206140000_camisetas.sql"
+     "20261206120000_kopa_tablas.sql",
+     "20261206120100_kopa.sql",
+     "20261206130000_kopa_niveles_tablas.sql",
+     "20261206130100_kopa_niveles.sql",
+     "20261206140000_camisetas.sql",
+     "20261206150000_kopa_dias_tablas.sql",
+     "20261206150100_kopa_dias.sql",
+     "20261206150200_publico_competiciones.sql",
+     "20261206150300_kopa_mover_dia.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

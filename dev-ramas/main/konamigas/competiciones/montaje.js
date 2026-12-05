@@ -11,7 +11,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Competiciones",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "5a10b6e08c",
+   "version": "3f62316b94",
    "config": {},
    "api": []
   }
@@ -152,6 +152,46 @@ window.NUCLEO_MONTAJE = {
       "tipo": "fecha"
      },
      {
+      "nombre": "GRUPO_EQUIPOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GRUPO_PASAN",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "MEJORES_SIGUIENTES",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "CONSOLACION",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "TERCER_PUESTO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "MINUTOS_PARTIDO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DESCANSO_MINUTOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "EMPATE_ELIMINATORIA",
+      "tipo": "lista",
+      "valores": [
+       "Penaltis",
+       "Mejor clasificada"
+      ]
+     },
+     {
+      "nombre": "CATEGORIAS",
+      "tipo": "numero"
+     },
+     {
       "nombre": "DIAS_PAGO_FINAL",
       "tipo": "numero"
      }
@@ -171,6 +211,9 @@ window.NUCLEO_MONTAJE = {
      ],
      "competiciones_tipo_valores": [
       "TIPO"
+     ],
+     "competiciones_empate_eliminatoria_valores": [
+      "EMPATE_ELIMINATORIA"
      ],
      "competiciones_id_temporada_nombre_key": [
       "ID_TEMPORADA",
@@ -250,6 +293,14 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "APERTURA_COLORES",
       "tipo": "fecha_hora"
+     },
+     {
+      "nombre": "ELIMINATORIA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CATEGORIA",
+      "tipo": "texto"
      }
     ],
     "restricciones": {
@@ -370,6 +421,9 @@ window.NUCLEO_MONTAJE = {
       "nombre": "RONDA",
       "tipo": "lista",
       "valores": [
+       "Dieciseisavos",
+       "Octavos",
+       "Cuartos",
        "Semifinal",
        "Final",
        "Tercer puesto"
@@ -390,6 +444,18 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "PENALTIS_VISITANTE",
       "tipo": "numero"
+     },
+     {
+      "nombre": "CRUCE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ORIGEN_LOCAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ORIGEN_VISITANTE",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}
@@ -668,6 +734,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "FASE_FINAL",
       "tipo": "texto"
+     },
+     {
+      "nombre": "SELECCION",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}
@@ -870,6 +940,90 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "GOLES",
       "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "KOPA_CONJUNTA": {
+    "db": "kopa_conjunta",
+    "clave": "ID_INSCRIPCION_EQUIPO",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PUESTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PJ",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PTS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DG",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GF",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GC",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "POR_JUGAR",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "BAJA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "PTS_PARTIDO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DG_PARTIDO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GF_PARTIDO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ORDEN",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "EMPATE",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DIA_SEMANA",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}

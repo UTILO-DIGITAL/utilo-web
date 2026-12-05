@@ -1675,6 +1675,51 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .ec5-partidas tr.ec5-g td:first-child { white-space: nowrap; }
 }
 
+/* T0820 · la Kopa en Temporada: los días con sus campos, el sorteo de los grupos y su calendario */
+.u .tp-k-dia { font: 700 12px var(--fuente-texto); color: var(--color-suave); margin: var(--e3) var(--e3) var(--e1); }
+.u .tp-k-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--e3); margin: var(--e3) 0; }
+.u .tp-k-gr { background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); padding: var(--e2) var(--e3); }
+.u .tp-k-gr h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin: 0 0 var(--e1); }
+.u .tp-k-gr h3 span { color: var(--color-suave); font-size: 12px; font-weight: 600; }
+.u .tp-k-eq { display: flex; align-items: center; justify-content: space-between; gap: var(--e2); min-height: 44px; border-top: 1px solid var(--color-linea); font-size: 14px; }
+.u .tp-k-eq b { display: block; font-weight: 600; }
+.u .tp-k-eq small { color: var(--color-suave); font-size: 12px; }
+.u .tp-k-eq select { max-width: 9.5em; min-height: 36px; font-size: 12px; flex: none; }
+.u .tp-p-k small { display: block; color: var(--color-suave); font-size: 12px; }
+
+/* T0820 · la Kopa en Ligas: los grupos, la conjunta y el cuadro (maqueta de T0813, «21 de marzo: eliminatoria») */
+.u .lg-k-grupos { display: grid; gap: 0 var(--e5); }
+@media (min-width: 1500px) { .u .lg-k-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.u .lg-k-conj tr.lg-k-pasa td:first-child { box-shadow: inset 3px 0 0 var(--estado-co); }
+.u .lg-k-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; color: var(--color-suave); background: var(--color-fondo); white-space: nowrap; }
+.u .lg-k-tag.lg-k-si { color: var(--estado-co); background: color-mix(in srgb, var(--estado-co) 12%, var(--color-superficie)); }
+.u .lg-cu { display: grid; gap: var(--e3); margin: 0 0 var(--e4); }
+@media (min-width: 900px) { .u .lg-cu { grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); overflow-x: auto; align-items: start; } }
+.u .lg-cu-r .lg-sub { font-size: 14px; }
+.u .lg-cu-p { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; padding: 0; margin: 0 0 var(--e2); cursor: pointer; }
+.u .lg-cu-l { display: flex; justify-content: space-between; align-items: center; gap: var(--e2); min-height: 36px; padding: 4px var(--e2); font-size: 14px;
+  background: var(--color-superficie); border: 1px solid var(--color-linea); margin-top: -1px; }
+.u .lg-cu-l:first-child { border-radius: var(--radio) var(--radio) 0 0; margin-top: 0; }
+.u .lg-cu-l:nth-child(2) { border-radius: 0 0 var(--radio) var(--radio); }
+.u .lg-cu-l > span { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.u .lg-cu-l small { color: var(--color-suave); font-size: 12px; }
+.u .lg-cu-l.lg-gana { font-weight: 700; }
+.u .lg-cu-fut { border-style: dashed; background: transparent; color: var(--color-suave); }
+.u .lg-cu-pen { display: block; font-size: 12px; color: var(--color-suave); padding: 3px 2px 0; }
+.u .lg-cu-p:focus-visible { outline: 2px solid var(--color-principal); outline-offset: 2px; border-radius: var(--radio); }
+.u .tp-k-nivel { font-size: 16px; margin: var(--e4) 0 0; }
+.u .tp-k-sel { display: block; text-align: left; font: inherit; background: none; border: 0; padding: var(--e1) 0; cursor: pointer; color: inherit; min-width: 0; }
+.u .tp-k-sel:hover b, .u .tp-k-sel:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
+/* T0820 · En la web pública, la selección y, discreto, de qué equipo es («Las Invencibles») */
+.u .lg-k-campeona { display: flex; gap: var(--e2); align-items: baseline; margin: 0 0 var(--e3); padding: var(--e2) var(--e3); border-radius: var(--radio);
+  background: color-mix(in srgb, var(--estado-co) 10%, var(--color-superficie)); font-size: 15px; }
+.u .lg-k-campeona .lg-de { display: inline; margin-left: 6px; }
+@media (max-width: 600px) { .u .lg-k-tag { padding: 1px 5px; font-size: 11px; } }
+.u .lg-que .u-check input { flex: none; }
+.u .lg-de { display: block; font-size: 12px; font-weight: 400; color: var(--color-suave); }
+.u .lg-eqt .lg-de { display: inline; }
+.u h2 + .lg-de { margin-top: -6px; }
+
 /* ---------- T0822 · Camisetas de la plataforma (konamigas/secciones/equipaciones.js): usa los de Ajustes (.aj5-*) y estos ---------- */
 .u .cm6-barra .u-pestanas { overflow-x: auto; }
 .u .cm6-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); margin: 0 0 var(--e3); }
@@ -1883,3 +1928,5 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .tk-partida.aj5-con { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
   .u .tk-con-ficha .tk-cols { grid-auto-columns: 200px; }
 }
+.u .lg-k-dia { font: 800 22px var(--fuente-titulos, inherit); margin: var(--e5) 0 0; padding-top: var(--e3); border-top: 2px solid var(--color-linea); }
+.u .lg-k-dia:first-of-type { border-top: 0; margin-top: var(--e3); padding-top: 0; }
