@@ -2106,12 +2106,12 @@
   },
   "T0822-camisetas-supabase": {
    "tarea": "T0822",
-   "titulo": "Camisetas en la base de Konamigas: stock en un solo sitio, pack, pedidos, recuento y entrega del árbitro",
-   "pr": null,
-   "commit": "14cc4694",
-   "ultimo": "T0822: Camisetas en el móvil (filtros en una fila, sin la cabecera pegada) y la migración en una hora libre (chocaba con T0838)",
+   "titulo": "Camisetas en la plataforma de Konamigas: entregas, stock, pedidos, recuento y el árbitro en su partido",
+   "pr": 465,
+   "commit": "1904d4f1",
+   "ultimo": "T0822: Al día con main (T0838)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-04T21:14:22.727Z",
+   "fecha": "2026-12-05T00:16:55.648Z",
    "toca": [
     "konamigas"
    ],
@@ -2132,6 +2132,7 @@
       "web/konamigas/secciones/equipaciones.js",
       "web/konamigas/secciones/equipos.js",
       "web/konamigas/secciones/finanzas.js",
+      "web/konamigas/secciones/tablero.js",
       "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
       "web/nucleo/nucleo.js",
@@ -2391,6 +2392,8 @@
      "20261205140000_fase_final_al_generar.sql",
      "20261205150000_inscribir_codigo.sql",
      "20261205150001_camisetas_tablas.sql",
+     "20261205160000_tareas_tablas.sql",
+     "20261205160100_tareas.sql",
      "20261206140000_camisetas.sql"
     ],
     "utilo": [

@@ -336,9 +336,18 @@
       var mios = roles.map(function (r) { return r.rol; });
       var alto = roles.slice().sort(function (a, b) { return pos(orden, a.rol) - pos(orden, b.rol); })[0];
       var admin = mios.indexOf('admin') >= 0;
-      var secciones = (M.secciones || []).filter(function (s) {
+      var suyas = (M.secciones || []).filter(function (s) {
         return admin || s.perfiles === 'todos' || (Array.isArray(s.perfiles) && s.perfiles.some(function (p) { return mios.indexOf(p) >= 0; }));
-      }).map(function (s) {
+      });
+      // T0838 · «menuSi»: una función de la base que dice si la sección sale en el menú de quien entra (Tareas, al árbitro que
+      // tiene alguna). Si no contesta, sale: mejor de más que perderla.
+      return Promise.all(suyas.map(function (s) {
+        return s.menuSi && !admin ? capa().rpc(s.menuSi, {}).then(function (v) { return v !== false; }, function () { return true; }) : true;
+      })).then(function (salen) { return [yo, ver, roles, mios, alto, admin, suyas.filter(function (s, i) { return salen[i]; })]; });
+    }).then(function (x) {
+      var yo = x[0], ver = x[1], roles = x[2], mios = x[3], alto = x[4], admin = x[5];
+      var correo = bajo((leer() || {}).correo || S.correoLocal || '');
+      var secciones = x[6].map(function (s) {
         var o = { id: s.id, titulo: tituloDe(s, mios), icono: s.icono, web: s.web, version: s.version, config: s.config || {} };
         if (s.enPerfil) o.enPerfil = true;
         if (s.menu === false) o.menu = false;
