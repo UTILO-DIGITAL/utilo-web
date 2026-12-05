@@ -1767,9 +1767,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0821-cobros-equipos",
-   "commit": "06597ea3",
-   "fecha": "2026-12-05T00:15:14.725Z",
+   "rama": "T0822-camisetas-supabase",
+   "commit": "1904d4f1",
+   "fecha": "2026-12-05T00:21:47.304Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
