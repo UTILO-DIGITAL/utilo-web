@@ -1083,12 +1083,12 @@
   },
   "T0820-kopa-grupos-eliminatoria": {
    "tarea": "T0820",
-   "titulo": "La Kopa con grupos y eliminatoria, de los grupos a la campeona",
+   "titulo": "La Kopa por días: grupos, eliminatoria de cada día y fase final",
    "pr": 464,
-   "commit": "05087ac8",
-   "ultimo": "T0820: Al día con main: IDs de ejemplo de la Kopa en el 8600 (los del 8200 son de T0821) y pruebas unidas",
+   "commit": "9510022a",
+   "ultimo": "T0820: Al día con main (T0822) y la prueba del sorteo de la Kopa 2027 por días",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T00:32:21.813Z",
+   "fecha": "2026-12-05T08:06:31.707Z",
    "toca": [
     "konamigas"
    ],
@@ -1106,6 +1106,7 @@
       "web/konamigas/plataforma/montaje.js",
       "web/konamigas/secciones/competicion.js",
       "web/konamigas/secciones/configuracion.js",
+      "web/konamigas/secciones/equipaciones.js",
       "web/konamigas/secciones/equipos.js",
       "web/konamigas/secciones/finanzas.js",
       "web/konamigas/secciones/tablero.js",
@@ -1367,6 +1368,7 @@
      "20261205120200_equipos_sancion_texto.sql",
      "20261205140000_fase_final_al_generar.sql",
      "20261205150000_inscribir_codigo.sql",
+     "20261205150001_camisetas_tablas.sql",
      "20261205160000_tareas_tablas.sql",
      "20261205160100_tareas.sql",
      "20261205170000_cobros_tablas.sql",
@@ -1377,7 +1379,10 @@
      "20261206120000_kopa_tablas.sql",
      "20261206120100_kopa.sql",
      "20261206130000_kopa_niveles_tablas.sql",
-     "20261206130100_kopa_niveles.sql"
+     "20261206130100_kopa_niveles.sql",
+     "20261206140000_camisetas.sql",
+     "20261206150000_kopa_dias_tablas.sql",
+     "20261206150100_kopa_dias.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

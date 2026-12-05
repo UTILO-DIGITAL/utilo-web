@@ -82,12 +82,42 @@ window.NUCLEO_MONTAJE = {
    ]
   },
   {
+   "id": "CAMISETAS",
+   "modulo": "equipaciones",
+   "titulo": "Camisetas",
+   "icono": "<path d=\"M9 3.5L4 6l-1.5 4.5 3 1V20.5h13V11.5l3-1L20 6l-5-2.5c-.4 1.5-1.6 2.5-3 2.5s-2.6-1-3-2.5z\"/>",
+   "web": "konamigas/secciones/equipaciones.js",
+   "version": "b4981d834f",
+   "perfiles": [
+    "socio",
+    "arbitro",
+    "gestor"
+   ],
+   "config": {},
+   "api": [
+    "camisetas_marcar",
+    "camisetas_recuperar",
+    "camisetas_reponer",
+    "camisetas_talla",
+    "camisetas_dar_libres",
+    "camisetas_pedir",
+    "camisetas_pedir_local",
+    "camisetas_pedido",
+    "camisetas_recibir",
+    "camisetas_pedido_resto",
+    "camisetas_recuento",
+    "camisetas_sacar",
+    "camisetas_competicion",
+    "historial_fila"
+   ]
+  },
+  {
    "id": "LIGAS",
    "modulo": "competicion",
    "titulo": "Ligas",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "73730b57b6",
+   "version": "34559455cb",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -149,7 +179,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "b427a33d6a",
+   "version": "bcca8ded28",
    "perfiles": [
     "socio"
    ],
@@ -209,6 +239,67 @@ window.NUCLEO_MONTAJE = {
  "esquema": {
   "zona": "Europe/Madrid",
   "tablas": {
+   "MODELOS": {
+    "db": "modelos",
+    "clave": "ID",
+    "prefijo": "MOD",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "PRENDA",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_PROVEEDOR",
+      "tipo": "ref",
+      "ref": "CONTRAPARTES"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     },
+     {
+      "nombre": "DISENO_URL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PEDIDO_MINIMO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DIAS_ENTREGA",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {
+     "modelos_pkey": [
+      "ID"
+     ],
+     "modelos_id_formato": [
+      "ID"
+     ],
+     "modelos_id_proveedor_fkey": [
+      "ID_PROVEEDOR"
+     ],
+     "modelos_nombre_key": [
+      "NOMBRE"
+     ]
+    }
+   },
    "COLORES": {
     "db": "colores",
     "clave": "ID",
@@ -378,6 +469,87 @@ window.NUCLEO_MONTAJE = {
       "ID_PROVEEDOR",
       "ID_MODELO",
       "ID_COLOR"
+     ]
+    }
+   },
+   "PEDIDOS_LINEAS": {
+    "db": "pedidos_lineas",
+    "clave": "ID",
+    "prefijo": "PLI",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_PEDIDO",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "PEDIDOS"
+     },
+     {
+      "nombre": "ID_COLOR",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "COLORES"
+     },
+     {
+      "nombre": "DORSAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TALLA",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "XS",
+       "S",
+       "M",
+       "L",
+       "XL",
+       "XXL"
+      ]
+     },
+     {
+      "nombre": "CANTIDAD",
+      "tipo": "numero",
+      "obligatoria": true
+     },
+     {
+      "nombre": "PRECIO_UNIDAD",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     },
+     {
+      "nombre": "RECIBIDAS",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {
+     "pedidos_lineas_pkey": [
+      "ID"
+     ],
+     "pedidos_lineas_id_formato": [
+      "ID"
+     ],
+     "pedidos_lineas_id_pedido_fkey": [
+      "ID_PEDIDO"
+     ],
+     "pedidos_lineas_id_color_fkey": [
+      "ID_COLOR"
+     ],
+     "pedidos_lineas_talla_valores": [
+      "TALLA"
+     ],
+     "pedidos_lineas_id_pedido_id_color_dorsal_talla_key": [
+      "ID_PEDIDO",
+      "ID_COLOR",
+      "DORSAL",
+      "TALLA"
      ]
     }
    },
@@ -1321,7 +1493,8 @@ window.NUCLEO_MONTAJE = {
       "tipo": "lista",
       "valores": [
        "Grupos",
-       "Eliminatoria"
+       "Eliminatoria",
+       "Fase final"
       ]
      },
      {
@@ -5593,6 +5766,826 @@ window.NUCLEO_MONTAJE = {
     ],
     "restricciones": {}
    },
+   "CAMISETAS_LISTA": {
+    "db": "camisetas_lista",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ID_MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR_HEX",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DORSAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TALLA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "BAJA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "QUE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "INCLUIDA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "COBRAR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PERSONALIZADA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "PRECIO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ID_PEDIDO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PEDIDO_LLEGA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "PEDIDO_LLEGADO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "FECHA_ENTREGA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "REPONE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "REPUESTA_POR",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CAMISETAS_EQUIPOS": {
+    "db": "camisetas_equipos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR_HEX",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "JUGADORAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "CAMISETAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "POR_PEDIR",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PEDIDAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "POR_PREPARAR",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PREPARADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ENTREGADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "NO_APARECEN",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DEFECTUOSAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "RECUPERAR",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "QUITAR",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "INCLUIDAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PERSONALIZADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PRECIO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PACK_LIBRES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "REPETIDOS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PROX_PARTIDO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PROX_FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "PROX_HORA",
+      "tipo": "hora"
+     },
+     {
+      "nombre": "PROX_CAMPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PROX_ARBITRO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ULTIMO_PARTIDO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ID_CAPITANA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAPITANA_TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LLEGAN",
+      "tipo": "fecha"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CAMISETAS_STOCK": {
+    "db": "camisetas_stock",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR_HEX",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DORSAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TALLA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ENTRADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "SALIDAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "AJUSTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "LOCAL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "RESERVADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "LIBRES",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "EN_CAMINO",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CAMISETAS_PEDIDOS": {
+    "db": "camisetas_pedidos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DISENO_URL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_PROVEEDOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PROVEEDOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONTACTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA_PEDIDO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "FECHA_ESTIMADA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "FECHA_RECIBIDO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "CONFIRMADO",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "PASO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAMISETAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "RECIBIDAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "FALTAN",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "JUGADORAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ID_FACTURA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_NUMERO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_URL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FACTURA_ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PAGADO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PRECIO_CAMISETA",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "TOTAL",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PEDIDOS_FACTURA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ARCHIVO_URL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CAMISETAS_PROVEEDORES": {
+    "db": "camisetas_proveedores",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONTACTO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MODELOS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ULTIMO_PRECIO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ULTIMO_PEDIDO",
+      "tipo": "fecha"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CAMISETAS_MODELOS": {
+    "db": "camisetas_modelos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PRENDA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_PROVEEDOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PROVEEDOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DISENO_URL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PEDIDO_MINIMO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DIAS_ENTREGA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "POR_PEDIR",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "DEL_LOCAL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "EN_CAMINO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "LIBRES",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PRIMERA_JORNADA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "PEDIR_ANTES",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "AVISO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICIONES",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CAMISETAS_COMPETICIONES": {
+    "db": "camisetas_competiciones",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "INCLUIDA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "FECHA_INICIO",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "FECHA_FIN",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ID_MODELO_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "POR_JUGADORA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PACK",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PACK_N",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "EQUIPOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "CAMISETAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "INCLUIDAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PERSONALIZADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PRECIO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "COBRO",
+      "tipo": "importe"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CAMISETAS_AVISOS": {
+    "db": "camisetas_avisos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_PEDIDO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_MODELO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TITULO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DETALLE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "N",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CAMISETAS_PARTIDO": {
+    "db": "camisetas_partido",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_PARTIDO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "HORA",
+      "tipo": "hora"
+     },
+     {
+      "nombre": "CAMPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "RIVAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ES_LOCAL",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "ID_ARBITRO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ARBITRO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CAMISETA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DORSAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TALLA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA_ENTREGA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "COLOR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COLOR_HEX",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
    "KOPA_CONJUNTA": {
     "db": "kopa_conjunta",
     "clave": "ID_INSCRIPCION_EQUIPO",
@@ -5668,6 +6661,10 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DIA_SEMANA",
       "tipo": "texto"
      }
     ],

@@ -488,16 +488,21 @@
       minutos: n(c.MINUTOS_PARTIDO, 45), descanso: n(c.DESCANSO_MINUTOS, 0), empate: c.EMPATE_ELIMINATORIA || 'Penaltis' };
   }
   var ORD_KOPA = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'];
-  /** Un cruce en palabras: «Cuartos 1», «Final», «Consolación: semifinal 2». */
+  var NOMBRE_DIA = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']; // como reglas.dia de la base (1 lunes)
+  /** Un cruce en palabras: «Final», «Martes: cuartos 1», «Miércoles, consolación: final». */
   function nombreCruce(cod) {
-    var m = /^(Z?)([FSCODT])(\d*)$/.exec(String(cod || ''));
+    var m = /^(\d?)(Z?)([FSCODT])(\d*)$/.exec(String(cod || ''));
     if (!m) return String(cod || '');
-    var r = { F: 'Final', S: 'Semifinal', C: 'Cuartos', O: 'Octavos', D: 'Dieciseisavos', T: 'Tercer puesto' }[m[2]] + (m[3] ? ' ' + m[3] : '');
-    return m[1] ? 'Consolación: ' + r.charAt(0).toLowerCase() + r.slice(1) : r;
+    var r = { F: 'Final', S: 'Semifinal', C: 'Cuartos', O: 'Octavos', D: 'Dieciseisavos', T: 'Tercer puesto' }[m[3]] + (m[4] ? ' ' + m[4] : '');
+    var dia = m[1] ? NOMBRE_DIA[+m[1]] : '';
+    if (!dia && !m[2]) return r;
+    return dia + (m[2] ? (dia ? ', consolación' : 'Consolación') : '') + ': ' + r.charAt(0).toLowerCase() + r.slice(1);
   }
+  /** El día de la semana de un origen o un cruce («S3@2», «2C1»): 'Martes', o ''. */
+  function diaDe(s) { var m = /@(\d)$/.exec(String(s || '')) || /^(\d)/.exec(String(s || '')); return m ? NOMBRE_DIA[+m[1]] : ''; }
   /** De dónde sale un lado de un cruce: «Mejor primera», «2.ª mejor segunda», «Mejor eliminada», «Ganadora de cuartos 1». */
   function origenKopa(o, f, grupos) {
-    var m = /^([SZ])(\d+)$/.exec(String(o || ''));
+    var m = /^([SZ])(\d+)(?:@\d)?$/.exec(String(o || ''));
     if (m) {
       var k = +m[2];
       if (m[1] === 'Z') return k === 1 ? 'Mejor eliminada' : k + '.ª mejor eliminada';
@@ -505,28 +510,31 @@
       return (x === 1 ? 'Mejor ' : x + '.ª mejor ') + ORD_KOPA[p - 1];
     }
     var d = /^([GP]):(.+)$/.exec(String(o || ''));
-    if (d) return (d[1] === 'G' ? 'Ganadora de ' : 'Perdedora de ') + nombreCruce(d[2]).toLowerCase().replace(/^consolación: /, '');
+    if (d) return (d[1] === 'G' ? 'Ganadora de ' : 'Perdedora de ') + nombreCruce(d[2]).toLowerCase().replace(/, consolación: /, ': ').replace(/^consolación: /, '');
     return 'Por decidir';
   }
   /**
    * Quién pasa y quién va a la consolación con la clasificación conjunta de ahora (kopa.cabezas de la base): s, las cabezas
    * de la eliminatoria (las GRUPO_PASAN primeras de cada grupo y las mejores siguientes), z, las demás; sin las de baja.
    */
-  function cabezasKopa(conj, comp, f, grupos, categoria) {
-    var l = (conj || []).filter(function (x) { return String(x.ID_COMPETICION) === String(comp) && String(x.CATEGORIA || '') === String(categoria || '') && !siEs(x.BAJA); })
+  function cabezasKopa(conj, comp, f, grupos, categoria, dia) {
+    var l = (conj || []).filter(function (x) { return String(x.ID_COMPETICION) === String(comp) && String(x.CATEGORIA || '') === String(categoria || '') && (!dia || x.DIA_SEMANA === dia) && !siEs(x.BAJA); })
       .map(function (x) { return { id: String(x.ID_INSCRIPCION_EQUIPO), t: num(x.PUESTO) <= f.pasan ? 0 : 1, o: num(x.ORDEN) }; })
       .sort(function (a, b) { return a.t - b.t || a.o - b.o; }).map(function (x) { return x.id; });
     var q = grupos * f.pasan + f.mejores;
     return { s: l.slice(0, q), z: l.slice(q) };
   }
-  /** Los cruces por fase y ronda, en el orden en que se juegan: [{ fase, rondas: [{ ronda, ps }] }] (la eliminatoria antes que la consolación). */
+  /**
+   * Los cruces por partes y rondas, en el orden en que se juegan: lo de cada día («Martes»), la fase final y la consolación de
+   * cada día. [{ fase, dia, rondas: [{ ronda, ps }] }].
+   */
   function rondasCuadro(ps) {
-    var out = [];
+    var out = [], parte = function (p) { var d = diaDe(p.CRUCE); return (p.FASE === 'Consolación' ? 2 : d ? 0 : 1) * 10 + NOMBRE_DIA.indexOf(d); };
     (ps || []).filter(function (p) { return p.CRUCE && !p.ID_PARTIDO_ORIGEN; }).sort(function (a, b) {
-      return (a.FASE === 'Consolación') - (b.FASE === 'Consolación') || num(a.JORNADA) - num(b.JORNADA) || RONDAS.indexOf(a.RONDA) - RONDAS.indexOf(b.RONDA) || orden(String(a.CRUCE), String(b.CRUCE));
+      return parte(a) - parte(b) || num(a.JORNADA) - num(b.JORNADA) || RONDAS.indexOf(a.RONDA) - RONDAS.indexOf(b.RONDA) || orden(String(a.CRUCE), String(b.CRUCE));
     }).forEach(function (p) {
-      var f = out.filter(function (x) { return x.fase === p.FASE; })[0];
-      if (!f) { f = { fase: p.FASE, rondas: [] }; out.push(f); }
+      var dia = diaDe(p.CRUCE), f = out.filter(function (x) { return x.fase === p.FASE && x.dia === dia; })[0];
+      if (!f) { f = { fase: p.FASE, dia: dia, rondas: [] }; out.push(f); }
       var r = f.rondas.filter(function (x) { return x.ronda === p.RONDA; })[0];
       if (!r) { r = { ronda: p.RONDA, ps: [] }; f.rondas.push(r); }
       r.ps.push(p);
@@ -534,7 +542,7 @@
     return out;
   }
 
-  var CALC = { formatoKopa: formatoKopa, nombreCruce: nombreCruce, origenKopa: origenKopa, cabezasKopa: cabezasKopa, rondasCuadro: rondasCuadro, hoy: hoy, sumarDias: sumarDias, fecha: fecha, fechaDia: fechaDia, fechaLarga: fechaLarga, euros: euros, configuracion: configuracion,
+  var CALC = { diaDe: diaDe, formatoKopa: formatoKopa, nombreCruce: nombreCruce, origenKopa: origenKopa, cabezasKopa: cabezasKopa, rondasCuadro: rondasCuadro, hoy: hoy, sumarDias: sumarDias, fecha: fecha, fechaDia: fechaDia, fechaLarga: fechaLarga, euros: euros, configuracion: configuracion,
     temporadaActual: temporadaActual, ligasDe: ligasDe, conMarcador: conMarcador, resultadoDe: resultadoDe, incompleto: incompleto, jornadas: jornadas,
     diasDeJuego: diasDeJuego, resumenDia: resumenDia, diaInicial: diaInicial, descansan: descansan, equiposDe: equiposDe, golesEquipo: golesEquipo,
     queEs: queEs, faseDe: faseDe, ganaLado: ganaLado, bloquesFase: bloquesFase, bloquesPuestos: bloquesPuestos, quedaLiga: quedaLiga, crucesBloque: crucesBloque, huecoFase: huecoFase, sancionesDe: sancionesDe, dineroSancion: dineroSancion, multaDe: multaDe, staffDe: staffDe, coloresDe: coloresDe, jugadorasDe: jugadorasDe,
@@ -663,17 +671,29 @@
           var c = M.actual.comp, ids = M.kopas[M.actual.liga.ID], grupos = ids.slice(1).map(function (id) { return M.ix.liga[id]; }).filter(Boolean)
             .sort(function (a, b) { return String(a.NOMBRE).localeCompare(String(b.NOMBRE), 'es'); });
           var f = formatoKopa(c), ps = M.par.filter(function (p) { return ids.indexOf(String(p.ID_LIGA)) >= 0; });
-          var acabados = ps.some(function (p) { return !p.FASE; }) && !ps.some(function (p) { return !p.FASE && (p.ESTADO === 'Programado' || (POR_RECUPERAR.indexOf(p.ESTADO) >= 0 && !ps.some(function (r) { return String(r.ID_PARTIDO_ORIGEN) === String(p.ID) && r.ESTADO !== 'Anulado'; }))); });
-          M.kopa = { comp: c, elim: M.actual.liga.ID, cat: M.actual.liga.CATEGORIA || '', ids: ids, grupos: grupos, f: f, acabados: acabados, hoyEn: cabezasKopa(M.conj, c.ID, f, grupos.length, M.actual.liga.CATEGORIA) };
+          // T0820 · Por días: cada día sus grupos, sus cabezas y si ya ha acabado.
+          var dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].filter(function (d) { return grupos.some(function (l) { return l.DIA_SEMANA === d; }); });
+          var acabados = {}, hoyEn = {};
+          dias.forEach(function (d) {
+            var gd = grupos.filter(function (l) { return l.DIA_SEMANA === d; }).map(function (l) { return String(l.ID); }), pd = ps.filter(function (p) { return gd.indexOf(String(p.ID_LIGA)) >= 0; });
+            acabados[d] = pd.length > 0 && !pd.some(function (p) { return p.ESTADO === 'Programado' || (POR_RECUPERAR.indexOf(p.ESTADO) >= 0 && !pd.some(function (r) { return String(r.ID_PARTIDO_ORIGEN) === String(p.ID) && r.ESTADO !== 'Anulado'; })); });
+            hoyEn[d] = cabezasKopa(M.conj, c.ID, f, gd.length, M.actual.liga.CATEGORIA, d);
+          });
+          M.kopa = { comp: c, elim: M.actual.liga.ID, cat: M.actual.liga.CATEGORIA || '', ids: ids, grupos: grupos, dias: dias, f: f, acabados: acabados, hoyEn: hoyEn };
         }
       }
       /** Las ligas de una entrada de la lista: la de la eliminatoria de la Kopa trae sus grupos. */
       function idsEntrada(idL) { return M.kopas && M.kopas[idL] ? M.kopas[idL] : [String(idL)]; }
       /** Quién va hoy en un lado de un cruce de la Kopa que aún no tiene equipo («S3»: la 3.ª cabeza de ahora). */
-      function kopaHoy(o) { var m = /^([SZ])(\d+)$/.exec(String(o || '')); return m && M.kopa ? (m[1] === 'S' ? M.kopa.hoyEn.s : M.kopa.hoyEn.z)[+m[2] - 1] || '' : ''; }
+      /** Quién va hoy en un lado de un cruce que sale de los grupos («S3@2»), mientras su día no ha acabado; si no, ''. */
+      function kopaHoy(o) {
+        var m = /^([SZ])(\d+)@(\d)$/.exec(String(o || '')), d = m && NOMBRE_DIA[+m[3]];
+        if (!m || !M.kopa || !M.kopa.hoyEn[d] || M.kopa.acabados[d]) return '';
+        return (m[1] === 'S' ? M.kopa.hoyEn[d].s : M.kopa.hoyEn[d].z)[+m[2] - 1] || '';
+      }
       function ladoKopa(p, lado) {
-        var o = lado === 'l' ? p.ORIGEN_LOCAL : p.ORIGEN_VISITANTE, k = M.kopa || { f: formatoKopa(M.ix.comp[(M.ix.liga[p.ID_LIGA] || {}).ID_COMPETICION]), grupos: [] };
-        return origenKopa(o, k.f, k.grupos.length || 1);
+        var o = lado === 'l' ? p.ORIGEN_LOCAL : p.ORIGEN_VISITANTE, k = M.kopa || { f: formatoKopa(M.ix.comp[(M.ix.liga[p.ID_LIGA] || {}).ID_COMPETICION]), grupos: [] }, d = diaDe(o);
+        return origenKopa(o, k.f, k.grupos.filter(function (l) { return !d || l.DIA_SEMANA === d; }).length || 1);
       }
       function det(p) { return M.ix.det[p.ID] || { PUEDE: '' }; }
       function puede(p) { return String(det(p).PUEDE || '').split(',').filter(String); }
@@ -807,7 +827,7 @@
         var hoyEn = p.FASE && !p.CRUCE ? puestosHoy(p.ID_LIGA) : null;
         var eq = function (id, lado, gana) {
           if (!id && p.CRUCE) {
-            var hk = M.kopa && !M.kopa.acabados ? kopaHoy(lado === 'l' ? p.ORIGEN_LOCAL : p.ORIGEN_VISITANTE) : '';
+            var hk = kopaHoy(lado === 'l' ? p.ORIGEN_LOCAL : p.ORIGEN_VISITANTE);
             return '<span class="lg-p' + lado + '"><span class="lg-nom"><b>' + texto(ladoKopa(p, lado)) + '</b>' + (hk ? '<br><small>' + texto(equipo(hk)) + '</small>' : '') + '</span></span>';
           }
           if (!id && p.FASE) {
@@ -826,7 +846,7 @@
           p.FASE && !p.CRUCE && !conLiga ? '<span class="lg-pav lg-av-rec">' + texto(faseDe(p) + (p.FECHA ? ' · ' + fechaDia(p.FECHA) : '')) + '</span>' : '',
           p.FASE && !p.CRUCE && p.ESTADO === 'Programado' && (!p.ID_INSCRIPCION_LOCAL || !p.ID_INSCRIPCION_VISITANTE) && [p.PUESTO_LOCAL, p.PUESTO_VISITANTE].some(function (x) { return isFinite(num(x)); })
             && p.ID ? '<span class="lg-pav">Si la liga acabara hoy</span>' : '',
-          p.CRUCE && p.ESTADO === 'Programado' && M.kopa && !M.kopa.acabados && [p.ORIGEN_LOCAL, p.ORIGEN_VISITANTE].some(function (o) { return /^[SZ][0-9]/.test(String(o || '')); }) && (!p.ID_INSCRIPCION_LOCAL || !p.ID_INSCRIPCION_VISITANTE)
+          p.CRUCE && p.ESTADO === 'Programado' && M.kopa && [p.ORIGEN_LOCAL, p.ORIGEN_VISITANTE].some(function (o) { return /^[SZ][0-9]/.test(String(o || '')) && !M.kopa.acabados[diaDe(o)]; }) && (!p.ID_INSCRIPCION_LOCAL || !p.ID_INSCRIPCION_VISITANTE)
             ? '<span class="lg-pav">Si los grupos acabaran hoy</span>' : '',
           pen ? '<span class="lg-pav lg-av-si">' + texto('Penaltis: ' + pen + ', gana ' + equipo(gana === 'l' ? p.ID_INSCRIPCION_LOCAL : p.ID_INSCRIPCION_VISITANTE)) + '</span>' : '',
           p._pendiente ? '<span class="u-chip">Guardando</span>' : '',
@@ -1024,23 +1044,28 @@
         var datos = [(k.cat ? 'Nivel ' + k.cat + ': ' : '') + k.grupos.length + ' grupos, ' + n + ' equipos', l.ID_GESTOR && !publica ? 'Gestor: ' + persona(l.ID_GESTOR) : ''].filter(String);
         return '<div class="lg-cab"><p>' + texto(datos.join(' · ')) + '</p></div>';
       }
-      function resumenKopa() {
-        var f = M.kopa.f, g = M.kopa.grupos.length;
+      function resumenKopa(g) {
+        var f = M.kopa.f;
         var pasan = f.pasan === 1 ? 'las primeras' : 'las ' + f.pasan + ' primeras';
         var mej = f.mejores ? ' y ' + (f.mejores === 1 ? 'la mejor ' + ORD_KOPA[f.pasan] : 'las ' + f.mejores + ' mejores ' + ORD_KOPA[f.pasan] + 's') : '';
-        return 'Pasan ' + pasan + ' de cada grupo' + mej + (g ? '' : '') + '.' + (f.consolacion ? ' Las demás juegan la consolación.' : '');
+        return 'Pasan ' + pasan + ' de cada grupo' + mej + ' y juegan en su día hasta semifinales; semifinales y final, todos juntos.' + (f.consolacion ? ' Las demás juegan la consolación en su día.' : '');
       }
       /** Grupos: la clasificación de cada grupo y la conjunta, que dice quién pasa (si los grupos acabaran hoy, mientras se juegan). */
       function htmlGruposKopa() {
         var k = M.kopa, h = cabKopa();
         if (!k.grupos.length) return h + '<p class="u-vacio">Todavía no hay grupos.</p>';
-        h += '<div class="lg-k-grupos">' + k.grupos.map(function (l) { return '<section><h2 class="n-grupo">' + texto(l.NOMBRE) + '</h2>' + htmlClasificacion(l, true) + '</section>'; }).join('') + '</div>';
-        var s = k.hoyEn.s, z = k.hoyEn.z, conj = M.conj.filter(function (x) { return k.ids.indexOf(String(x.ID_LIGA)) >= 0; })
+        return h + k.dias.map(function (d) { return htmlDiaKopa(d); }).join('');
+      }
+      /** Un día de la Kopa en Grupos: sus grupos y su clasificación conjunta (de ahí salen sus cruces). */
+      function htmlDiaKopa(dia) {
+        var k = M.kopa, gs = k.grupos.filter(function (l) { return l.DIA_SEMANA === dia; }), h = k.dias.length > 1 ? '<h2 class="lg-k-dia">' + texto(dia) + '</h2>' : '';
+        h += '<div class="lg-k-grupos">' + gs.map(function (l) { return '<section><h2 class="n-grupo">' + texto(l.NOMBRE) + '</h2>' + htmlClasificacion(l, true) + '</section>'; }).join('') + '</div>';
+        var ids = gs.map(function (l) { return String(l.ID); }), s = k.hoyEn[dia].s, z = k.hoyEn[dia].z, conj = M.conj.filter(function (x) { return ids.indexOf(String(x.ID_LIGA)) >= 0; })
           .filter(function (x) { return buscado(equipo(x.ID_INSCRIPCION_EQUIPO)); }).sort(function (a, b) { return num(a.ORDEN) - num(b.ORDEN); });
         var dec = function (v) { var x = num(v); return isFinite(x) ? (Math.round(x * 100) / 100).toFixed(2).replace('.', ',').replace(/,00$/, '') : '–'; };
-        var nomG = {}; k.grupos.forEach(function (l) { nomG[l.ID] = String(l.NOMBRE || '').replace(/^Grupo /, ''); });
+        var nomG = {}; gs.forEach(function (l) { nomG[l.ID] = String(l.NOMBRE || '').replace(/^Grupo /, ''); });
         var empates = conj.some(function (x) { return siEs(x.EMPATE); });
-        return h + '<h2 class="n-grupo">Clasificación conjunta</h2><p class="u-nota">' + texto(resumenKopa() + (k.acabados ? '' : ' Así quedaría si los grupos acabaran hoy.')) + '</p>' +
+        return h + '<h2 class="n-grupo">' + texto('Clasificación conjunta' + (k.dias.length > 1 ? ' del ' + dia.toLowerCase() : '')) + '</h2><p class="u-nota">' + texto(resumenKopa(gs.length) + (k.acabados[dia] ? '' : ' Así quedaría si los grupos acabaran hoy.')) + '</p>' +
           '<div class="u-tabla-caja"><table class="u-tabla lg-clas lg-k-conj"><thead><tr><th class="num">#</th><th>Equipo</th><th class="num" title="Puesto en su grupo">En su grupo</th><th class="num" title="Jugados">PJ</th>' +
           '<th class="num" title="Puntos por partido">Pts/PJ</th><th class="num u-solo-ancho" title="Diferencia de goles por partido">DG/PJ</th><th class="num u-solo-ancho" title="Goles a favor por partido">GF/PJ</th><th></th></tr></thead><tbody>' +
           conj.map(function (x) {
@@ -1062,17 +1087,18 @@
         var ganaK = function (p) {
           var w = ganaLado(p);
           if (w || !conMarcador(p) || num(p.GOLES_LOCAL) !== num(p.GOLES_VISITANTE) || k.f.empate === 'Penaltis' || isFinite(num(p.PENALTIS_LOCAL))) return w;
-          var o = k.hoyEn.s.concat(k.hoyEn.z), a = o.indexOf(String(p.ID_INSCRIPCION_LOCAL)), b = o.indexOf(String(p.ID_INSCRIPCION_VISITANTE));
-          return (a < 0 ? 999 : a) <= (b < 0 ? 999 : b) ? 'l' : 'v';
+          var pos = function (id) { var r = 999; k.dias.forEach(function (d) { var x = k.hoyEn[d].s.indexOf(String(id)); if (x < 0 && k.hoyEn[d].z.indexOf(String(id)) >= 0) x = 100 + k.hoyEn[d].z.indexOf(String(id)); if (x >= 0) r = Math.min(r, x); }); return r; };
+          var a = pos(p.ID_INSCRIPCION_LOCAL), b = pos(p.ID_INSCRIPCION_VISITANTE);
+          return a <= b ? 'l' : 'v';
         };
         var linea = function (p, lado) {
           var id = lado === 'l' ? p.ID_INSCRIPCION_LOCAL : p.ID_INSCRIPCION_VISITANTE, g = lado === 'l' ? p.GOLES_LOCAL : p.GOLES_VISITANTE, gana = ganaK(p) === lado;
-          var hk = !id && !k.acabados ? kopaHoy(lado === 'l' ? p.ORIGEN_LOCAL : p.ORIGEN_VISITANTE) : '';
+          var hk = !id ? kopaHoy(lado === 'l' ? p.ORIGEN_LOCAL : p.ORIGEN_VISITANTE) : '';
           return '<span class="lg-cu-l' + (id ? '' : ' lg-cu-fut') + (gana ? ' lg-gana' : '') + '"><span>' + (id ? punto(id) + texto(equipo(id)) : texto(ladoKopa(p, lado)) + (hk ? ' <small>(hoy, ' + texto(equipo(hk)) + ')</small>' : '')) + '</span>' +
             '<b class="u-cifra">' + (conMarcador(p) ? num(g) : '') + '</b></span>';
         };
         return cabKopa() + rondasCuadro(ps).map(function (f) {
-          return '<h2 class="n-grupo">' + texto(f.fase === 'Consolación' ? 'Consolación' : 'Eliminatoria') + '</h2><div class="lg-cu">' + f.rondas.map(function (r) {
+          return '<h2 class="n-grupo">' + texto(f.fase === 'Consolación' ? (f.dia ? f.dia + ', consolación' : 'Consolación') : f.dia ? f.dia + ': hasta semifinales' : 'Fase final') + '</h2><div class="lg-cu">' + f.rondas.map(function (r) {
             var p0 = r.ps.slice().sort(function (a, b) { return orden(cuando(a), cuando(b)); })[0];
             return '<section class="lg-cu-r"><h3 class="lg-sub">' + texto((r.ronda === 'Semifinal' ? 'Semifinales' : r.ronda) + ': ' + fechaDia(p0.FECHA).toLowerCase() + (r.ps.length === 1 ? ', ' + String(p0.HORA || '').slice(0, 5) : '')) + '</h3>' +
               r.ps.map(function (p) {
