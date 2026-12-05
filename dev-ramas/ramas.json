@@ -1451,10 +1451,10 @@
    "tarea": "T0855",
    "titulo": "Al apuntarse a la Kopa se elige la selección, los días que se puede y, si el equipo es nuevo, cómo se ve",
    "pr": null,
-   "commit": "e0d0e66b",
-   "ultimo": "T0855: La prueba del código con una capitana por equipo de la Kopa",
+   "commit": "c9752dc4",
+   "ultimo": "T0855: En la Kopa, el aviso de horas dice solo la franja, sin los horarios rotativos de la liga",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T11:20:32.511Z",
+   "fecha": "2026-12-05T12:22:52.396Z",
    "toca": [
     "konamigas"
    ],

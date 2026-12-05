@@ -617,7 +617,7 @@
       if (esKopa(c)) { // T0855 · la Kopa: selección, cómo os veis (si sois nuevas) y los días que podéis (jugaréis uno)
         d.innerHTML = campoSeleccion(marcadas(f, 'SELECCION')[0]) + '<div id="ins-nivel-kopa">' + campoNivelKopa(marcadas(f, 'NIVEL_KOPA')[0]) + '</div>' +
           ((c.opciones || []).length ? grupo('DISPONIBILIDAD', t('kopa.dias'), cuadroDias(c.opciones, antes, c.plazas) + espera, t('kopa.diasAyuda')) +
-            (horario(c) ? '<p class="ins-aviso">' + esc(horario(c)) + '</p>' : '') : '');
+            (c.horas ? '<p class="ins-aviso">' + esc(t('kopa.horas', { A: c.horas.desde, B: c.horas.hasta })) + '</p>' : '') : '');
       } else {
         d.innerHTML = grupo('DISPONIBILIDAD', t('equipo.dias'), cuadroDias(c.opciones, antes, c.plazas) + espera, t('equipo.diasAyuda')) +
           '<p class="ins-aviso">' + esc(horario(c)) + ' ' + esc(t('equipo.horasAyuda')) + '</p>';
