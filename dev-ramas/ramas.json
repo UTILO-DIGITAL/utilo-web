@@ -1769,9 +1769,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0822-camisetas-supabase",
-   "commit": "1904d4f1",
-   "fecha": "2026-12-05T00:21:47.304Z",
+   "rama": "T0820-kopa-grupos-eliminatoria",
+   "commit": "d21d46b2",
+   "fecha": "2026-12-05T00:29:42.781Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1826,6 +1826,8 @@
     "20261205170400_cobros_pago_final.sql",
     "20261206120000_kopa_tablas.sql",
     "20261206120100_kopa.sql",
+    "20261206130000_kopa_niveles_tablas.sql",
+    "20261206130100_kopa_niveles.sql",
     "20261206140000_camisetas.sql"
    ]
   },
