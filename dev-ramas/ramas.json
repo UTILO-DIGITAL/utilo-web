@@ -2450,8 +2450,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0821-cobros-equipos",
-   "commit": "07fa7292",
-   "fecha": "2026-12-05T00:04:25.987Z",
+   "commit": "06597ea3",
+   "fecha": "2026-12-05T00:15:14.725Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
