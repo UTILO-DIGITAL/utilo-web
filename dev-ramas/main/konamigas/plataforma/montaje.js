@@ -19,7 +19,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Tareas",
    "icono": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"2\"/><path d=\"M8 8.5l1.5 1.5 2.5-2.5M8 14.5l1.5 1.5 2.5-2.5M14.5 9h2.5M14.5 15h2.5\"/>",
    "web": "konamigas/secciones/tablero.js",
-   "version": "9daa6263b3",
+   "version": "f812fbf39a",
    "perfiles": [
     "socio",
     "gestor",
