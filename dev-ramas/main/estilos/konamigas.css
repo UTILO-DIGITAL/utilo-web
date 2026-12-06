@@ -1997,15 +1997,10 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .hy-nada span { font-size: 14px; color: var(--color-suave); max-width: 46ch; }
 .u .hy-nada svg { width: 24px; height: 24px; fill: none; stroke: var(--color-suave); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .u .hy-ver { margin: var(--e2) 2px 0; font-size: 14px; }
-.u .hy-ver a, .u .hy-ver .u-btn-texto { font-weight: 700; }
+.u .hy-ver a { font-weight: 700; }
 .u .hy-franja { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e3);
   margin: 0 0 var(--e4); padding: var(--e2) var(--e3); border-radius: var(--radio); background: var(--color-principal-oscuro); color: #fff; font-size: 14px; }
 .u .hy-franja .u-btn { min-height: 36px; }
-.u .hy-personas { list-style: none; margin: var(--e3) 0 0; padding: 0; max-height: 50vh; overflow: auto; }
-.u .hy-personas button { display: block; width: 100%; min-height: 48px; padding: var(--e2) var(--e1); border: 0; border-bottom: 1px solid var(--color-linea); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-@media (hover: hover) { .u .hy-personas button:hover { background: var(--color-bloque); } }
-.u .hy-personas b { display: block; font-size: 14px; }
-.u .hy-personas span { display: block; font-size: 12px; color: var(--color-suave); }
 .u .hy-error { color: var(--color-error); font-size: 12px; font-weight: 600; min-height: 1em; margin: var(--e1) 0 0; }
 /* Cargando: bloques con la forma de lo que va a salir (sin rueda), con un pulso suave si el móvil no pide menos movimiento. */
 .u .hy-esq { display: grid; gap: var(--e2); }

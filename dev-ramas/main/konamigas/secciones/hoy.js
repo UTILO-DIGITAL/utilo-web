@@ -12,7 +12,8 @@
  * - «Tu perfil» (perfil(el, ctx), en el Perfil del marco bajo su nombre): su nivel de árbitro con los tramos de la tarifa,
  *   lo que cobra este mes y por qué, lo que se le debe (con «Pedir el cobro por WhatsApp»), sus pagos, su caja y sus datos
  *   (teléfono y talla, que cambia él).
- * - Las socias: «Ver lo que ve» otra persona, solo para mirar (su Hoy y su perfil, con una franja que no se pasa por alto).
+ * - Las socias: «Ver lo que ve» otra persona, solo para mirar (su Hoy y su perfil, con una franja que no se pasa por alto). Se
+ *   abre desde su ficha de Ajustes › Personas (?s=hoy&como=<persona>, T0863); en Hoy no hay lista para elegir (T0868).
  * Todo lo calcula la base (public.hoy, 20261207123317_hoy.sql); aquí solo se ordena y se pinta. Se pinta al momento con lo
  * guardado en este dispositivo y se pone al día por detrás. Prueba: herramientas/probar-hoy.js.
  */
@@ -260,7 +261,6 @@
   var ICO_IR = '<svg class="hy-ir" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   var ICO_ABAJO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var ICO_HOY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/></svg>';
-  var ICO_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var CLAVE = 'konamigas_hoy_';
   var ULTIMO = {}; // persona → { t, d }: lo último que ha dicho la base en esta página (Hoy y el Perfil lo comparten)
 
@@ -458,24 +458,22 @@
   window.UN.registrar('HOY', {
     abrir: function (el, ctx) {
       var ves = vesDe(ctx), SOCIA = esSocia(ctx);
-      var url = new URL(location.href), S = { como: url.searchParams.get('como') || '', comoNombre: '', d: null, viva: true };
+      var url = new URL(location.href), S = { como: url.searchParams.get('como') || '', d: null, viva: true };
       if (S.como) { url.searchParams.delete('como'); history.replaceState(history.state, '', url.pathname + url.search); }
       if (!SOCIA) S.como = '';
       // T0863: desde la ficha de Ajustes › Personas, «Volver» lleva a esa ficha (con el marco: atrás).
       S.desde = S.como && ctx.desde && ctx.desde.id !== 'HOY' ? ctx.desde : null;
       el.classList.add('hy-hoy');
-      el.innerHTML = '<div id="hy-franja"></div><div id="hy-cuerpo">' + esqueleto() + '</div><div id="hy-pie"></div>' +
-        '<div class="u-velo" id="hy-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="hy-vt"><div class="n-ventana" id="hy-vent"></div></div></div>';
+      el.innerHTML = '<div id="hy-franja"></div><div id="hy-cuerpo">' + esqueleto() + '</div>';
       var $ = function (id) { return el.querySelector('#' + id); };
 
       function pintar(d) {
         if (!ctx.abierta()) return;
         S.d = d;
-        $('hy-franja').innerHTML = S.como ? '<div class="hy-franja" role="status"><span>Estás viendo lo que ve <b>' + texto((d.persona || {}).nombre || S.comoNombre) + '</b>. No puedes cambiar nada.</span>' +
+        $('hy-franja').innerHTML = S.como ? '<div class="hy-franja" role="status"><span>Estás viendo lo que ve <b>' + texto((d.persona || {}).nombre) + '</b>. No puedes cambiar nada.</span>' +
           '<button type="button" class="u-btn" data-hy-volver>' + (S.desde ? 'Volver a ' + texto(S.desde.titulo) : 'Volver a lo tuyo') + '</button></div>' : '';
         $('hy-cuerpo').innerHTML = htmlHoy(d, ves, ctx) +
           (S.como && (d.persona || {}).staff ? '<section class="hy-grupo hy-suyo"><h2 class="hy-grupo-t"><span>Su perfil</span></h2><div class="hy-perfil">' + htmlPerfil(d, { como: true }) + '</div></section>' : '');
-        $('hy-pie').innerHTML = SOCIA && !S.como ? '<p class="hy-ver"><button type="button" class="u-btn-texto" data-hy-como>Ver lo que ve otra persona</button></p>' : '';
       }
       function cargar() {
         $('hy-cuerpo').setAttribute('aria-busy', 'true');
@@ -489,41 +487,12 @@
         });
       }
 
-      /* «Ver lo que ve»: la lista de personas para elegir, con buscador. */
-      function elegir() {
-        var velo = $('hy-velo'), vent = $('hy-vent');
-        vent.innerHTML = '<div class="n-perfil-cab"><h2 id="hy-vt">Ver lo que ve</h2><button type="button" class="n-perfil-x" data-hy-cerrar aria-label="Cerrar">' + ICO_X + '</button></div>' +
-          '<p class="u-nota">Su Hoy y su perfil, solo para mirar: no puedes cambiar nada en su nombre.</p>' +
-          '<label class="u-campo"><span class="u-etiqueta">Buscar</span><input type="search" id="hy-buscar" autocomplete="off" placeholder="Nombre o papel"></label>' +
-          '<ul class="hy-personas" id="hy-personas"><li class="u-nota">Cargando…</li></ul>';
-        velo.classList.add('abierto');
-        var lista = [];
-        function pintarLista() {
-          var q = window.UN.plano(($('hy-buscar').value || '').trim());
-          var xs = lista.filter(function (p) { return !q || window.UN.plano(p.nombre + ' ' + (p.papeles || '')).indexOf(q) >= 0; });
-          $('hy-personas').innerHTML = xs.length ? xs.map(function (p) {
-            return '<li><button type="button" data-hy-p="' + texto(p.id) + '" data-hy-n="' + texto(p.nombre) + '"><b>' + texto(p.nombre) + '</b><span>' + texto(p.papeles || 'Staff') + '</span></button></li>';
-          }).join('') : '<li class="u-nota">Nadie con ese nombre.</li>';
-        }
-        ctx.llamar('hoy_personas', [{}]).then(function (ps) { lista = ps || []; pintarLista(); }, function (e) { $('hy-personas').innerHTML = '<li class="hy-error">' + texto(e.message) + '</li>'; });
-        $('hy-buscar').oninput = pintarLista;
-        $('hy-buscar').focus();
-      }
-      function cerrarVelo() { $('hy-velo').classList.remove('abierto'); }
-
       el.addEventListener('click', function (e) {
         var t = e.target.closest ? e.target.closest('button, a') : null;
-        if (e.target.id === 'hy-velo' || (t && t.hasAttribute('data-hy-cerrar'))) { cerrarVelo(); return; }
         if (!t) return;
-        if (t.hasAttribute('data-hy-como')) { elegir(); return; }
-        if (t.hasAttribute('data-hy-p')) {
-          cerrarVelo(); S.desde = null; S.como = t.getAttribute('data-hy-p'); S.comoNombre = t.getAttribute('data-hy-n'); S.d = null;
-          $('hy-cuerpo').innerHTML = esqueleto(); window.scrollTo(0, 0); cargar(); return;
-        }
         if (t.hasAttribute('data-hy-volver') && S.desde) { ctx.volver(); return; }
         if (t.hasAttribute('data-hy-volver')) { S.como = ''; S.d = null; $('hy-cuerpo').innerHTML = esqueleto(); cargar(); return; }
       });
-      el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('hy-velo').classList.contains('abierto')) { e.stopPropagation(); cerrarVelo(); } });
       cargar();
       // Lo que cambia en la base mientras está abierta (un acta, un cobro, una tarea): se vuelve a pedir, sin moverse.
       if (ctx.enDirecto) {
