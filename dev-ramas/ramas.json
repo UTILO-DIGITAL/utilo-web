@@ -893,10 +893,10 @@
    "tarea": "T0871",
    "titulo": "Cada competición dice si sale en konamigas.com",
    "pr": null,
-   "commit": "b5f2e03a",
-   "ultimo": "T0871: Cada competición dice si sale en konamigas.com",
+   "commit": "930b45b0",
+   "ultimo": "T0871: La prueba de la jugadora llega a la competición oculta",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T12:23:20.538Z",
+   "fecha": "2026-12-06T12:34:31.633Z",
    "toca": [
     "konamigas"
    ],
