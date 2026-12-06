@@ -651,7 +651,9 @@
     var kopa = porGrupos(c), conf = ins.filter(function (i) { return i.ESTADO === 'Confirmada'; }).length, todasC = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID; });
     var nK = M.partidos.filter(function (p) { return todasC.some(function (l) { return l.ID === p.ID_LIGA; }); }).length, gCerr = ligas.length > 1 && cerradas.length === ligas.length && todasC.some(esElim);
     return {
-      inscribir: { ok: ins.length > 0 && !sinSenal, texto: !ins.length ? 'Nadie inscrito aún' : pl(ins.length, 'equipo', 'equipos') + (sinSenal ? '; ' + sinSenal + ' sin señal' : ', todos confirmados') },
+      // T0871 · Oculta en la web: nadie se puede inscribir, así que es lo primero que dice.
+      inscribir: si(c.OCULTA_WEB) ? { ok: false, texto: 'No sale en la web' + (ins.length ? '; ' + pl(ins.length, 'equipo', 'equipos') : '') }
+        : { ok: ins.length > 0 && !sinSenal, texto: !ins.length ? 'Nadie inscrito aún' : pl(ins.length, 'equipo', 'equipos') + (sinSenal ? '; ' + sinSenal + ' sin señal' : ', todos confirmados') },
       repartir: kopa ? { ok: gCerr && !sinLiga, texto: gCerr ? pl(ligas.length, 'grupo cerrado', 'grupos cerrados') + (sinLiga ? '; ' + pl(sinLiga, 'equipo sin grupo', 'equipos sin grupo') : '') : conf ? pl(conf, 'equipo', 'equipos') + ' por sortear' : 'Sin equipos confirmados' }
         : { ok: ligas.length > 0 && cerradas.length === ligas.length && !sinLiga, texto: !ligas.length ? 'Sin ligas' : cerradas.length + ' de ' + pl(ligas.length, 'liga cerrada', 'ligas cerradas') + (sinLiga ? '; ' + pl(sinLiga, 'equipo sin liga', 'equipos sin liga') : '') },
       avisar: { ok: cerradas.length > 0 && nAv === nEq && !nGr, texto: !cerradas.length ? 'Cuando haya ligas cerradas' : nAv + ' de ' + nEq + ' capitanas' + (nGr ? '; ' + pl(nGr, 'grupo', 'grupos') + ' por crear' : '') },
@@ -2018,6 +2020,9 @@
         var orig = c ? (M.origen.filter(function (o) { return o.ID_COMPETICION === c.ID; })[0] || {}).ID_COMPETICION_ORIGEN : '';
         formulario(c ? 'Editar ' + (c.NOMBRE_COMERCIAL || c.NOMBRE) : 'Competición nueva', 'Temporada ' + M.temp.NOMBRE,
           '<div class="aj5-dos">' + campo('Nombre', inp('f-nombre', c && c.NOMBRE)) + campo('Nombre que se publica', inp('f-com', c && c.NOMBRE_COMERCIAL)) + '</div>' +
+          // T0871 · Si sale en konamigas.com (OCULTA_WEB, al revés): sin marcar, ni inscripción ni consulta pública.
+          '<div class="u-campo"><label class="aj5-check"><input type="checkbox" id="f-web"' + (c && si(c.OCULTA_WEB) ? '' : ' checked') + '><span>Sale en konamigas.com</span></label>' +
+            '<small class="aj5-ayuda">Sin marcar, no sale en la web: ni para inscribirse, ni con su enlace, ni en los resultados. Para prepararla con calma.</small></div>' +
           '<div class="aj5-dos">' + campo('Qué es', sel('f-tipo', TIPOS, c ? c.TIPO : 'Liga')) + campo('Cómo se juega', sel('f-formato', M.formatos.map(function (f) { return [f.ID, f.NOMBRE]; }), c && c.ID_FORMATO)) + '</div>' +
           '<div class="u-campo"><span class="u-etiqueta">¿Se paga?</span><div class="aj5-seg" role="radiogroup"><label><input type="radio" name="f-paga" value="aparte"' + (!c || !si(c.INCLUIDA) ? ' checked' : '') + '><span>Aparte</span></label>' +
             '<label><input type="radio" name="f-paga" value="incluida"' + (c && si(c.INCLUIDA) ? ' checked' : '') + '><span>Incluida en otra</span></label></div></div>' +
@@ -2033,7 +2038,7 @@
             var inc = vent.querySelector('[name=f-paga]:checked').value === 'incluida';
             var v = { ID_TEMPORADA: M.temp.ID, NOMBRE: val('f-nombre'), NOMBRE_COMERCIAL: val('f-com'), TIPO: val('f-tipo'), ID_FORMATO: val('f-formato'), INCLUIDA: inc,
               SENAL: inc || val('f-senal') === '' ? '' : num(val('f-senal')), DIAS_PAGO_FINAL: inc || val('f-pago') === '' ? '' : num(val('f-pago')), PARTIDOS_EQUIPO: val('f-partidos') === '' ? '' : num(val('f-partidos')),
-              FECHA_INICIO: val('f-inicio'), FECHA_FIN: val('f-fin'), DESCANSO_CADA: val('f-desc') === '' ? '' : num(val('f-desc')) };
+              FECHA_INICIO: val('f-inicio'), FECHA_FIN: val('f-fin'), DESCANSO_CADA: val('f-desc') === '' ? '' : num(val('f-desc')), OCULTA_WEB: !val('f-web') };
             if (!v.NOMBRE) throw new Error('Escribe su nombre.');
             if (!v.ID_FORMATO) throw new Error('Di cómo se juega.');
             if (v.DIAS_PAGO_FINAL !== '' && !(v.DIAS_PAGO_FINAL >= 0 && v.DIAS_PAGO_FINAL % 1 === 0)) throw new Error('El pago final, en días enteros (0 o más).');

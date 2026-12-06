@@ -207,7 +207,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "4bcb4620c2",
+   "version": "f9453757fc",
    "perfiles": [
     "socio"
    ],
@@ -791,6 +791,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "DIAS_PAGO_FINAL",
       "tipo": "numero"
+     },
+     {
+      "nombre": "OCULTA_WEB",
+      "tipo": "booleano"
      }
     ],
     "restricciones": {

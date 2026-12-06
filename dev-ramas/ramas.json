@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "b8b2edb0",
-   "ultimo": "Merge pull request #481 from UTILO-DIGITAL/T0849-ligas-protocolo-diseno",
+   "commit": "2f320c91",
+   "ultimo": "Merge pull request #482 from UTILO-DIGITAL/T0871-competicion-en-la-web",
    "quien": "",
-   "fecha": "2026-12-06T14:25:03.325Z",
+   "fecha": "2026-12-06T15:04:15.452Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -310,7 +310,9 @@
      "20261207140001_premios_tablas.sql",
      "20261207140100_premios.sql",
      "20261207150000_hoy_temporada.sql",
-     "20261207182990_descuentos.sql"
+     "20261207182990_descuentos.sql",
+     "20261207182991_competicion_oculta_web.sql",
+     "20261207182992_competicion_en_la_web.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
