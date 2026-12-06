@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "aa9ff106",
-   "ultimo": "Merge pull request #471 from UTILO-DIGITAL/T0858-economia-konamigas-carga",
+   "commit": "eba0e864",
+   "ultimo": "Merge pull request #470 from UTILO-DIGITAL/T0823-perfil-staff",
    "quien": "",
-   "fecha": "2026-12-06T08:05:16.728Z",
+   "fecha": "2026-12-06T08:11:48.202Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -26,6 +26,7 @@
       "web/konamigas/secciones/equipaciones.js",
       "web/konamigas/secciones/equipos.js",
       "web/konamigas/secciones/finanzas.js",
+      "web/konamigas/secciones/hoy.js",
       "web/konamigas/secciones/tablero.js",
       "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
@@ -302,6 +303,8 @@
      "20261206150100_kopa_dias.sql",
      "20261206150200_publico_competiciones.sql",
      "20261206150300_kopa_mover_dia.sql",
+     "20261207123317_hoy.sql",
+     "20261207123318_hoy_mis_datos.sql",
      "20261207140000_economia_avisos_rapidos.sql"
     ],
     "utilo": [
