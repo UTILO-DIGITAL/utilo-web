@@ -1825,10 +1825,10 @@
    "tarea": "T0298",
    "titulo": "Los premios de cada competición, en Ligas, con su coste en Economía",
    "pr": 476,
-   "commit": "7954ebec",
-   "ultimo": "T0298: La prueba de los premios cuenta sus 57 casos",
+   "commit": "b2512079",
+   "ultimo": "T0298: La migración quita las funciones de premios de la rama antigua que hay en DEV",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T09:50:45.464Z",
+   "fecha": "2026-12-06T10:13:55.953Z",
    "toca": [
     "konamigas"
    ],
