@@ -455,6 +455,8 @@
       var url = new URL(location.href), S = { como: url.searchParams.get('como') || '', comoNombre: '', d: null, viva: true };
       if (S.como) { url.searchParams.delete('como'); history.replaceState(history.state, '', url.pathname + url.search); }
       if (!SOCIA) S.como = '';
+      // T0863: desde la ficha de Ajustes › Personas, «Volver» lleva a esa ficha (con el marco: atrás).
+      S.desde = S.como && ctx.desde && ctx.desde.id !== 'HOY' ? ctx.desde : null;
       el.classList.add('hy-hoy');
       el.innerHTML = '<div id="hy-franja"></div><div id="hy-cuerpo">' + esqueleto() + '</div><div id="hy-pie"></div>' +
         '<div class="u-velo" id="hy-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="hy-vt"><div class="n-ventana" id="hy-vent"></div></div></div>';
@@ -464,7 +466,7 @@
         if (!ctx.abierta()) return;
         S.d = d;
         $('hy-franja').innerHTML = S.como ? '<div class="hy-franja" role="status"><span>Estás viendo lo que ve <b>' + texto((d.persona || {}).nombre || S.comoNombre) + '</b>. No puedes cambiar nada.</span>' +
-          '<button type="button" class="u-btn" data-hy-volver>Volver a lo tuyo</button></div>' : '';
+          '<button type="button" class="u-btn" data-hy-volver>' + (S.desde ? 'Volver a ' + texto(S.desde.titulo) : 'Volver a lo tuyo') + '</button></div>' : '';
         $('hy-cuerpo').innerHTML = htmlHoy(d, ves, ctx) +
           (S.como && (d.persona || {}).staff ? '<section class="hy-grupo hy-suyo"><h2 class="hy-grupo-t"><span>Su perfil</span></h2><div class="hy-perfil">' + htmlPerfil(d, { como: true }) + '</div></section>' : '');
         $('hy-pie').innerHTML = SOCIA && !S.como ? '<p class="hy-ver"><button type="button" class="u-btn-texto" data-hy-como>Ver lo que ve otra persona</button></p>' : '';
@@ -509,9 +511,10 @@
         if (!t) return;
         if (t.hasAttribute('data-hy-como')) { elegir(); return; }
         if (t.hasAttribute('data-hy-p')) {
-          cerrarVelo(); S.como = t.getAttribute('data-hy-p'); S.comoNombre = t.getAttribute('data-hy-n'); S.d = null;
+          cerrarVelo(); S.desde = null; S.como = t.getAttribute('data-hy-p'); S.comoNombre = t.getAttribute('data-hy-n'); S.d = null;
           $('hy-cuerpo').innerHTML = esqueleto(); window.scrollTo(0, 0); cargar(); return;
         }
+        if (t.hasAttribute('data-hy-volver') && S.desde) { ctx.volver(); return; }
         if (t.hasAttribute('data-hy-volver')) { S.como = ''; S.d = null; $('hy-cuerpo').innerHTML = esqueleto(); cargar(); return; }
       });
       el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('hy-velo').classList.contains('abierto')) { e.stopPropagation(); cerrarVelo(); } });

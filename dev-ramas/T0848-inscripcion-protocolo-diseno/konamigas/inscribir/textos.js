@@ -22,7 +22,7 @@ window.INS_TEXTOS.es = {
   general: {
     cabecera: 'Inscripciones', privacidad: 'Leer la política de privacidad', privacidadPie: 'Privacidad', faltaDato: 'Falta este dato.', y: 'y', cargando: 'Cargando…', volver: 'Volver al inicio', falta: 'Falta', opcional: 'opcional', resumen: 'Resumen', faltan: 'Faltan {N}', faltaUno: 'Falta 1', ver: 'Ver',
     listo: 'Todo listo para enviar', enviando: 'Enviando… puede tardar unos segundos', revisa: 'Revisa lo que está marcado en rojo.',
-    sinConexion: 'No hay conexión. Comprueba internet y vuelve a enviarlo.', reintentar: 'Volver a intentarlo',
+    sinConexion: 'No hay conexión. Comprueba internet y vuelve a enviarlo.', reintentar: 'Volver a intentarlo', errorTecnico: 'Ahora no hemos podido cargarlo. Vuelve a intentarlo en un momento; si sigue igual, escríbenos por WhatsApp.',
     noAbierta: 'Las inscripciones todavía no están abiertas. Vuelve a mirar pronto o escríbenos por Instagram.',
     sinCompeticiones: 'Ahora mismo no hay ninguna competición con inscripciones abiertas.',
     borrador: 'Seguimos donde lo dejaste.', deCero: 'Empezar de cero', copiar: 'Copiar', copiado: 'Copiado', porWhatsapp: 'Enviarlo por WhatsApp',
@@ -222,7 +222,7 @@ window.INS_TEXTOS.ca = {
   general: {
     cabecera: 'Inscripcions', privacidad: 'Llegir la política de privacitat', privacidadPie: 'Privacitat', faltaDato: 'Falta aquesta dada.', y: 'i', cargando: 'Carregant…', volver: "Tornar a l'inici", falta: 'Falta', opcional: 'opcional', resumen: 'Resum', faltan: 'Falten {N}', faltaUno: 'Falta 1', ver: 'Veure',
     listo: 'Tot a punt per enviar', enviando: 'Enviant… pot trigar uns segons', revisa: 'Revisa el que està marcat en vermell.',
-    sinConexion: 'No hi ha connexió. Comprova internet i torna-ho a enviar.', reintentar: 'Tornar-ho a provar',
+    sinConexion: 'No hi ha connexió. Comprova internet i torna-ho a enviar.', reintentar: 'Tornar-ho a provar', errorTecnico: "Ara no ho hem pogut carregar. Torna-ho a provar d'aquí a un moment; si continua igual, escriu-nos per WhatsApp.",
     noAbierta: "Les inscripcions encara no estan obertes. Torna-hi aviat o escriu-nos per Instagram.",
     sinCompeticiones: 'Ara mateix no hi ha cap competició amb inscripcions obertes.',
     borrador: 'Continuem on ho vas deixar.', deCero: 'Començar de zero', copiar: 'Copiar', copiado: 'Copiat', porWhatsapp: 'Enviar-ho per WhatsApp',
@@ -422,7 +422,7 @@ window.INS_TEXTOS.en = {
   general: {
     cabecera: 'Registration', privacidad: 'Read the privacy policy', privacidadPie: 'Privacy', faltaDato: 'This is missing.', y: 'and', cargando: 'Loading…', volver: 'Back to start', falta: 'Missing', opcional: 'optional', resumen: 'Summary', faltan: '{N} missing', faltaUno: '1 missing', ver: 'Go',
     listo: 'All set to send', enviando: 'Sending… this may take a few seconds', revisa: 'Please check what is marked in red.',
-    sinConexion: 'No connection. Check your internet and send it again.', reintentar: 'Try again',
+    sinConexion: 'No connection. Check your internet and send it again.', reintentar: 'Try again', errorTecnico: "We couldn't load it just now. Try again in a moment; if it keeps happening, message us on WhatsApp.",
     noAbierta: 'Registration is not open yet. Check back soon or message us on Instagram.',
     sinCompeticiones: 'There are no competitions open for registration right now.',
     borrador: 'We kept what you had filled in.', deCero: 'Start over', copiar: 'Copy', copiado: 'Copied', porWhatsapp: 'Send it on WhatsApp',

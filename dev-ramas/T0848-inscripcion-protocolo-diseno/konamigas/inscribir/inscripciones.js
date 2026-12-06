@@ -166,6 +166,10 @@
   function errorBase(j, estado) {
     var e = new Error(j.message || (estado === 429 ? t('avisos.limite') : 'No se ha podido.'));
     e.hint = j.hint || '';
+    // T0848 · Un fallo de la base que no es una regla (se le acaba el tiempo, se cae, no encuentra la función) no se enseña tal cual
+    // («Canceling statement due to statement timeout»): se dice qué pasa y qué hacer, en el idioma de la página, con «Volver a intentarlo».
+    var cod = String(j.code || '');
+    if (!e.hint && cod !== 'P0001' && estado !== 429 && (estado >= 500 || /^(08|53|57|58|XX|PGRST)/.test(cod) || /timeout/i.test(j.message || ''))) { e.message = t('general.errorTecnico'); e.tecnico = true; }
     var extra = {};
     try { extra = j.details ? JSON.parse(j.details) : {}; } catch (x) { extra = {}; }
     e.extra = extra || {};
@@ -1244,7 +1248,10 @@
       if (!x) {
         d.innerHTML = esqueleto('fichas', t('jugadora.mirando'));
         llamar('inscripcionesDorsales', [ie]).then(function (r) { dorsales[ie] = r; if ((marcadas(f, 'ID_INSCRIPCION_EQUIPO')[0] || '') === ie) camiseta(); })
-          .catch(function (e) { d.innerHTML = '<p class="ins-error">' + esc(mensaje(e)) + '</p>'; });
+          .catch(function (e) { // T0848 · con su «Volver a intentarlo», que vuelve a pedir los dorsales de ese equipo
+            d.innerHTML = '<p class="ins-error">' + esc(mensaje(e)) + '</p><button type="button" class="ins-boton secundario" id="ins-cam-otra">' + esc(t('general.reintentar')) + '</button>';
+            document.getElementById('ins-cam-otra').addEventListener('click', camiseta);
+          });
         return;
       }
       d.innerHTML = plantilla(x) + '<div class="ins-cam-fila"><figure class="ins-cam" id="ins-cam">' + dibujoCamiseta(x.color, '') + '<figcaption>' +
@@ -1563,7 +1570,7 @@
         ? (eqs.length ? '<div class="ins-banco">' + eqs.map(function (e) {
             var marcado = elegidos().ids.indexOf(e.id) >= 0;
             return '<article class="ins-banco-c' + (marcado ? ' marcado' : '') + '"><h3>' + esc(e.nombre) + '</h3><p class="ins-banco-n">' + esc(e.buscan ? t(B + 'buscan', { N: e.buscan }) : t(B + 'buscanAlgunas')) + '</p>' +
-              '<p class="ins-comp-d">' + lineas([nomC(e.competicion), opcionTxt(e.liga), diasTxt(e.dias), e.nivel ? t(B + 'nivel', { N: e.nivel }) : '', t(B + 'inscritas', { N: e.inscritas })]) + '</p>' +
+              '<p class="ins-comp-d">' + lineas([nomC(e.competicion), opcionTxt(e.liga), e.liga && dia(String(e.liga).split(' · ')[0]) === diasTxt(e.dias) ? '' : diasTxt(e.dias), e.nivel ? t(B + 'nivel', { N: e.nivel }) : '', t(B + 'inscritas', { N: e.inscritas })]) + '</p>' +
               '<button type="button" class="ins-boton' + (marcado ? ' secundario' : '') + '" data-interes="' + esc(e.id) + '" data-comp="' + esc(e.competicion) + '" aria-pressed="' + marcado + '">' +
               esc(marcado ? '✓ ' + t(B + 'marcado') : t(B + 'meInteresa')) + '</button></article>';
           }).join('') + '</div>' : '<p class="ins-aviso">' + esc(t(B + 'sinEquipos')) + '</p>') +

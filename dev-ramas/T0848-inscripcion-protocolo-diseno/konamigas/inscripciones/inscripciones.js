@@ -982,7 +982,7 @@
         ? (eqs.length ? '<div class="ins-banco">' + eqs.map(function (e) {
             var marcado = elegidos().ids.indexOf(e.id) >= 0;
             return '<article class="ins-banco-c' + (marcado ? ' marcado' : '') + '"><h3>' + esc(e.nombre) + '</h3><p class="ins-banco-n">' + esc(e.buscan ? t(B + 'buscan', { N: e.buscan }) : t(B + 'buscanAlgunas')) + '</p>' +
-              '<p class="ins-comp-d">' + lineas([nomC(e.competicion), e.liga, diasTxt(e.dias), e.nivel ? t(B + 'nivel', { N: e.nivel }) : '', t(B + 'inscritas', { N: e.inscritas })]) + '</p>' +
+              '<p class="ins-comp-d">' + lineas([nomC(e.competicion), e.liga, e.liga && dia(String(e.liga).split(' · ')[0]) === diasTxt(e.dias) ? '' : diasTxt(e.dias), e.nivel ? t(B + 'nivel', { N: e.nivel }) : '', t(B + 'inscritas', { N: e.inscritas })]) + '</p>' +
               '<button type="button" class="ins-boton' + (marcado ? ' secundario' : '') + '" data-interes="' + esc(e.id) + '" data-comp="' + esc(e.competicion) + '" aria-pressed="' + marcado + '">' +
               esc(marcado ? '✓ ' + t(B + 'marcado') : t(B + 'meInteresa')) + '</button></article>';
           }).join('') + '</div>' : '<p class="ins-aviso">' + esc(t(B + 'sinEquipos')) + '</p>') +

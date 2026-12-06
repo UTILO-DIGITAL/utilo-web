@@ -1462,10 +1462,10 @@
    "tarea": "T0848",
    "titulo": "La página de inscripción, más clara: una columna, carga con su forma y textos sin «·» ni exclamaciones",
    "pr": 475,
-   "commit": "9a8c0dc1",
+   "commit": "6192ca72",
    "ultimo": "Merge remote-tracking branch 'origin/main' into T0848-inscripcion-protocolo-diseno",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T09:27:52.639Z",
+   "fecha": "2026-12-06T10:00:45.501Z",
    "toca": [
     "konamigas"
    ],
