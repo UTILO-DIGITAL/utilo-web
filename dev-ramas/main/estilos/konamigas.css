@@ -1410,6 +1410,8 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .eq5-sw.sin { box-shadow: inset 0 0 0 1.5px var(--color-borde-campo); }
 .u .eq5-sw.blanco { box-shadow: inset 0 0 0 1px var(--color-borde-campo); }
 .u .eq5-pr { color: var(--estado-pr); font-weight: 600; }
+.u .eq5-nw { white-space: nowrap; } /* T0299: el importe del descuento y «Quitar», en una línea */
+@media (max-width: 639px) { .u .eq5-pie .u-btn { flex: 1 1 calc(50% - var(--e2)); min-width: 0; padding-left: var(--e2); padding-right: var(--e2); } } /* T0299: los botones de la ficha de cobros, de dos en dos en el móvil */
 .u .eq5-ck { width: 20px; height: 20px; accent-color: var(--color-principal); }
 .u .eq5-liga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e5); padding: var(--e3) var(--e4); margin: 0 0 var(--e3); background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); font-size: 14px; }
 .u .eq5-liga > b { font: 700 16px/1.2 var(--fuente-titulos, inherit); }

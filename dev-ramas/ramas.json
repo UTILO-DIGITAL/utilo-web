@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "fc1ab75f",
-   "ultimo": "Merge pull request #477 from UTILO-DIGITAL/T0864-hoy-temporada",
+   "commit": "dee36baa",
+   "ultimo": "Merge pull request #474 from UTILO-DIGITAL/T0299-descuentos-equipo",
    "quien": "",
-   "fecha": "2026-12-06T11:04:27.628Z",
+   "fecha": "2026-12-06T11:42:21.687Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -307,7 +307,8 @@
      "20261207123317_hoy.sql",
      "20261207123318_hoy_mis_datos.sql",
      "20261207140000_economia_avisos_rapidos.sql",
-     "20261207150000_hoy_temporada.sql"
+     "20261207150000_hoy_temporada.sql",
+     "20261207182990_descuentos.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
