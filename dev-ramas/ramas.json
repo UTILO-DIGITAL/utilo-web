@@ -1629,9 +1629,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0868-quitar-ver-otra-hoy",
-   "commit": "3f871686",
-   "fecha": "2026-12-06T13:20:19.240Z",
+   "rama": "T0871-competicion-en-la-web",
+   "commit": "cf3dd807",
+   "fecha": "2026-12-06T14:56:53.494Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
