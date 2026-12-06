@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "dee36baa",
-   "ultimo": "Merge pull request #474 from UTILO-DIGITAL/T0299-descuentos-equipo",
+   "commit": "93c74496",
+   "ultimo": "Merge pull request #476 from UTILO-DIGITAL/T0298-premios-competiciones",
    "quien": "",
-   "fecha": "2026-12-06T11:42:21.687Z",
+   "fecha": "2026-12-06T11:57:55.002Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -307,6 +307,8 @@
      "20261207123317_hoy.sql",
      "20261207123318_hoy_mis_datos.sql",
      "20261207140000_economia_avisos_rapidos.sql",
+     "20261207140001_premios_tablas.sql",
+     "20261207140100_premios.sql",
      "20261207150000_hoy_temporada.sql",
      "20261207182990_descuentos.sql"
     ],

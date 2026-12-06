@@ -140,7 +140,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ligas",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "3f62316b94",
+   "version": "f6cddcbc31",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -159,7 +159,12 @@ window.NUCLEO_MONTAJE = {
     "ligas_sancion_pagar",
     "ligas_sancion_despagar",
     "ligas_fase_final",
-    "ligas_fase_final_quitar"
+    "ligas_fase_final_quitar",
+    "ligas_premios_apuntar",
+    "ligas_premio_cambiar",
+    "ligas_premio_ganadora",
+    "ligas_premio_entregar",
+    "ligas_premio_quitar"
    ],
    "servidor": [
     "justificante"
@@ -175,7 +180,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Economía",
    "icono": "<path d=\"M17.5 6.2A7 7 0 1 0 17.5 17.8\"/><path d=\"M4.5 10.5h9M4.5 13.5h9\"/>",
    "web": "konamigas/secciones/finanzas.js",
-   "version": "e67fc0d031",
+   "version": "ab37da208d",
    "perfiles": [
     "socio"
    ],
@@ -6729,6 +6734,162 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "DIA_SEMANA",
       "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "PREMIOS_DETALLE": {
+    "db": "premios_detalle",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FIN_COMPETICION",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LIGA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FASE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PUESTO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PARA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "QUE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "COSTE",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "EQUIPO_GANADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GANADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "FECHA_ENTREGA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "PROPUESTA_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PROPUESTA_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PROPUESTA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "POR_QUE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TARDE",
+      "tipo": "booleano"
+     }
+    ],
+    "restricciones": {}
+   },
+   "ECONOMIA_PREMIOS": {
+    "db": "economia_premios",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_COMPETICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PREMIOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ENTREGADOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "SIN_COSTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "COSTE",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "COSTE_ENTREGADOS",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "PRESUPUESTO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "GASTADO",
+      "tipo": "importe"
      }
     ],
     "restricciones": {}

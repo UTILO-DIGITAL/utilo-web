@@ -4,7 +4,7 @@
  * Las ligas de Konamigas para todo el que entra, cada uno con lo suyo (sus roles, T0390; quién ve qué lo dicen las reglas
  * por fila de la base, y aquí solo se ofrece lo que sus roles le dejan hacer):
  * - Arriba, la barra de la plataforma: buscar un equipo y «Filtros» (la hoja de siempre: Temporada, Liga y, a quien arbitra o
- *   gestiona, Solo mis partidos). Debajo, tres pestañas: Partidos, Clasificación y Goleadoras.
+ *   gestiona, Solo mis partidos). Debajo, tres pestañas: Partidos, Clasificación y Goleadoras; a los socios, también Premios.
  * - Partidos: los días de juego de la liga en una tira (J1, J2… y JR, los de recuperación), con una barrita de cómo va cada
  *   uno; debajo, los partidos del día elegido con su marcador, hora, campo y árbitro, quién descansa y lo que hay que saber
  *   (aplazado y cuándo se recupera, no presentado, quién debe una multa). Con «Todas» las ligas, como el calendario de un
@@ -25,7 +25,9 @@
  *     árbitro y notas; mover a otro hueco del día, intercambiar dos jornadas y recuperar aplazados en huecos libres, con la
  *     lista de capitanas para avisarlas por WhatsApp con el mensaje escrito; y las sanciones: apuntarlas, cobrar la multa
  *     (factura en Economía) y pagar al rival (justificante en PDF, la función del servidor justificante).
- *   - Lo interno (admin, socio): todo, también el importe de una multa.
+ *   - Lo interno (admin, socio): todo, también el importe de una multa y los premios (T0298): la pestaña Premios, con los de toda
+ *     la temporada (lo que falta primero) y su coste frente al presupuesto de premios de Economía; se apunta cada premio una
+ *     vez para varias ligas o fases (sale uno en cada una), la base propone la ganadora con lo jugado y se apunta la entrega.
  *   - La capitana y la jugadora: mirar (sus partidos, la liga entera en Clasificación y Goleadoras).
  * Escribe con las funciones ligas_* de la base (T0392); la pantalla cambia al momento y, al acabar, vuelve a leer lo que ha
  * cambiado. En directo (Realtime): partidos, goles y sanciones. Sin ↻.
@@ -44,8 +46,14 @@
     ligas_mover: ['PARTIDOS'], ligas_jornadas: ['PARTIDOS'], ligas_recuperar: ['PARTIDOS', 'CLASIFICACION'],
     ligas_sancion: ['SANCIONES'], ligas_sancion_quitar: ['SANCIONES'], ligas_sanciones_faltan: ['SANCIONES'],
     ligas_sancion_pagar: ['SANCIONES'], ligas_sancion_despagar: ['SANCIONES'], justificante: ['SANCIONES'],
-    ligas_fase_final: ['PARTIDOS', 'EQUIPOS_INSCRITOS'], ligas_fase_final_quitar: ['PARTIDOS', 'EQUIPOS_INSCRITOS']
+    ligas_fase_final: ['PARTIDOS', 'EQUIPOS_INSCRITOS'], ligas_fase_final_quitar: ['PARTIDOS', 'EQUIPOS_INSCRITOS'],
+    // T0298 · Los premios (solo los socios leen sus vistas).
+    ligas_premios_apuntar: ['PREMIOS_DETALLE', 'ECONOMIA_PREMIOS'], ligas_premio_cambiar: ['PREMIOS_DETALLE', 'ECONOMIA_PREMIOS'],
+    ligas_premio_ganadora: ['PREMIOS_DETALLE', 'ECONOMIA_PREMIOS'], ligas_premio_entregar: ['PREMIOS_DETALLE', 'ECONOMIA_PREMIOS'],
+    ligas_premio_quitar: ['PREMIOS_DETALLE', 'ECONOMIA_PREMIOS']
   };
+  /** T0298 · Lo que leen los premios: solo a los socios (para los demás, la base no da nada). */
+  var TABLAS_PREMIOS = ['PREMIOS_DETALLE', 'ECONOMIA_PREMIOS'];
   var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   var DIAS_CORTOS = ['do', 'lu', 'ma', 'mi', 'ju', 'vi', 'sá']; // T0829 · protocolo de diseño 1.5: dos letras (con una, martes y miércoles son iguales)
   var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -593,7 +601,88 @@
     return out;
   }
 
-  var CALC = { diaDe: diaDe, formatoKopa: formatoKopa, nombreCruce: nombreCruce, origenKopa: origenKopa, cabezasKopa: cabezasKopa, sinRepetirKopa: sinRepetirKopa, rondasCuadro: rondasCuadro, hoy: hoy, sumarDias: sumarDias, fecha: fecha, fechaDia: fechaDia, fechaLarga: fechaLarga, euros: euros, configuracion: configuracion,
+  /* ---------- premios (T0298) ---------- */
+
+  var ORDEN_FASES = ['Oro', 'Plata', 'Bronce'];
+  function ordenFase(a, b) { var x = ORDEN_FASES.indexOf(a), y = ORDEN_FASES.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || orden(String(a), String(b)); }
+  /** Las fases de una liga para sus premios: las de sus partidos de la fase final o, si aún no tiene, las que saldrían con sus equipos. */
+  function fasesLiga(partidos, idsL, nEquipos) {
+    var f = [];
+    (partidos || []).forEach(function (p) { if (p.FASE && idsL.indexOf(String(p.ID_LIGA)) >= 0 && f.indexOf(String(p.FASE)) < 0) f.push(String(p.FASE)); });
+    if (!f.length) f = bloquesPuestos(nEquipos || 0).map(function (b) { return b.fase; });
+    return f.sort(ordenFase);
+  }
+  /** Lo que se deduce del nombre de un premio al escribirlo: { para, puesto } (puesto '' = a mano) o null. */
+  function premioPorNombre(n) {
+    var s = sinTildes(n);
+    if (/goleadora|pichichi/.test(s)) return { para: 'Jugadora', puesto: 1 };
+    if (/mvp|portera|jugadora/.test(s)) return { para: 'Jugadora', puesto: '' };
+    if (/subcampeon|finalista|segunda/.test(s)) return { para: 'Equipo', puesto: 2 };
+    if (/tercer/.test(s)) return { para: 'Equipo', puesto: 3 };
+    if (/campeon|ganadora|primera/.test(s)) return { para: 'Equipo', puesto: 1 };
+    return null;
+  }
+  /** Lo que hay que hacer con un premio de premios_detalle: 'entregar' (ya tiene ganadora), 'elegir' (sin ganadora) o '' (entregado). */
+  function quePremio(p) { return p.ESTADO === 'Entregado' ? '' : p.ESTADO === 'Por entregar' ? 'entregar' : 'elegir'; }
+  /**
+   * Los premios de una temporada (premios_detalle), por competición y liga: [{ id, comp, liga, titulo, premios }]. Primero lo de
+   * toda la competición, después cada liga por nombre; dentro, por fase (Oro, Plata…; lo de la liga, al final) y puesto.
+   * pendientes: solo lo que falta (sin ganadora o por entregar). busca: el texto ya sin tildes.
+   */
+  function premiosAgrupados(filas, temp, pendientes, busca) {
+    var g = {}, l = [];
+    (filas || []).filter(function (p) {
+      return p.ID_TEMPORADA === temp && (!pendientes || quePremio(p)) &&
+        (!busca || sinTildes([p.NOMBRE, p.QUE, p.FASE, p.LIGA, p.COMPETICION, p.GANADORA, p.PROPUESTA].join(' ')).indexOf(busca) >= 0);
+    }).forEach(function (p) {
+      var k = p.ID_COMPETICION + '|' + (p.ID_LIGA || '');
+      if (!g[k]) { g[k] = { id: k, comp: String(p.ID_COMPETICION), liga: String(p.ID_LIGA || ''), titulo: p.ID_LIGA ? String(p.LIGA || p.ID_LIGA) : 'Toda la competición', competicion: String(p.COMPETICION || ''), premios: [] }; l.push(g[k]); }
+      g[k].premios.push(p);
+    });
+    l.forEach(function (x) {
+      x.premios.sort(function (a, b) {
+        return (a.FASE ? 0 : 1) - (b.FASE ? 0 : 1) || ordenFase(a.FASE || '', b.FASE || '') || (num(a.PUESTO) || 9) - (num(b.PUESTO) || 9) || orden(String(a.NOMBRE), String(b.NOMBRE));
+      });
+    });
+    return l.sort(function (a, b) { return orden(a.competicion, b.competicion) || (a.liga ? 1 : 0) - (b.liga ? 1 : 0) || a.titulo.localeCompare(b.titulo, 'es'); });
+  }
+  /**
+   * Las cifras de los premios de una temporada: { premios, porEntregar, tarde, sinGanadora, conPropuesta, coste, sinCoste,
+   * presupuesto (null si no hay), gastado, pasa (lo apuntado pasa del presupuesto) }. det: premios_detalle; eco: economia_premios.
+   */
+  function resumenPremios(det, eco, temp) {
+    var r = { premios: 0, porEntregar: 0, tarde: 0, tardeEntregar: 0, tardeSin: 0, sinGanadora: 0, conPropuesta: 0, coste: 0, sinCoste: 0, presupuesto: null, gastado: 0, pasa: false };
+    (det || []).filter(function (p) { return p.ID_TEMPORADA === temp; }).forEach(function (p) {
+      r.premios++;
+      if (quePremio(p) === 'entregar') r.porEntregar++;
+      if (quePremio(p) === 'elegir') { r.sinGanadora++; if (p.PROPUESTA) r.conPropuesta++; }
+      if (quePremio(p) && siEs(p.TARDE)) { r.tarde++; if (quePremio(p) === 'entregar') r.tardeEntregar++; else r.tardeSin++; }
+      if (isFinite(num(p.COSTE))) r.coste += num(p.COSTE); else r.sinCoste++;
+    });
+    (eco || []).filter(function (e) { return e.ID_TEMPORADA === temp; }).forEach(function (e) {
+      if (isFinite(num(e.PRESUPUESTO))) r.presupuesto = (r.presupuesto || 0) + num(e.PRESUPUESTO);
+      r.gastado += num(e.GASTADO) || 0;
+    });
+    r.coste = Math.round(r.coste * 100) / 100; r.gastado = Math.round(r.gastado * 100) / 100;
+    r.pasa = r.presupuesto !== null && r.coste > r.presupuesto + 0.5;
+    return r;
+  }
+  /**
+   * Los destinos de un premio nuevo desde lo marcado ({ 'LIG0001|Oro': 1, 'LIG0001|': 1, 'COM0002|*': 1 }), para
+   * ligas_premios_apuntar: [{ competicion, liga, fase }]. A una jugadora, sin fases (la liga sí). ligasIx: { ID: fila de LIGAS }.
+   */
+  function destinosPremio(marcas, ligasIx, para) {
+    return Object.keys(marcas || {}).filter(function (k) { return marcas[k]; }).sort().map(function (k) {
+      var x = k.split('|');
+      if (x[1] === '*') return { competicion: x[0], liga: null, fase: null };
+      var l = ligasIx[x[0]];
+      if (!l || (para === 'Jugadora' && x[1])) return null;
+      return { competicion: String(l.ID_COMPETICION), liga: x[0], fase: x[1] || null };
+    }).filter(Boolean);
+  }
+
+  var CALC = { fasesLiga: fasesLiga, premioPorNombre: premioPorNombre, quePremio: quePremio, premiosAgrupados: premiosAgrupados, resumenPremios: resumenPremios, destinosPremio: destinosPremio,
+    diaDe: diaDe, formatoKopa: formatoKopa, nombreCruce: nombreCruce, origenKopa: origenKopa, cabezasKopa: cabezasKopa, sinRepetirKopa: sinRepetirKopa, rondasCuadro: rondasCuadro, hoy: hoy, sumarDias: sumarDias, fecha: fecha, fechaDia: fechaDia, fechaLarga: fechaLarga, euros: euros, configuracion: configuracion,
     temporadaActual: temporadaActual, ligasDe: ligasDe, conMarcador: conMarcador, resultadoDe: resultadoDe, incompleto: incompleto, jornadas: jornadas,
     diasDeJuego: diasDeJuego, resumenDia: resumenDia, diaInicial: diaInicial, descansan: descansan, equiposDe: equiposDe, golesEquipo: golesEquipo,
     queEs: queEs, faseDe: faseDe, ganaLado: ganaLado, bloquesFase: bloquesFase, bloquesPuestos: bloquesPuestos, quedaLiga: quedaLiga, crucesBloque: crucesBloque, huecoFase: huecoFase, sancionesDe: sancionesDe, dineroSancion: dineroSancion, multaDe: multaDe, staffDe: staffDe, coloresDe: coloresDe, jugadorasDe: jugadorasDe,
@@ -607,7 +696,7 @@
   var VERSION = (function () { var s = document.currentScript && document.currentScript.src; var m = s && /[?&]v=([^&]+)/.exec(s); return m ? m[1] : '1'; })();
   var ICO_FILTROS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
   var ICO_CERRAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  var PESTANAS = { PARTIDOS: 'Partidos', CLASIFICACION: 'Clasificación', CUADRO: 'Cuadro', GOLEADORAS: 'Goleadoras' };
+  var PESTANAS = { PARTIDOS: 'Partidos', CLASIFICACION: 'Clasificación', CUADRO: 'Cuadro', GOLEADORAS: 'Goleadoras', PREMIOS: 'Premios' };
   var ESTADOS = { Programado: 'ni', Jugado: 'co', Aplazado: 'pr', Suspendido: 'pr', Anulado: 'bl', Libre: 'x' };
   /** Lo que se vuelve a leer, además de lo que cambia cada función: lo que la base calcula de los partidos. */
   var DETALLE = ['PARTIDOS_DETALLE', 'JORNADAS', 'EQUIPOS_DETALLE', 'LIGAS_GESTIONADAS'];
@@ -661,6 +750,9 @@
       // elegir liga ni «Todos / Solo los míos»; Clasificación y Goleadoras, de la liga de su próximo partido o de la que toque
       // entre las suyas. Un árbitro que también gestiona ve Ligas como el gestor.
       var soloArbitro = !publica && esSoloArbitro(ctx.roles);
+      // T0298 · La pestaña Premios, solo a los socios (su coste es del negocio).
+      var conPremios = interno && !publica;
+      if (S.tab === 'PREMIOS' && !conPremios) S.tab = 'PARTIDOS';
       // Desde otra sección (?partido=PAR…) se abre la ficha de ese partido.
       var url = new URL(location.href), pedido = url.searchParams.get('partido') || '';
       if (pedido) { url.searchParams.delete('partido'); history.replaceState(history.state, '', url.pathname + url.search); }
@@ -670,7 +762,7 @@
           '<label class="busca"><span class="u-oculto">Buscar un equipo o una jugadora</span><input type="search" id="lg-busca" placeholder="Buscar un equipo o una jugadora" autocomplete="off"></label>' +
           '<button id="lg-fil" class="sec en-filtros" type="button" aria-haspopup="dialog">' + ICO_FILTROS + '<span>Filtros</span><span id="lg-fil-n" class="k-fil-n" hidden></span></button>' +
         '</div><div class="lg-cuerpo"><p class="lg-viendo" id="lg-viendo"></p>' +
-        '<div class="u-pestanas" role="tablist">' + Object.keys(PESTANAS).map(function (p) { return '<button type="button" role="tab" data-tab="' + p + '">' + PESTANAS[p] + '</button>'; }).join('') + '</div>' +
+        '<div class="u-pestanas" role="tablist">' + Object.keys(PESTANAS).filter(function (p) { return p !== 'PREMIOS' || conPremios; }).map(function (p) { return '<button type="button" role="tab" data-tab="' + p + '">' + PESTANAS[p] + '</button>'; }).join('') + '</div>' +
         '<div id="lg-cont" class="lg-cont"><div class="kz-centro" role="status"><div class="u-carga"></div>' + (pedido ? '<p>Abriendo el partido…</p>' : '') + '</div></div></div>' +
         '<div id="alta-velo"><form id="alta-form" novalidate></form></div>' +
         '<div class="u-velo" id="lg-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="lg-vt"><div class="n-ventana" id="lg-vent"></div></div></div>';
@@ -811,7 +903,8 @@
        */
       function guardar(fn, args, fila) {
         var h = fila ? T.actualizar(fila.tabla, fila.id, fila.cambios, { fn: fn, args: [args] }) : ctx.llamar(fn, [args]);
-        h.then(function () { T.refrescar((CAMBIA[fn] || []).concat(DETALLE), true).catch(nada); }, nada);
+        // T0298 · Un acta o un partido cambian la ganadora que proponen los premios.
+        h.then(function () { T.refrescar((CAMBIA[fn] || []).concat(DETALLE).concat(conPremios && /^ligas_(acta|partido|fase_final)/.test(fn) ? ['PREMIOS_DETALLE'] : []), true).catch(nada); }, nada);
         if (!fila) h.catch(function (e) { if (ctx.abierta()) ctx.aviso('No se ha guardado: ' + limpio(e)); });
         return h;
       }
@@ -848,6 +941,7 @@
           soloArbitro && !M.ligasArb.length ? 'Temporada ' + M.tempo.NOMBRE : // sin ligas suyas, no se nombra una que no es suya
           (M.todas ? 'Todas las ligas' : M.actual ? ligaCompleta(M.actual.liga.ID) : 'Sin ligas') + ' · ' + M.tempo.NOMBRE + (F.mios && !soloArbitro && staff.yo && S.tab === 'PARTIDOS' ? ' · solo mis partidos' : '');
         if (!M.tempo) { cont.innerHTML = '<p class="u-vacio">Todavía no hay temporadas.</p>'; return; }
+        if (S.tab === 'PREMIOS') { $('lg-viendo').textContent = 'Premios de la temporada ' + M.tempo.NOMBRE; cont.innerHTML = htmlPremios(); return; }
         if (!M.actual) { cont.innerHTML = '<p class="u-vacio">Esta temporada todavía no tiene ligas.</p>'; return; }
         if (soloArbitro && !M.ligasArb.length && S.tab !== 'PARTIDOS') { cont.innerHTML = '<p class="u-vacio">Esta temporada todavía no tienes partidos. Cuando tengas, aquí verás ' + (S.tab === 'GOLEADORAS' ? 'las goleadoras' : 'la clasificación') + ' de su liga.</p>'; return; }
         cont.innerHTML = htmlLigasArb() + ({ PARTIDOS: htmlPartidos, CLASIFICACION: M.kopa ? htmlGruposKopa : function () { return htmlClasificacion() + htmlFaseFinal(); }, CUADRO: htmlCuadro, GOLEADORAS: htmlGoleadoras })[S.tab]();
@@ -1103,6 +1197,263 @@
           function () { b.disabled = false; b.removeAttribute('data-ok'); b.textContent = 'Deshacer la fase final'; });
       }
 
+
+      /* ---------- T0298 · Premios (solo los socios) ---------- */
+
+      // Los premios de toda la temporada, sin mirar la liga elegida: lo que falta primero (sin ganadora o por entregar), por
+      // competición y liga; el coste frente al presupuesto de premios de Economía. La base propone la ganadora con lo jugado.
+      function htmlPremios() {
+        var det = T.filas('PREMIOS_DETALLE'), r = resumenPremios(det, T.filas('ECONOMIA_PREMIOS'), M.tempo.ID);
+        var falta = r.porEntregar + r.sinGanadora, pend = !S.premiosTodos;
+        var cab = '<div class="lg-pr-cab"><div class="lg-stats lg-pr-stats">' +
+          '<div><span>Por entregar</span><b>' + r.porEntregar + '</b><span' + (r.tardeEntregar ? ' class="lg-pr-rojo"' : '') + '>' +
+            (r.tardeEntregar ? (r.tardeEntregar === 1 ? 'Uno, de una competición acabada' : r.tardeEntregar + ' de competiciones acabadas') : r.porEntregar ? 'Con su ganadora elegida' : 'Nada pendiente') + '</span></div>' +
+          '<div><span>Sin ganadora</span><b>' + r.sinGanadora + '</b><span' + (r.tardeSin ? ' class="lg-pr-rojo"' : '') + '>' +
+            (r.tardeSin ? (r.tardeSin === 1 ? 'Uno, de una competición acabada' : r.tardeSin + ' de competiciones acabadas')
+              : r.conPropuesta ? (r.conPropuesta === 1 ? 'Una propuesta por lo jugado' : r.conPropuesta + ' propuestas por lo jugado') : 'Se eligen al jugarse la final') + '</span></div>' +
+          '<div><span>Coste</span><b' + (r.pasa ? ' class="lg-pr-rojo"' : '') + '>' + euros(r.coste) + '</b><span' + (r.pasa ? ' class="lg-pr-rojo"' : '') + '>' +
+            (r.presupuesto === null ? 'Sin presupuesto de premios' : (r.pasa ? 'Pasa del presupuesto: ' : 'De un presupuesto de ') + euros(r.presupuesto)) +
+            (r.sinCoste ? '. ' + r.sinCoste + ' sin coste' : '') + '</span></div>' +
+          '</div><div class="n-botones lg-pr-acc"><button type="button" class="u-btn u-btn-accion" data-premio-nuevo>Apuntar un premio</button></div></div>';
+        if (!r.premios) return cab + '<p class="u-vacio">Todavía no hay premios en ' + texto(M.tempo.NOMBRE) + '. Apunta cada uno cuando se decida (Campeonas, Finalistas, Máxima goleadora…), eligiendo a qué ligas o fases va: sale uno en cada una.</p>';
+        var grupos = premiosAgrupados(det, M.tempo.ID, pend, sinTildes(F.busca).trim());
+        var chips = '<div class="lg-fila-chips" role="group" aria-label="Qué premios">' +
+          [['', 'Lo que falta' + (falta ? ' (' + falta + ')' : '')], ['todos', 'Todos (' + r.premios + ')']].map(function (o) {
+            return '<button type="button" data-premios-ver="' + o[0] + '" aria-pressed="' + ((o[0] === 'todos') === !pend) + '">' + o[1] + '</button>';
+          }).join('') + '</div>';
+        if (!grupos.length) return cab + chips + '<p class="u-vacio">' + (F.busca ? 'Ningún premio con «' + texto(F.busca) + '».' : 'Todos los premios están entregados.') + '</p>';
+        var compAnt = '';
+        return cab + chips + '<div class="u-tabla-caja"><table class="u-tabla lg-pr"><thead><tr><th>Premio</th><th>Ganadora</th><th class="u-solo-ancho">Cómo está</th><th class="num">Coste</th></tr></thead>' +
+          grupos.map(function (g) {
+            var ct = g.competicion !== compAnt ? (compAnt = g.competicion, true) : false;
+            return '<tbody><tr class="lg-pr-grp"><th colspan="4" scope="rowgroup">' + texto(g.titulo) + (ct || !g.liga ? '<small>' + texto(g.competicion) + '</small>' : '') + '</th></tr>' +
+              g.premios.map(filaPremio).join('') + '</tbody>';
+          }).join('') + '</table></div><p class="u-nota">Toca un premio para elegir quién lo gana, apuntar el día de la entrega o cambiarlo. El coste, sin IVA como el presupuesto de Economía.</p>';
+      }
+      function nomPremio(p) { return String(p.NOMBRE || '') + (p.FASE ? ' de ' + p.FASE : ''); }
+      function estadoPremio(p) {
+        var q = quePremio(p), tarde = q && siEs(p.TARDE);
+        if (!q) return '<span class="n-estado n-e-co">Entregado</span><small>' + texto(fecha(p.FECHA_ENTREGA)) + '</small>';
+        return '<span class="n-estado ' + (tarde ? 'n-e-bl' : q === 'entregar' ? 'n-e-pr' : 'n-e-ni') + '">' + (q === 'entregar' ? 'Por entregar' : 'Sin ganadora') + '</span>' +
+          (tarde ? '<small class="lg-pr-rojo">La competición ya acabó</small>' : '');
+      }
+      function filaPremio(p) {
+        var gan = p.GANADORA ? '<span class="lg-eqt">' + punto(p.EQUIPO_GANADORA) + texto(p.GANADORA) + '</span>'
+          : p.PROPUESTA ? '<span class="lg-pr-prop">' + (p.PROPUESTA_EQUIPO ? punto(p.PROPUESTA_EQUIPO) : '') + texto(p.PROPUESTA) + '</span><small>Propuesta: ' + texto(String(p.POR_QUE || '').toLowerCase()) + '</small>'
+          : '<span class="lg-pr-nadie">' + (p.PUESTO ? 'Al jugarse ' + (p.PARA === 'Jugadora' ? 'todo' : p.FASE ? 'la final' : 'la liga') : 'Se elige a mano') + '</span>';
+        return '<tr class="lg-pr-fila' + (quePremio(p) && siEs(p.TARDE) ? ' lg-pr-tarde' : '') + '" tabindex="0" data-premio="' + texto(p.ID) + '"><td class="u-tabla-t"><b>' + texto(nomPremio(p)) + '</b>' +
+          (p.QUE ? '<small>' + texto(p.QUE) + '</small>' : '') + '<div class="u-solo-movil lg-pr-est">' + estadoPremio(p) + '</div></td>' +
+          '<td>' + gan + '</td><td class="u-solo-ancho lg-pr-est">' + estadoPremio(p) + '</td>' +
+          '<td class="num">' + (isFinite(num(p.COSTE)) ? euros(p.COSTE) : '<span class="lg-pr-nadie">—</span>') + '</td></tr>';
+      }
+      function filaPremioDet(id) { return T.filas('PREMIOS_DETALLE').filter(function (x) { return String(x.ID) === String(id); })[0]; }
+      /** Dónde va un premio, en palabras: «Liga del lunes, Liga Konamigas». */
+      function dondePremio(p) { return (p.ID_LIGA ? String(p.LIGA || '') + ', ' : 'Toda la competición, ') + String(p.COMPETICION || ''); }
+
+      /** La ficha de un premio: lo que es, quién lo gana y lo que toca (elegir la ganadora o apuntar la entrega). */
+      function fichaPremio(id) {
+        var p = filaPremioDet(id);
+        if (!p) { cerrar(true); if (ctx.abierta()) ctx.aviso('Ese premio ya no está.'); return; }
+        var q = quePremio(p), dato = function (et, v) { return '<div class="lg-pr-dato"><span>' + et + '</span><b>' + v + '</b></div>'; };
+        var lo = p.PUESTO ? (p.PARA === 'Jugadora' ? (num(p.PUESTO) === 1 ? 'La máxima goleadora' : 'La ' + p.PUESTO + '.ª en goleadoras')
+          : p.FASE ? ['', 'La que gana la final', 'La que pierde la final', 'La que gana el tercer puesto', 'La que pierde el tercer puesto'][num(p.PUESTO)] : 'La ' + p.PUESTO + '.ª de la liga') : 'Se elige a mano';
+        var html = '<h2 id="lg-vt">' + texto(nomPremio(p)) + '</h2><p class="u-nota">' + texto(dondePremio(p)) + '</p>' +
+          '<div class="lg-pr-datos">' + dato('Qué se da', texto(p.QUE || 'Sin decir')) + dato('Coste', isFinite(num(p.COSTE)) ? euros(p.COSTE) : 'Sin poner') +
+            dato('Para', p.PARA === 'Jugadora' ? 'Una jugadora' : 'Un equipo') + dato('Lo gana', texto(lo)) + '</div>' +
+          '<div class="lg-pr-quien">' + (p.GANADORA ? '<span class="lg-eqt">' + punto(p.EQUIPO_GANADORA) + '<b>' + texto(p.GANADORA) + '</b></span>' + estadoPremio(p)
+            : p.PROPUESTA ? '<span class="lg-eqt">' + (p.PROPUESTA_EQUIPO ? punto(p.PROPUESTA_EQUIPO) : '') + '<b>' + texto(p.PROPUESTA) + '</b></span><small>Propuesta: ' + texto(String(p.POR_QUE || '').toLowerCase()) + '</small>'
+            : '<span class="lg-pr-nadie">Todavía sin ganadora</span>') + '</div>' +
+          botones((q === 'elegir' ? '<button type="button" class="u-btn u-btn-accion" data-pr="ganadora">' + (p.PROPUESTA ? 'Elegir la ganadora' : 'Elegir quién lo gana') + '</button>'
+              : q === 'entregar' ? '<button type="button" class="u-btn u-btn-accion" data-pr="entregar">Apuntar la entrega</button><button type="button" class="u-btn" data-pr="ganadora">Cambiar la ganadora</button>'
+              : '<button type="button" class="u-btn" data-pr="deshacer">Deshacer la entrega</button>') +
+            '<button type="button" class="u-btn" data-pr="cambiar">Cambiar el premio</button><button type="button" class="u-btn u-btn-texto" data-cerrar>Volver</button>') +
+          (q ? '<div class="lg-pr-pie"><button type="button" class="u-btn u-btn-texto lg-pr-borrar" data-pr="quitar">Quitar el premio</button></div>' : '');
+        ventana(html, function () {
+          vent.onclick = function (e) {
+            var b = e.target.closest('[data-pr]'); if (!b) return;
+            var k = b.getAttribute('data-pr'), volver = function () { fichaPremio(id); };
+            if (k === 'ganadora') formGanadora(p, volver);
+            else if (k === 'entregar') formEntrega(p, volver);
+            else if (k === 'cambiar') formPremio(p, volver);
+            else if (k === 'quitar') quitarPremio(p, volver);
+            else if (k === 'deshacer') { b.disabled = true; b.textContent = 'Deshaciendo…'; guardar('ligas_premio_entregar', { premio: p.ID, fecha: null }).then(function () { if (ctx.abierta()) { ctx.aviso('Entrega deshecha.'); volverA(id); } }, function () { b.disabled = false; b.textContent = 'Deshacer la entrega'; }); }
+          };
+        });
+      }
+      /** Vuelve a la ficha de un premio cuando la base ya ha releído lo que cambió. */
+      function volverA(id) { T.refrescar(['PREMIOS_DETALLE', 'ECONOMIA_PREMIOS'], true).then(function () { if (ctx.abierta() && velo.classList.contains('abierto')) fichaPremio(id); }, nada); }
+      /** Guarda con una función de premios: el botón dice que se guarda y, al acabar, cierra (o vuelve a la ficha) con su aviso. */
+      function enviarPremio(b, fn, args, hecho, despues) {
+        b.disabled = true; var antes = b.textContent; b.textContent = 'Guardando…';
+        var h = ctx.llamar(fn, [args]);
+        h.then(function (r) {
+          T.refrescar(CAMBIA[fn] || [], true).then(function () { if (!ctx.abierta()) return; ctx.aviso(typeof hecho === 'function' ? hecho(r) : hecho); if (despues) despues(r); else cerrar(true); }, nada);
+        }, function (e) { b.disabled = false; b.textContent = antes; verError([limpio(e)]); });
+      }
+      /** Los equipos que pueden ganar un premio: los de su liga (en la Kopa, los de sus grupos) o los de su competición, sin los de baja. */
+      function equiposPremio(p) {
+        var ids = p.ID_LIGA ? idsEntrada(p.ID_LIGA) : null;
+        return M.eq.filter(function (e) { return e.ESTADO !== 'Baja' && String(e.ID_COMPETICION) === String(p.ID_COMPETICION) && (!ids || ids.indexOf(String(e.ID_LIGA)) >= 0); })
+          .map(function (e) { var c = e.ID_LIGA ? clasificacion(M.clas, e.ID_LIGA).filter(function (x) { return x.id === String(e.ID); })[0] : null; return { id: String(e.ID), pos: c && c.pj ? c.pos : 999, txt: equipo(e.ID) + (c && c.pj ? ' (' + c.pos + '.ª)' : '') }; })
+          .sort(function (a, b) { return a.pos - b.pos || a.txt.localeCompare(b.txt, 'es'); });
+      }
+      /** Elegir quién gana (la propuesta, elegida de entrada) y, si ya se dio, el día. */
+      function formGanadora(p, volver) {
+        var eqs = equiposPremio(p), jug = p.PARA === 'Jugadora';
+        var selJug = function (cargando) {
+          if (cargando) return '<select id="lg-pr-g" disabled><option>Cargando las jugadoras…</option></select>';
+          var ids = eqs.map(function (e) { return e.id; }), ligas = p.ID_LIGA ? idsEntrada(p.ID_LIGA) : M.ligas.filter(function (l) { return String(l.ID_COMPETICION) === String(p.ID_COMPETICION); }).map(function (l) { return String(l.ID); });
+          var goles = {};
+          M.goleadoras.forEach(function (f) { if (ligas.indexOf(String(f.ID_LIGA)) >= 0) goles[f.ID_INSCRIPCION_JUGADORA] = (goles[f.ID_INSCRIPCION_JUGADORA] || 0) + (num(f.GOLES) || 0); });
+          var js = Object.keys(M.jug).map(function (k) { return M.jug[k]; }).filter(function (j) { return j.ACTIVA && ids.indexOf(j.EQUIPO) >= 0; })
+            .sort(function (a, b) { return (goles[b.ID] || 0) - (goles[a.ID] || 0) || a.NOMBRE.localeCompare(b.NOMBRE, 'es'); })
+            .map(function (j) { var n = goles[j.ID] || 0; return [j.ID, j.NOMBRE + ' (' + equipo(j.EQUIPO) + ')' + (n ? ', ' + n + (n === 1 ? ' gol' : ' goles') : '')]; });
+          return '<select id="lg-pr-g">' + opciones(js, p.ID_INSCRIPCION_JUGADORA || p.PROPUESTA_JUGADORA || '', js.length ? 'Elige la jugadora' : 'No hay jugadoras inscritas') + '</select>';
+        };
+        var html = '<h2 id="lg-vt">' + texto(nomPremio(p)) + '</h2><p class="u-nota">' + texto(dondePremio(p)) + '</p>' +
+          (p.PROPUESTA ? '<p class="lg-pr-ayuda">Propuesta: <b>' + texto(p.PROPUESTA) + '</b>. ' + texto(p.POR_QUE || '') + '.</p>' : '') +
+          '<div class="u-campos">' + campoF(jug ? 'Jugadora' : 'Equipo', jug ? selJug(true)
+            : '<select id="lg-pr-g">' + opciones(eqs.map(function (e) { return [e.id, e.txt]; }), p.ID_INSCRIPCION_EQUIPO || p.PROPUESTA_EQUIPO || '', eqs.length ? 'Elige el equipo' : 'No hay equipos inscritos') + '</select>', 'u-ancho') +
+          campoF('Entregado el', '<input type="date" id="lg-pr-f" max="' + hoy() + '" value="' + texto(p.FECHA_ENTREGA || '') + '"><small class="u-ayuda">Déjalo vacío si todavía no se ha dado.</small>') + '</div>' +
+          botones('<button type="button" class="u-btn u-btn-accion" id="lg-pr-ok">Guardar la ganadora</button>' +
+            (p.GANADORA ? '<button type="button" class="u-btn" id="lg-pr-sin">Quitar la ganadora</button>' : '') + '<button type="button" class="u-btn u-btn-texto" id="lg-pr-vol">Volver</button>');
+        ventana(html, function () {
+          if (jug) cargarJugadoras('ID_INSCRIPCION_EQUIPO', eqs.map(function (e) { return e.id; })).then(function () {
+            var s = vent.querySelector('#lg-pr-g'); if (s) s.outerHTML = selJug(false);
+          }, function () { var s = vent.querySelector('#lg-pr-g'); if (s) s.outerHTML = '<p class="u-nota">No se han podido leer las jugadoras. Vuelve a abrir el premio.</p>'; });
+          vent.onclick = function (e) {
+            if (e.target.closest('#lg-pr-vol')) { volver(); return; }
+            var b = e.target.closest('#lg-pr-ok, #lg-pr-sin'); if (!b) return;
+            if (b.id === 'lg-pr-sin') { if (p.FECHA_ENTREGA) { verError(['Ya está entregado: deshaz antes la entrega.']); return; } enviarPremio(b, 'ligas_premio_ganadora', { premio: p.ID }, 'Premio sin ganadora.', function () { fichaPremio(p.ID); }); return; }
+            var g = val('lg-pr-g'), f = val('lg-pr-f');
+            if (!g) { verError([jug ? 'Elige la jugadora.' : 'Elige el equipo.']); return; }
+            if (f && f > hoy()) { verError(['La fecha de entrega no puede ser después de hoy.']); return; }
+            enviarPremio(b, 'ligas_premio_ganadora', { premio: p.ID, equipo: jug ? null : g, jugadora: jug ? g : null, entregado: f || null },
+              f ? 'Premio entregado.' : 'Ganadora elegida: queda por entregar.', function () { fichaPremio(p.ID); });
+          };
+        });
+      }
+      /** El día en que se entregó (hoy, de entrada). */
+      function formEntrega(p, volver) {
+        ventana('<h2 id="lg-vt">' + texto(nomPremio(p)) + '</h2><p class="u-nota">Para ' + texto(p.GANADORA) + '. ' + texto(dondePremio(p)) + '.</p>' +
+          '<div class="u-campos">' + campoF('Entregado el', '<input type="date" id="lg-pr-f" max="' + hoy() + '" value="' + hoy() + '">') + '</div>' +
+          botones('<button type="button" class="u-btn u-btn-accion" id="lg-pr-ok">Apuntar la entrega</button><button type="button" class="u-btn u-btn-texto" id="lg-pr-vol">Volver</button>'), function () {
+          vent.onclick = function (e) {
+            if (e.target.closest('#lg-pr-vol')) { volver(); return; }
+            var b = e.target.closest('#lg-pr-ok'); if (!b) return;
+            var f = val('lg-pr-f');
+            if (!f) { verError(['Pon el día en que se entregó.']); return; }
+            if (f > hoy()) { verError(['La fecha de entrega no puede ser después de hoy.']); return; }
+            enviarPremio(b, 'ligas_premio_entregar', { premio: p.ID, fecha: f }, 'Premio entregado.', function () { fichaPremio(p.ID); });
+          };
+        });
+      }
+      /** «¿Quitar el premio?»: la ventana de lo que no tiene vuelta atrás. */
+      function quitarPremio(p, volver) {
+        ventana('<h2 id="lg-vt">¿Quitar el premio?</h2><p>Se quita «' + texto(nomPremio(p)) + '» de ' + texto(dondePremio(p)) + (p.GANADORA ? ', con su ganadora' : '') +
+          (isFinite(num(p.COSTE)) ? ', y sus ' + texto(euros(p.COSTE)) + ' dejan de contar en Economía' : '') + '. No se puede deshacer.</p>' +
+          botones('<button type="button" class="u-btn" id="lg-pr-vol">Cancelar</button><button type="button" class="u-btn lg-pr-quitar" id="lg-pr-ok">Quitar el premio</button>'), function () {
+          vent.onclick = function (e) {
+            if (e.target.closest('#lg-pr-vol')) { volver(); return; }
+            var b = e.target.closest('#lg-pr-ok'); if (b) enviarPremio(b, 'ligas_premio_quitar', { premio: p.ID }, 'Premio quitado.');
+          };
+        });
+      }
+      /**
+       * Apuntar un premio (p vacío) en varias ligas o fases a la vez, o cambiar uno (p: la fila de premios_detalle). Al escribir el
+       * nombre se proponen a quién va y qué puesto lo gana (Campeonas: la que gana la final; Máxima goleadora: una jugadora).
+       */
+      function formPremio(p, volver) {
+        var nuevo = !p, x = p || {}, para = x.PARA || 'Equipo', marcas = {}, tocado = !nuevo;
+        var lis = M.lis.map(function (y) { return y; }), comps = [];
+        lis.forEach(function (y) { if (comps.indexOf(y.comp) < 0) comps.push(y.comp); });
+        M.comp.forEach(function (c) { if (c.ID_TEMPORADA === M.tempo.ID && comps.indexOf(c) < 0) comps.push(c); });
+        var fasesDe = function (l) { var ids = idsEntrada(l.ID); return fasesLiga(M.par, ids, M.eq.filter(function (e) { return ids.indexOf(String(e.ID_LIGA)) >= 0 && e.ESTADO !== 'Baja'; }).length); };
+        var todasFases = [];
+        lis.forEach(function (y) { if (!copa(y.liga.ID)) fasesDe(y.liga).forEach(function (f) { if (todasFases.indexOf(f) < 0) todasFases.push(f); }); });
+        todasFases.sort(ordenFase);
+        var opPuesto = function () {
+          return para === 'Jugadora' ? [['1', 'La máxima goleadora'], ['', 'Se elige a mano']]
+            : [['1', 'La campeona: gana la final o es 1.ª de la liga'], ['2', 'La finalista: pierde la final o es 2.ª'], ['3', 'La tercera'], ['', 'Se elige a mano']];
+        };
+        var chip = function (k, txt) { return '<button type="button" data-marca="' + texto(k) + '" aria-pressed="' + !!marcas[k] + '">' + texto(txt) + '</button>'; };
+        var htmlDonde = function () {
+          if (!nuevo) return '';
+          var fases = para === 'Jugadora' ? [] : todasFases;
+          return '<fieldset class="lg-pr-donde"><legend class="u-etiqueta">Dónde va</legend><p class="u-ayuda">Sale un premio en cada sitio marcado, con lo mismo y el mismo coste.</p>' +
+            (lis.length > 1 ? '<div class="lg-fila-chips lg-pr-todas" role="group" aria-label="En todas las ligas"><span>En todas:</span>' +
+              fases.map(function (f) { return '<button type="button" data-todas="' + texto(f) + '">' + texto(f) + '</button>'; }).join('') +
+              '<button type="button" data-todas="">La liga</button></div>' : '') +
+            comps.map(function (c) {
+              var ls = lis.filter(function (y) { return y.comp === c; });
+              return '<div class="lg-pr-comp"><b>' + texto(nomComp(c)) + '</b>' + '<div class="lg-pr-lin"><span>Toda la competición</span><div class="lg-fila-chips">' + chip(c.ID + '|*', 'Sí') + '</div></div>' +
+                ls.map(function (y) {
+                  var fs = para === 'Jugadora' || copa(y.liga.ID) ? [] : fasesDe(y.liga);
+                  return '<div class="lg-pr-lin"><span>' + texto(nomLiga(y.liga)) + '</span><div class="lg-fila-chips">' + fs.map(function (f) { return chip(y.liga.ID + '|' + f, f); }).join('') + chip(y.liga.ID + '|', 'La liga') + '</div></div>';
+                }).join('') + '</div>';
+            }).join('') + '</fieldset>';
+        };
+        var cuantos = function () { return destinosPremio(marcas, M.ix.liga, para).length; };
+        var pie = function () {
+          if (!nuevo) return 'Guardar los cambios';
+          var n = cuantos(), c = num(String(val('lg-pr-c') || '').replace(',', '.'));
+          return n ? 'Apuntar ' + (n === 1 ? 'el premio' : n + ' premios') + (isFinite(c) && c > 0 ? ' (' + euros(c * n) + ')' : '') : 'Apuntar el premio';
+        };
+        var html = '<h2 id="lg-vt">' + (nuevo ? 'Apuntar un premio' : 'Cambiar ' + texto(nomPremio(x))) + '</h2>' + (nuevo ? '' : '<p class="u-nota">' + texto(dondePremio(x)) + '</p>') +
+          '<div class="u-campos">' +
+          campoF('Nombre', '<input id="lg-pr-n" list="lg-pr-nombres" autocomplete="off" value="' + texto(x.NOMBRE || '') + '" placeholder="Campeonas"><datalist id="lg-pr-nombres">' +
+            ['Campeonas', 'Finalistas', 'Terceras', 'Máxima goleadora', 'MVP', 'Mejor portera'].map(function (n) { return '<option value="' + n + '">'; }).join('') + '</datalist>', 'u-ancho') +
+          '<div class="u-campo u-ancho"><span class="u-etiqueta">Para</span><div class="lg-fila-chips" role="group" aria-label="Para">' +
+            [['Equipo', 'Un equipo'], ['Jugadora', 'Una jugadora']].map(function (o) { return '<button type="button" data-para="' + o[0] + '" aria-pressed="' + (para === o[0]) + '"' + (!nuevo && x.GANADORA ? ' disabled' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>' +
+          campoF('Lo gana', '<select id="lg-pr-p">' + opciones(opPuesto(), isFinite(num(x.PUESTO)) ? String(num(x.PUESTO)) : '') + '</select><small class="u-ayuda">Con un puesto, se propone la ganadora al jugarse la final (o al acabar la liga).</small>', 'u-ancho') +
+          campoF('Qué se da', '<input id="lg-pr-q" autocomplete="off" value="' + texto(x.QUE || '') + '" placeholder="Llaveros y cena">', 'u-ancho') +
+          campoF('Coste' + (nuevo ? ' de cada uno' : ''), '<input id="lg-pr-c" inputmode="decimal" autocomplete="off" value="' + texto(x.COSTE == null || x.COSTE === '' ? '' : String(num(x.COSTE)).replace('.', ',')) + '" placeholder="0,00"><small class="u-ayuda">En euros y sin IVA, como el presupuesto de Economía. Si aún no se sabe, déjalo vacío.</small>') +
+          '</div><div id="lg-pr-donde">' + htmlDonde() + '</div>' +
+          botones('<button type="button" class="u-btn u-btn-accion" id="lg-pr-ok">' + pie() + '</button><button type="button" class="u-btn u-btn-texto" id="lg-pr-vol">' + (nuevo ? 'Cancelar' : 'Volver') + '</button>');
+        ventana(html, function () {
+          var ok = vent.querySelector('#lg-pr-ok');
+          var repintar = function () { vent.querySelector('#lg-pr-donde').innerHTML = htmlDonde(); ok.textContent = pie(); };
+          var ponPara = function (v) {
+            para = v;
+            [].forEach.call(vent.querySelectorAll('[data-para]'), function (y) { y.setAttribute('aria-pressed', String(y.getAttribute('data-para') === v)); });
+            var s = vent.querySelector('#lg-pr-p'), antes = s.value, d = nuevo && !tocado ? premioPorNombre(val('lg-pr-n')) : null;
+            s.innerHTML = opciones(opPuesto(), d && d.para === v ? String(d.puesto) : v === 'Jugadora' ? (antes === '1' || antes === '' ? antes : '1') : antes);
+            if (v === 'Jugadora') Object.keys(marcas).forEach(function (k) { if (!/\|(\*|)$/.test(k)) delete marcas[k]; });
+            repintar();
+          };
+          vent.oninput = function (e) {
+            if (e.target.id === 'lg-pr-c') ok.textContent = pie();
+            if (e.target.id === 'lg-pr-n' && nuevo && !tocado) {
+              var d = premioPorNombre(e.target.value);
+              if (d) { if (d.para !== para) ponPara(d.para); vent.querySelector('#lg-pr-p').value = String(d.puesto); }
+            }
+          };
+          vent.onchange = function (e) { if (e.target.id === 'lg-pr-p') tocado = true; };
+          vent.onclick = function (e) {
+            if (e.target.closest('#lg-pr-vol')) { if (volver) volver(); else cerrar(true); return; }
+            var b = e.target.closest('[data-para]'); if (b && !b.disabled) { ponPara(b.getAttribute('data-para')); return; }
+            b = e.target.closest('[data-marca]'); if (b) { var k = b.getAttribute('data-marca'); marcas[k] = !marcas[k]; b.setAttribute('aria-pressed', String(!!marcas[k])); ok.textContent = pie(); verError([]); return; }
+            b = e.target.closest('[data-todas]');
+            if (b) {
+              var f = b.getAttribute('data-todas'), ks = lis.filter(function (y) { return f ? !copa(y.liga.ID) && fasesDe(y.liga).indexOf(f) >= 0 : true; }).map(function (y) { return y.liga.ID + '|' + f; });
+              var todo = ks.every(function (k) { return marcas[k]; });
+              ks.forEach(function (k) { marcas[k] = !todo; });
+              repintar(); verError([]); return;
+            }
+            if (!e.target.closest('#lg-pr-ok')) return;
+            var c = String(val('lg-pr-c')).replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+            var datos = { nombre: val('lg-pr-n'), para: para, puesto: val('lg-pr-p'), que: val('lg-pr-q'), coste: c };
+            var mal = [];
+            if (!datos.nombre) mal.push('Ponle nombre al premio.');
+            if (c && !(isFinite(Number(c)) && Number(c) >= 0)) mal.push('El coste es un importe en euros (120 o 120,50).');
+            if (nuevo && !cuantos()) mal.push('Marca al menos una liga, una fase o toda la competición.');
+            if (mal.length) { verError(mal); return; }
+            if (nuevo) enviarPremio(ok, 'ligas_premios_apuntar', { x: Object.assign(datos, { destinos: destinosPremio(marcas, M.ix.liga, para) }) },
+              function (r) { var n = r && r.premios; return n > 1 ? 'Apuntados ' + n + ' premios.' : 'Premio apuntado.'; }, function () { cerrar(true); });
+            else enviarPremio(ok, 'ligas_premio_cambiar', { premio: x.ID, x: datos }, 'Premio cambiado.', function () { fichaPremio(x.ID); });
+          };
+        });
+      }
 
       /* ---------- T0820 · la Kopa: Grupos y Cuadro ---------- */
 
@@ -1992,18 +2343,24 @@
         b = t.closest('[data-accion="sanciones"]'); if (b) { apuntarSanciones(); return; }
         b = t.closest('[data-accion="fasefinal"]'); if (b) { crearFaseFinal(b); return; }
         b = t.closest('[data-accion="ffquitar"]'); if (b) { quitarFaseFinal(b); return; }
+        b = t.closest('[data-premio-nuevo]'); if (b) { formPremio(null, null); return; }
+        b = t.closest('[data-premios-ver]'); if (b) { S.premiosTodos = !!b.getAttribute('data-premios-ver'); pintar(); return; }
+        b = t.closest('[data-premio]'); if (b) { fichaPremio(b.getAttribute('data-premio')); return; }
         b = t.closest('[data-ir-actas]'); if (b) { F.liga = '*'; F.mios = true; S.fecha = b.getAttribute('data-ir-actas'); pintar(); return; }
         b = t.closest('[data-p]'); if (b) ficha(b.getAttribute('data-p'));
       });
-      el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && velo.classList.contains('abierto')) cerrar(); });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && velo.classList.contains('abierto')) cerrar();
+        else if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-premio]')) fichaPremio(e.target.getAttribute('data-premio'));
+      });
       velo.addEventListener('click', function (e) { if (e.target === velo) cerrar(); });
       // Lo que cambia mientras se ve: la lista, o la ficha abierta (si no hay un formulario a medias).
       ctx.alCambiar(function (t) {
-        if (TABLAS.indexOf(t) < 0 && DETALLE.indexOf(t) < 0) return;
+        if (TABLAS.indexOf(t) < 0 && DETALLE.indexOf(t) < 0 && TABLAS_PREMIOS.indexOf(t) < 0) return;
         if (!velo.classList.contains('abierto')) pintar();
         else if (/^[PE]:/.test(abierta)) { preparar(); (abierta.charAt(0) === 'P' ? ficha : fichaEquipo)(abierta.slice(2)); }
       });
-      ctx.tablas.leer(TABLAS.concat(DETALLE)).then(function () {
+      ctx.tablas.leer(TABLAS.concat(DETALLE).concat(conPremios ? TABLAS_PREMIOS : [])).then(function () {
         S.leido = true;
         var p = pedido && T.fila('PARTIDOS', pedido);
         if (p) { F.liga = p.ID_LIGA; S.tab = 'PARTIDOS'; S.fecha = String(p.FECHA || ''); }
@@ -2016,7 +2373,7 @@
       var directo = null, tDirecto = null;
       if (ctx.enDirecto) directo = ctx.enDirecto(['partidos', 'goles', 'sanciones'], function () {
         if (tDirecto) return;
-        tDirecto = setTimeout(function () { tDirecto = null; if (ctx.abierta()) T.refrescar(['PARTIDOS', 'GOLES', 'SANCIONES', 'CLASIFICACION', 'GOLEADORAS', 'LIGAS_RESUMEN'].concat(DETALLE), true).catch(nada); }, 800);
+        tDirecto = setTimeout(function () { tDirecto = null; if (ctx.abierta()) T.refrescar(['PARTIDOS', 'GOLES', 'SANCIONES', 'CLASIFICACION', 'GOLEADORAS', 'LIGAS_RESUMEN'].concat(DETALLE).concat(conPremios ? ['PREMIOS_DETALLE'] : []), true).catch(nada); }, 800);
       });
       this._cerrar = function () {
         cerrar(true); cerrarVelo();

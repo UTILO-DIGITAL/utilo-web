@@ -2020,3 +2020,48 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .hy-ir { grid-column: 3; grid-row: 1 / span 2; align-self: center; margin-left: var(--e2); }
   .u .hy-fila > .hy-der:last-child { grid-column: 2 / span 2; }
 }
+
+/* ---------- T0298 · Ligas › Premios (solo los socios) ---------- */
+.u .lg-pr-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--e3); margin: 0 0 var(--e3); }
+.u .lg-pr-stats { flex: 1 1 420px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.u .lg-pr-stats > div:last-child b { font-size: 22px; }
+.u .lg-pr-acc { margin: 0; }
+.u .lg-pr-rojo { color: var(--estado-bl) !important; font-weight: 700; }
+.u .lg-pr-grp th { padding-top: var(--e4); background: var(--color-superficie); font: var(--peso-titulos) 15px/1.3 var(--fuente-titulos); color: var(--color-principal-oscuro); text-align: left; }
+.u .lg-pr-grp small { display: block; font: 400 12px/1.4 var(--fuente-texto); color: var(--color-suave); }
+.u .lg-pr-fila { cursor: pointer; }
+.u .lg-pr-fila:hover td, .u .lg-pr-fila:focus-visible td { background: var(--color-bloque); }
+.u .lg-pr-fila td small { display: block; font-size: 12px; color: var(--color-suave); }
+.u .lg-pr-fila td:first-child { box-shadow: inset 3px 0 0 transparent; }
+.u .lg-pr-tarde td:first-child { box-shadow: inset 3px 0 0 var(--estado-bl); }
+.u .lg-pr-est .n-estado { display: inline-block; }
+.u .lg-pr-est small { display: block; margin-top: 2px; }
+.u .lg-pr-prop { display: inline-flex; align-items: center; gap: 6px; font-style: italic; }
+.u .lg-pr-nadie { color: var(--color-suave); }
+.u .lg-pr-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3) var(--e4); margin: var(--e3) 0; }
+.u .lg-pr-dato { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.u .lg-pr-dato span { font-size: 12px; color: var(--color-suave); }
+.u .lg-pr-quien { display: flex; flex-direction: column; gap: 4px; padding: var(--e3) 0; border-top: 1px solid var(--color-linea); }
+.u .lg-pr-quien small { font-size: 12px; color: var(--color-suave); }
+.u .lg-pr-ayuda { margin: 0 0 var(--e3); }
+.u .lg-pr-pie { margin-top: var(--e4); padding-top: var(--e3); border-top: 1px solid var(--color-linea); }
+.u .lg-pr-borrar, .u .lg-pr-quitar { color: var(--estado-bl); }
+.u .lg-pr-quitar { border-color: var(--estado-bl); }
+.u .lg-pr-donde { min-width: 0; max-width: 100%; margin: var(--e4) 0 0; padding: 0; border: 0; }  /* un fieldset no encoge de por sí: sin min-width, se salía en el móvil */
+.u .lg-pr-donde .lg-fila-chips { flex-wrap: wrap; }
+.u .lg-pr-donde .u-ayuda { margin: 4px 0 var(--e3); }
+.u .lg-pr-todas { align-items: center; margin: 0 0 var(--e3); }
+.u .lg-pr-todas > span { font-size: 13px; color: var(--color-suave); }
+.u .lg-pr-comp { padding: var(--e2) 0; border-top: 1px solid var(--color-linea); }
+.u .lg-pr-comp > b { display: block; margin: 0 0 var(--e2); }
+.u .lg-pr-lin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e1) var(--e3); padding: 4px 0; }
+.u .lg-pr-lin > span { font-size: 14px; }
+.u .lg-pr-lin .lg-fila-chips { margin: 0; }
+@media (max-width: 639px) {
+  .u .lg-pr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .u .lg-pr-stats b { font-size: 19px; }
+  .u .lg-pr-acc { width: 100%; } .u .lg-pr-acc .u-btn { flex: 1; }
+  .u .lg-pr-datos { grid-template-columns: 1fr 1fr; }
+  .u .lg-pr-lin { flex-direction: column; align-items: stretch; gap: var(--e1); }
+  .u .lg-pr-lin > span { overflow-wrap: anywhere; }
+}
