@@ -1452,10 +1452,10 @@
    "tarea": "T0823",
    "titulo": "Hoy y el perfil del staff en la plataforma de Konamigas",
    "pr": 470,
-   "commit": "58318242",
-   "ultimo": "T0823: Lo de la prueba en DEV: Hoy y «Tus datos» nunca con la sesión de otra persona",
+   "commit": "d1d9430b",
+   "ultimo": "T0823: Al día con main (T0824, T0857)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T23:53:25.987Z",
+   "fecha": "2026-12-06T00:00:16.020Z",
    "toca": [
     "konamigas"
    ],

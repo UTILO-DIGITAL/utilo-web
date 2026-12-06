@@ -371,7 +371,7 @@
     var x = foco && form.querySelector(foco); if (x) try { x.focus({ preventScroll: true }); } catch (e) { x.focus(); }
   }
 
-  window.UN.registrar('TAREAS_EQUIPO', {
+  window.UN.registrar('TAREAS', {
     abrir: function (el, ctx) {
       estilos(el);
       var T = ctx.tablas, nada = function () {};
