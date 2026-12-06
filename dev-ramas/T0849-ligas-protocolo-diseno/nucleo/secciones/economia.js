@@ -1165,7 +1165,7 @@
     sep = sep || ';';
     // T0747: al final, qué emitida es (Anticipo o Rectificativa), a cuál rectifica y por qué.
     var cab = ['Tipo', 'Fecha', 'Número', 'NIF', 'Nombre', 'Base', '% IVA', 'Cuota IVA', 'IVA importación (DUA)', '% retención', 'Retención', 'Total', 'Estado', 'PDF', 'Clase', 'Rectifica a', 'Causa'];
-    function num(c) { return (c < 0 ? '-' : '') + (Math.abs(c) / 100).toFixed(2).replace('.', ','); }
+    function num(c) { var s = (Math.abs(c) / 100).toFixed(2); return (c < 0 && /[1-9]/.test(s) ? '-' : '') + s.replace('.', ','); }
     function txt(v) {
       v = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
       if (/^[=+\-@]/.test(v)) v = "'" + v;
@@ -1465,7 +1465,7 @@
         return '<details class="eco-card eco-desp" id="eco-rep"' + (S.ab.rep ? ' open' : '') + '><summary><b><span class="eco-flecha" aria-hidden="true">›</span> Beneficio y reparto</b>' +
           '<span class="u-nota">' + (r.reparto ? 'repartido ' + eur0(r.reparto) : 'sin reparto') + '</span></summary>' +
           '<div class="eco-rf"><span>Beneficio<small>Ingresos menos gastos ' + texto(enPeriodo(nomPeriodo(), 'de')) + ', sin IVA</small></span><span>' + eur0(r.resultado) + '</span></div>' +
-          '<div class="eco-rf"><span>Reparto</span><span>' + (r.reparto ? '− ' + eur0(r.reparto) : '0 €') + '</span></div>' +
+          '<div class="eco-rf"><span>Reparto</span><span>' + (Math.round(r.reparto / 100) ? '− ' + eur0(r.reparto) : '0 €') + '</span></div>' +
           orden.map(function (k) { return '<div class="eco-rf eco-rf-sub"><span>' + texto(k) + '</span><span>' + eur0(quien[k]) + '</span></div>'; }).join('') +
           '<div class="eco-rf eco-rf-tot"><span>Resultado<small>Lo que queda tras el reparto</small></span><span class="' + (r.tras < 0 ? 'u-mal' : '') + '">' + eur0(r.tras) + '</span></div></details>';
       }

@@ -1630,10 +1630,10 @@
    "tarea": "T0849",
    "titulo": "Ligas se lee de un vistazo y carga sin saltos (protocolo de diseño 1.5)",
    "pr": 481,
-   "commit": "ac202bd0",
-   "ultimo": "T0849: Ligas sin datos encadenados con «·» y, al cargar, bloques con la forma de lo que va a salir",
+   "commit": "99ba3a2d",
+   "ultimo": "T0849: Al día con main (T0852)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T12:41:48.677Z",
+   "fecha": "2026-12-06T14:16:08.935Z",
    "toca": [
     "konamigas"
    ],
