@@ -2529,9 +2529,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0855-kopa-dias-seleccion",
-   "commit": "f30fdad5",
-   "fecha": "2026-12-06T00:06:52.129Z",
+   "rama": "T0823-perfil-staff",
+   "commit": "d1d9430b",
+   "fecha": "2026-12-06T00:21:46.880Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2595,6 +2595,7 @@
     "20261206150300_kopa_mover_dia.sql",
     "20261207120000_inscribir_kopa.sql",
     "20261207123317_hoy.sql",
+    "20261207123318_hoy_mis_datos.sql",
     "20261207140000_economia_avisos_rapidos.sql"
    ]
   },
