@@ -1558,8 +1558,9 @@
   function fechaCorta(v) { var f = aFecha(v); return f ? dos(f.getDate()) + '/' + dos(f.getMonth() + 1) + '/' + f.getFullYear() : String(v); }
   /** 1840.5 → «1.840,50» (con punto de miles también en las de cuatro cifras, que toLocaleString no pone). */
   function num(n, dec) {
-    var p = Math.abs(n).toFixed(dec).split('.');
-    return (n < 0 ? '-' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '');
+    var s = Math.abs(n).toFixed(dec), p = s.split('.');
+    // T0852: lo que redondea a cero sale sin signo (nada de «-0,00»).
+    return (n < 0 && /[1-9]/.test(s) ? '-' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '');
   }
   /** El valor de un campo como texto para la pantalla (sin HTML). Los calculados, ya calculados; un precio sin envío no sale. */
   function verTexto(cp, f, valores, prohib) {

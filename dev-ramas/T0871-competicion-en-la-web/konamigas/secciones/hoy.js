@@ -48,7 +48,7 @@
   function hora(h) { return h ? String(h).slice(0, 5) : ''; }
   /** «18 €», «12,50 €» (sin decimales si no los tiene). */
   function euros(n) {
-    n = Number(n || 0);
+    n = Math.round(Number(n || 0) * 100) / 100 + 0; // T0852: + 0 quita el −0 (toLocaleString lo pinta «-0»)
     var ent = Math.round(n * 100) % 100 === 0;
     return n.toLocaleString('es-ES', { minimumFractionDigits: ent ? 0 : 2, maximumFractionDigits: ent ? 0 : 2, useGrouping: true }).replace(/^(-?\d)(\d{3})(?=$|,)/, '$1.$2') + ' €';
   }

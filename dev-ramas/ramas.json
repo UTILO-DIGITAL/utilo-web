@@ -893,10 +893,10 @@
    "tarea": "T0871",
    "titulo": "Cada competición puede salir o no en la web de Konamigas",
    "pr": 482,
-   "commit": "6182800d",
-   "ultimo": "T0871: Al día con main",
+   "commit": "cf3dd807",
+   "ultimo": "T0871: Al día con main (T0849, T0852)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T12:48:12.918Z",
+   "fecha": "2026-12-06T14:42:15.667Z",
    "toca": [
     "konamigas"
    ],
