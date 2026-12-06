@@ -895,10 +895,10 @@
    "tarea": "T0868",
    "titulo": "Hoy ya no tiene «Ver lo que ve otra persona»: se abre desde la ficha de cada persona en Ajustes",
    "pr": 480,
-   "commit": "1ffee68a",
-   "ultimo": "T0868: Al día con main (T0849, T0852)",
+   "commit": "a34163b5",
+   "ultimo": "T0868: Al día con main (T0871)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T14:48:17.027Z",
+   "fecha": "2026-12-06T15:12:03.280Z",
    "toca": [
     "konamigas"
    ],
@@ -1204,6 +1204,8 @@
      "20261207140100_premios.sql",
      "20261207150000_hoy_temporada.sql",
      "20261207182990_descuentos.sql",
+     "20261207182991_competicion_oculta_web.sql",
+     "20261207182992_competicion_en_la_web.sql",
      "20261207190000_hoy_sin_personas.sql"
     ],
     "utilo": [

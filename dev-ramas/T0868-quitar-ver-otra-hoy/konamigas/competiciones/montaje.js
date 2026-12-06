@@ -194,6 +194,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "DIAS_PAGO_FINAL",
       "tipo": "numero"
+     },
+     {
+      "nombre": "OCULTA_WEB",
+      "tipo": "booleano"
      }
     ],
     "restricciones": {
