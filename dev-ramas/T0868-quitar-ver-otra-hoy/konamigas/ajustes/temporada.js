@@ -29,7 +29,7 @@
   function vacio(v) { return v === '' || v === null || v === undefined; }
   function s(v) { return String(v == null ? '' : v); }
   function fecha(f) { return /^\d{4}-\d\d-\d\d$/.test(s(f)) ? s(f).split('-').reverse().join('/') : s(f); }
-  function euros(n) { var x = Number(n); return isFinite(x) && !vacio(n) ? x.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €' : ''; }
+  function euros(n) { var x = Number(n); return isFinite(x) && !vacio(n) ? (Math.round(x * 100) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €' : ''; }
   function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
   function entero(v) { var n = Number(v); return isFinite(n) && n > 0 && Math.floor(n) === n ? n : 0; }
   function diaDe(f) { var x = s(f).split('-').map(Number); return x.length === 3 ? DIAS[new Date(Date.UTC(x[0], x[1] - 1, x[2])).getUTCDay()] : ''; }

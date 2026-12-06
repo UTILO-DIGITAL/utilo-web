@@ -535,8 +535,33 @@ body.u-con-barra .rp-toast { bottom: calc(var(--alto-barra, 64px) + var(--e2) + 
 .u .lg-rec-horas { display: grid; grid-template-columns: 1fr; gap: var(--e3); }
 @media (min-width: 640px) { .u .lg-rec-horas { grid-template-columns: 1fr 1fr; } }
 .u .lg-rec-horas select { width: 100%; }
-.u .lg-cab { margin: 0 0 var(--e3); font-size: 14px; color: var(--color-suave); }
-.u .lg-cab p { margin: 0; }
+/* T0849 · Protocolo de diseño 1.5, punto 18: nada encadenado con «·». La línea de arriba, lo que se ve en negrita y debajo,
+   pequeño, la competición y la temporada; la cabecera de la liga, cada dato con su etiqueta pequeña y gris encima. */
+.u .lg-viendo b { display: block; font-size: 16px; font-weight: 700; color: var(--color-principal-oscuro); }
+.u .lg-viendo small { display: block; margin-top: 2px; font-size: 12px; color: var(--color-suave); }
+.u .lg-cab { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5, 24px); margin: 0 0 var(--e3); }
+.u .lg-cab > div { min-width: 0; }
+.u .lg-cab dt { font-size: 12px; color: var(--color-suave); }
+.u .lg-cab dd { margin: 0; font-size: 14px; font-weight: 600; color: var(--color-principal-oscuro); }
+.u .lg-cab dd a { margin-left: var(--e1); font-weight: 400; }
+.u .lg-pliga b { font-weight: 700; color: var(--color-principal-oscuro); }
+.u .lg-ud { margin: 0 2px 0 1px; font: 400 12px/1 var(--fuente-texto); color: var(--color-suave); }
+/* T0849 · Punto 22: cargando, bloques del color de bloque con la forma de lo que va a salir (la cabecera, la tira de días,
+   los partidos; las filas de una tabla; las cifras), quietos o con el pulso de Hoy si el móvil no pide menos movimiento. */
+.u .lg-esq { display: grid; gap: var(--e2); }
+.u .lg-esq i, .u .lg-esq-txt { display: block; border-radius: var(--radio); background: var(--color-bloque); }
+.u .lg-esq .lg-esq-cab { height: 36px; width: 45%; max-width: 260px; }
+.u .lg-esq-dias { display: flex; gap: var(--e2); overflow: hidden; }
+.u .lg-esq .lg-esq-dia { flex: none; width: 56px; height: 52px; }
+.u .lg-esq .lg-esq-t { height: 20px; width: 35%; max-width: 200px; margin-top: var(--e3); }
+.u .lg-esq .lg-esq-p { height: 76px; }
+.u .lg-esq .lg-esq-fila { height: 38px; }
+.u .lg-esq-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--e2); margin-bottom: var(--e2); }
+.u .lg-esq .lg-esq-cifra { height: 62px; }
+.u .lg-esq-txt { display: inline-block; width: 8em; max-width: 100%; height: .9em; vertical-align: middle; }
+.u .lg-viendo .lg-esq-txt { display: block; width: 14em; height: 16px; }
+.u .lg-viendo .lg-esq-txt.lg-esq-corto { width: 10em; height: 12px; margin-top: 4px; }
+@media (prefers-reduced-motion: no-preference) { .u .lg-esq i, .u .lg-esq-txt { animation: hy-pulso 1.4s ease-in-out infinite; } }
 .u .lg-jcab { margin: var(--e4) 0 0; }
 .u .lg-jfecha { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e3); margin: 2px 0 0; font-size: 15px; color: var(--color-suave); }
 .u .lg-jfecha > span { font-weight: 600; }

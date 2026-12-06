@@ -24,7 +24,7 @@
   /* ---------- formato español ---------- */
 
   function fecha(v) { var m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/.exec(String(v || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] : '') : String(v || ''); }
-  function importe(n) { return Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+  function importe(n) { return (Math.round(Number(n || 0) * 100) / 100 + 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
   function valor(v, tipo) {
     if (v === '' || v == null) return '';
     if (tipo === 'fecha' || tipo === 'fecha_hora') return fecha(v);
