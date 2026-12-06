@@ -1825,10 +1825,10 @@
    "tarea": "T0298",
    "titulo": "Los premios de cada competición, en Ligas, con su coste en Economía",
    "pr": 476,
-   "commit": "84340092",
-   "ultimo": "Merge remote-tracking branch 'origin/main' into T0298-premios-competiciones",
+   "commit": "a3857fc5",
+   "ultimo": "T0298: La prueba de Economía lee el coste como lo lee un socio",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T09:36:18.979Z",
+   "fecha": "2026-12-06T09:44:03.337Z",
    "toca": [
     "konamigas"
    ],
