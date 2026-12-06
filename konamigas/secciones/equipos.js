@@ -27,7 +27,7 @@
   var DE_SOCIO = ['JUGADORAS_LISTA', 'BUSCAN_EQUIPO', 'POR_REVISAR', 'FOTOS', 'FOTOS_SIN_VINCULAR', 'COLORES', 'STAFF_NOMBRES'];
   var DE_GESTOR = ['PLANTILLAS', 'NOMBRES_JUGADORAS'];
   /** T0821 · Cobros (solo las socias), cuando se abren. */
-  var DE_COBROS = ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS'];
+  var DE_COBROS = ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS', 'COBROS_DESCUENTOS'];
   /** Lo que cambia en la base con cada función: se vuelve a leer al acabar. */
   var CAMBIA = {
     equipos_aviso: ['EQUIPOS_AVISOS', 'EQUIPOS_LISTA'], equipos_aviso_deshacer: ['EQUIPOS_AVISOS', 'EQUIPOS_LISTA'],
@@ -41,7 +41,9 @@
     cobros_anular: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
     cobros_de_mas: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'EQUIPOS_LISTA'], cobros_senal_baja: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES'],
     cobros_devolver: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS'], cobros_confirmar_sin_senal: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA'],
-    cobros_mensaje: [], cobros_enviar: ['COBROS_EQUIPOS'], cobros_facturar: ['COBROS_EQUIPOS', 'COBROS_LISTA']
+    cobros_mensaje: [], cobros_enviar: ['COBROS_EQUIPOS'], cobros_facturar: ['COBROS_EQUIPOS', 'COBROS_LISTA'],
+    cobros_descuento: ['COBROS_DESCUENTOS', 'COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
+    cobros_descuento_quitar: ['COBROS_DESCUENTOS', 'COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS']
   };
   var DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   var QUE = [['todos', 'Todos'], ['piden', 'Piden algo'], ['sinliga', 'Sin liga', 'Inscritos que aún no están en ninguna'], ['buscan', 'Buscan jugadoras'], ['baja', 'De baja']];
@@ -88,6 +90,8 @@
     var p = Math.abs(n).toFixed(n % 1 ? 2 : 0).split('.');
     return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '') + ' €';
   }
+  /** Un descuento, con su «−» delante; a cero, «0 €» sin signo (T0852). */
+  function menos(n) { n = num(n); return isNaN(n) ? '' : euros(-Math.abs(n)); }
   function si(v) { return v === true || v === 'true'; }
   function indice(filas, k) { var o = {}; (filas || []).forEach(function (f) { o[String(f[k || 'ID'])] = f; }); return o; }
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
@@ -226,6 +230,25 @@
   }
 
   /* ---------- equipos ---------- */
+
+  /* ---------- descuentos (T0299) ---------- */
+
+  function tipoIva(t) { var m = /(\d+(?:[.,]\d+)?)/.exec(String(t || '')); return m ? Number(m[1].replace(',', '.')) / 100 : 0; }
+  function cent(n) { return Math.round(n * 100) / 100; }
+  /**
+   * Lo que pasaría con un descuento nuevo de imp € sin IVA, como lo cuenta la base (cobros.debido): e, su fila de
+   * COBROS_EQUIPOS; ya, lo que suman sin IVA los que tiene. { conIva: lo que baja la inscripción, cabe: lo que aún se puede
+   * descontar sin IVA, pasa: si se pasa, debe: lo que deberá, sobra: lo que ya pagó y saldrá de más }.
+   */
+  function trasDescuento(e, ya, imp) {
+    var insc = num(e.INSCRIPCION) || 0, senal = num(e.SENAL) || 0, pagada = num(e.INSCRIPCION_PAGADA) || 0, iva = tipoIva(e.TIPO_IVA);
+    var cabe = Math.max(0, cent(cent(insc / (1 + iva)) - (ya || 0)));
+    var desc = Math.min(insc, cent(((ya || 0) + (imp || 0)) * (1 + iva)));
+    var resto = Math.max(0, cent(insc - desc - senal)), antes = num(e.RESTO) || 0;
+    var debe = Math.max(0, cent((num(e.DEBE) || 0) - Math.max(0, antes - pagada) + Math.max(0, resto - pagada)));
+    return { conIva: Math.max(0, cent(desc - (num(e.DESCUENTO) || 0))), cabe: cabe, pasa: (imp || 0) > cabe, debe: debe,
+      sobra: cent(Math.max(0, pagada - resto) - Math.max(0, pagada - antes)) };
+  }
 
   function nJug(e) { var n = num(e.JUGADORAS); return isNaN(n) ? 0 : n; }
   function faltan(e) { var m = num(e.MINIMO); return isNaN(m) || esBaja(e) ? 0 : Math.max(0, m - nJug(e)); }
@@ -449,14 +472,14 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  var CALC = { motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
+  var CALC = { menos: menos, euros: euros, motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
     motivos: motivos, motivoTexto: motivoTexto, opcionesPosponer: opcionesPosponer, proximoPartido: proximoPartido, partidosPorJugar: partidosPorJugar,
     jugadorasTxt: jugadorasTxt, debeTxt: debeTxt, pideEquipo: pideEquipo, lineaEquipo: lineaEquipo, filtrarEquipos: filtrarEquipos, gruposEquipos: gruposEquipos,
     ligasPorDia: ligasPorDia, edad: edad, tapar: tapar, telefono: telefono, whatsapp: whatsapp, casaJugadora: casaJugadora, filtrarJugadoras: filtrarJugadoras,
     gruposJugadoras: gruposJugadoras, acepto: acepto, publicable: publicable, veterania: veterania, cuando: cuando, cambioTxt: cambioTxt,
     equiposParaColocar: equiposParaColocar, fotosDe: fotosDe, candidatasFoto: candidatasFoto, subidasTxt: subidasTxt, rutaFoto: rutaFoto, limpio: limpio,
     euros: euros, fecha: fecha, diaCorto: diaCorto, faltan: faltan, OTRO: OTRO, CAMBIA: CAMBIA, COMUNES: COMUNES, DE_SOCIO: DE_SOCIO, DE_GESTOR: DE_GESTOR,
-    grupoCobro: grupoCobro, cuandoCobro: cuandoCobro, gruposCobros: gruposCobros, resumenCobros: resumenCobros, cubre: cubre, cuentaDe: cuentaDe, cobroTxt: cobroTxt, DE_COBROS: DE_COBROS };
+    grupoCobro: grupoCobro, cuandoCobro: cuandoCobro, gruposCobros: gruposCobros, resumenCobros: resumenCobros, cubre: cubre, cuentaDe: cuentaDe, cobroTxt: cobroTxt, DE_COBROS: DE_COBROS, trasDescuento: trasDescuento };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
 
   /* ======================= pantalla ======================= */
@@ -546,12 +569,13 @@
         M.staff = SOCIO ? filas('STAFF_NOMBRES').filter(function (s) { return s.ACTIVO !== false && s.ACTIVO !== 'false'; }) : [];
         M.ligas = filas('LIGAS');
         M.cobListo = SOCIO && cobrosLeidos;
-        M.cobEq = {}; M.pend = []; M.cobros = []; M.cuentas = [];
+        M.cobEq = {}; M.pend = []; M.cobros = []; M.cuentas = []; M.desc = [];
         if (M.cobListo) {
           M.cobEq = indice(filas('COBROS_EQUIPOS').filter(deT));
           M.pend = filas('COBROS_PENDIENTES').filter(deT);
           M.cobros = filas('COBROS_LISTA').filter(deT);
           M.cuentas = filas('ECONOMIA_SALDOS');
+          M.desc = filas('COBROS_DESCUENTOS').filter(deT);
         }
       }
       /** Cobros se lee al abrirlo (o al apuntar un cobro desde un equipo): no hace falta para lo demás. */
@@ -974,12 +998,20 @@
         if (num(e.A_CUENTA) > 0) lineas += partePer('A cuenta', 'Pagado de más: cubre lo siguiente que deba', texto(euros(e.A_CUENTA)), 'aj5-suave');
         pend.filter(function (p) { return p.TIPO === 'sancion'; }).forEach(function (p) { lineas += partePer(texto(p.QUE), 'Se cobra en Ligas', texto(euros(p.IMPORTE)), 'aj5-debe'); });
         html += ap('Lo que debe', baja ? 'De baja: nada más' : num(e.DEBE) > 0 ? 'Debe ' + euros(e.DEBE) : 'Al día', lineas || '<p class="aj5-nota">Nada.</p>');
+        // T0299 · Sus descuentos, cada uno con su motivo; se quitan aquí.
+        var descs = descuentosDe(id), puedeDesc = !baja && num(e.INSCRIPCION) > 0 && !si(e.SIN_TARIFA) && !si(e.FALTA_IVA);
+        if (descs.length) html += ap('Descuentos', '', descs.map(function (d) {
+          var quien = [d.QUIEN, d.CUANDO ? 'el ' + String(d.CUANDO).slice(0, 5) : ''].filter(Boolean).join(' ');
+          return '<div class="aj5-per"><span>' + texto(d.MOTIVO || 'Descuento') + '<small>' + texto(euros(d.IMPORTE) + ' sin IVA' + (quien ? '. ' + quien : '')) + '</small></span>' +
+            '<span class="aj5-fin eq5-nw">' + texto(menos(num(d.IMPORTE_IVA) || d.IMPORTE)) + (baja ? '' : ' <button type="button" class="u-btn u-btn-texto" data-quitar-descuento="' + texto(d.ID) + '">Quitar</button>') + '</span></div>';
+        }).join(''));
         html += ap('Cobros de ' + nombre, '', cobs.length ? cobs.map(function (c) {
           var x = cobroTxt(c);
           return '<div class="aj5-per' + (x.anulado ? ' aj5-baja' : '') + '"><span>' + texto(x.titulo) + '<small>' + texto(x.detalle) + (x.anulado ? '. Anulado: ' + texto(c.MOTIVO_ANULADO || '') : '') + (c.NOTAS && !x.anulado ? '. ' + texto(c.NOTAS) : '') + '</small></span>' +
             '<span class="aj5-fin">' + (x.anulado ? pill('Anulado', 'x') : c.TIPO === 'Cobro' ? '<button type="button" class="u-btn u-btn-texto" data-anular-cobro="' + texto(c.ID) + '">Anular</button>' : '') + '</span></div>';
         }).join('') : '<p class="aj5-nota">Aún no ha pagado nada.</p>');
-        html += '<div class="n-botones aj5-pie"><button type="button" class="u-btn u-btn-accion" data-apuntar="' + texto(id) + '">' + ICO.mas + 'Apuntar cobro</button>' +
+        html += '<div class="n-botones aj5-pie eq5-pie"><button type="button" class="u-btn u-btn-accion" data-apuntar="' + texto(id) + '">' + ICO.mas + 'Apuntar cobro</button>' +
+          (puedeDesc ? '<button type="button" class="u-btn" data-descuento="' + texto(id) + '">Apuntar descuento</button>' : '') +
           '<button type="button" class="u-btn" data-mensaje="estado" data-ie="' + texto(id) + '">Estado del equipo</button></div>';
         return html;
       }
@@ -1332,6 +1364,47 @@
             return llamar('cobros_senal_baja', { ie: ie, decision: valor }).then(function () { return dev ? 'Sale por devolver' : 'La señal se queda'; });
           });
       }
+      function descuentosDe(ie) { return (M.desc || []).filter(function (d) { return d.ID_INSCRIPCION_EQUIPO === ie; }).sort(function (a, b) { return String(a.ID).localeCompare(String(b.ID)); }); }
+      /** T0299 · Apuntar un descuento (caso 18): sin IVA, como la tarifa; antes de apuntarlo, lo que es con IVA y lo que deberá. */
+      function formDescuento(ie) {
+        var e = M.cobEq[ie]; if (!e) return;
+        var ya = descuentosDe(ie).reduce(function (t, d) { return t + (num(d.IMPORTE) || 0); }, 0);
+        formulario('Descuento a ' + e.NOMBRE, 'Inscripción de ' + euros(e.INSCRIPCION) + ' con IVA' + (e.TIPO_IVA ? ' (' + e.TIPO_IVA + ')' : '') + (num(e.DESCUENTO) ? ', con ' + euros(e.DESCUENTO) + ' ya descontados' : '') + '.',
+          campo('Importe', inp('f-imp', '', 'number', ' step="0.01" min="0.01" inputmode="decimal"'), 'Sin IVA, como la tarifa en Ajustes › Dinero.') +
+          campo('Por qué', inp('f-motivo', '', 'text', ' maxlength="140" autocomplete="off" placeholder="Tercer año seguido con nosotras"')) +
+          '<div class="u-campo"><span class="u-etiqueta">Cómo queda</span><div id="eq-cubre" class="eq5-cubre"></div></div>', 'Apuntar', function () {
+            var imp = num(val('f-imp')), t = trasDescuento(e, ya, imp);
+            if (!(imp > 0)) throw new Error('Di cuánto se le descuenta.');
+            if (t.pasa) throw new Error(t.cabe > 0 ? 'Como mucho, ' + euros(t.cabe) + ' sin IVA: no puede pasar de la inscripción.' : 'Ya tiene descontada toda la inscripción.');
+            if (!val('f-motivo')) throw new Error('Di por qué: queda en su historial.');
+            return llamar('cobros_descuento', { ie: ie, importe: imp, motivo: val('f-motivo') }).then(function (r) {
+              S.sel = ie;
+              return 'Descuento apuntado. ' + (r && num(r.debe) > 0 ? e.NOMBRE + ' debe ' + euros(r.debe) : e.NOMBRE + ' queda al día');
+            });
+          }, function () {
+            function ver() {
+              var imp = num(val('f-imp')), t = trasDescuento(e, ya, imp), cb = vent.querySelector('#eq-cubre');
+              if (cb) cb.innerHTML = !(imp > 0) ? '<p class="aj5-nota">' + texto(t.cabe > 0 ? 'Escribe el importe: como mucho, ' + euros(t.cabe) + ' sin IVA.' : 'Ya tiene descontada toda la inscripción.') + '</p>' :
+                t.pasa ? '<p class="aj5-nota aj5-debe">' + texto(t.cabe > 0 ? 'Se pasa de la inscripción: como mucho, ' + euros(t.cabe) + ' sin IVA.' : 'Ya tiene descontada toda la inscripción.') + '</p>' :
+                '<div class="aj5-per"><span>Descuento con IVA</span><span class="aj5-fin"><b>' + texto(menos(t.conIva)) + '</b></span></div>' +
+                '<div class="aj5-per"><span>Deberá</span><span class="aj5-fin"><b>' + texto(t.debe > 0 ? euros(t.debe) : 'Nada') + '</b></span></div>' +
+                (t.sobra > 0 ? '<p class="aj5-nota">' + texto('Ya lo había pagado: ' + euros(t.sobra) + ' saldrán de más en Cobros, para dejarlos a cuenta o devolverlos' + (e.FACTURAS ? ' (con la rectificativa de su factura ' + e.FACTURAS + ')' : '') + '.') + '</p>' : '');
+              var b = vent.querySelector('[type=submit]'); if (b) b.textContent = imp > 0 && !t.pasa ? 'Apuntar ' + euros(imp) + ' sin IVA' : 'Apuntar';
+            }
+            ver();
+            vent.oninput = function (ev) { if (ev.target.id === 'f-imp') ver(); };
+          });
+      }
+      function formQuitarDescuento(id) {
+        var d = (M.desc || []).filter(function (x) { return x.ID === id; })[0]; if (!d) return;
+        var e = M.cobEq[d.ID_INSCRIPCION_EQUIPO] || {};
+        formulario('Quitar el descuento', (d.MOTIVO ? String(d.MOTIVO).replace(/[.\s]+$/, '') + ': ' : '') + euros(d.IMPORTE) + ' sin IVA.',
+          '<p class="aj5-nota">' + texto('La inscripción de ' + (e.NOMBRE || 'el equipo') + ' vuelve a subir ' + euros(num(d.IMPORTE_IVA) || d.IMPORTE) + '. Queda en su historial.') + '</p>', 'Quitar', function () {
+            return llamar('cobros_descuento_quitar', { id: id }).then(function (r) {
+              return 'Descuento quitado. ' + (e.NOMBRE || 'El equipo') + (r && num(r.debe) > 0 ? ' debe ' + euros(r.debe) : ' queda al día');
+            });
+          });
+      }
       function formAnular(id) {
         var c = M.cobros.filter(function (x) { return x.ID === id; })[0]; if (!c) return;
         var x = cobroTxt(c), e = M.cobEq[c.ID_INSCRIPCION_EQUIPO] || {};
@@ -1465,6 +1538,8 @@
         if ((b = t.closest('[data-sin-senal]'))) { formSinSenal(b.getAttribute('data-sin-senal')); return; }
         if ((b = t.closest('[data-facturar]'))) { formFacturar(b.getAttribute('data-facturar')); return; }
         if ((b = t.closest('[data-anular-cobro]'))) { formAnular(b.getAttribute('data-anular-cobro')); return; }
+        if ((b = t.closest('[data-descuento]'))) { formDescuento(b.getAttribute('data-descuento')); return; }
+        if ((b = t.closest('[data-quitar-descuento]'))) { formQuitarDescuento(b.getAttribute('data-quitar-descuento')); return; }
         if ((b = t.closest('[data-mensaje]'))) { verMensaje(b.getAttribute('data-ie'), b.getAttribute('data-mensaje')); return; }
         var f = t.closest('[data-sel]');
         if (f) { S.sel = f.getAttribute('data-sel'); S.todas = false; S.verDoc = false; pintar(); if (window.innerWidth < 900) window.scrollTo(0, 0); return; }

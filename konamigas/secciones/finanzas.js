@@ -21,10 +21,10 @@
 
   var TABLAS = ['TEMPORADAS', 'COMPETICIONES', 'LIGAS', 'CATEGORIAS', 'CUENTAS', 'CONTRAPARTES', 'STAFF', 'FACTURAS', 'PRESUPUESTOS', 'IVA_TRIMESTRES',
     'ECONOMIA_SALDOS', 'ECONOMIA_PENDIENTE', 'ECONOMIA_COMPETICIONES', 'ECONOMIA_RESULTADO', 'ECONOMIA_PRESUPUESTO', 'ECONOMIA_PRESUPUESTO_AVISOS',
-    'ECONOMIA_IVA', 'ECONOMIA_RENTABILIDAD', 'STAFF_RESUMEN', 'STAFF_CAJA'];
+    'ECONOMIA_IVA', 'ECONOMIA_RENTABILIDAD', 'STAFF_RESUMEN', 'STAFF_CAJA', 'ECONOMIA_PREMIOS'];
   /** Lo que calcula la base con el dinero: se vuelve a leer después de cualquier cambio. */
   var CUENTAS = ['MOVIMIENTOS', 'FACTURAS', 'ECONOMIA_SALDOS', 'ECONOMIA_PENDIENTE', 'ECONOMIA_COMPETICIONES', 'ECONOMIA_RESULTADO', 'ECONOMIA_PRESUPUESTO',
-    'ECONOMIA_PRESUPUESTO_AVISOS', 'ECONOMIA_IVA', 'ECONOMIA_RENTABILIDAD', 'STAFF_RESUMEN', 'STAFF_CAJA'];
+    'ECONOMIA_PRESUPUESTO_AVISOS', 'ECONOMIA_IVA', 'ECONOMIA_RENTABILIDAD', 'STAFF_RESUMEN', 'STAFF_CAJA', 'ECONOMIA_PREMIOS'];
   /** Lo que cambia en la base con cada función: se vuelve a leer al acabar. */
   var CAMBIA = {
     economia_apuntar: CUENTAS.concat(['CONTRAPARTES']), economia_contraparte_nueva: ['CONTRAPARTES'], economia_borrar: CUENTAS, economia_recuperar: CUENTAS,
@@ -64,8 +64,10 @@
     var a = Math.abs(n);
     var s = op.sinCent ? String(Math.round(a)) : a.toFixed(2), neg = n < 0 && /[1-9]/.test(s);
     var p = s.split('.'), ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return (neg ? '−' : op.signo && n > 0 ? '+' : '') + ent + (p[1] ? ',' + p[1] : '') + (op.sinEuro ? '' : ' €');
+    return (neg ? '−' : op.signo && n > 0 && /[1-9]/.test(s) ? '+' : '') + ent + (p[1] ? ',' + p[1] : '') + (op.sinEuro ? '' : ' €');
   }
+  /** Lo que se paga o se resta, con su «−» delante; a cero, «0,00 €» sin signo (T0852: nada de «−0,00 €»). */
+  function gasto(n, op) { n = num(n); return isNaN(n) ? '' : euros(-Math.abs(n), op); }
   /** «hoy», «ayer», «hace 23 días»; pasados dos meses, la fecha («desde el 10/05/2025»). */
   function hace(desde, h) {
     var n = diasEntre(desde, h || hoy());
@@ -252,7 +254,24 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  var CALC = { euros: euros, hace: hace, sinIva: sinIva, conIva: conIva, pct: pct, fecha: fecha, temporadaDe: temporadaDe, cifras: cifras, partidas: partidas,
+  /**
+   * T0298 · Los premios apuntados en Ligas de una temporada (economia_premios): { cat (la categoría de premios), premios,
+   * entregados, sinCoste, coste, presupuesto (null sin él), gastado, pasa, comps: { id de competición: { premios, coste, entregados } } }.
+   */
+  function premiosTemp(filas, temp) {
+    var r = { cat: '', premios: 0, entregados: 0, sinCoste: 0, coste: 0, presupuesto: null, gastado: 0, pasa: false, comps: {} };
+    (filas || []).filter(function (f) { return f.ID_TEMPORADA === temp; }).forEach(function (f) {
+      r.cat = r.cat || String(f.ID_CATEGORIA || '');
+      r.premios += num(f.PREMIOS) || 0; r.entregados += num(f.ENTREGADOS) || 0; r.sinCoste += num(f.SIN_COSTE) || 0;
+      r.coste += num(f.COSTE) || 0; r.gastado += num(f.GASTADO) || 0;
+      if (f.PRESUPUESTO !== '' && f.PRESUPUESTO != null && isFinite(num(f.PRESUPUESTO))) r.presupuesto = (r.presupuesto || 0) + num(f.PRESUPUESTO);
+      if (num(f.PREMIOS)) r.comps[f.ID_COMPETICION || ''] = { premios: num(f.PREMIOS), coste: red(num(f.COSTE) || 0), entregados: num(f.ENTREGADOS) || 0 };
+    });
+    r.coste = red(r.coste); r.gastado = red(r.gastado);
+    r.pasa = r.presupuesto !== null && r.coste > r.presupuesto + 0.5;
+    return r;
+  }
+  var CALC = { premiosTemp: premiosTemp, euros: euros, gasto: gasto, hace: hace, sinIva: sinIva, conIva: conIva, pct: pct, fecha: fecha, temporadaDe: temporadaDe, cifras: cifras, partidas: partidas,
     piden: piden, pendientes: pendientes, importe: importe, movimientos: movimientos, staff: staff, niveles: niveles, ligas: ligas, presupuesto: presupuesto,
     origen: origen, historico: historico, limpio: limpio, TABLAS: TABLAS, CAMBIA: CAMBIA, PESTANAS: PESTANAS, VISTAS: VISTAS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
@@ -298,7 +317,7 @@
           ctr: T.filas('CONTRAPARTES'), fac: T.filas('FACTURAS'), saldos: T.filas('ECONOMIA_SALDOS'), pend: T.filas('ECONOMIA_PENDIENTE'),
           compet: T.filas('ECONOMIA_COMPETICIONES'), resultado: T.filas('ECONOMIA_RESULTADO'), pres: T.filas('ECONOMIA_PRESUPUESTO'),
           avisos: T.filas('ECONOMIA_PRESUPUESTO_AVISOS'), iva: T.filas('ECONOMIA_IVA'), rent: T.filas('ECONOMIA_RENTABILIDAD'), staff: T.filas('STAFF_RESUMEN'),
-          cajaStaff: T.filas('STAFF_CAJA'), mov: T.filas('MOVIMIENTOS') };
+          cajaStaff: T.filas('STAFF_CAJA'), mov: T.filas('MOVIMIENTOS'), premios: T.filas('ECONOMIA_PREMIOS') };
         M.ix = { comp: indice(M.comps), cat: indice(M.cats), cue: indice(M.cuentas), ctr: indice(M.ctr), fac: indice(M.fac), liga: indice(T.filas('LIGAS')) };
         M.temp = M.temps.filter(function (t) { return t.ID === S.temp; })[0] || temporadaDe(M.temps, hoy());
         if (M.temp) S.temp = M.temp.ID;
@@ -552,7 +571,7 @@
         if (!T.tiene || !T.tiene('STAFF_GANADO', { clave: 'S:' + x.ID_STAFF })) cargarGanado(x.ID_STAFF);
         var nv = niveles(g);
         var bloque = function (titulo, ganado, pagado, debe, extra) {
-          return ap(titulo, '', fila('Ganado', euros(ganado)) + (extra || '') + fila('Pagado', '−' + euros(pagado).replace('−', '')) + fila('<b>Se le debe</b>', '<b>' + euros(Math.max(0, red(ganado - pagado))) + '</b>'));
+          return ap(titulo, '', fila('Ganado', euros(ganado)) + (extra || '') + fila('Pagado', gasto(pagado)) + fila('<b>Se le debe</b>', '<b>' + euros(Math.max(0, red(ganado - pagado))) + '</b>'));
         };
         return '<div class="aj5-fcab"><div><span class="aj5-cod">Staff</span><h2>' + texto(x.APODO + (num(x.DEBE) > 0 ? ' · se le deben ' + euros(x.DEBE) : '')) + '</h2></div></div>' +
           (num(x.ARBITRADOS) || num(x.GANADO_ARBITRAJE) || num(x.PAGADO_ARBITRAJE) ? bloque('Arbitraje · ' + num(x.ARBITRADOS) + ' partidos', num(x.GANADO_ARBITRAJE), num(x.PAGADO_ARBITRAJE), num(x.DEBE_ARBITRAJE),
@@ -599,10 +618,15 @@
       function htmlPresupuesto() {
         if (vista() === 'Histórico') return htmlHistorico();
         var av = M.avisos.filter(function (a) { return a.ID_TEMPORADA === S.temp; }).sort(function (a, b) { return num(a.NIVEL) - num(b.NIVEL); });
-        var fr = franja('Avisos', av.map(function (a) { return { t: a.CATEGORIA + (num(a.NIVEL) === 1 ? ': te has pasado' : ''), d: a.AVISO + ' ' + (a.CONSEJO || ''), accion: a.ID_CATEGORIA ? 'data-sel-pres="' + texto(a.ID_CATEGORIA) + '"' : '' }; }));
+        // T0298 · Los premios apuntados en Ligas: si ya pasan del presupuesto de premios, se avisa aunque aún no se hayan pagado.
+        var pr = premiosTemp(M.premios, S.temp), cn = pr.cat && M.ix.cat[pr.cat] ? M.ix.cat[pr.cat].NOMBRE : 'Premios';
+        var its = av.map(function (a) { return { t: a.CATEGORIA + (num(a.NIVEL) === 1 ? ': te has pasado' : ''), d: a.AVISO + ' ' + (a.CONSEJO || ''), accion: a.ID_CATEGORIA ? 'data-sel-pres="' + texto(a.ID_CATEGORIA) + '"' : '' }; });
+        if (pr.pasa) its.unshift({ t: cn + ': los premios pasan del presupuesto', d: 'Los apuntados en Ligas suman ' + euros(pr.coste, { sinCent: true }) + ' y el presupuesto es de ' + euros(pr.presupuesto, { sinCent: true }) + '. Súbelo o ajusta los premios en Ligas › Premios.', accion: 'data-sel-pres="' + texto(pr.cat) + '"' });
+        var fr = franja('Avisos', its);
         var ps = presupuesto(M.pres, S.temp);
         var l = tabla([{ t: 'Partida' }, { t: 'Previsto', r: 1 }, { t: 'De dónde sale', m: 1 }, { t: 'Real', r: 1, m: 1 }, { t: 'Queda', r: 1 }], [{ titulo: '', filas: ps }], function (x) {
-          return '<tr tabindex="0" data-sel="' + texto(x.id) + '"' + (S.sel === x.id ? ' aria-current="true"' : '') + (x.pasa ? ' class="ec5-pasa"' : '') + '><td><b>' + texto(x.nombre) + '</b></td>' +
+          return '<tr tabindex="0" data-sel="' + texto(x.id) + '"' + (S.sel === x.id ? ' aria-current="true"' : '') + (x.pasa ? ' class="ec5-pasa"' : '') + '><td><b>' + texto(x.nombre) + '</b>' +
+            (x.id === pr.cat && pr.premios ? '<small' + (pr.pasa ? ' class="ec5-neg"' : '') + '>Apuntados en Ligas: ' + euros(pr.coste, { sinCent: true }) + '</small>' : '') + '</td>' +
             '<td class="num">' + (x.previsto ? euros(x.previsto, { sinCent: true }) : '—') + '</td><td><small>' + texto(origen(x.origen)) + '</small></td>' +
             '<td class="num' + (x.pasa ? ' ec5-neg' : '') + '">' + euros(x.real, { sinCent: true }) + '</td><td class="num' + (x.pasa ? ' ec5-neg' : '') + '">' + euros(x.queda, { sinCent: true }) + '</td></tr>';
         }, vacio('Sin presupuesto en ' + M.temp.NOMBRE, 'Prepáralo con lo de la temporada anterior, o pon cada partida a mano.'));
@@ -614,7 +638,7 @@
           '<p class="aj5-nota">«Preparar» pone, por equipos, lo de la temporada anterior en lo que va a mano; no pisa lo que ya está puesto.</p>';
       }
       function fichaPresupuesto(x) {
-        var mano = x.origen === 'mano';
+        var mano = x.origen === 'mano', pr = premiosTemp(M.premios, S.temp);
         var comps = M.compsTemp.map(function (c) { return { id: c.ID, nombre: c.NOMBRE_COMERCIAL || c.NOMBRE }; }).concat([{ id: '', nombre: 'General' }]);
         return '<div class="aj5-fcab"><div><span class="aj5-cod">' + texto(origen(x.origen)) + '</span><h2>' + texto(x.nombre) + '</h2></div></div>' +
           ap('Por competición', 'previsto · real', comps.map(function (c) {
@@ -623,6 +647,10 @@
             return '<div class="aj5-per"><span>' + texto(c.nombre) + '</span><span class="aj5-fin">' + euros(y.previsto, { sinCent: true }) + ' · <small>' + euros(y.real, { sinCent: true }) + '</small>' +
               (mano ? ' <button type="button" class="u-btn u-btn-texto" data-poner="' + texto(c.id) + '">Cambiar</button>' : '') + '</span></div>';
           }).join('')) +
+          (x.id === pr.cat && pr.premios ? ap('Premios apuntados en Ligas', pr.premios + (pr.premios === 1 ? ' premio' : ' premios') + ', ' + pr.entregados + ' entregados',
+            M.compsTemp.map(function (c) { var y = pr.comps[c.ID]; return y ? fila(texto(c.NOMBRE_COMERCIAL || c.NOMBRE) + ' <small>' + y.premios + (y.premios === 1 ? ' premio' : ' premios') + '</small>', euros(y.coste, { sinCent: true })) : ''; }).join('') +
+            fila('<b>Lo que cuestan</b>', '<b class="' + (pr.pasa ? 'ec5-neg' : '') + '">' + euros(pr.coste, { sinCent: true }) + '</b>') + fila('Ya gastado en ' + texto(x.nombre), euros(pr.gastado, { sinCent: true })) +
+            '<p class="aj5-nota">Lo que cuesta cada premio se apunta en Ligas › Premios, sin IVA.' + (pr.sinCoste ? ' ' + pr.sinCoste + (pr.sinCoste === 1 ? ' premio aún no tiene' : ' premios aún no tienen') + ' coste.' : '') + '</p>') : '') +
           (mano ? '' : '<p class="aj5-nota">Sale solo de los equipos y del calendario: se afina con los precios de Ajustes y los partidos de Temporada.</p>');
       }
       function htmlHistorico() {
@@ -649,11 +677,11 @@
       }
       function fichaLiga(r) {
         return '<div class="aj5-fcab"><div><span class="aj5-cod">' + texto(r.COMPETICION + ' · ' + num(r.EQUIPOS) + ' equipos · ' + num(r.PARTIDOS) + ' partidos (' + num(r.JUGADOS) + ' jugados)') + '</span><h2>' + texto(r.LIGA) + '</h2></div></div>' +
-          ap('Lo que deja', '', fila('Ingresos', euros(r.INGRESOS)) + fila('Campos', '−' + euros(r.CAMPOS).replace('−', '')) +
+          ap('Lo que deja', '', fila('Ingresos', euros(r.INGRESOS)) + fila('Campos', gasto(r.CAMPOS)) +
             (num(r.CAMPOS_COPA) ? fila('&nbsp;&nbsp;de ellos, de copas', euros(r.CAMPOS_COPA), 'ec5-suave') : '') +
-            fila('Árbitros', '−' + euros(r.ARBITROS).replace('−', '')) + fila('Gestión', '−' + euros(r.GESTION).replace('−', '')) +
+            fila('Árbitros', gasto(r.ARBITROS)) + fila('Gestión', gasto(r.GESTION)) +
             fila('<b>Margen directo</b> · ' + euros(r.MARGEN_EQUIPO) + ' por equipo', '<b>' + euros(r.MARGEN) + '</b>') +
-            fila('Otros de la competición', '−' + euros(r.OTROS).replace('−', '')) + fila('Gastos generales', '−' + euros(r.GENERALES).replace('−', '')) +
+            fila('Otros de la competición', gasto(r.OTROS)) + fila('Gastos generales', gasto(r.GENERALES)) +
             fila('<b>Resultado</b> · ' + euros(r.RESULTADO_EQUIPO) + ' por equipo', '<b class="' + (num(r.RESULTADO) < 0 ? 'ec5-neg' : '') + '">' + euros(r.RESULTADO) + '</b>')) +
           '<p class="aj5-nota">Los gastos comunes se reparten por equipos; los partidos de las copas incluidas, a la liga de origen de sus equipos.</p>';
       }

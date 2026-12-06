@@ -1,6 +1,20 @@
 {
-  "version": "5.36-2.0",
+  "version": "5.37-2.1",
   "versiones": [
+    {
+      "v": "5.37-2.1",
+      "fecha": "06/12/2026",
+      "novedades": [
+        "Desde la ficha de cada persona en Ajustes puedes ver lo que ve ella en su Hoy, solo para mirar.",
+        "La página de inscripción se lee mejor: los formularios van en una sola columna, al abrirla se ve la forma de la página mientras carga y los textos son más claros.",
+        "En Hoy sale el paso que toca para preparar cada competición, desde cuatro meses antes de que empiece, y al tocarlo te lleva a Temporada.",
+        "En la ficha de cobros de cada equipo podéis apuntar un descuento a su inscripción, con su motivo, y ver al momento lo que le queda por pagar.",
+        "En Ligas, los premios de la temporada: apuntas cada uno una vez para todas las ligas y fases que quieras, la aplicación te propone la ganadora al jugarse la final y apuntas cuándo se entregó, con lo que cuestan frente al presupuesto.",
+        "En Economía, lo que aún está a cero sale «0,00 €», sin el «−» delante.",
+        "En Ligas, la liga y sus datos se leen de un vistazo y, mientras se cargan, se ve ya la forma de la pantalla.",
+        "Al preparar una competición, podéis elegir si sale ya en la web o esperar a tenerla lista; mientras no sale, nadie la ve ni se puede inscribir."
+      ]
+    },
     {
       "v": "5.36-2.0",
       "fecha": "06/12/2026",
