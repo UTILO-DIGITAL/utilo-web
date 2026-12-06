@@ -93,7 +93,8 @@
   /** «Del 21/12 al 06/01» o «Lunes 12/10». */
   function rango(d) { return d.desde === d.hasta ? diaSemana(d.desde) + ' ' + fecha(d.desde, true) : 'Del ' + fecha(d.desde, true) + ' al ' + fecha(d.hasta, true); }
 
-  /** Lo que falta para cada paso de preparar de una competición: { fechas, ligas, campos, tarifas }, cada uno { ok, texto }. */
+  /** Lo que falta para cada paso de preparar de una competición: { fechas, ligas, campos, tarifas }, cada uno { ok, texto }.
+   *  T0864: Hoy cuenta los mismos pasos en la base (hoy.pasos, 20261207150000_hoy_temporada.sql): si cambia uno, allí también. */
   function pasos(c, M) {
     var ligas = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID; });
     var sinHorarios = ligas.filter(function (l) { return !M.huecos.some(function (h) { return h.ID_LIGA === l.ID; }); });
@@ -634,7 +635,8 @@
         return { hueco: h || null, liga: h ? ligas[h.ID_LIGA] : null, abierto: abierto(hh, cid), partido: p || null };
       } };
   }
-  /** Lo que falta en cada paso de después de preparar (T0818): { inscribir, repartir, avisar, colores, calendario, enjuego }. */
+  /** Lo que falta en cada paso de después de preparar (T0818): { inscribir, repartir, avisar, colores, calendario, enjuego }.
+   *  T0864: los de Repartir a Calendario, también en hoy.pasos de la base (para Hoy): si cambia uno, allí también. */
   function pasosDespues(c, M) {
     var ligas = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID && !esElim(l); }), ins = M.insc.filter(function (i) { return i.ID_COMPETICION === c.ID && i.ESTADO !== 'Baja'; });
     var sinSenal = ins.filter(function (i) { return i.ESTADO !== 'Confirmada'; }).length, sinLiga = ins.filter(function (i) { return !i.ID_LIGA; }).length;
@@ -1010,6 +1012,12 @@
       // S.vista: '' (los pasos), 'fechas', 'ligas' (con S.comp y S.liga) o 'nueva' (traer o empezar de cero). T0818: 'semana', 'repartir'
       // (S.comp y S.dia), 'cuadrante' (S.comp, S.dia y S.liga), 'calendario' (S.liga), 'avisar' y 'colores' (S.comp y S.liga).
       var S = { temp: '', vista: '', comp: '', liga: '', deshacer: '', dia: '', prop: null, desRep: null, cal: null, mes: '', diaMes: '', cuFecha: '', semLiga: '' };
+      // T0864 · Desde Hoy («Kopa di Mondo: faltan 2 pasos»): ?temporada=…&comp=…, esa temporada y su tarjeta a la vista.
+      var urlT = new URL(location.href), irComp = urlT.searchParams.get('comp') || '';
+      if (urlT.searchParams.get('temporada')) S.temp = urlT.searchParams.get('temporada');
+      if (urlT.searchParams.has('temporada') || irComp) {
+        urlT.searchParams.delete('temporada'); urlT.searchParams.delete('comp'); history.replaceState(history.state, '', urlT.pathname + urlT.search);
+      }
 
       el.classList.add('aj5');
       el.innerHTML = '<div class="aj5-barra"><label class="aj5-temp"><span class="u-oculto">Temporada</span><select id="tp-temp"></select></label>' +
@@ -1082,7 +1090,7 @@
             return k === 'inscribir' ? '<div class="aj5-paso' + (x.ok ? ' ok' : '') + '">' + dentro + '</div>'
               : '<button type="button" class="aj5-paso' + (x.ok ? ' ok' : '') + '" data-paso="' + (k === 'enjuego' ? 'semana' : k) + '" data-comp="' + texto(c.ID) + '">' + dentro + '</button>';
           };
-          return '<section class="aj5-comp"><div class="aj5-comp-cab"><div><h2>' + texto(c.NOMBRE_COMERCIAL || c.NOMBRE) + '</h2><span class="aj5-suave">' + texto(c.TIPO + ', ' + cuando(c).toLowerCase()) +
+          return '<section class="aj5-comp" data-tp-comp="' + texto(c.ID) + '"><div class="aj5-comp-cab"><div><h2>' + texto(c.NOMBRE_COMERCIAL || c.NOMBRE) + '</h2><span class="aj5-suave">' + texto(c.TIPO + ', ' + cuando(c).toLowerCase()) +
             '</span></div><button type="button" class="u-btn" data-comp-editar="' + texto(c.ID) + '">Editar</button></div>' +
             '<div class="aj5-pasos">' + paso('fechas', 'Fechas') + paso('ligas', p.ligas.grupos ? 'Grupos' : 'Ligas') + paso('campos', 'Campos', '?s=ajustes&pestana=instalaciones' + q) +
             paso('tarifas', 'Tarifas', '?s=ajustes&pestana=dinero' + q) + '</div>' +
@@ -2179,7 +2187,16 @@
       el.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-liga], tr[data-tp-liga]')) e.target.click(); if (e.key === 'Escape' && velo.classList.contains('abierto')) cerrar(); });
 
       ctx.alCambiar(function (t) { if (TABLAS.indexOf(t) >= 0 && !velo.classList.contains('abierto')) pintar(); });
-      T.leer(TABLAS).then(pintar, function (e) { cuerpo.innerHTML = vacio('No se ha podido leer', limpio(e)); });
+      T.leer(TABLAS).then(function () { pintar(); irAComp(); }, function (e) { cuerpo.innerHTML = vacio('No se ha podido leer', limpio(e)); });
+      /** T0864 · La tarjeta de la competición del enlace, a la vista y marcada un momento. */
+      function irAComp() {
+        var t = irComp && cuerpo.querySelector('[data-tp-comp="' + irComp.replace(/["\\]/g, '') + '"]');
+        irComp = '';
+        if (!t) return;
+        t.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        t.classList.add('tp-marcada');
+        setTimeout(function () { t.classList.remove('tp-marcada'); }, 2400);
+      }
     }
   });
 })();

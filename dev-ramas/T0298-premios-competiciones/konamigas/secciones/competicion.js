@@ -651,12 +651,12 @@
    * presupuesto (null si no hay), gastado, pasa (lo apuntado pasa del presupuesto) }. det: premios_detalle; eco: economia_premios.
    */
   function resumenPremios(det, eco, temp) {
-    var r = { premios: 0, porEntregar: 0, tarde: 0, sinGanadora: 0, conPropuesta: 0, coste: 0, sinCoste: 0, presupuesto: null, gastado: 0, pasa: false };
+    var r = { premios: 0, porEntregar: 0, tarde: 0, tardeEntregar: 0, tardeSin: 0, sinGanadora: 0, conPropuesta: 0, coste: 0, sinCoste: 0, presupuesto: null, gastado: 0, pasa: false };
     (det || []).filter(function (p) { return p.ID_TEMPORADA === temp; }).forEach(function (p) {
       r.premios++;
       if (quePremio(p) === 'entregar') r.porEntregar++;
       if (quePremio(p) === 'elegir') { r.sinGanadora++; if (p.PROPUESTA) r.conPropuesta++; }
-      if (quePremio(p) && siEs(p.TARDE)) r.tarde++;
+      if (quePremio(p) && siEs(p.TARDE)) { r.tarde++; if (quePremio(p) === 'entregar') r.tardeEntregar++; else r.tardeSin++; }
       if (isFinite(num(p.COSTE))) r.coste += num(p.COSTE); else r.sinCoste++;
     });
     (eco || []).filter(function (e) { return e.ID_TEMPORADA === temp; }).forEach(function (e) {
@@ -1204,11 +1204,13 @@
       // competición y liga; el coste frente al presupuesto de premios de Economía. La base propone la ganadora con lo jugado.
       function htmlPremios() {
         var det = T.filas('PREMIOS_DETALLE'), r = resumenPremios(det, T.filas('ECONOMIA_PREMIOS'), M.tempo.ID);
-        var falta = r.porEntregar + r.sinGanadora, pend = S.premiosTodos ? false : !!falta;
+        var falta = r.porEntregar + r.sinGanadora, pend = !S.premiosTodos;
         var cab = '<div class="lg-pr-cab"><div class="lg-stats lg-pr-stats">' +
-          '<div><span>Por entregar</span><b>' + r.porEntregar + '</b><span' + (r.tarde ? ' class="lg-pr-rojo"' : '') + '>' +
-            (r.tarde ? (r.tarde === 1 ? 'Uno, de una competición acabada' : r.tarde + ' de competiciones acabadas') : r.porEntregar ? 'Con su ganadora elegida' : 'Nada pendiente') + '</span></div>' +
-          '<div><span>Sin ganadora</span><b>' + r.sinGanadora + '</b><span>' + (r.conPropuesta ? (r.conPropuesta === 1 ? 'Una propuesta por lo jugado' : r.conPropuesta + ' propuestas por lo jugado') : 'Se eligen al jugarse la final') + '</span></div>' +
+          '<div><span>Por entregar</span><b>' + r.porEntregar + '</b><span' + (r.tardeEntregar ? ' class="lg-pr-rojo"' : '') + '>' +
+            (r.tardeEntregar ? (r.tardeEntregar === 1 ? 'Uno, de una competición acabada' : r.tardeEntregar + ' de competiciones acabadas') : r.porEntregar ? 'Con su ganadora elegida' : 'Nada pendiente') + '</span></div>' +
+          '<div><span>Sin ganadora</span><b>' + r.sinGanadora + '</b><span' + (r.tardeSin ? ' class="lg-pr-rojo"' : '') + '>' +
+            (r.tardeSin ? (r.tardeSin === 1 ? 'Uno, de una competición acabada' : r.tardeSin + ' de competiciones acabadas')
+              : r.conPropuesta ? (r.conPropuesta === 1 ? 'Una propuesta por lo jugado' : r.conPropuesta + ' propuestas por lo jugado') : 'Se eligen al jugarse la final') + '</span></div>' +
           '<div><span>Coste</span><b' + (r.pasa ? ' class="lg-pr-rojo"' : '') + '>' + euros(r.coste) + '</b><span' + (r.pasa ? ' class="lg-pr-rojo"' : '') + '>' +
             (r.presupuesto === null ? 'Sin presupuesto de premios' : (r.pasa ? 'Pasa del presupuesto: ' : 'De un presupuesto de ') + euros(r.presupuesto)) +
             (r.sinCoste ? '. ' + r.sinCoste + ' sin coste' : '') + '</span></div>' +
@@ -1414,7 +1416,8 @@
           var ponPara = function (v) {
             para = v;
             [].forEach.call(vent.querySelectorAll('[data-para]'), function (y) { y.setAttribute('aria-pressed', String(y.getAttribute('data-para') === v)); });
-            var s = vent.querySelector('#lg-pr-p'), antes = s.value; s.innerHTML = opciones(opPuesto(), antes === '1' || antes === '' ? antes : '1');
+            var s = vent.querySelector('#lg-pr-p'), antes = s.value, d = nuevo && !tocado ? premioPorNombre(val('lg-pr-n')) : null;
+            s.innerHTML = opciones(opPuesto(), d && d.para === v ? String(d.puesto) : v === 'Jugadora' ? (antes === '1' || antes === '' ? antes : '1') : antes);
             if (v === 'Jugadora') Object.keys(marcas).forEach(function (k) { if (!/\|(\*|)$/.test(k)) delete marcas[k]; });
             repintar();
           };
@@ -1428,7 +1431,7 @@
           vent.onchange = function (e) { if (e.target.id === 'lg-pr-p') tocado = true; };
           vent.onclick = function (e) {
             if (e.target.closest('#lg-pr-vol')) { if (volver) volver(); else cerrar(true); return; }
-            var b = e.target.closest('[data-para]'); if (b && !b.disabled) { tocado = true; ponPara(b.getAttribute('data-para')); return; }
+            var b = e.target.closest('[data-para]'); if (b && !b.disabled) { ponPara(b.getAttribute('data-para')); return; }
             b = e.target.closest('[data-marca]'); if (b) { var k = b.getAttribute('data-marca'); marcas[k] = !marcas[k]; b.setAttribute('aria-pressed', String(!!marcas[k])); ok.textContent = pie(); verError([]); return; }
             b = e.target.closest('[data-todas]');
             if (b) {
