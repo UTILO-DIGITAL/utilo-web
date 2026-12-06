@@ -1257,8 +1257,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0298-premios-competiciones",
-   "commit": "4bd6ddee",
-   "fecha": "2026-12-06T11:43:18.696Z",
+   "commit": "f533c26b",
+   "fecha": "2026-12-06T12:04:23.894Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
