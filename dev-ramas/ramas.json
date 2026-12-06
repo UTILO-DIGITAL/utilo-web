@@ -1097,9 +1097,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0823-perfil-staff",
-   "commit": "d1d9430b",
-   "fecha": "2026-12-06T00:21:46.880Z",
+   "rama": "T0855-kopa-dias-seleccion",
+   "commit": "201851c7",
+   "fecha": "2026-12-06T08:49:18.753Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
