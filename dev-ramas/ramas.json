@@ -1097,10 +1097,10 @@
    "tarea": "T0855",
    "titulo": "Al apuntarse a la Kopa se elige la selección y los días que se puede",
    "pr": 469,
-   "commit": "f30fdad5",
-   "ultimo": "T0855: Al día con main",
+   "commit": "201851c7",
+   "ultimo": "T0855: Al día con main (T0823, T0858, T0861)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-05T23:36:33.693Z",
+   "fecha": "2026-12-06T08:21:55.766Z",
    "toca": [
     "konamigas"
    ],
@@ -1121,6 +1121,7 @@
       "web/konamigas/secciones/equipaciones.js",
       "web/konamigas/secciones/equipos.js",
       "web/konamigas/secciones/finanzas.js",
+      "web/konamigas/secciones/hoy.js",
       "web/konamigas/secciones/tablero.js",
       "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
@@ -1397,7 +1398,10 @@
      "20261206150100_kopa_dias.sql",
      "20261206150200_publico_competiciones.sql",
      "20261206150300_kopa_mover_dia.sql",
-     "20261207120000_inscribir_kopa.sql"
+     "20261207120000_inscribir_kopa.sql",
+     "20261207123317_hoy.sql",
+     "20261207123318_hoy_mis_datos.sql",
+     "20261207140000_economia_avisos_rapidos.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
