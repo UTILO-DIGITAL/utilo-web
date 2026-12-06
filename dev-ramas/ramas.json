@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "2534714c",
-   "ultimo": "Merge pull request #472 from UTILO-DIGITAL/T0861-carga-sin-excel",
+   "commit": "aa9ff106",
+   "ultimo": "Merge pull request #471 from UTILO-DIGITAL/T0858-economia-konamigas-carga",
    "quien": "",
-   "fecha": "2026-12-06T08:04:02.658Z",
+   "fecha": "2026-12-06T08:05:16.728Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -301,7 +301,8 @@
      "20261206150000_kopa_dias_tablas.sql",
      "20261206150100_kopa_dias.sql",
      "20261206150200_publico_competiciones.sql",
-     "20261206150300_kopa_mover_dia.sql"
+     "20261206150300_kopa_mover_dia.sql",
+     "20261207140000_economia_avisos_rapidos.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
