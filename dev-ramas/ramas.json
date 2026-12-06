@@ -1099,10 +1099,10 @@
    "tarea": "T0299",
    "titulo": "Apuntar descuentos de un equipo en su ficha de cobros",
    "pr": 474,
-   "commit": "529d0c01",
-   "ultimo": "T0299: Al día con main",
+   "commit": "ec8f84d8",
+   "ultimo": "T0299: Al día con main (T0864, T0848, T0863)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T09:27:47.323Z",
+   "fecha": "2026-12-06T11:20:52.794Z",
    "toca": [
     "konamigas"
    ],
@@ -1404,6 +1404,7 @@
      "20261207123317_hoy.sql",
      "20261207123318_hoy_mis_datos.sql",
      "20261207140000_economia_avisos_rapidos.sql",
+     "20261207150000_hoy_temporada.sql",
      "20261207182990_descuentos.sql"
     ],
     "utilo": [

@@ -4,7 +4,8 @@
  * Lo primero que ve cada persona del staff al entrar, como la maqueta aprobada en T0813 (partes 1 y 5):
  * - Lo que le pide algo, de todas las secciones, por urgencia: «Atrasado y de hoy», «Esta semana» (con sus partidos y las
  *   jornadas que gestiona), «Esperando a otros» y «Más adelante» (plegado). Rojo, solo lo atrasado y lo que vence en 3
- *   días. Al tocar una fila, a su ficha (Ligas, Equipos, Camisetas, Economía, Tareas). Muchas cosas iguales (las 102
+ *   días. Al tocar una fila, a su ficha (Ligas, Equipos, Camisetas, Economía, Tareas; T0864: el paso que toca de cada
+ *   competición, a su tarjeta de Temporada). Muchas cosas iguales (las 102
  *   señales sin pagar de una socia), en una fila que lo dice y lleva a su lista.
  * - El árbitro sin partidos esta semana: lo dice y le da el siguiente. Lo que cobra este mes, con «Ver por partido».
  * - Su caja, hasta que la entrega, y sus tareas (las 5 siguientes, con «Ver todas en Tareas»).
@@ -32,7 +33,8 @@
     sin_gestor: ['jornada sin gestor', 'jornadas sin gestor'], sancion: ['sanción sin pagar', 'sanciones sin pagar'], tarea: ['tarea', 'tareas'],
     cobro_senal: ['señal sin pagar', 'señales sin pagar'], cobro_resto: ['inscripción por cobrar', 'inscripciones por cobrar'],
     cobro_camisetas: ['camiseta por cobrar', 'camisetas por cobrar'], cobro_sancion: ['sanción sin pagar', 'sanciones sin pagar'],
-    cobro_de_mas: ['pago de más', 'pagos de más'], cobro_devolver: ['devolución pendiente', 'devoluciones pendientes']
+    cobro_de_mas: ['pago de más', 'pagos de más'], cobro_devolver: ['devolución pendiente', 'devoluciones pendientes'],
+    temporada: ['competición por preparar', 'competiciones por preparar']
   };
   /** Adónde lleva un montón (la lista de su sección). */
   var LISTA = { EQUIPOS: { seccion: 'EQUIPOS', vista: 'cobros' } };
@@ -62,6 +64,8 @@
     if (!a.cuando) return { texto: '', rojo: false };
     var d = dias(h, a.cuando), vence = /^cobro_|^tarea$|^sancion$/.test(a.tipo);
     var t;
+    // T0864 · El paso de una competición: cuándo empieza.
+    if (a.tipo === 'temporada') return { texto: d <= 0 ? 'Empieza hoy' : d === 1 ? 'Empieza mañana' : 'Empieza el ' + diaCorto(a.cuando), rojo: !!a.rojo };
     if (d < 0) t = vence ? (d === -1 ? 'Venció ayer' : 'Venció hace ' + (-d) + ' días') : (d === -1 ? 'Ayer' : 'Hace ' + (-d) + ' días');
     else if (d === 0) t = vence ? 'Vence hoy' : 'Hoy';
     else if (d === 1) t = vence ? 'Vence mañana' : 'Mañana';
@@ -149,8 +153,10 @@
     GRUPOS.forEach(function (g) {
       // Lo rojo arriba; lo atrasado, lo más reciente primero (lo de hace días se junta en su montón); lo demás, lo más cercano.
       var atr = g[0] === 'atrasado';
+      // T0864 · El paso de la temporada se hace ya (su fecha es cuándo empieza): va como lo de hoy.
+      var k = function (x) { return String((x.tipo === 'temporada' ? h : x.cuando) || '9999'); };
       var xs = por[g[0]].slice().sort(function (a, b) {
-        var f = String(a.cuando || '9999').localeCompare(String(b.cuando || '9999'));
+        var f = k(a).localeCompare(k(b));
         return (b.rojo ? 1 : 0) - (a.rojo ? 1 : 0) || (atr ? -f : f) || String(a.id).localeCompare(String(b.id));
       });
       var fs = juntar(xs.map(function (a) { return fila(a, h); }), xs, h);
@@ -455,6 +461,8 @@
       var url = new URL(location.href), S = { como: url.searchParams.get('como') || '', comoNombre: '', d: null, viva: true };
       if (S.como) { url.searchParams.delete('como'); history.replaceState(history.state, '', url.pathname + url.search); }
       if (!SOCIA) S.como = '';
+      // T0863: desde la ficha de Ajustes › Personas, «Volver» lleva a esa ficha (con el marco: atrás).
+      S.desde = S.como && ctx.desde && ctx.desde.id !== 'HOY' ? ctx.desde : null;
       el.classList.add('hy-hoy');
       el.innerHTML = '<div id="hy-franja"></div><div id="hy-cuerpo">' + esqueleto() + '</div><div id="hy-pie"></div>' +
         '<div class="u-velo" id="hy-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="hy-vt"><div class="n-ventana" id="hy-vent"></div></div></div>';
@@ -464,7 +472,7 @@
         if (!ctx.abierta()) return;
         S.d = d;
         $('hy-franja').innerHTML = S.como ? '<div class="hy-franja" role="status"><span>Estás viendo lo que ve <b>' + texto((d.persona || {}).nombre || S.comoNombre) + '</b>. No puedes cambiar nada.</span>' +
-          '<button type="button" class="u-btn" data-hy-volver>Volver a lo tuyo</button></div>' : '';
+          '<button type="button" class="u-btn" data-hy-volver>' + (S.desde ? 'Volver a ' + texto(S.desde.titulo) : 'Volver a lo tuyo') + '</button></div>' : '';
         $('hy-cuerpo').innerHTML = htmlHoy(d, ves, ctx) +
           (S.como && (d.persona || {}).staff ? '<section class="hy-grupo hy-suyo"><h2 class="hy-grupo-t"><span>Su perfil</span></h2><div class="hy-perfil">' + htmlPerfil(d, { como: true }) + '</div></section>' : '');
         $('hy-pie').innerHTML = SOCIA && !S.como ? '<p class="hy-ver"><button type="button" class="u-btn-texto" data-hy-como>Ver lo que ve otra persona</button></p>' : '';
@@ -509,9 +517,10 @@
         if (!t) return;
         if (t.hasAttribute('data-hy-como')) { elegir(); return; }
         if (t.hasAttribute('data-hy-p')) {
-          cerrarVelo(); S.como = t.getAttribute('data-hy-p'); S.comoNombre = t.getAttribute('data-hy-n'); S.d = null;
+          cerrarVelo(); S.desde = null; S.como = t.getAttribute('data-hy-p'); S.comoNombre = t.getAttribute('data-hy-n'); S.d = null;
           $('hy-cuerpo').innerHTML = esqueleto(); window.scrollTo(0, 0); cargar(); return;
         }
+        if (t.hasAttribute('data-hy-volver') && S.desde) { ctx.volver(); return; }
         if (t.hasAttribute('data-hy-volver')) { S.como = ''; S.d = null; $('hy-cuerpo').innerHTML = esqueleto(); cargar(); return; }
       });
       el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('hy-velo').classList.contains('abierto')) { e.stopPropagation(); cerrarVelo(); } });

@@ -20,9 +20,9 @@ window.INS_TEXTOS.es = {
   dias: { Lunes: 'Lunes', Martes: 'Martes', Miércoles: 'Miércoles', Jueves: 'Jueves', Viernes: 'Viernes', Sábado: 'Sábado', Domingo: 'Domingo' },
   meses: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   general: {
-    cabecera: 'Inscripciones', privacidad: 'Leer la política de privacidad', faltaDato: 'Falta este dato.', y: 'y', cargando: 'Cargando…', volver: 'Volver al inicio', falta: 'Falta', opcional: 'opcional', resumen: 'Resumen', faltan: 'Faltan {N}', faltaUno: 'Falta 1', ver: 'Ver',
+    cabecera: 'Inscripciones', privacidad: 'Leer la política de privacidad', privacidadPie: 'Privacidad', faltaDato: 'Falta este dato.', y: 'y', cargando: 'Cargando…', volver: 'Volver al inicio', falta: 'Falta', opcional: 'opcional', resumen: 'Resumen', faltan: 'Faltan {N}', faltaUno: 'Falta 1', ver: 'Ver',
     listo: 'Todo listo para enviar', enviando: 'Enviando… puede tardar unos segundos', revisa: 'Revisa lo que está marcado en rojo.',
-    sinConexion: 'No hay conexión. Comprueba internet y vuelve a enviarlo.', reintentar: 'Volver a intentarlo',
+    sinConexion: 'No hay conexión. Comprueba internet y vuelve a enviarlo.', reintentar: 'Volver a intentarlo', errorTecnico: 'Ahora no hemos podido cargarlo. Vuelve a intentarlo en un momento; si sigue igual, escríbenos por WhatsApp.',
     noAbierta: 'Las inscripciones todavía no están abiertas. Vuelve a mirar pronto o escríbenos por Instagram.',
     sinCompeticiones: 'Ahora mismo no hay ninguna competición con inscripciones abiertas.',
     borrador: 'Seguimos donde lo dejaste.', deCero: 'Empezar de cero', copiar: 'Copiar', copiado: 'Copiado', porWhatsapp: 'Enviarlo por WhatsApp',
@@ -30,7 +30,7 @@ window.INS_TEXTOS.es = {
     nada: 'No encontramos ese equipo.', si: 'Sí', no: 'No', cambiar: 'Cambiar', contacto: 'Escríbenos por WhatsApp', instagram: 'Instagram',
     dia: 'Día', mes: 'Mes', ano: 'Año', idiomaPregunta: '¿En qué idioma prefieres que te escribamos?'
   },
-  plazas: { libre: 'Quedan plazas', ultimas: 'Últimas plazas', completo: 'Completo · lista de espera', ultimasCorto: 'últimas plazas', completoCorto: 'completo' },
+  plazas: { libre: 'Quedan plazas', ultimas: 'Últimas plazas', completo: 'Completo, con lista de espera', ultimasCorto: 'últimas plazas', completoCorto: 'completo' },
   detalle: { precio: 'Precio', incluye: 'Incluye', fechas: 'Fechas', dias: 'Días', horario: 'Horario', del: 'Del {A} al {B}' },
   incluye: { partidos: '{N} partidos de liga por equipo', copa: 'Copa eliminatoria incluida', otra: '{X} incluida', equipacion: 'Equipación oficial para cada jugadora' },
   horarios: 'Un día fijo a la semana. Los horarios son rotativos: cada semana a una hora distinta{HORAS}, para que todas juguéis a todas las horas.',
@@ -60,7 +60,7 @@ window.INS_TEXTOS.es = {
     jugadoSiAyuda: 'Te mandamos un código al correo y os salen vuestros datos y vuestras jugadoras.', jugadoSiManual: 'Elegid vuestro equipo de la lista.', jugadoNoAyuda: 'Rellenáis la inscripción entera.',
     anterior: '¿Cuál era vuestro equipo?', anteriorAyuda: 'Sale con la última temporada y la liga en que jugó, por si hay dos con el mismo nombre. Si sois la unión de varios equipos, elegid uno y contadlo en los comentarios.',
     buscarAnterior: 'Escribe el nombre de tu equipo', yaInscrito: 'Ya está inscrito en esta competición', sinTemporadas: 'Sin temporadas jugadas', noAnterior: 'No encontramos ese equipo. Escribe otra parte del nombre o marca «No, somos nuevas».',
-    nombre: 'Nombre del equipo', nombreAyuda: 'Máximo 20 caracteres, espacios incluidos. Se podrá cambiar más adelante. Si dos equipos eligen el mismo nombre, se queda el que antes complete la inscripción. Por ejemplo: AMIGAS DEL COLE ✅, PELOTUDAS ✅, LAS MAS AMAS DE BCN FC ❌ (22 caracteres).',
+    nombre: 'Nombre del equipo', nombreAyuda: 'Máximo 20 caracteres, espacios incluidos. Se podrá cambiar más adelante. Si dos equipos eligen el mismo nombre, se queda el que antes complete la inscripción. Por ejemplo, AMIGAS DEL COLE o PELOTUDAS caben; LAS MAS AMAS DE BCN FC no (22 caracteres).',
     capitana: 'Nombre y apellido de la capitana', telefono: 'Teléfono de la capitana', email: 'Email de la capitana', emailAyuda: 'Te enviaremos aquí lo de la inscripción.',
     cuantas: '¿Cuántas sois?', cuantasAyuda: 'Más o menos: nos ayuda a saber si os llega y a prever las camisetas.',
     nivel: 'Nivel del equipo', nivelAyuda: 'La idea es agruparos con equipos de vuestro mismo nivel :)', nivelExtremos: ['Empezando', 'Muy competitivas'],
@@ -70,7 +70,7 @@ window.INS_TEXTOS.es = {
     factura: '¿Necesitáis factura?', facturaAyuda: 'Por ejemplo, si lo paga una empresa.', facturaNombre: 'Nombre o razón social', facturaNif: 'NIF o CIF', facturaDireccion: 'Dirección fiscal', facturaEmail: 'Email para la factura',
     comentarios: '¿Algo que comentar?', comentariosAyuda: 'Cualquier comentario, propuesta o crítica es bienvenida.',
     boton: 'Inscribir al equipo', enviando: 'Inscribiendo…',
-    gracias: '¡Gracias infinitas!', inscrito: '¡Equipo inscrito!', enEspera: '¡Estáis en la lista de espera!',
+    gracias: 'Gracias infinitas', inscrito: 'Equipo inscrito', enEspera: 'Estáis en la lista de espera',
     esperaTodo: 'Los días que habéis elegido ({D}) están completos: estáis en la lista de espera y os escribimos en cuanto haya plaza.', esperaAlgunos: 'Algún día de los que habéis elegido está completo ({D}): para ese, estáis en la lista de espera.',
     graciasEspera: 'Todavía no os pedimos la paga y señal: os escribimos a la capitana en cuanto haya plaza.',
     graciasTexto: 'Nos pondremos en breve en contacto con la capitana para confirmar la disponibilidad. Entonces os pediremos la paga y señal{SENAL} para confirmar la plaza y la inscripción.',
@@ -94,7 +94,7 @@ window.INS_TEXTOS.es = {
     nacimiento: 'Fecha de nacimiento', documento: 'DNI, NIE o pasaporte', telefono: 'Teléfono (móvil)', email: 'Email', emailAyuda: 'Con este email podrás entrar más adelante a ver tu perfil.',
     email2: 'Repite tu email', email2Ayuda: 'Para que no se cuele ninguna errata.', instagram: 'Usuario de Instagram', instagramAyuda: 'Síguenos en @konamigasbarcelona, que queremos crear mucho mucho contenido sobre vosotras.',
     camiseta: 'Tu camiseta', eligeEquipo: 'Elige primero tu equipo.', mirando: 'Mirando los dorsales libres…',
-    inscritas: 'Ya inscritas ({N})', primera: 'Todavía no se ha inscrito nadie de tu equipo: ¡eres la primera!', capitanaEt: 'capitana',
+    inscritas: 'Ya inscritas ({N})', primera: 'Todavía no se ha inscrito nadie de tu equipo: eres la primera.', capitanaEt: 'capitana',
     dorsal: 'Dorsal y talla', dorsalAyuda: 'Con tu inscripción tienes incluida tu camiseta oficial. Estas son las combinaciones de dorsal y talla que quedan libres en tu equipo.',
     dorsalOtro: 'Otra combinación de dorsal y talla', dorsalOtroAyuda: 'Cualquier camiseta fuera de las combinaciones de la lista tiene un suplemento de 10 €.', cogidos: 'Ya están cogidos: {L}.',
     dorsalSolo: 'Dorsal', talla: 'Talla', tallaElige: 'Elige tu talla', tallaEt: 'Talla {T}',
@@ -110,12 +110,12 @@ window.INS_TEXTOS.es = {
     ultimo: 'Por último', temporadas: '¿Cuántas temporadas llevas en Konamigas?', temporadasOpciones: ['Es mi primera', '1', '2', '3', '4 o más'], conocio: '¿Cómo conociste Konamigas?', conocioElige: 'Elige una', conocioOpciones: ['Amigas', 'Redes sociales', 'Internet', 'Otro'],
     comentarios: '¿Algo más que contarnos?', comentariosAyuda: 'Propuestas nuevas, críticas constructivas, piropos a los árbitros, reflexiones personales, dudas, consejos… etcétera.',
     boton: 'Enviar mi inscripción', botonBusco: 'Apuntarme para buscar equipo',
-    gracias: '¡Gracias!', inscrita: '¡Ya estás inscrita en {EQUIPO}!', apuntadaTitulo: '¡Apuntada!', apuntada: 'Te escribiremos en cuanto tengamos un equipo para ti, con el enlace para completar la inscripción.',
+    gracias: 'Gracias', inscrita: 'Ya estás inscrita en {EQUIPO}', apuntadaTitulo: 'Apuntada', apuntada: 'Te escribiremos en cuanto tengamos un equipo para ti, con el enlace para completar la inscripción.',
     guardada: 'Hemos guardado tu última respuesta.', tuCamiseta: 'Tu camiseta: dorsal {D}, talla {T}.',
     ahora: 'Y ahora', ahoraTexto: ['La inscripción la paga el equipo: lo habla Konamigas con vuestra capitana.', 'Tu camiseta va en el pedido del equipo: te la damos en la pista.', 'Te escribiremos al teléfono y al email que has puesto.'],
     compartir: '¿Falta alguien de tu equipo? Pásale el enlace:', mensaje: '¡Hola! Para inscribirte en {EQUIPO} en Konamigas, rellena esto: {URL}',
     otra: 'Inscribir a otra jugadora',
-    resumen: { competicion: 'Competición', temporadas: 'Temporadas', equipo: 'Equipo', busco: 'Busco equipo', nombre: 'Nombre', nacimiento: 'Nacimiento', documento: 'Documento', dias: 'Días', interesan: 'Te interesan', mas10: '+10 €', telefono: 'Teléfono', email: 'Email', nivel: 'Nivel', camiseta: 'Camiseta', camisetaV: 'Dorsal {D} · Talla {T}', datos: 'Datos', aceptado: 'Aceptado', todo: 'Todo', deN: '{A} de {B}' },
+    resumen: { competicion: 'Competición', temporadas: 'Temporadas', equipo: 'Equipo', busco: 'Busco equipo', nombre: 'Nombre', nacimiento: 'Nacimiento', documento: 'Documento', dias: 'Días', interesan: 'Te interesan', mas10: '+10 €', telefono: 'Teléfono', email: 'Email', nivel: 'Nivel', camiseta: 'Camiseta', camisetaV: 'Dorsal {D}, talla {T}', datos: 'Datos', aceptado: 'Aceptado', todo: 'Todo', deN: '{A} de {B}' },
     errores: {
       dorsalNumero: 'El dorsal es un número del 0 al 99.', dorsalCogido: 'El {D} ya lo tiene otra jugadora de tu equipo. Elige otro.',
       temporadas: 'Dinos cuántas temporadas llevas en Konamigas.', fecha: 'Revisa tu fecha de nacimiento.', fechaNoExiste: 'Esa fecha no existe.', tienes: 'Dinos si tienes equipo.', equipo: 'Elige tu equipo de la lista.', combinacion: 'Elige tu dorsal y tu talla.', nivel: 'Elige tu nivel.', dias: 'Marca al menos un día.', aceptaUna: 'Hay que aceptarlo para inscribirse.', edad: 'Para jugar en Konamigas hay que tener {N} años cumplidos.',
@@ -138,7 +138,7 @@ window.INS_TEXTOS.es = {
   },
 
   normativa: {
-    titulo: 'Normativa Konamigas · ¡Normas para disfrutar del fútbol!',
+    titulo: 'Normas de Konamigas para disfrutar del fútbol',
     puntos: [
       'EN NINGÚN CASO SE CONTEMPLA LA ANULACIÓN DE PARTIDOS. De forma excepcional, en caso de lluvia, nieve, huracán o tsunami el árbitro podrá decidir suspender el partido cuando lo crea conveniente, y se designará otro día para el encuentro. En caso de no presentarse a un partido, se sancionará al equipo con 60 € que deberán pagar a la liga antes de jugar el siguiente partido (el equipo perjudicado recibirá 50 € como compensación y 10 € serán para el árbitro o la árbitra del partido).',
       'Se requiere un mínimo de 4 jugadoras para empezar un partido. Juegan 5 jugadoras dentro del campo incluyendo la portera. No hay límite de cambios, pero se ruega hacerlos de forma ordenada y nunca en medio de una jugada.',
@@ -175,14 +175,14 @@ window.INS_TEXTOS.es = {
 
   // T0343 · La capitana elige el color de su equipo (?f=color&e=…&k=…, el enlace que le manda Konamigas).
   color: {
-    titulo: 'El color de vuestra camiseta', para: '{E} · {L}', mirando: 'Mirando los colores de tu liga…',
+    titulo: 'El color de vuestra camiseta', mirando: 'Mirando los colores de tu liga…',
     sinLiga: 'Vuestra liga todavía no está cerrada. Cuando lo esté, Konamigas os dirá cuándo se eligen los colores.',
-    sinHora: 'Todavía no sabemos cuándo se abren los colores de vuestra liga. Lo anunciaremos en Instagram: ¡estad atentas!',
+    sinHora: 'Todavía no sabemos cuándo se abren los colores de vuestra liga. Lo anunciaremos en Instagram.',
     pronto: 'Los colores de vuestra liga se abren el {D} a las {H}. Volved a este enlace a esa hora: el primer equipo que coge un color se lo queda.',
     sinColores: 'Todavía no hay colores para elegir en vuestra liga. Escríbenos y lo miramos.',
     elige: 'Elegid el color de vuestro equipo entre los que quedan libres en vuestra liga. El primero que coge un color se lo queda.',
     vuestro: 'Vuestro color: {C}', cambiar: 'Podéis cambiarlo mientras no se pidan las camisetas.', fijo: 'Vuestras camisetas ya están pedidas: el color ya no se puede cambiar.',
-    libre: 'Libre', cogido: 'Lo tiene {E}', vuestroCorto: 'El vuestro', boton: 'Quedarnos el {C}', guardando: 'Guardando…', hecho: '¡Hecho! Vuestro color es el {C}.',
+    libre: 'Libre', cogido: 'Lo tiene {E}', vuestroCorto: 'El vuestro', boton: 'Quedarnos el {C}', guardando: 'Guardando…', hecho: 'Hecho: vuestro color es el {C}.',
     actualizar: 'Ver cómo está ahora', noEnlace: 'Este enlace no es válido. Pedid el vuestro a Konamigas.', cogidoYa: 'Otro equipo acaba de coger ese color. Elegid otro.', aunNo: 'Los colores de vuestra liga aún no se han abierto.'
   },
 
@@ -212,17 +212,17 @@ window.INS_TEXTOS.es = {
     hechoCorreo: 'Te lo hemos mandado todo a {C}.', dentroUna: '1 jugadora ya está dentro', dentroVarias: 'Las {N} jugadoras ya están dentro',
     pendientes: '{L}: cuando su madre, padre o tutor lo autorice. Ya le hemos escrito.'
   },
-  despedida: '¡VIVA LA VIDA! ¡VIVA KONAMI Y, SOBRE TODO, VIVA VOSOTRAS!',
-  animo: '¡Asegura la plaza de tu equipo!'
+  despedida: 'Viva la vida, viva Konami y, sobre todo, viva vosotras.',
+  animo: 'Asegura la plaza de tu equipo.'
 };
 
 window.INS_TEXTOS.ca = {
   dias: { Lunes: 'Dilluns', Martes: 'Dimarts', Miércoles: 'Dimecres', Jueves: 'Dijous', Viernes: 'Divendres', Sábado: 'Dissabte', Domingo: 'Diumenge' },
   meses: ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'],
   general: {
-    cabecera: 'Inscripcions', privacidad: 'Llegir la política de privacitat', faltaDato: 'Falta aquesta dada.', y: 'i', cargando: 'Carregant…', volver: "Tornar a l'inici", falta: 'Falta', opcional: 'opcional', resumen: 'Resum', faltan: 'Falten {N}', faltaUno: 'Falta 1', ver: 'Veure',
+    cabecera: 'Inscripcions', privacidad: 'Llegir la política de privacitat', privacidadPie: 'Privacitat', faltaDato: 'Falta aquesta dada.', y: 'i', cargando: 'Carregant…', volver: "Tornar a l'inici", falta: 'Falta', opcional: 'opcional', resumen: 'Resum', faltan: 'Falten {N}', faltaUno: 'Falta 1', ver: 'Veure',
     listo: 'Tot a punt per enviar', enviando: 'Enviant… pot trigar uns segons', revisa: 'Revisa el que està marcat en vermell.',
-    sinConexion: 'No hi ha connexió. Comprova internet i torna-ho a enviar.', reintentar: 'Tornar-ho a provar',
+    sinConexion: 'No hi ha connexió. Comprova internet i torna-ho a enviar.', reintentar: 'Tornar-ho a provar', errorTecnico: "Ara no ho hem pogut carregar. Torna-ho a provar d'aquí a un moment; si continua igual, escriu-nos per WhatsApp.",
     noAbierta: "Les inscripcions encara no estan obertes. Torna-hi aviat o escriu-nos per Instagram.",
     sinCompeticiones: 'Ara mateix no hi ha cap competició amb inscripcions obertes.',
     borrador: 'Continuem on ho vas deixar.', deCero: 'Començar de zero', copiar: 'Copiar', copiado: 'Copiat', porWhatsapp: 'Enviar-ho per WhatsApp',
@@ -230,7 +230,7 @@ window.INS_TEXTOS.ca = {
     nada: 'No trobem aquest equip.', si: 'Sí', no: 'No', cambiar: 'Canviar', contacto: 'Escriu-nos per WhatsApp', instagram: 'Instagram',
     dia: 'Dia', mes: 'Mes', ano: 'Any', idiomaPregunta: 'En quin idioma prefereixes que t\'escriguem?'
   },
-  plazas: { libre: 'Queden places', ultimas: 'Últimes places', completo: "Complet · llista d'espera", ultimasCorto: 'últimes places', completoCorto: 'complet' },
+  plazas: { libre: 'Queden places', ultimas: 'Últimes places', completo: "Complet, amb llista d'espera", ultimasCorto: 'últimes places', completoCorto: 'complet' },
   detalle: { precio: 'Preu', incluye: 'Inclou', fechas: 'Dates', dias: 'Dies', horario: 'Horari', del: 'Del {A} al {B}' },
   incluye: { partidos: '{N} partits de lliga per equip', copa: 'Copa eliminatòria inclosa', otra: '{X} inclosa', equipacion: 'Equipació oficial per a cada jugadora' },
   horarios: 'Un dia fix a la setmana. Els horaris són rotatius: cada setmana a una hora diferent{HORAS}, perquè totes jugueu a totes les hores.',
@@ -260,7 +260,7 @@ window.INS_TEXTOS.ca = {
     jugadoSiAyuda: "T'enviem un codi al correu i us surten les vostres dades i les vostres jugadores.", jugadoSiManual: "Trieu el vostre equip de la llista.", jugadoNoAyuda: "Ompliu la inscripció sencera.",
     anterior: 'Quin era el vostre equip?', anteriorAyuda: "Surt amb l'última temporada i la lliga on va jugar, per si n'hi ha dos amb el mateix nom. Si sou la unió de diversos equips, trieu-ne un i expliqueu-ho als comentaris.",
     buscarAnterior: 'Escriu el nom del teu equip', yaInscrito: 'Ja està inscrit en aquesta competició', sinTemporadas: 'Sense temporades jugades', noAnterior: "No trobem aquest equip. Escriu una altra part del nom o marca «No, som noves».",
-    nombre: "Nom de l'equip", nombreAyuda: "Màxim 20 caràcters, espais inclosos. Es podrà canviar més endavant. Si dos equips trien el mateix nom, es queda el que abans completi la inscripció. Per exemple: AMIGAS DEL COLE ✅, PELOTUDAS ✅, LAS MAS AMAS DE BCN FC ❌ (22 caràcters).",
+    nombre: "Nom de l'equip", nombreAyuda: "Màxim 20 caràcters, espais inclosos. Es podrà canviar més endavant. Si dos equips trien el mateix nom, es queda el que abans completi la inscripció. Per exemple, AMIGAS DEL COLE o PELOTUDAS hi caben; LAS MAS AMAS DE BCN FC no (22 caràcters).",
     capitana: 'Nom i cognom de la capitana', telefono: 'Telèfon de la capitana', email: 'Email de la capitana', emailAyuda: "T'enviarem aquí tot el de la inscripció.",
     cuantas: 'Quantes sou?', cuantasAyuda: 'Més o menys: ens ajuda a saber si us arriba i a preveure les samarretes.',
     nivel: "Nivell de l'equip", nivelAyuda: 'La idea és agrupar-vos amb equips del vostre mateix nivell :)', nivelExtremos: ['Començant', 'Molt competitives'],
@@ -270,7 +270,7 @@ window.INS_TEXTOS.ca = {
     factura: 'Necessiteu factura?', facturaAyuda: 'Per exemple, si ho paga una empresa.', facturaNombre: 'Nom o raó social', facturaNif: 'NIF o CIF', facturaDireccion: 'Adreça fiscal', facturaEmail: 'Email per a la factura',
     comentarios: 'Alguna cosa a comentar?', comentariosAyuda: 'Sempre benvinguts qualsevol tipus de comentaris, propostes, crítiques constructives o el que sigui.',
     boton: "Inscriure l'equip", enviando: 'Inscrivint…',
-    gracias: 'Gràcies infinites!', inscrito: 'Equip inscrit!', enEspera: "Sou a la llista d'espera!",
+    gracias: 'Gràcies infinites', inscrito: 'Equip inscrit', enEspera: "Sou a la llista d'espera",
     esperaTodo: "Els dies que heu triat ({D}) són complets: sou a la llista d'espera i us escrivim quan hi hagi plaça.", esperaAlgunos: "Algun dels dies que heu triat és complet ({D}): per a aquest, sou a la llista d'espera.",
     graciasEspera: 'Encara no us demanem la paga i senyal: escrivim a la capitana quan hi hagi plaça.',
     graciasTexto: "Ens posarem en contacte aviat amb la capitana per confirmar la disponibilitat. Llavors us demanarem la paga i senyal{SENAL} per confirmar la plaça i la inscripció.",
@@ -290,11 +290,11 @@ window.INS_TEXTOS.ca = {
     sinEquipo: "No tinc equip: en busco un", sinEquipoAyuda: "Només les teves dades de contacte: Konamigas et busca un equip del teu nivell.",
     equipo: 'El teu equip', equipoAyuda: 'Busca el teu equip pel nom.', noSale: "No surt el teu equip? La teva capitana l'ha d'inscriure primer.", noSaleCapitana: "Soc la capitana: inscriure l'equip",
     todaviaNadie: 'Encara no hi ha equips inscrits en aquesta competició.',
-    datos: 'Les teves dades', nombre: 'Nom', nombreAyuda: 'Només el nom, que el cognom va després 😎', apellido1: 'Primer cognom', apellido2: 'Segon cognom',
+    datos: 'Les teves dades', nombre: 'Nom', nombreAyuda: 'Només el nom: el cognom va després.', apellido1: 'Primer cognom', apellido2: 'Segon cognom',
     nacimiento: 'Data de naixement', documento: 'DNI, NIE o passaport', telefono: 'Telèfon (mòbil)', email: 'Email', emailAyuda: 'Amb aquest email podràs entrar més endavant a veure el teu perfil.',
     email2: 'Repeteix el teu email', email2Ayuda: 'Perquè no s\'escoli cap errada.', instagram: "Usuari d'Instagram", instagramAyuda: 'Segueix-nos a @konamigasbarcelona, que volem crear molt molt contingut sobre vosaltres.',
     camiseta: 'La teva samarreta', eligeEquipo: 'Tria primer el teu equip.', mirando: 'Mirant els dorsals lliures…',
-    inscritas: 'Ja inscrites ({N})', primera: "Encara no s'ha inscrit ningú del teu equip: ets la primera!", capitanaEt: 'capitana',
+    inscritas: 'Ja inscrites ({N})', primera: "Encara no s'ha inscrit ningú del teu equip: ets la primera.", capitanaEt: 'capitana',
     dorsal: 'Dorsal i talla', dorsalAyuda: 'Amb la teva inscripció tens inclosa la samarreta oficial. Aquestes són les combinacions de dorsal i talla que queden lliures al teu equip.',
     dorsalOtro: 'Una altra combinació de dorsal i talla', dorsalOtroAyuda: 'Qualsevol samarreta fora de les combinacions de la llista té un suplement de 10 €.', cogidos: 'Ja estan agafats: {L}.',
     dorsalSolo: 'Dorsal', talla: 'Talla', tallaElige: 'Tria la teva talla', tallaEt: 'Talla {T}',
@@ -310,12 +310,12 @@ window.INS_TEXTOS.ca = {
     ultimo: 'Per acabar', temporadas: 'Quantes temporades portes a Konamigas?', temporadasOpciones: ['És la primera', '1', '2', '3', '4 o més'], conocio: 'Com vas conèixer Konamigas?', conocioElige: "Tria'n una", conocioOpciones: ['Amigues', 'Xarxes socials', 'Internet', 'Altres'],
     comentarios: 'Alguna cosa més a explicar-nos?', comentariosAyuda: 'Propostes noves, crítiques constructives, piropos als àrbitres, reflexions personals, dubtes, consells… etcètera.',
     boton: 'Enviar la meva inscripció', botonBusco: "Apuntar-me per buscar equip",
-    gracias: 'Gràcies!', inscrita: 'Ja estàs inscrita a {EQUIPO}!', apuntadaTitulo: 'Apuntada!', apuntada: "T'escriurem quan tinguem un equip per a tu, amb l'enllaç per completar la inscripció.",
+    gracias: 'Gràcies', inscrita: 'Ja estàs inscrita a {EQUIPO}', apuntadaTitulo: 'Apuntada', apuntada: "T'escriurem quan tinguem un equip per a tu, amb l'enllaç per completar la inscripció.",
     guardada: "Hem guardat la teva última resposta.", tuCamiseta: 'La teva samarreta: dorsal {D}, talla {T}.',
     ahora: 'I ara', ahoraTexto: ["La inscripció la paga l'equip: ho parla Konamigas amb la vostra capitana.", "La teva samarreta va a la comanda de l'equip: te la donem a la pista.", "T'escriurem al telèfon i a l'email que has posat."],
     compartir: "Falta algú del teu equip? Passa-li l'enllaç:", mensaje: "Hola! Per inscriure't a {EQUIPO} a Konamigas, omple això: {URL}",
     otra: 'Inscriure una altra jugadora',
-    resumen: { competicion: 'Competició', temporadas: 'Temporades', equipo: 'Equip', busco: 'Busco equip', nombre: 'Nom', nacimiento: 'Naixement', documento: 'Document', dias: 'Dies', interesan: "T'interessen", mas10: '+10 €', telefono: 'Telèfon', email: 'Email', nivel: 'Nivell', camiseta: 'Samarreta', camisetaV: 'Dorsal {D} · Talla {T}', datos: 'Dades', aceptado: 'Acceptat', todo: 'Tot', deN: '{A} de {B}' },
+    resumen: { competicion: 'Competició', temporadas: 'Temporades', equipo: 'Equip', busco: 'Busco equip', nombre: 'Nom', nacimiento: 'Naixement', documento: 'Document', dias: 'Dies', interesan: "T'interessen", mas10: '+10 €', telefono: 'Telèfon', email: 'Email', nivel: 'Nivell', camiseta: 'Samarreta', camisetaV: 'Dorsal {D}, talla {T}', datos: 'Dades', aceptado: 'Acceptat', todo: 'Tot', deN: '{A} de {B}' },
     errores: {
       dorsalNumero: 'El dorsal és un número del 0 al 99.', dorsalCogido: "El {D} ja el té una altra jugadora del teu equip. Tria'n un altre.",
       temporadas: 'Digues-nos quantes temporades portes a Konamigas.', fecha: 'Revisa la teva data de naixement.', fechaNoExiste: 'Aquesta data no existeix.', tienes: 'Digues-nos si tens equip.', equipo: 'Tria el teu equip de la llista.', combinacion: 'Tria el teu dorsal i la teva talla.', nivel: 'Tria el teu nivell.', dias: 'Marca almenys un dia.', aceptaUna: "Cal acceptar-ho per inscriure's.", edad: 'Per jugar a Konamigas cal tenir {N} anys complerts.',
@@ -338,7 +338,7 @@ window.INS_TEXTOS.ca = {
   },
 
   normativa: {
-    titulo: 'Normativa Konamigas · Normes per gaudir del futbol!!',
+    titulo: 'Normes de Konamigas per gaudir del futbol',
     puntos: [
       "EN CAP CAS NO ES CONTEMPLA L'ANUL·LACIÓ DE PARTITS. De manera excepcional, en cas de pluja, neu, huracà o tsunami l'àrbitre podrà decidir suspendre el partit quan ho cregui convenient, i es fixarà un altre dia per a la trobada. Si un equip no es presenta a un partit, se'l sancionarà amb 60 € que haurà de pagar a la lliga abans de jugar el partit següent (l'equip perjudicat rebrà 50 € com a compensació i 10 € per a l'àrbitre del partit).",
       "Calen un mínim de 4 jugadores per començar un partit. Juguen 5 jugadores al camp, incloent-hi la portera. No hi ha límit de canvis, però es demana fer-los de manera ordenada i mai enmig d'una jugada.",
@@ -375,14 +375,14 @@ window.INS_TEXTOS.ca = {
 
   // T0343 · La capitana tria el color del seu equip.
   color: {
-    titulo: 'El color de la vostra samarreta', para: '{E} · {L}', mirando: 'Mirant els colors de la teva lliga…',
+    titulo: 'El color de la vostra samarreta', mirando: 'Mirant els colors de la teva lliga…',
     sinLiga: 'La vostra lliga encara no està tancada. Quan ho estigui, Konamigas us dirà quan es trien els colors.',
-    sinHora: 'Encara no sabem quan s’obren els colors de la vostra lliga. Ho anunciarem a Instagram: estigueu atentes!',
+    sinHora: 'Encara no sabem quan s’obren els colors de la vostra lliga. Ho anunciarem a Instagram.',
     pronto: 'Els colors de la vostra lliga s’obren el {D} a les {H}. Torneu a aquest enllaç a aquella hora: el primer equip que agafa un color se’l queda.',
     sinColores: 'Encara no hi ha colors per triar a la vostra lliga. Escriviu-nos i ho mirem.',
     elige: 'Trieu el color del vostre equip entre els que queden lliures a la vostra lliga. El primer que agafa un color se’l queda.',
     vuestro: 'El vostre color: {C}', cambiar: 'El podeu canviar mentre no es demanin les samarretes.', fijo: 'Les vostres samarretes ja estan demanades: el color ja no es pot canviar.',
-    libre: 'Lliure', cogido: 'El té {E}', vuestroCorto: 'El vostre', boton: 'Quedar-nos el {C}', guardando: 'Desant…', hecho: 'Fet! El vostre color és el {C}.',
+    libre: 'Lliure', cogido: 'El té {E}', vuestroCorto: 'El vostre', boton: 'Quedar-nos el {C}', guardando: 'Desant…', hecho: 'Fet: el vostre color és el {C}.',
     actualizar: 'Veure com està ara', noEnlace: 'Aquest enllaç no és vàlid. Demaneu el vostre a Konamigas.', cogidoYa: 'Un altre equip acaba d’agafar aquest color. Trieu-ne un altre.', aunNo: 'Els colors de la vostra lliga encara no s’han obert.'
   },
 
@@ -412,17 +412,17 @@ window.INS_TEXTOS.ca = {
     hechoCorreo: "T'ho hem enviat tot a {C}.", dentroUna: '1 jugadora ja hi és dins', dentroVarias: 'Les {N} jugadores ja hi són dins',
     pendientes: "{L}: quan la seva mare, pare o tutor ho autoritzi. Ja li hem escrit."
   },
-  despedida: 'VISCA LA VIDA! VISCA KONAMI I, SOBRETOT, VISQUEU VOSALTRES!',
-  animo: "Assegura la plaça del teu equip!"
+  despedida: 'Visca la vida, visca Konami i, sobretot, visqueu vosaltres.',
+  animo: "Assegura la plaça del teu equip."
 };
 
 window.INS_TEXTOS.en = {
   dias: { Lunes: 'Monday', Martes: 'Tuesday', Miércoles: 'Wednesday', Jueves: 'Thursday', Viernes: 'Friday', Sábado: 'Saturday', Domingo: 'Sunday' },
   meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   general: {
-    cabecera: 'Registration', privacidad: 'Read the privacy policy', faltaDato: 'This is missing.', y: 'and', cargando: 'Loading…', volver: 'Back to start', falta: 'Missing', opcional: 'optional', resumen: 'Summary', faltan: '{N} missing', faltaUno: '1 missing', ver: 'Go',
+    cabecera: 'Registration', privacidad: 'Read the privacy policy', privacidadPie: 'Privacy', faltaDato: 'This is missing.', y: 'and', cargando: 'Loading…', volver: 'Back to start', falta: 'Missing', opcional: 'optional', resumen: 'Summary', faltan: '{N} missing', faltaUno: '1 missing', ver: 'Go',
     listo: 'All set to send', enviando: 'Sending… this may take a few seconds', revisa: 'Please check what is marked in red.',
-    sinConexion: 'No connection. Check your internet and send it again.', reintentar: 'Try again',
+    sinConexion: 'No connection. Check your internet and send it again.', reintentar: 'Try again', errorTecnico: "We couldn't load it just now. Try again in a moment; if it keeps happening, message us on WhatsApp.",
     noAbierta: 'Registration is not open yet. Check back soon or message us on Instagram.',
     sinCompeticiones: 'There are no competitions open for registration right now.',
     borrador: 'We kept what you had filled in.', deCero: 'Start over', copiar: 'Copy', copiado: 'Copied', porWhatsapp: 'Send it on WhatsApp',
@@ -430,7 +430,7 @@ window.INS_TEXTOS.en = {
     nada: "We can't find that team.", si: 'Yes', no: 'No', cambiar: 'Change', contacto: 'Message us on WhatsApp', instagram: 'Instagram',
     dia: 'Day', mes: 'Month', ano: 'Year', idiomaPregunta: 'Which language would you like us to write to you in?'
   },
-  plazas: { libre: 'Places left', ultimas: 'Last places', completo: 'Full · waiting list', ultimasCorto: 'last places', completoCorto: 'full' },
+  plazas: { libre: 'Places left', ultimas: 'Last places', completo: 'Full, with a waiting list', ultimasCorto: 'last places', completoCorto: 'full' },
   detalle: { precio: 'Price', incluye: 'Includes', fechas: 'Dates', dias: 'Days', horario: 'Times', del: 'From {A} to {B}' },
   incluye: { partidos: '{N} league matches per team', copa: 'Knockout cup included', otra: '{X} included', equipacion: 'Official kit for every player' },
   horarios: 'One fixed day a week. Times rotate: each week at a different time{HORAS}, so every team gets every time slot.',
@@ -460,7 +460,7 @@ window.INS_TEXTOS.en = {
     jugadoSiAyuda: "We'll email you a code and your details and players will appear.", jugadoSiManual: 'Choose your team from the list.', jugadoNoAyuda: 'You fill in the whole form.',
     anterior: 'What was your team called?', anteriorAyuda: 'Shown with its last season and league, in case two share a name. If you are several teams joining together, choose one and tell us in the comments.',
     buscarAnterior: 'Type your team\'s name', yaInscrito: 'Already registered in this competition', sinTemporadas: 'No seasons played', noAnterior: 'We can\'t find that team. Type another part of the name or choose "No, we\'re new".',
-    nombre: 'Team name', nombreAyuda: 'Up to 20 characters, spaces included. You can change it later. If two teams choose the same name, the first to complete the registration keeps it. For example: AMIGAS DEL COLE ✅, PELOTUDAS ✅, LAS MAS AMAS DE BCN FC ❌ (22 characters).',
+    nombre: 'Team name', nombreAyuda: 'Up to 20 characters, spaces included. You can change it later. If two teams choose the same name, the first to complete the registration keeps it. For example, AMIGAS DEL COLE or PELOTUDAS fit; LAS MAS AMAS DE BCN FC does not (22 characters).',
     capitana: "Captain's first and last name", telefono: "Captain's phone", email: "Captain's email", emailAyuda: "We'll send the registration details here.",
     cuantas: 'How many of you are there?', cuantasAyuda: "Roughly: it helps us know if you have enough players and plan the shirts.",
     nivel: 'Team level', nivelAyuda: 'The idea is to group you with teams of your level :)', nivelExtremos: ['Just starting', 'Very competitive'],
@@ -470,7 +470,7 @@ window.INS_TEXTOS.en = {
     factura: 'Do you need an invoice?', facturaAyuda: 'For example, if a company pays.', facturaNombre: 'Name or company name', facturaNif: 'Tax ID (NIF / CIF)', facturaDireccion: 'Billing address', facturaEmail: 'Email for the invoice',
     comentarios: 'Anything to add?', comentariosAyuda: 'Any comments, ideas, constructive criticism or whatever are always very welcome.',
     boton: 'Register the team', enviando: 'Registering…',
-    gracias: 'Thank you so much!', inscrito: 'Team registered!', enEspera: "You're on the waiting list!",
+    gracias: 'Thank you so much', inscrito: 'Team registered', enEspera: "You're on the waiting list",
     esperaTodo: "The days you chose ({D}) are full: you're on the waiting list and we'll write as soon as a place opens up.", esperaAlgunos: "One of the days you chose is full ({D}): for that one, you're on the waiting list.",
     graciasEspera: "We won't ask for the deposit yet: we'll write to the captain as soon as there's a place.",
     graciasTexto: "We'll get in touch with the captain shortly to confirm availability. Then we'll ask you for the deposit{SENAL} to confirm your place and registration.",
@@ -490,11 +490,11 @@ window.INS_TEXTOS.en = {
     sinEquipo: "I don't have a team: I'm looking for one", sinEquipoAyuda: 'Just your contact details: Konamigas will find you a team at your level.',
     equipo: 'Your team', equipoAyuda: 'Search for your team by name.', noSale: "Can't see your team? Your captain has to register it first.", noSaleCapitana: "I'm the captain: register the team",
     todaviaNadie: 'No teams registered in this competition yet.',
-    datos: 'Your details', nombre: 'First name', nombreAyuda: 'Just your first name, the surname comes next 😎', apellido1: 'Surname', apellido2: 'Second surname',
+    datos: 'Your details', nombre: 'First name', nombreAyuda: 'Just your first name: the surname comes next.', apellido1: 'Surname', apellido2: 'Second surname',
     nacimiento: 'Date of birth', documento: 'ID card, NIE or passport', telefono: 'Phone (mobile)', email: 'Email', emailAyuda: 'With this email you will be able to log in later to see your profile.',
     email2: 'Repeat your email', email2Ayuda: 'So no typos slip in.', instagram: 'Instagram username', instagramAyuda: 'Follow us at @konamigasbarcelona, we want to create lots and lots of content about you.',
     camiseta: 'Your shirt', eligeEquipo: 'Choose your team first.', mirando: 'Checking free numbers…',
-    inscritas: 'Already registered ({N})', primera: "Nobody from your team has registered yet: you're the first!", capitanaEt: 'captain',
+    inscritas: 'Already registered ({N})', primera: "Nobody from your team has registered yet: you're the first.", capitanaEt: 'captain',
     dorsal: 'Number and size', dorsalAyuda: 'Your official shirt is included in your registration. These are the number and size combinations still free in your team.',
     dorsalOtro: 'Another number and size', dorsalOtroAyuda: 'Any shirt outside the combinations on the list costs €10 extra.', cogidos: 'Already taken: {L}.',
     dorsalSolo: 'Number', talla: 'Size', tallaElige: 'Choose your size', tallaEt: 'Size {T}',
@@ -510,12 +510,12 @@ window.INS_TEXTOS.en = {
     ultimo: 'Finally', temporadas: 'How many seasons have you played with Konamigas?', temporadasOpciones: ['This is my first', '1', '2', '3', '4 or more'], conocio: 'How did you hear about Konamigas?', conocioElige: 'Choose one', conocioOpciones: ['Friends', 'Social media', 'Internet', 'Other'],
     comentarios: 'Anything else to tell us?', comentariosAyuda: 'New ideas, constructive criticism, compliments for the referees, personal thoughts, questions, advice… and so on.',
     boton: 'Send my registration', botonBusco: 'Sign me up to find a team',
-    gracias: 'Thank you!', inscrita: "You're registered with {EQUIPO}!", apuntadaTitulo: "You're signed up!", apuntada: "We'll message you as soon as we have a team for you, with the link to complete your registration.",
+    gracias: 'Thank you', inscrita: "You're registered with {EQUIPO}", apuntadaTitulo: "You're signed up", apuntada: "We'll message you as soon as we have a team for you, with the link to complete your registration.",
     guardada: 'We have saved your latest answer.', tuCamiseta: 'Your shirt: number {D}, size {T}.',
     ahora: 'What happens now', ahoraTexto: ['The team pays the registration: Konamigas sorts it out with your captain.', "Your shirt goes in the team's order: we'll give it to you at the pitch.", "We'll contact you on the phone and email you gave us."],
     compartir: 'Is someone from your team missing? Send them the link:', mensaje: 'Hi! To register with {EQUIPO} in Konamigas, fill this in: {URL}',
     otra: 'Register another player',
-    resumen: { competicion: 'Competition', temporadas: 'Seasons', equipo: 'Team', busco: 'Looking for a team', nombre: 'Name', nacimiento: 'Date of birth', documento: 'ID', dias: 'Days', interesan: 'Interested in', mas10: '+€10', telefono: 'Phone', email: 'Email', nivel: 'Level', camiseta: 'Shirt', camisetaV: 'Number {D} · Size {T}', datos: 'Data', aceptado: 'Accepted', todo: 'All', deN: '{A} of {B}' },
+    resumen: { competicion: 'Competition', temporadas: 'Seasons', equipo: 'Team', busco: 'Looking for a team', nombre: 'Name', nacimiento: 'Date of birth', documento: 'ID', dias: 'Days', interesan: 'Interested in', mas10: '+€10', telefono: 'Phone', email: 'Email', nivel: 'Level', camiseta: 'Shirt', camisetaV: 'Number {D}, size {T}', datos: 'Data', aceptado: 'Accepted', todo: 'All', deN: '{A} of {B}' },
     errores: {
       dorsalNumero: 'The number must be between 0 and 99.', dorsalCogido: 'Number {D} is already taken by another player on your team. Choose another.',
       temporadas: "Tell us how many seasons you've played with Konamigas.", fecha: 'Please check your date of birth.', fechaNoExiste: "That date doesn't exist.", tienes: 'Tell us if you have a team.', equipo: 'Choose your team from the list.', combinacion: 'Choose your number and size.', nivel: 'Choose your level.', dias: 'Tick at least one day.', aceptaUna: 'You must accept this to register.', edad: 'You must be at least {N} to play in Konamigas.',
@@ -538,7 +538,7 @@ window.INS_TEXTOS.en = {
   },
 
   normativa: {
-    titulo: 'Konamigas rules · Rules for enjoying football!!',
+    titulo: 'Konamigas rules for enjoying football',
     puntos: [
       'MATCHES ARE NEVER CANCELLED. Exceptionally, in case of rain, snow, hurricane or tsunami, the referee may decide to suspend the match when appropriate, and another day will be set. A team that does not turn up for a match will be fined €60, to be paid to the league before its next match (the other team receives €50 as compensation and €10 goes to the referee).',
       'A minimum of 4 players is needed to start a match. 5 players play on the pitch, including the goalkeeper. There is no limit on substitutions, but please make them in an orderly way and never in the middle of a play.',
@@ -575,14 +575,14 @@ window.INS_TEXTOS.en = {
 
   // T0343 · The captain chooses her team's colour.
   color: {
-    titulo: 'Your shirt colour', para: '{E} · {L}', mirando: 'Looking at the colours in your league…',
+    titulo: 'Your shirt colour', mirando: 'Looking at the colours in your league…',
     sinLiga: 'Your league is not closed yet. When it is, Konamigas will tell you when colours are chosen.',
-    sinHora: 'We don’t know yet when colours open in your league. We will announce it on Instagram: stay tuned!',
+    sinHora: 'We don’t know yet when colours open in your league. We will announce it on Instagram.',
     pronto: 'Colours in your league open on {D} at {H}. Come back to this link then: the first team to take a colour keeps it.',
     sinColores: 'There are no colours to choose in your league yet. Write to us and we will look into it.',
     elige: 'Choose your team’s colour from the ones still free in your league. The first team to take a colour keeps it.',
     vuestro: 'Your colour: {C}', cambiar: 'You can change it until the shirts are ordered.', fijo: 'Your shirts are already ordered: the colour can no longer be changed.',
-    libre: 'Free', cogido: '{E} has it', vuestroCorto: 'Yours', boton: 'Take {C}', guardando: 'Saving…', hecho: 'Done! Your colour is {C}.',
+    libre: 'Free', cogido: '{E} has it', vuestroCorto: 'Yours', boton: 'Take {C}', guardando: 'Saving…', hecho: 'Done: your colour is {C}.',
     actualizar: 'See how it is now', noEnlace: 'This link is not valid. Ask Konamigas for yours.', cogidoYa: 'Another team has just taken that colour. Choose another one.', aunNo: 'Colours in your league are not open yet.'
   },
 
@@ -612,8 +612,8 @@ window.INS_TEXTOS.en = {
     hechoCorreo: "We've sent everything to {C}.", dentroUna: '1 player is already in', dentroVarias: 'All {N} players are already in',
     pendientes: "{L}: once her parent or guardian authorises it. We've already written to them."
   },
-  despedida: 'LONG LIVE LIFE! LONG LIVE KONAMI AND, ABOVE ALL, LONG LIVE YOU!',
-  animo: "Secure your team's place!"
+  despedida: 'Long live life, long live Konami and, above all, long live you.',
+  animo: "Secure your team's place."
 };
 
 /* T0816 · Lo nuevo de la página sobre Supabase (maqueta aprobada): los avisos de la base al enviar (por su «hint»), el padre,

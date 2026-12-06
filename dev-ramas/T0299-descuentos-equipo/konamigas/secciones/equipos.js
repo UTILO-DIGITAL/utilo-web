@@ -1008,7 +1008,7 @@
           return '<div class="aj5-per' + (x.anulado ? ' aj5-baja' : '') + '"><span>' + texto(x.titulo) + '<small>' + texto(x.detalle) + (x.anulado ? '. Anulado: ' + texto(c.MOTIVO_ANULADO || '') : '') + (c.NOTAS && !x.anulado ? '. ' + texto(c.NOTAS) : '') + '</small></span>' +
             '<span class="aj5-fin">' + (x.anulado ? pill('Anulado', 'x') : c.TIPO === 'Cobro' ? '<button type="button" class="u-btn u-btn-texto" data-anular-cobro="' + texto(c.ID) + '">Anular</button>' : '') + '</span></div>';
         }).join('') : '<p class="aj5-nota">Aún no ha pagado nada.</p>');
-        html += '<div class="n-botones aj5-pie"><button type="button" class="u-btn u-btn-accion" data-apuntar="' + texto(id) + '">' + ICO.mas + 'Apuntar cobro</button>' +
+        html += '<div class="n-botones aj5-pie eq5-pie"><button type="button" class="u-btn u-btn-accion" data-apuntar="' + texto(id) + '">' + ICO.mas + 'Apuntar cobro</button>' +
           (puedeDesc ? '<button type="button" class="u-btn" data-descuento="' + texto(id) + '">Apuntar descuento</button>' : '') +
           '<button type="button" class="u-btn" data-mensaje="estado" data-ie="' + texto(id) + '">Estado del equipo</button></div>';
         return html;
