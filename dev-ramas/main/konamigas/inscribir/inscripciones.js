@@ -199,7 +199,7 @@
   }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
   function comp(id) { return (datos.competiciones || []).filter(function (c) { return c.id === id; })[0] || null; }
-  function euros(n) { return n == null || !isFinite(n) ? '' : Number(n).toLocaleString(LANG === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
+  function euros(n) { if (n == null || !isFinite(n)) return ''; n = Math.round(Number(n) * 100) / 100 + 0; return Number(n).toLocaleString(LANG === 'en' ? 'en-GB' : 'es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
   function precio(p) { return p ? euros(p.importe) + (p.iva && p.iva !== '0%' ? ' ' + t('general.iva') : '') + ' ' + t('general.porEquipo') : ''; }
   /** ¿Es de un día o un fin de semana (Kopa, torneo)? Entonces no tiene «días de la semana» ni horarios rotativos (revisión, 22). */
   function corta(c) {

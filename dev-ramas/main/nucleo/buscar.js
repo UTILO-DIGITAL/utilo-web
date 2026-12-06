@@ -72,7 +72,7 @@
     if (v instanceof Date && !isNaN(v)) return v.getDate() + ' ' + MESES[v.getMonth()] + ' ' + v.getFullYear();
     var s = String(v).trim(), m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
     if (m) return (+m[3]) + ' ' + MESES[+m[2] - 1] + ' ' + m[1];
-    if (d.euros) { var n = Number(String(s).replace(',', '.')); if (!isNaN(n)) return n.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' €'; }
+    if (d.euros) { var n = Number(String(s).replace(',', '.')); if (!isNaN(n)) return (Math.round(n * 100) / 100 + 0).toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' €'; }
     if (d.sinNumero) return s.replace(/^\d+\s*[.·-]?\s*/, '');
     return s;
   }

@@ -92,7 +92,7 @@
     if (c.tipo === 'booleano') return v === true ? 'Sí' : v === false ? 'No' : String(v);
     if (c.tipo === 'fecha') return /^\d{4}-\d\d-\d\d$/.test(v) ? v.split('-').reverse().join('/') : String(v);
     if (c.tipo === 'fecha_hora') { var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)$/.exec(v); return m ? m[3] + '/' + m[2] + '/' + m[1] + ' ' + m[4] : String(v); }
-    if (c.tipo === 'importe') { var n = Number(v); return isFinite(n) ? n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €' : String(v); }
+    if (c.tipo === 'importe') { var n = Number(v); return isFinite(n) ? (Math.round(n * 100) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €' : String(v); }
     if (c.tipo === 'numero') return String(v).replace('.', ',');
     return String(v);
   }

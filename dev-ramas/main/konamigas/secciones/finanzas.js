@@ -64,8 +64,10 @@
     var a = Math.abs(n);
     var s = op.sinCent ? String(Math.round(a)) : a.toFixed(2), neg = n < 0 && /[1-9]/.test(s);
     var p = s.split('.'), ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return (neg ? '−' : op.signo && n > 0 ? '+' : '') + ent + (p[1] ? ',' + p[1] : '') + (op.sinEuro ? '' : ' €');
+    return (neg ? '−' : op.signo && n > 0 && /[1-9]/.test(s) ? '+' : '') + ent + (p[1] ? ',' + p[1] : '') + (op.sinEuro ? '' : ' €');
   }
+  /** Lo que se paga o se resta, con su «−» delante; a cero, «0,00 €» sin signo (T0852: nada de «−0,00 €»). */
+  function gasto(n, op) { n = num(n); return isNaN(n) ? '' : euros(-Math.abs(n), op); }
   /** «hoy», «ayer», «hace 23 días»; pasados dos meses, la fecha («desde el 10/05/2025»). */
   function hace(desde, h) {
     var n = diasEntre(desde, h || hoy());
@@ -269,7 +271,7 @@
     r.pasa = r.presupuesto !== null && r.coste > r.presupuesto + 0.5;
     return r;
   }
-  var CALC = { premiosTemp: premiosTemp, euros: euros, hace: hace, sinIva: sinIva, conIva: conIva, pct: pct, fecha: fecha, temporadaDe: temporadaDe, cifras: cifras, partidas: partidas,
+  var CALC = { premiosTemp: premiosTemp, euros: euros, gasto: gasto, hace: hace, sinIva: sinIva, conIva: conIva, pct: pct, fecha: fecha, temporadaDe: temporadaDe, cifras: cifras, partidas: partidas,
     piden: piden, pendientes: pendientes, importe: importe, movimientos: movimientos, staff: staff, niveles: niveles, ligas: ligas, presupuesto: presupuesto,
     origen: origen, historico: historico, limpio: limpio, TABLAS: TABLAS, CAMBIA: CAMBIA, PESTANAS: PESTANAS, VISTAS: VISTAS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
@@ -569,7 +571,7 @@
         if (!T.tiene || !T.tiene('STAFF_GANADO', { clave: 'S:' + x.ID_STAFF })) cargarGanado(x.ID_STAFF);
         var nv = niveles(g);
         var bloque = function (titulo, ganado, pagado, debe, extra) {
-          return ap(titulo, '', fila('Ganado', euros(ganado)) + (extra || '') + fila('Pagado', '−' + euros(pagado).replace('−', '')) + fila('<b>Se le debe</b>', '<b>' + euros(Math.max(0, red(ganado - pagado))) + '</b>'));
+          return ap(titulo, '', fila('Ganado', euros(ganado)) + (extra || '') + fila('Pagado', gasto(pagado)) + fila('<b>Se le debe</b>', '<b>' + euros(Math.max(0, red(ganado - pagado))) + '</b>'));
         };
         return '<div class="aj5-fcab"><div><span class="aj5-cod">Staff</span><h2>' + texto(x.APODO + (num(x.DEBE) > 0 ? ' · se le deben ' + euros(x.DEBE) : '')) + '</h2></div></div>' +
           (num(x.ARBITRADOS) || num(x.GANADO_ARBITRAJE) || num(x.PAGADO_ARBITRAJE) ? bloque('Arbitraje · ' + num(x.ARBITRADOS) + ' partidos', num(x.GANADO_ARBITRAJE), num(x.PAGADO_ARBITRAJE), num(x.DEBE_ARBITRAJE),
@@ -675,11 +677,11 @@
       }
       function fichaLiga(r) {
         return '<div class="aj5-fcab"><div><span class="aj5-cod">' + texto(r.COMPETICION + ' · ' + num(r.EQUIPOS) + ' equipos · ' + num(r.PARTIDOS) + ' partidos (' + num(r.JUGADOS) + ' jugados)') + '</span><h2>' + texto(r.LIGA) + '</h2></div></div>' +
-          ap('Lo que deja', '', fila('Ingresos', euros(r.INGRESOS)) + fila('Campos', '−' + euros(r.CAMPOS).replace('−', '')) +
+          ap('Lo que deja', '', fila('Ingresos', euros(r.INGRESOS)) + fila('Campos', gasto(r.CAMPOS)) +
             (num(r.CAMPOS_COPA) ? fila('&nbsp;&nbsp;de ellos, de copas', euros(r.CAMPOS_COPA), 'ec5-suave') : '') +
-            fila('Árbitros', '−' + euros(r.ARBITROS).replace('−', '')) + fila('Gestión', '−' + euros(r.GESTION).replace('−', '')) +
+            fila('Árbitros', gasto(r.ARBITROS)) + fila('Gestión', gasto(r.GESTION)) +
             fila('<b>Margen directo</b> · ' + euros(r.MARGEN_EQUIPO) + ' por equipo', '<b>' + euros(r.MARGEN) + '</b>') +
-            fila('Otros de la competición', '−' + euros(r.OTROS).replace('−', '')) + fila('Gastos generales', '−' + euros(r.GENERALES).replace('−', '')) +
+            fila('Otros de la competición', gasto(r.OTROS)) + fila('Gastos generales', gasto(r.GENERALES)) +
             fila('<b>Resultado</b> · ' + euros(r.RESULTADO_EQUIPO) + ' por equipo', '<b class="' + (num(r.RESULTADO) < 0 ? 'ec5-neg' : '') + '">' + euros(r.RESULTADO) + '</b>')) +
           '<p class="aj5-nota">Los gastos comunes se reparten por equipos; los partidos de las copas incluidas, a la liga de origen de sus equipos.</p>';
       }

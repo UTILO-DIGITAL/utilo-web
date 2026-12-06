@@ -90,6 +90,8 @@
     var p = Math.abs(n).toFixed(n % 1 ? 2 : 0).split('.');
     return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '') + ' €';
   }
+  /** Un descuento, con su «−» delante; a cero, «0 €» sin signo (T0852). */
+  function menos(n) { n = num(n); return isNaN(n) ? '' : euros(-Math.abs(n)); }
   function si(v) { return v === true || v === 'true'; }
   function indice(filas, k) { var o = {}; (filas || []).forEach(function (f) { o[String(f[k || 'ID'])] = f; }); return o; }
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
@@ -470,7 +472,7 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  var CALC = { motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
+  var CALC = { menos: menos, euros: euros, motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
     motivos: motivos, motivoTexto: motivoTexto, opcionesPosponer: opcionesPosponer, proximoPartido: proximoPartido, partidosPorJugar: partidosPorJugar,
     jugadorasTxt: jugadorasTxt, debeTxt: debeTxt, pideEquipo: pideEquipo, lineaEquipo: lineaEquipo, filtrarEquipos: filtrarEquipos, gruposEquipos: gruposEquipos,
     ligasPorDia: ligasPorDia, edad: edad, tapar: tapar, telefono: telefono, whatsapp: whatsapp, casaJugadora: casaJugadora, filtrarJugadoras: filtrarJugadoras,
@@ -1001,7 +1003,7 @@
         if (descs.length) html += ap('Descuentos', '', descs.map(function (d) {
           var quien = [d.QUIEN, d.CUANDO ? 'el ' + String(d.CUANDO).slice(0, 5) : ''].filter(Boolean).join(' ');
           return '<div class="aj5-per"><span>' + texto(d.MOTIVO || 'Descuento') + '<small>' + texto(euros(d.IMPORTE) + ' sin IVA' + (quien ? '. ' + quien : '')) + '</small></span>' +
-            '<span class="aj5-fin eq5-nw">' + texto('−' + euros(num(d.IMPORTE_IVA) || d.IMPORTE)) + (baja ? '' : ' <button type="button" class="u-btn u-btn-texto" data-quitar-descuento="' + texto(d.ID) + '">Quitar</button>') + '</span></div>';
+            '<span class="aj5-fin eq5-nw">' + texto(menos(num(d.IMPORTE_IVA) || d.IMPORTE)) + (baja ? '' : ' <button type="button" class="u-btn u-btn-texto" data-quitar-descuento="' + texto(d.ID) + '">Quitar</button>') + '</span></div>';
         }).join(''));
         html += ap('Cobros de ' + nombre, '', cobs.length ? cobs.map(function (c) {
           var x = cobroTxt(c);
@@ -1384,7 +1386,7 @@
               var imp = num(val('f-imp')), t = trasDescuento(e, ya, imp), cb = vent.querySelector('#eq-cubre');
               if (cb) cb.innerHTML = !(imp > 0) ? '<p class="aj5-nota">' + texto(t.cabe > 0 ? 'Escribe el importe: como mucho, ' + euros(t.cabe) + ' sin IVA.' : 'Ya tiene descontada toda la inscripción.') + '</p>' :
                 t.pasa ? '<p class="aj5-nota aj5-debe">' + texto(t.cabe > 0 ? 'Se pasa de la inscripción: como mucho, ' + euros(t.cabe) + ' sin IVA.' : 'Ya tiene descontada toda la inscripción.') + '</p>' :
-                '<div class="aj5-per"><span>Descuento con IVA</span><span class="aj5-fin"><b>' + texto('−' + euros(t.conIva)) + '</b></span></div>' +
+                '<div class="aj5-per"><span>Descuento con IVA</span><span class="aj5-fin"><b>' + texto(menos(t.conIva)) + '</b></span></div>' +
                 '<div class="aj5-per"><span>Deberá</span><span class="aj5-fin"><b>' + texto(t.debe > 0 ? euros(t.debe) : 'Nada') + '</b></span></div>' +
                 (t.sobra > 0 ? '<p class="aj5-nota">' + texto('Ya lo había pagado: ' + euros(t.sobra) + ' saldrán de más en Cobros, para dejarlos a cuenta o devolverlos' + (e.FACTURAS ? ' (con la rectificativa de su factura ' + e.FACTURAS + ')' : '') + '.') + '</p>' : '');
               var b = vent.querySelector('[type=submit]'); if (b) b.textContent = imp > 0 && !t.pasa ? 'Apuntar ' + euros(imp) + ' sin IVA' : 'Apuntar';
