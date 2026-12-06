@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "f7c3564d",
-   "ultimo": "Merge pull request #475 from UTILO-DIGITAL/T0848-inscripcion-protocolo-diseno",
+   "commit": "fc1ab75f",
+   "ultimo": "Merge pull request #477 from UTILO-DIGITAL/T0864-hoy-temporada",
    "quien": "",
-   "fecha": "2026-12-06T10:51:21.303Z",
+   "fecha": "2026-12-06T11:04:27.628Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -306,7 +306,8 @@
      "20261207120000_inscribir_kopa.sql",
      "20261207123317_hoy.sql",
      "20261207123318_hoy_mis_datos.sql",
-     "20261207140000_economia_avisos_rapidos.sql"
+     "20261207140000_economia_avisos_rapidos.sql",
+     "20261207150000_hoy_temporada.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
