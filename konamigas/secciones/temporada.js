@@ -21,7 +21,9 @@
     'CAMPOS_PRECIOS', 'DISPONIBILIDAD_CAMPOS', 'CALENDARIO', 'TARIFAS', 'STAFF',
     // T0818 · lo de después de preparar
     'INSCRIPCIONES_EQUIPOS', 'PARTIDOS', 'TEMPORADA_NIVELES', 'TEMPORADA_CALENDARIOS_ANTERIORES', 'CONTACTOS_CAPITANAS', 'MODELOS_COMPETICION', 'CATALOGO',
-    'COLORES', 'DISPONIBILIDAD_STAFF'];
+    'COLORES', 'DISPONIBILIDAD_STAFF',
+    // T0820 · la Kopa
+    'DIAS_COMPETICION'];
   var CAMBIA = {
     ajustes_temporada_nueva: ['TEMPORADAS'],
     ajustes_traer_temporada: ['TEMPORADAS', 'COMPETICIONES', 'COMPETICIONES_ORIGEN', 'LIGAS', 'HUECOS', 'CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS', 'CALENDARIO', 'TARIFAS'],
@@ -30,7 +32,8 @@
     temporada_repartir: ['INSCRIPCIONES_EQUIPOS', 'TEMPORADA_NIVELES'],
     temporada_calendario: ['PARTIDOS', 'TEMPORADA_CALENDARIOS_ANTERIORES'],
     temporada_calendario_deshacer: ['PARTIDOS', 'TEMPORADA_CALENDARIOS_ANTERIORES'],
-    temporada_avisar: ['INSCRIPCIONES_EQUIPOS']
+    temporada_avisar: ['INSCRIPCIONES_EQUIPOS'],
+    kopa_grupos: ['LIGAS', 'INSCRIPCIONES_EQUIPOS'], kopa_calendario: ['PARTIDOS'], kopa_calendario_quitar: ['PARTIDOS'], kopa_mover_dia: ['PARTIDOS', 'DIAS_COMPETICION']
   };
   var DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   var TIPOS = ['Liga', 'Copa', 'Supercopa', 'Kopa di Mondo', 'Torneo'];
@@ -68,6 +71,12 @@
   function moverAnos(t, n) { return String(t || '').replace(/\b(20\d\d)\b/g, function (y) { return String(+y + n); }); }
   /** Un año después, en el mismo día de la semana (52 semanas). */
   function anoDespues(s) { return sumarDias(s, 364); }
+  /** T0821 · El pago final en palabras: «14 días antes de empezar (31/08/2027)»; el mismo día, «El día que empieza». Vacío: 14. */
+  function pagoFinal(c) {
+    var n = num(c && c.DIAS_PAGO_FINAL); if (isNaN(n)) n = 14;
+    var d = c && c.FECHA_INICIO ? sumarDias(c.FECHA_INICIO, -n) : '';
+    return (n === 0 ? 'El día que empieza' : n + (n === 1 ? ' día' : ' días') + ' antes de empezar') + (d ? ' (' + fecha(d) + ')' : '');
+  }
 
   /** Los días sin partidos de la temporada, juntos los seguidos con el mismo motivo: [{ desde, hasta, motivo, festivo, revisar, fechas }]. */
   function diasSinPartidos(cal, temp) {
@@ -95,9 +104,15 @@
     var revisar = dias1.filter(function (d) { return d.revisar; }).length;
     var grupo = c.TIPO === 'Kopa di Mondo' || c.TIPO === 'Copa' || c.TIPO === 'Torneo' ? 'grupos' : 'ligas';
     var nombre = grupo === 'grupos' ? (ligas.length === 1 ? 'grupo' : 'grupos') : (ligas.length === 1 ? 'liga' : 'ligas');
+    // T0820 · Por grupos (la Kopa): el paso es el formato y los días y campos; los grupos salen del sorteo.
+    var kopa = porGrupos(c), diasK = kopa ? (M.diasComp || []).filter(function (d) { return d.ID_COMPETICION === c.ID; }).map(function (d) { return d.FECHA; }).filter(function (x, i, a) { return a.indexOf(x) === i; }) : [];
+    var semK = kopa ? diasKopaSemana(M, c.ID) : [], ffK = kopa ? (M.diasComp || []).filter(function (d) { return d.ID_COMPETICION === c.ID && d.FASE === 'Fase final'; }).map(function (d) { return d.FECHA; }).sort()[0] : '';
+    var semanasK = Math.max.apply(null, [0].concat(semK.map(function (sd) { return (M.diasComp || []).filter(function (d) { return d.ID_COMPETICION === c.ID && d.FASE !== 'Fase final' && diaSemana(d.FECHA) === sd; }).map(function (d) { return d.FECHA; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length; })));
+    var fk = formatoKopa(c);
     return {
       fechas: { ok: !revisar, texto: revisar ? (revisar === 1 ? '1 día por revisar' : revisar + ' días por revisar') : dias1.length ? cuando(c) + ', ' + dias1.length + ' sin partidos' : cuando(c) },
-      ligas: { ok: ligas.length > 0 && !sinHorarios.length, grupos: grupo === 'grupos',
+      ligas: kopa ? { ok: semK.length > 0 && !!ffK, grupos: true, kopa: true, texto: (semK.length ? enLista(semK).toLowerCase().replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + pl(semanasK, 'semana', 'semanas') + (ffK ? '; fase final el ' + fecha(ffK, true) : '; falta el día de la fase final') : diasK.length ? 'Solo el día de la fase final' : 'Sin días ni campos') }
+        : { ok: ligas.length > 0 && !sinHorarios.length, grupos: grupo === 'grupos',
         texto: !ligas.length ? 'Sin ' + (grupo === 'grupos' ? 'grupos' : 'ligas') : ligas.length + ' ' + nombre + (sinHorarios.length ? ', ' + sinHorarios.length + ' sin horarios' : '') },
       campos: { ok: contratados.length > 0, texto: contratados.length ? contratados.length + (contratados.length === 1 ? ' campo contratado' : ' campos contratados') : 'Ningún campo contratado' },
       tarifas: { ok: (si(c.INCLUIDA) || tarifa.length > 0) && !sinIva.length,
@@ -301,6 +316,44 @@
     }
     return R;
   }
+  /**
+   * T0469 · El cuadro de la fase final por bloques de 4 (T0313, como ligas.cuadro_bloques de la base): [{ semana, fase, ronda,
+   * l, v, de }]. l y v son puestos de la clasificación; sin puesto, sale de las semifinales del bloque (de: «ganadora» o
+   * «perdedora», y semis: los puestos de cada semifinal, por orden). Oro del 1.º al 4.º, Plata del 5.º al 8.º…; si sobran 3,
+   * semifinal 2.ª–3.ª y final contra la 1.ª; si sobran 2, la final; si sobra 1, descansa. La Kopa (T0820) trae su propio cuadro.
+   */
+  function cuadroBloques(n) {
+    var out = [], nombres = ['Oro', 'Plata', 'Bronce'];
+    for (var b = 1; 4 * b - 3 <= n; b++) {
+      var d = 4 * b - 3, k = Math.min(4 * b, n) - d + 1, fase = nombres[b - 1] || 'Bloque ' + b;
+      var x = function (s, r, l, v, de, semis) { return { semana: s, fase: fase, ronda: r, l: l || null, v: v || null, de: de || '', semis: semis || [] }; };
+      if (k === 4) out.push(x(1, 'Semifinal', d, d + 3), x(1, 'Semifinal', d + 1, d + 2),
+        x(2, 'Final', null, null, 'Ganadora', [[d, d + 3], [d + 1, d + 2]]), x(2, 'Tercer puesto', null, null, 'Perdedora', [[d, d + 3], [d + 1, d + 2]]));
+      else if (k === 3) out.push(x(1, 'Semifinal', d + 1, d + 2), x(2, 'Final', d, null, 'Ganadora', [[d + 1, d + 2]]));
+      else if (k === 2) out.push(x(2, 'Final', d, d + 1));
+    }
+    return out;
+  }
+  /** Los días de la fase final: los siguientes del día de la liga tras su último partido, sin festivos ni descansos (ligas.fase_final_dias). */
+  function diasFase(ultima, dia, cal, cuantos) {
+    var out = [], f = ultima;
+    for (var i = 0; out.length < cuantos && i < 400; i++) { f = sumarDias(f, 1); if (diaSemana(f) === dia && !cal[f]) out.push(f); }
+    return out;
+  }
+  /** La fase final de una liga de n equipos tras su última jornada: { semanas: [{ fecha, jornada, cruces }], descansa (puesto o 0) }. */
+  function faseFinal(n, ultima, dia, cal, jornadas) {
+    var cr = cuadroBloques(n), dias = diasFase(ultima, dia, cal || {}, 2);
+    var semanas = [1, 2].map(function (s, i) { return { fecha: dias[i], jornada: jornadas + s, cruces: cr.filter(function (x) { return x.semana === s; }) }; })
+      .filter(function (s) { return s.cruces.length && s.fecha; });
+    return { semanas: semanas, descansa: n % 4 === 1 ? n : 0 };
+  }
+  /** Quién juega en un lado de un cruce de la fase final: «3.ª», «Ganadora 1.ª–4.ª» o, en un bloque de 3, la de la única semifinal. */
+  function ladoFase(x, lado) {
+    var p = lado === 'l' ? x.PUESTO_LOCAL : x.PUESTO_VISITANTE;
+    if (p) return p + '.ª';
+    var r = x.ref || {}, s = r.semis || [], k = s.length === 1 ? s[0] : s[lado === 'l' ? 0 : 1];
+    return k ? r.de + ' ' + k[0] + '.ª–' + k[1] + '.ª' : 'Por decidir';
+  }
   /** A qué hueco va cada partido de una jornada: primero donde sus dos equipos han jugado menos veces (las horas rotan). */
   function repartirHuecos(ronda, hs, veces) {
     var out = [], sin = ronda.map(function (x, i) { return i; }), libres = hs.slice();
@@ -394,6 +447,23 @@
     }
     var ultima = r.jornadas.length ? r.jornadas[r.jornadas.length - 1].fecha : '';
     if (fin && ultima > fin) r.problemas.push('No cabe: la última jornada sería el ' + fecha(ultima) + ' y la competición acaba el ' + fecha(fin) + '.');
+    // T0469 · La fase final va con el calendario: las dos semanas siguientes, en sus horarios y atada a los puestos (ligas.crear_fase).
+    if (ultima && eqs.length >= 2) {
+      var ff = faseFinal(eqs.length, ultima, dia, cal, r.jornadas.length);
+      ff.semanas.forEach(function (sm) {
+        var abiertos2 = hs.filter(function (h) { return campoAbierto(M, temp, h.ID_CAMPO, sm.fecha, h.HORA, mins); });
+        if (abiertos2.length < sm.cruces.length) r.problemas.push('La fase final del ' + fecha(sm.fecha) + ' necesita ' + pl(sm.cruces.length, 'horario', 'horarios') + ' y hay ' + abiertos2.length + ' abiertos.');
+        sm.partidos = sm.cruces.map(function (x, k) {
+          var h = abiertos2[k]; if (!h) return null;
+          var arb = h.ID_ARBITRO || '';
+          if (arb && !arbitroPuede(M, arb, sm.fecha, h.HORA)) arb = '';
+          return { FECHA: sm.fecha, HORA: hora(h.HORA), ID_CAMPO: h.ID_CAMPO, ID_HUECO: h.ID, ID_ARBITRO: arb, JORNADA: sm.jornada, FASE: x.fase, RONDA: x.ronda, PUESTO_LOCAL: x.l || '', PUESTO_VISITANTE: x.v || '', ref: x };
+        }).filter(Boolean);
+      });
+      r.fase = ff;
+      var ultFase = ff.semanas.length ? ff.semanas[ff.semanas.length - 1].fecha : '';
+      if (fin && ultFase > fin) r.problemas.push('No cabe la fase final: acabaría el ' + fecha(ultFase) + ' y la competición acaba el ' + fecha(fin) + '.');
+    }
     if (choques.length) r.problemas.push(pl(choques.length, 'campo ya está ocupado', 'campos ya están ocupados') + ' por otra liga: ' + choques.slice(0, 3).join(', ') + (choques.length > 3 ? ' y ' + (choques.length - 3) + ' más' : '') + '.');
     Object.keys(cerrados).forEach(function (k) {
       var fs = cerrados[k];
@@ -412,13 +482,20 @@
       eqs.forEach(function (e) { var k = 0; r.jornadas.forEach(function (jj) { var p = jj.partidos.filter(function (x) { return x.ID_HUECO === ult.ID && (x.LOCAL === e || x.VISITANTE === e); })[0]; k = p ? k + 1 : 0; seguidas = Math.max(seguidas, k); }); });
       r.bien.push({ t: 'Horas que rotan', d: 'Ningún equipo juega más de ' + pl(Math.max(1, seguidas), 'vez seguida', 'veces seguidas') + ' a las ' + ult.HORA + '.' });
     }
-    if (ultima) r.bien.push({ t: 'Acaba el ' + fecha(ultima, true), d: fin ? 'Antes del final de la competición (' + fecha(fin, true) + ').' : '' });
+    var fs2 = r.fase ? r.fase.semanas.map(function (sm) { return fecha(sm.fecha, true); }) : [], acaba = r.fase && r.fase.semanas.length ? r.fase.semanas[r.fase.semanas.length - 1].fecha : ultima;
+    if (ultima) r.bien.push({ t: 'Acaba el ' + fecha(acaba, true), d: (fs2.length ? 'La liga, el ' + fecha(ultima, true) + '; la fase final, el ' + fs2.join(' y el ') + '. ' : '') + (fin ? 'Antes del final de la competición (' + fecha(fin, true) + ').' : '') });
     r.vueltas = vueltas;
     return r;
   }
-  /** Los partidos del calendario como los guarda la base (temporada_calendario). */
+  /** Los partidos del calendario como los guarda la base (temporada_calendario), con los de la fase final (T0469). */
   function paraGuardar(g) {
-    return g.partidos.map(function (p) { return { jornada: p.JORNADA, fecha: p.FECHA, hora: p.HORA, campo: p.ID_CAMPO, hueco: p.ID_HUECO, arbitro: p.ID_ARBITRO || null, local: p.LOCAL, visitante: p.VISITANTE }; });
+    var fase = [];
+    ((g.fase || {}).semanas || []).forEach(function (sm) { fase = fase.concat(sm.partidos); });
+    return g.partidos.map(function (p) { return { jornada: p.JORNADA, fecha: p.FECHA, hora: p.HORA, campo: p.ID_CAMPO, hueco: p.ID_HUECO, arbitro: p.ID_ARBITRO || null, local: p.LOCAL, visitante: p.VISITANTE }; })
+      .concat(fase.map(function (p) {
+        return { jornada: p.JORNADA, fecha: p.FECHA, hora: p.HORA, campo: p.ID_CAMPO, hueco: p.ID_HUECO, arbitro: p.ID_ARBITRO || null, fase: p.FASE, ronda: p.RONDA,
+          puesto_local: p.PUESTO_LOCAL || null, puesto_visitante: p.PUESTO_VISITANTE || null };
+      }));
   }
   /** ¿Se ha empezado a jugar el calendario de una liga? (como temporada.empezada de la base) */
   function empezada(M, liga, hoy1) {
@@ -486,6 +563,7 @@
     var id = ideal(hs, c.PARTIDOS_EQUIPO), np = M.partidos.filter(function (p) { return p.ID_LIGA === l.ID; }).length;
     var x = { gestor: (M.ixStaff[l.ID_GESTOR] || {}).APODO || '', equipos: eqs.length, confirmados: conf, plazas: id ? id.equipos : null, horarios: hs, partidos: np,
       cerrada: !!l.FECHA_CIERRE, inicio: l.FECHA_INICIO || c.FECHA_INICIO || '', c: 'co', texto: 'En marcha' };
+    if (porGrupos(c)) { if (!x.cerrada) { x.c = 'pr'; x.texto = 'Sin sortear'; } else if (!np) { x.c = 'pr'; x.texto = 'Sin calendario'; } return x; }
     if (!eqs.length && !hs.length) { x.c = 'bl'; x.texto = 'Sin equipos ni horarios'; return x; }
     var falta = !hs ? 'Sin horarios' : id && eqs.length > id.equipos ? eqs.length + ' y caben ' + id.equipos : !id && entero(c.PARTIDOS_EQUIPO) ? 'Faltan horarios'
       : eqs.length - conf ? pl(eqs.length - conf, 'por confirmar', 'por confirmar') : !x.cerrada ? 'Sin cerrar' : !np && SIN_GENERAR.indexOf(c.TIPO) < 0 ? 'Sin calendario' : !l.ID_GESTOR ? 'Sin gestor' : '';
@@ -498,7 +576,7 @@
    */
   function enJuego(M, comp) {
     var c = M.ixComp[comp] || {}, out = [], grupos = {}, orden1 = [];
-    M.ligas.filter(function (l) { return l.ID_COMPETICION === comp; }).sort(function (a, b) { return DIAS.indexOf(a.DIA_SEMANA) - DIAS.indexOf(b.DIA_SEMANA) || entero(a.NIVEL) - entero(b.NIVEL); }).forEach(function (l) {
+    M.ligas.filter(function (l) { return l.ID_COMPETICION === comp && !porGrupos(c); }).sort(function (a, b) { return DIAS.indexOf(a.DIA_SEMANA) - DIAS.indexOf(b.DIA_SEMANA) || entero(a.NIVEL) - entero(b.NIVEL); }).forEach(function (l) {
       var hs = M.huecos.filter(function (h) { return h.ID_LIGA === l.ID; }), id = ideal(hs.length, c.PARTIDOS_EQUIPO);
       var n = M.insc.filter(function (i) { return i.ID_LIGA === l.ID && i.ESTADO === 'Confirmada'; }).length;
       if (id && n > id.equipos) out.push({ t: l.NOMBRE + ': ' + n + ' confirmados y caben ' + id.equipos, d: 'Con ' + pl(hs.length, 'horario', 'horarios') + ' y ' + c.PARTIDOS_EQUIPO + ' partidos por equipo', que: 'repartir', liga: l.ID });
@@ -558,7 +636,7 @@
   }
   /** Lo que falta en cada paso de después de preparar (T0818): { inscribir, repartir, avisar, colores, calendario, enjuego }. */
   function pasosDespues(c, M) {
-    var ligas = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID; }), ins = M.insc.filter(function (i) { return i.ID_COMPETICION === c.ID && i.ESTADO !== 'Baja'; });
+    var ligas = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID && !esElim(l); }), ins = M.insc.filter(function (i) { return i.ID_COMPETICION === c.ID && i.ESTADO !== 'Baja'; });
     var sinSenal = ins.filter(function (i) { return i.ESTADO !== 'Confirmada'; }).length, sinLiga = ins.filter(function (i) { return !i.ID_LIGA; }).length;
     var cerradas = ligas.filter(function (l) { return l.FECHA_CIERRE; });
     var av = cerradas.map(function (l) { return avisarLiga(M, l); }), nAv = av.reduce(function (t, x) { return t + x.avisados.length; }, 0), nEq = av.reduce(function (t, x) { return t + x.equipos.length; }, 0);
@@ -567,20 +645,346 @@
     var avisoCol = col.some(function (x) { return x.iguales.length || x.sinModelo || x.colores < x.equipos; });
     var genera = SIN_GENERAR.indexOf(c.TIPO) < 0, conCal = ligas.filter(function (l) { return M.partidos.some(function (p) { return p.ID_LIGA === l.ID; }); }).length;
     var ej = enJuego(M, c.ID);
+    // T0820 · Por grupos: Sortear en vez de Repartir y un solo calendario para todo.
+    var kopa = porGrupos(c), conf = ins.filter(function (i) { return i.ESTADO === 'Confirmada'; }).length, todasC = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID; });
+    var nK = M.partidos.filter(function (p) { return todasC.some(function (l) { return l.ID === p.ID_LIGA; }); }).length, gCerr = ligas.length > 1 && cerradas.length === ligas.length && todasC.some(esElim);
     return {
       inscribir: { ok: ins.length > 0 && !sinSenal, texto: !ins.length ? 'Nadie inscrito aún' : pl(ins.length, 'equipo', 'equipos') + (sinSenal ? '; ' + sinSenal + ' sin señal' : ', todos confirmados') },
-      repartir: { ok: ligas.length > 0 && cerradas.length === ligas.length && !sinLiga, texto: !ligas.length ? 'Sin ligas' : cerradas.length + ' de ' + pl(ligas.length, 'liga cerrada', 'ligas cerradas') + (sinLiga ? '; ' + pl(sinLiga, 'equipo sin liga', 'equipos sin liga') : '') },
+      repartir: kopa ? { ok: gCerr && !sinLiga, texto: gCerr ? pl(ligas.length, 'grupo cerrado', 'grupos cerrados') + (sinLiga ? '; ' + pl(sinLiga, 'equipo sin grupo', 'equipos sin grupo') : '') : conf ? pl(conf, 'equipo', 'equipos') + ' por sortear' : 'Sin equipos confirmados' }
+        : { ok: ligas.length > 0 && cerradas.length === ligas.length && !sinLiga, texto: !ligas.length ? 'Sin ligas' : cerradas.length + ' de ' + pl(ligas.length, 'liga cerrada', 'ligas cerradas') + (sinLiga ? '; ' + pl(sinLiga, 'equipo sin liga', 'equipos sin liga') : '') },
       avisar: { ok: cerradas.length > 0 && nAv === nEq && !nGr, texto: !cerradas.length ? 'Cuando haya ligas cerradas' : nAv + ' de ' + nEq + ' capitanas' + (nGr ? '; ' + pl(nGr, 'grupo', 'grupos') + ' por crear' : '') },
       colores: { ok: cerradas.length > 0 && nCon === nCol && !avisoCol, texto: !cerradas.length ? 'Cuando haya ligas cerradas' : nCon + ' de ' + nCol + ' con color' + (avisoCol ? '; ojo, faltan colores' : '') },
-      calendario: { ok: !genera || (ligas.length > 0 && conCal === ligas.length), texto: !genera ? 'Por eliminatorias, en Ligas' : !ligas.length ? 'Sin ligas' : conCal + ' de ' + pl(ligas.length, 'liga', 'ligas') + ' con calendario' },
+      calendario: kopa ? { ok: nK > 0, texto: nK ? pl(nK, 'partido', 'partidos') : gCerr ? 'Por generar' : 'Cuando estén los grupos' }
+        : { ok: !genera || (ligas.length > 0 && conCal === ligas.length), texto: !genera ? 'Por eliminatorias, en Ligas' : !ligas.length ? 'Sin ligas' : conCal + ' de ' + pl(ligas.length, 'liga', 'ligas') + ' con calendario' },
       enjuego: { ok: !ej.length, texto: ej.length ? pl(ej.length, 'cosa que no cuadra', 'cosas que no cuadran') : 'Todo cuadra' }
     };
   }
 
-  var CALC = { cuando: cuando, moverAnos: moverAnos, anoDespues: anoDespues, diasSinPartidos: diasSinPartidos, rango: rango, pasos: pasos,
+  /* ----- T0820 · la Kopa: grupos y eliminatoria en pocos días ----- */
+
+  var POR_GRUPOS = ['Kopa di Mondo', 'Torneo']; // como kopa.por_grupos de la base
+  function porGrupos(c) { return !!c && POR_GRUPOS.indexOf(c.TIPO) >= 0; }
+  function esElim(l) { return !!l && si(l.ELIMINATORIA); }
+  /** El formato de una competición por grupos, con lo que vale cuando está vacío (kopa.formato de la base). */
+  function formatoKopa(c) {
+    c = c || {};
+    var n = function (v, d) { var x = entero(v); return String(v == null ? '' : v).trim() === '' ? d : x; };
+    return { equipos: n(c.GRUPO_EQUIPOS, 4), pasan: n(c.GRUPO_PASAN, 1), mejores: n(c.MEJORES_SIGUIENTES, 0), consolacion: si(c.CONSOLACION), tercer: si(c.TERCER_PUESTO),
+      minutos: n(c.MINUTOS_PARTIDO, 45), descanso: n(c.DESCANSO_MINUTOS, 0), empate: c.EMPATE_ELIMINATORIA || 'Penaltis', categorias: n(c.CATEGORIAS, 0) };
+  }
+  var NIVELES_KOPA = ['Oro', 'Plata', 'Bronce'];
+  /**
+   * T0820 · Las selecciones de la Kopa con su bandera (Javi, 05/12/2026: «que se vea más a formato mundial»). El nombre se
+   * escribe como aquí aunque se teclee «brasil» o «BRASIL»; una que no está en la lista vale igual, sin bandera.
+   */
+  var SELECCIONES = ('Alemania:DE,Arabia Saudí:SA,Argelia:DZ,Argentina:AR,Australia:AU,Austria:AT,Bélgica:BE,Bolivia:BO,Brasil:BR,Camerún:CM,' +
+    'Canadá:CA,Chile:CL,China:CN,Colombia:CO,Corea del Sur:KR,Costa de Marfil:CI,Costa Rica:CR,Croacia:HR,Cuba:CU,Dinamarca:DK,Ecuador:EC,' +
+    'Egipto:EG,Escocia:gbsct,España:ES,Estados Unidos:US,Filipinas:PH,Francia:FR,Gales:gbwls,Ghana:GH,Grecia:GR,Holanda:NL,India:IN,' +
+    'Inglaterra:gbeng,Irán:IR,Irlanda:IE,Islandia:IS,Italia:IT,Jamaica:JM,Japón:JP,Marruecos:MA,México:MX,Nigeria:NG,Noruega:NO,' +
+    'Nueva Zelanda:NZ,Países Bajos:NL,Paraguay:PY,Perú:PE,Polonia:PL,Portugal:PT,Senegal:SN,Serbia:RS,Sudáfrica:ZA,Suecia:SE,Suiza:CH,' +
+    'Túnez:TN,Turquía:TR,Ucrania:UA,Uruguay:UY,Venezuela:VE').split(',').map(function (x) { var p = x.split(':'); return { nombre: p[0], codigo: p[1] }; });
+  function claveSel(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
+  function seleccionDe(s) { var k = claveSel(s); return SELECCIONES.filter(function (x) { return claveSel(x.nombre) === k; })[0] || null; }
+  /** «Brasil» → la bandera en emoji (dos letras del país; Inglaterra, Escocia y Gales, la suya); '' si no está en la lista. */
+  function bandera(s) {
+    var x = seleccionDe(s);
+    if (!x) return '';
+    if (/^gb/.test(x.codigo)) return String.fromCodePoint.apply(null, [0x1F3F4].concat(x.codigo.split('').map(function (c) { return 0xE0000 + c.charCodeAt(0); }), [0xE007F]));
+    return String.fromCodePoint.apply(null, x.codigo.split('').map(function (c) { return 0x1F1E6 + c.charCodeAt(0) - 65; }));
+  }
+  /** Como se guarda: el nombre de la lista si es una de ellas («brasil» → «Brasil»); si no, tal cual, sin espacios de más. */
+  function seleccionLimpia(s) { var x = seleccionDe(s); return x ? x.nombre : String(s || '').replace(/\s+/g, ' ').trim(); }
+  /** La selección con su bandera delante, para enseñarla: «🇧🇷 Brasil». */
+  function conBandera(s) { var b = bandera(s); return (b ? b + ' ' : '') + String(s || ''); }
+  /** En cuántos niveles se parte con n equipos (kopa.categorias): los del formato o, sin decir, 2 con más de 16 y 1 si no. */
+  function categoriasKopa(f, n) { return Math.max(1, Math.min(3, f.categorias || (n > 16 ? 2 : 1))); }
+  var ORD = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'];
+  /** «Pasan las primeras de cada grupo y las 2 mejores segundas, a cuartos; las demás, a la consolación». */
+  /** Lo mismo, con los días: cada día pasan…, juegan su día hasta semifinales y semifinales y final juntos. */
+  function resumenDias(f, grupos, n, niveles, dias) {
+    if (dias < 2) return resumenFormato(f, grupos, n, niveles);
+    var t = resumenFormato(f, Math.max(1, Math.round(grupos / dias)), Math.round(n / dias), niveles);
+    return t.replace(/(Pasan|pasan) ([^.]*?), a [^.(]*( \([^)]*\))?\./, function (x, p, r) { return (p === 'Pasan' ? 'Cada día pasan ' : 'pasan ') + r + ' y juegan en su día hasta semifinales; semifinales y final, todos juntos.'; })
+      .replace('Las demás juegan la consolación.', 'Las demás juegan la consolación en su día.');
+  }
+  function resumenFormato(f, grupos, n, niveles) {
+    if (niveles > 1) {
+      return 'En ' + niveles + ' niveles (' + NIVELES_KOPA.slice(0, niveles).join(', ').replace(/, ([^,]*)$/, ' y $1') + '), cada uno con sus grupos, su eliminatoria y su campeona. ' +
+        resumenFormato(f, Math.max(1, Math.round(grupos / niveles)), Math.round(n / niveles), 1).replace(/^Pasan/, 'En cada nivel pasan');
+    }
+    var q = Math.min(n || 0, grupos * f.pasan + f.mejores), b = 1; while (b < q) b *= 2;
+    var pasan = f.pasan === 1 ? 'las primeras' : 'las ' + f.pasan + ' primeras';
+    var mej = f.mejores ? ' y ' + (f.mejores === 1 ? 'la mejor ' + ORD[f.pasan] : 'las ' + f.mejores + ' mejores ' + ORD[f.pasan] + 's') : '';
+    var ronda = { 2: 'la final', 4: 'semifinales', 8: 'cuartos', 16: 'octavos', 32: 'dieciseisavos' }[b] || '';
+    return 'Pasan ' + pasan + ' de cada grupo' + mej + (grupos && n ? (ronda ? ', a ' + ronda : '') + (b > q ? ' (' + pl(b - q, 'pasa', 'pasan') + ' sin jugar la primera ronda)' : '') : '') + '.' +
+      (f.consolacion ? ' Las demás juegan la consolación.' : '') + (f.tercer ? ' Con partido por el tercer puesto.' : '') +
+      ' Empate en la eliminatoria: ' + (f.empate === 'Penaltis' ? 'penaltis.' : 'pasa la mejor clasificada.');
+  }
+  /** Los tamaños de los grupos: de «por» en «por» y, si no salen iguales, los últimos con uno menos (27 de 4: seis de 4 y uno de 3). */
+  function tamanosGrupos(n, por) {
+    por = Math.max(2, entero(por) || 4);
+    if (n < 2) return [];
+    var g = Math.ceil(n / por), base = Math.floor(n / g), extra = n % g, out = [];
+    for (var i = 0; i < g; i++) out.push(base + (i < extra ? 1 : 0));
+    return out;
+  }
+  function letra(i) { return String.fromCharCode(65 + i); }
+  /**
+   * El sorteo de los grupos (pregunta 2 de T0813): bombos por nivel (el de Repartir: su liga del año pasado o el que dice) y,
+   * dentro de cada bombo, al azar; cada bombo da un equipo a cada grupo. eqs: [{ ID, nombre, nivel }]. Con la misma semilla,
+   * el mismo sorteo. [{ nombre: 'Grupo A', equipos: [ID…] }].
+   */
+  function sortearGrupos(eqs, por, semilla) {
+    var t = tamanosGrupos(eqs.length, por), g = t.length;
+    if (!g) return [];
+    var orden1 = sorteo(eqs.slice().sort(function (a, b) { return orden(a.ID, b.ID); }), semilla || 1).sort(function (a, b) { return (b.nivel || 0) - (a.nivel || 0); });
+    var grupos = t.map(function (n, i) { return { nombre: 'Grupo ' + letra(i), equipos: [], cabe: n }; });
+    for (var k = 0; k * g < orden1.length; k++) {
+      var bombo = orden1.slice(k * g, (k + 1) * g), libres = grupos.filter(function (x) { return x.equipos.length < x.cabe; });
+      libres = sorteo(libres, (semilla || 1) + k + 1);
+      bombo.forEach(function (e, i) { if (libres[i]) libres[i].equipos.push(e.ID); });
+    }
+    return grupos.map(function (x) { return { nombre: x.nombre, equipos: x.equipos }; });
+  }
+  /** Los días de la semana con fechas de la Kopa (sin el de la fase final), en orden: ['Martes', 'Miércoles']. */
+  function diasKopaSemana(M, comp) {
+    // Un día suelto de otro día de la semana (un martes que llovió y pasó al jueves) no hace de la Kopa una de jueves: cuentan
+    // los días de la semana con al menos la mitad de semanas que el que más tiene.
+    var ds = {};
+    (M.diasComp || []).forEach(function (d) { if (d.ID_COMPETICION === comp && d.FASE !== 'Fase final') (ds[diaSemana(d.FECHA)] = ds[diaSemana(d.FECHA)] || {})[d.FECHA] = 1; });
+    var n = function (d) { return ds[d] ? Object.keys(ds[d]).length : 0 }, max = Math.max.apply(null, DIAS.map(n).concat([0]));
+    return DIAS.filter(function (d) { return n(d) > 0 && n(d) >= Math.ceil(max / 2); });
+  }
+  /** «Martes», «Martes y miércoles», «Martes, miércoles y jueves». */
+  function enLista(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1]; }
+  /**
+   * A qué día va cada equipo (Javi, 05/12/2026: cada uno se compromete a un día): de los que dice que puede (sin decir, cualquiera)
+   * y que tiene fechas, el que menos equipos lleva; primero los que pueden menos días. { ID: 'Martes' } y los que no pueden ninguno.
+   */
+  function repartirDias(eqs, dias) {
+    var out = {}, cuenta = {}, sin = [];
+    dias.forEach(function (d) { cuenta[d] = 0; });
+    var ops = function (e) { var x = (e.dias || []).filter(function (y) { return !y.espera; }).map(function (y) { return y.dia; }).filter(function (d) { return dias.indexOf(d) >= 0; }); return (e.dias || []).length ? x : dias.slice(); };
+    eqs.slice().sort(function (a, b) { return ops(a).length - ops(b).length || orden(a.ID, b.ID); }).forEach(function (e) {
+      var o = ops(e).sort(function (a, b) { return cuenta[a] - cuenta[b] || dias.indexOf(a) - dias.indexOf(b); })[0];
+      if (!o) { sin.push(e); return; }
+      out[e.ID] = o; cuenta[o]++;
+    });
+    return { dia: out, sinDia: sin };
+  }
+  /**
+   * El sorteo de la Kopa (Javi, 05/12/2026): cada equipo a un día que puede (repartirDias) y, dentro de cada día, como las ligas,
+   * los de más nivel juntos en tantos niveles como diga el formato (sin decir, 2 con más de 16 ese día) y, en cada nivel, grupos
+   * por bombos (sortearGrupos). Las letras siguen de un grupo a otro. [{ nombre, dia, categoria ('' sin niveles), equipos }].
+   */
+  function sortearKopa(eqs, f, semilla, dias) {
+    dias = dias && dias.length ? dias : [''];
+    var rd = dias[0] === '' ? { dia: {}, sinDia: [] } : repartirDias(eqs, dias), out = [];
+    var c = Math.max.apply(null, dias.map(function (d) { return categoriasKopa(f, eqs.filter(function (e) { return d === '' || rd.dia[e.ID] === d; }).length); }));
+    dias.forEach(function (d, di) {
+      var del = eqs.filter(function (e) { return d === '' || rd.dia[e.ID] === d; });
+      var orden1 = sorteo(del.slice().sort(function (a, b) { return orden(a.ID, b.ID); }), (semilla || 1) + 7 + di).sort(function (a, b) { return (b.nivel || 0) - (a.nivel || 0); });
+      var desde = 0, base = Math.floor(del.length / c), extra = del.length % c;
+      for (var i = 0; i < c; i++) {
+        var k = base + (i < extra ? 1 : 0), trozo = orden1.slice(desde, desde + k); desde += k;
+        sortearGrupos(trozo, f.equipos, (semilla || 1) + i + 10 * di).forEach(function (g) { out.push({ nombre: 'Grupo ' + letra(out.length), dia: d, categoria: c > 1 ? NIVELES_KOPA[i] : '', equipos: g.equipos }); });
+      }
+    });
+    out.sinDia = rd.sinDia;
+    return out;
+  }
+  /** El orden de las cabezas de serie en un cuadro de b (kopa.posiciones): la 1.ª y la 2.ª solo se cruzan en la final. */
+  function posiciones(b) {
+    var o = [1, 2];
+    if (b < 2) return [1];
+    while (o.length < b) { var n = o.length * 2, x = []; o.forEach(function (s) { x.push(s, n + 1 - s); }); o = x; }
+    return o;
+  }
+  var RONDA_DE = { 1: 'Final', 2: 'Semifinal', 4: 'Cuartos', 8: 'Octavos', 16: 'Dieciseisavos' };
+  var LETRA_RONDA = { Final: 'F', Semifinal: 'S', Cuartos: 'C', Octavos: 'O', Dieciseisavos: 'D', 'Tercer puesto': 'T' };
+  /** Las rondas desde unos sitios hasta que quedan «hasta» (kopa.rondas): { cruces, quedan, sitios, nivel }. */
+  function rondasKopa(slots, pre, fase, tercer, hasta, nivel0, mult) {
+    var out = [], nivel = nivel0, semis = [];
+    while (slots.length > Math.max(hasta, 1)) {
+      nivel++;
+      var k = slots.length / 2, r = RONDA_DE[k * mult] || 'Dieciseisavos', n = 0, nuevos = [];
+      for (var i = 0; i < k; i++) {
+        var a = slots[2 * i], v = slots[2 * i + 1];
+        if (!a || !v) { nuevos.push(a || v || null); continue; }
+        n++;
+        var cod = pre + LETRA_RONDA[r] + (k * mult === 1 ? '' : n);
+        out.push({ cruce: cod, fase: fase, ronda: r, nivel: nivel, l: a, v: v });
+        if (r === 'Semifinal') semis.push(cod);
+        nuevos.push('G:' + cod);
+      }
+      slots = nuevos;
+    }
+    if (tercer && semis.length === 2) out.push({ cruce: pre + 'T', fase: fase, ronda: 'Tercer puesto', nivel: nivel, l: 'P:' + semis[0], v: 'P:' + semis[1] });
+    return { cruces: out, quedan: slots.filter(Boolean), sitios: slots, nivel: nivel };
+  }
+  /** Los sitios de un cuadro de q cabezas de un día («S1@2»…), con los huecos de las que pasan sin jugar (kopa.sitios). */
+  function sitiosKopa(q, cabeza, d) {
+    if (q < 1) return [];
+    var b = 1; while (b < q) b *= 2;
+    return posiciones(b).map(function (i) { return i <= q ? cabeza + i + '@' + d : null; });
+  }
+  function numDia(dia) { return DIAS.indexOf(dia) + 1; }
+  /** Cuántos de cada día llegan a la fase final (kopa.por_dia): con 1 día, 4; con 2, 2; con 4, 1; si no, 0. */
+  function porDia(n) { return n === 1 ? 4 : n === 2 ? 2 : n === 4 ? 1 : 0; }
+  /**
+   * El cuadro de un nivel (kopa.cuadro): cada día, desde las cabezas de sus grupos hasta sus semifinalistas («2C1»); la fase
+   * final con los de todos los días cruzados («S1», «F»); y la consolación de cada día («2ZF»). porDia1: [{ dia, grupos, n }].
+   */
+  function cuadroNivel(f, dias) {
+    var nd = dias.length, k = porDia(nd), out = [], quedan = {}, maxn = 0, uno = [];
+    if (!nd || !k) return out;
+    dias.forEach(function (x) {
+      var d = numDia(x.dia), q = Math.min(x.n, x.grupos * f.pasan + f.mejores);
+      var r = rondasKopa(sitiosKopa(q, 'S', d), String(d), 'Eliminatoria', false, k, 0, nd);
+      out = out.concat(r.cruces); quedan[d] = r.quedan; maxn = Math.max(maxn, r.nivel); uno = r.sitios;
+      if (f.consolacion && x.n - q >= 2) out = out.concat(rondasKopa(sitiosKopa(x.n - q, 'Z', d), d + 'Z', 'Consolación', f.tercer, 1, 0, 1).cruces);
+    });
+    var e = [];
+    for (var i = 0; i < k; i++) dias.forEach(function (x) { var y = quedan[numDia(x.dia)][i]; if (y) e.push(y); });
+    if (e.length >= 2) {
+      var sj;
+      if (nd === 1) sj = uno;
+      else { var p = 1; while (p < e.length) p *= 2; sj = posiciones(p).map(function (i) { return i <= e.length ? e[i - 1] : null; }); }
+      out = out.concat(rondasKopa(sj, '', 'Eliminatoria', f.tercer, 1, maxn, 1).cruces);
+    }
+    return out;
+  }
+  function hhmm(m) { return dos(Math.floor(m / 60)) + ':' + dos(m % 60); }
+  /** Los horarios de cada fecha (kopa.franja): cada tantos minutos desde que empieza la franja, mientras quepa entero. */
+  function horariosKopa(M, comp, dura) {
+    var out = [];
+    (M.diasComp || []).filter(function (d) { return d.ID_COMPETICION === comp; }).forEach(function (d) {
+      var a = minutos(d.HORA_DESDE), b = hastaMin(d.HORA_DESDE, d.HORA_HASTA);
+      for (var t = a; t + dura <= b; t += dura) out.push({ fecha: d.FECHA, dia: diaSemana(d.FECHA), hora: hhmm(t), min: t, campo: d.ID_CAMPO, arbitro: d.ID_ARBITRO || '', fase: d.FASE || '' });
+    });
+    return out.sort(function (x, y) { return orden(x.fecha, y.fecha) || x.min - y.min || orden(String(x.campo), String(y.campo)); });
+  }
+  /**
+   * El calendario entero de la Kopa (T0820, por días): cada grupo una jornada por semana en su día (la 1.ª fecha de ese día, la
+   * 2.ª…); después, cada día su eliminatoria y su consolación, una ronda por semana en su día; y la fase final (semifinales y
+   * final de cada nivel) en las fechas de «Fase final», con el descanso entre rondas. o: { comp, semilla, hoy }.
+   * { grupos, partidos, cruces, problemas, avisos, bien, dias }.
+   */
+  function generarKopa(M, o) {
+    var c = M.ixComp[o.comp] || {}, f = formatoKopa(c), r = { grupos: [], partidos: [], cruces: [], problemas: [], avisos: [], bien: [], dias: [] };
+    var ligas = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID; });
+    var grupos = ligas.filter(function (l) { return !esElim(l); }).sort(function (a, b) { return String(a.NOMBRE).localeCompare(String(b.NOMBRE), 'es'); });
+    var elims = ligas.filter(esElim).sort(function (a, b) { return NIVELES_KOPA.indexOf(a.CATEGORIA) - NIVELES_KOPA.indexOf(b.CATEGORIA); });
+    if (!porGrupos(c)) { r.problemas.push((c.NOMBRE_COMERCIAL || c.NOMBRE || 'Esta competición') + ' no se juega por grupos.'); return r; }
+    if (!elims.length || grupos.length < 2 || grupos.some(function (l) { return !l.FECHA_CIERRE; })) { r.problemas.push('Cierra los grupos antes (paso Sortear).'); return r; }
+    var hs = horariosKopa(M, c.ID, f.minutos), hoy1 = o.hoy || hoy();
+    if (!hs.length) { r.problemas.push('Faltan los días, campos y horas (paso Grupos).'); return r; }
+    var usado = {}, juega = {};
+    M.partidos.forEach(function (p) { if (!ligas.some(function (l) { return l.ID === p.ID_LIGA; }) && ['Anulado', 'Aplazado', 'Suspendido'].indexOf(p.ESTADO) < 0) usado[p.FECHA + '|' + hora(p.HORA) + '|' + p.ID_CAMPO] = 1; });
+    var hecho = function (t, x) { return x && (x.fecha < t.fecha || (x.fecha === t.fecha && x.min + f.minutos + f.descanso <= t.min)); };
+    var libre = function (t, fase) { return !usado[t.fecha + '|' + t.hora + '|' + t.campo] && t.fecha >= hoy1 && (fase === 'Fase final' ? t.fase === 'Fase final' : (!t.fase || t.fase === fase)); };
+    var fechasDe = function (dia) { var x = {}; hs.forEach(function (t) { if (t.dia === dia && t.fase !== 'Fase final' && t.fecha >= hoy1) x[t.fecha] = 1; }); return Object.keys(x).sort(); };
+    var poner = function (t) { usado[t.fecha + '|' + t.hora + '|' + t.campo] = 1; };
+    // Los grupos: la jornada j de cada grupo, en la fecha j de su día; cada equipo, una vez por fecha.
+    var rondasDia = {}, faltan = 0, sinFecha = 0, n = 0;
+    grupos.forEach(function (l) {
+      var eqs = M.insc.filter(function (i) { return i.ID_LIGA === l.ID && i.ESTADO === 'Confirmada'; }).map(function (i) { return i.ID; }).sort();
+      if (o.semilla) eqs = sorteo(eqs, o.semilla + n++);
+      r.grupos.push({ l: l, equipos: eqs });
+      var R = rondas(eqs), fs = fechasDe(l.DIA_SEMANA);
+      rondasDia[l.DIA_SEMANA] = Math.max(rondasDia[l.DIA_SEMANA] || 0, R.length);
+      R.forEach(function (ronda, j) {
+        var fe = fs[j];
+        if (!fe) { sinFecha += ronda.length; return; }
+        ronda.forEach(function (par) {
+          var t = hs.filter(function (h) { return h.fecha === fe && libre(h, 'Grupos') && !juega[fe + '|' + par[0]] && !juega[fe + '|' + par[1]]; })[0];
+          if (!t) { faltan++; return; }
+          poner(t); juega[fe + '|' + par[0]] = juega[fe + '|' + par[1]] = 1;
+          r.partidos.push({ GRUPO: l.ID, JORNADA: j + 1, FECHA: t.fecha, HORA: t.hora, ID_CAMPO: t.campo, ID_ARBITRO: t.arbitro, LOCAL: par[0], VISITANTE: par[1], min: t.min });
+        });
+      });
+    });
+    if (sinFecha) r.problemas.push('Faltan semanas: ' + pl(sinFecha, 'partido de los grupos se queda', 'partidos de los grupos se quedan') + ' sin fecha. Añade más fechas de sus días (paso Grupos).');
+    if (faltan) r.problemas.push('No caben los grupos: faltan ' + pl(faltan, 'horario', 'horarios') + ' en alguna fecha. Añade campos u horas (paso Grupos).');
+    // La eliminatoria de cada nivel: lo de cada día, una ronda por semana en su día; la fase final, en su día especial.
+    var donde = {}, sinSitio = 0;
+    elims.forEach(function (e) {
+      var cat = e.CATEGORIA || '', gs = grupos.filter(function (l) { return (l.CATEGORIA || '') === cat; });
+      var dias = DIAS.filter(function (d) { return gs.some(function (l) { return l.DIA_SEMANA === d; }); }).map(function (d) {
+        var g2 = gs.filter(function (l) { return l.DIA_SEMANA === d; });
+        return { dia: d, grupos: g2.length, n: r.grupos.filter(function (x) { return g2.indexOf(x.l) >= 0; }).reduce(function (t, x) { return t + x.equipos.length; }, 0) };
+      });
+      if (!porDia(dias.length)) { r.problemas.push('Con ' + dias.length + ' días en ' + (cat || 'la competición') + ', la fase final no sale pareja: usa 1, 2 o 4 días por nivel.'); return; }
+      var ultG = {};
+      dias.forEach(function (x) {
+        var ids = gs.filter(function (l) { return l.DIA_SEMANA === x.dia; }).map(function (l) { return l.ID; });
+        ultG[numDia(x.dia)] = r.partidos.filter(function (p) { return ids.indexOf(p.GRUPO) >= 0; }).reduce(function (m, p) { return !m || p.FECHA > m.fecha || (p.FECHA === m.fecha && p.min > m.min) ? { fecha: p.FECHA, min: p.min } : m; }, null);
+      });
+      var finalComun = dias.length > 1;
+      cuadroNivel(f, dias).sort(function (a, b) { return a.nivel - b.nivel; }).forEach(function (x) {
+        var m = /^(\d)/.exec(x.cruce), d = m ? +m[1] : (finalComun ? 0 : numDia(dias[0].dia));
+        var deps = [x.l, x.v].map(function (s) { var z = /@(\d)$/.exec(s); return z ? ultG[+z[1]] : donde[cat + '|' + s.slice(2)]; });
+        var cands;
+        if (d) {
+          var fs = fechasDe(DIAS[d - 1]), ix = (rondasDia[DIAS[d - 1]] || 0) + x.nivel - 1;
+          cands = hs.filter(function (h) { return fs.indexOf(h.fecha) >= ix && libre(h, 'Eliminatoria'); });
+        } else cands = hs.filter(function (h) { return libre(h, 'Fase final'); });
+        var t = cands.filter(function (h) { return deps.every(function (z) { return !z || hecho(h, z); }); })[0];
+        if (!t) { sinSitio++; return; }
+        poner(t); donde[cat + '|' + x.cruce] = { fecha: t.fecha, min: t.min };
+        r.cruces.push({ CRUCE: x.cruce, CATEGORIA: cat, FASE: x.fase, RONDA: x.ronda, NIVEL: x.nivel, ORIGEN_LOCAL: x.l, ORIGEN_VISITANTE: x.v, FECHA: t.fecha, HORA: t.hora, ID_CAMPO: t.campo, ID_ARBITRO: t.arbitro, min: t.min });
+      });
+    });
+    if (sinSitio) r.problemas.push('No cabe la eliminatoria: ' + pl(sinSitio, 'cruce se queda', 'cruces se quedan') + ' sin sitio. Añade semanas de sus días o el día de la fase final (paso Grupos).');
+    var todos = r.partidos.concat(r.cruces), pd = {};
+    todos.forEach(function (p) { (pd[p.FECHA] = pd[p.FECHA] || []).push(p); });
+    r.dias = Object.keys(pd).sort().map(function (d) { return { fecha: d, partidos: pd[d].sort(function (a, b) { return a.min - b.min || orden(String(a.ID_CAMPO), String(b.ID_CAMPO)); }) }; });
+    var sinArb = todos.filter(function (p) { return !p.ID_ARBITRO; }).length;
+    if (sinArb) r.avisos.push({ t: pl(sinArb, 'partido sin árbitro', 'partidos sin árbitro'), d: 'Ponlo en los días y campos (paso Grupos) antes de guardar, o luego en Ligas.' });
+    if (todos.length && !r.problemas.length) {
+      var ult = r.dias[r.dias.length - 1];
+      r.bien.push({ t: 'Un partido por semana', d: 'Cada equipo juega solo su día: ' + Object.keys(rondasDia).map(function (d) { return d.toLowerCase() + ', ' + pl(rondasDia[d], 'semana', 'semanas') + ' de grupos'; }).join('; ') + '.' });
+      r.bien.push({ t: 'Acaba el ' + fecha(ult.fecha, true), d: pl(r.partidos.length, 'partido', 'partidos') + ' de grupos y ' + pl(r.cruces.length, 'cruce', 'cruces') + '.' });
+    }
+    return r;
+  }
+  /** El calendario de la Kopa como lo guarda la base (kopa_calendario). */
+  function paraGuardarKopa(g) {
+    return g.partidos.map(function (p) { return { grupo: p.GRUPO, jornada: p.JORNADA, fecha: p.FECHA, hora: p.HORA, campo: p.ID_CAMPO, arbitro: p.ID_ARBITRO || null, local: p.LOCAL, visitante: p.VISITANTE }; })
+      .concat(g.cruces.map(function (p) { return { cruce: p.CRUCE, categoria: p.CATEGORIA || null, fecha: p.FECHA, hora: p.HORA, campo: p.ID_CAMPO, arbitro: p.ID_ARBITRO || null }; }));
+  }
+  /** Un cruce en palabras: «Final», «Martes: cuartos 1», «Miércoles, consolación: final». */
+  function nombreCruce(cod) {
+    var m = /^(\d?)(Z?)([FSCODT])(\d*)$/.exec(String(cod || ''));
+    if (!m) return String(cod || '');
+    var r = { F: 'Final', S: 'Semifinal', C: 'Cuartos', O: 'Octavos', D: 'Dieciseisavos', T: 'Tercer puesto' }[m[3]] + (m[4] ? ' ' + m[4] : '');
+    var dia = m[1] ? DIAS[+m[1] - 1] : '';
+    if (!dia && !m[2]) return r;
+    return (dia || '') + (m[2] ? (dia ? ', consolación' : 'Consolación') : '') + ': ' + r.charAt(0).toLowerCase() + r.slice(1);
+  }
+  /** De dónde sale un lado: «Mejor primera», «2.ª mejor segunda», «Mejor eliminada», «Ganadora de martes: cuartos 1». grupos: los de su día. */
+  function origenKopa(o, f, grupos) {
+    var m = /^([SZ])(\d+)(?:@\d)?$/.exec(String(o || ''));
+    if (m) {
+      var k = +m[2];
+      if (m[1] === 'Z') return k === 1 ? 'Mejor eliminada' : k + '.ª mejor eliminada';
+      var g = Math.max(1, grupos), p = Math.min(Math.ceil(k / g), f.pasan + 1), x = p <= f.pasan ? k - (p - 1) * g : k - f.pasan * g;
+      return (x === 1 ? 'Mejor ' : x + '.ª mejor ') + ORD[p - 1];
+    }
+    var d = /^([GP]):(.+)$/.exec(String(o || ''));
+    if (d) return (d[1] === 'G' ? 'Ganadora de ' : 'Perdedora de ') + nombreCruce(d[2]).toLowerCase();
+    return 'Por decidir';
+  }
+  /** El día de la semana de un origen o un cruce («S3@2», «2C1»): 'Martes', o ''. */
+  function diaDe(s) { var m = /@(\d)$/.exec(String(s || '')) || /^(\d)/.exec(String(s || '')); return m ? DIAS[+m[1] - 1] : ''; }
+
+  var CALC = { pagoFinal: pagoFinal, cuando: cuando, moverAnos: moverAnos, anoDespues: anoDespues, diasSinPartidos: diasSinPartidos, rango: rango, pasos: pasos,
+    porGrupos: porGrupos, esElim: esElim, resumenDias: resumenDias, formatoKopa: formatoKopa, categoriasKopa: categoriasKopa, sortearKopa: sortearKopa, resumenFormato: resumenFormato, tamanosGrupos: tamanosGrupos, sortearGrupos: sortearGrupos,
+    posiciones: posiciones, enLista: enLista, rondasKopa: rondasKopa, bandera: bandera, seleccionLimpia: seleccionLimpia, conBandera: conBandera, sitiosKopa: sitiosKopa, cuadroNivel: cuadroNivel, porDia: porDia, repartirDias: repartirDias, diasKopaSemana: diasKopaSemana, diaDe: diaDe, horariosKopa: horariosKopa, generarKopa: generarKopa, paraGuardarKopa: paraGuardarKopa,
+    nombreCruce: nombreCruce, origenKopa: origenKopa,
     horarios: horarios, propuestaTraer: propuestaTraer, fueraDeFranja: fueraDeFranja, acabada: acabada, temporadaDe: temporadaDe, limpio: limpio, TABLAS: TABLAS, CAMBIA: CAMBIA,
     ideal: ideal, cuadra: cuadra, diasDe: diasDe, puedeDia: puedeDia, fuerza: fuerza, repartoDia: repartoDia, proponer: proponer, mejorOtra: mejorOtra,
-    campoAbierto: campoAbierto, arbitroPuede: arbitroPuede, rondas: rondas, generar: generar, paraGuardar: paraGuardar, empezada: empezada, correoOk: correoOk,
+    campoAbierto: campoAbierto, arbitroPuede: arbitroPuede, rondas: rondas, generar: generar, cuadroBloques: cuadroBloques, faseFinal: faseFinal, ladoFase: ladoFase, paraGuardar: paraGuardar, empezada: empezada, correoOk: correoOk,
     avisarLiga: avisarLiga, mensajeLiga: mensajeLiga, coloresLiga: coloresLiga, diasConPartidos: diasConPartidos, partidosPorDia: partidosPorDia,
     estadoLiga: estadoLiga, enJuego: enJuego, cuadrante: cuadrante, pasosDespues: pasosDespues, diasComp: diasComp };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
@@ -623,7 +1027,8 @@
           cal: T.filas('CALENDARIO'), tarifas: T.filas('TARIFAS'), staff: T.filas('STAFF'), precios: T.filas('CAMPOS_PRECIOS'), disp: T.filas('DISPONIBILIDAD_CAMPOS'),
           insc: T.filas('INSCRIPCIONES_EQUIPOS'), partidos: T.filas('PARTIDOS'), modComp: T.filas('MODELOS_COMPETICION'), catalogo: T.filas('CATALOGO'),
           colores: T.filas('COLORES'), dispStaff: T.filas('DISPONIBILIDAD_STAFF'), anteriores: indice(T.filas('TEMPORADA_CALENDARIOS_ANTERIORES'), 'ID_LIGA'),
-          niveles: indice(T.filas('TEMPORADA_NIVELES'), 'ID_INSCRIPCION_EQUIPO'), capitanas: indice(T.filas('CONTACTOS_CAPITANAS'), 'ID_INSCRIPCION_EQUIPO') };
+          niveles: indice(T.filas('TEMPORADA_NIVELES'), 'ID_INSCRIPCION_EQUIPO'), capitanas: indice(T.filas('CONTACTOS_CAPITANAS'), 'ID_INSCRIPCION_EQUIPO'),
+          diasComp: T.filas('DIAS_COMPETICION') };
         M.ixCampos = indice(M.campos); M.ixIns = indice(M.ins); M.ixComp = indice(M.comps); M.ixStaff = indice(M.staff); M.ixLiga = indice(M.ligas); M.ixInsc = indice(M.insc);
         M.temp = M.temps.filter(function (t) { return t.ID === S.temp; })[0] || temporadaDe(M.temps, hoy());
         if (M.temp) S.temp = M.temp.ID;
@@ -681,7 +1086,7 @@
             '</span></div><button type="button" class="u-btn" data-comp-editar="' + texto(c.ID) + '">Editar</button></div>' +
             '<div class="aj5-pasos">' + paso('fechas', 'Fechas') + paso('ligas', p.ligas.grupos ? 'Grupos' : 'Ligas') + paso('campos', 'Campos', '?s=ajustes&pestana=instalaciones' + q) +
             paso('tarifas', 'Tarifas', '?s=ajustes&pestana=dinero' + q) + '</div>' +
-            '<div class="aj5-pasos tp-despues">' + p2('inscribir', 'Inscribir') + p2('repartir', 'Repartir') + p2('avisar', 'Avisar') + p2('colores', 'Colores') +
+            '<div class="aj5-pasos tp-despues">' + p2('inscribir', 'Inscribir') + p2('repartir', porGrupos(c) ? 'Sortear' : 'Repartir') + p2('avisar', 'Avisar') + p2('colores', 'Colores') +
             p2('calendario', 'Calendario') + p2('enjuego', 'En juego') + '</div></section>';
         }).join('') + '</div><div class="n-botones aj5-pie"><button type="button" class="u-btn" data-comp-nueva>' + ICO_MAS + 'Añadir competición</button></div>';
       }
@@ -705,6 +1110,7 @@
 
       function htmlLigas() {
         var c = M.ixComp[S.comp], p = pasos(c, M), grupos = p.ligas.grupos;
+        if (porGrupos(c)) return htmlGruposKopa(c);
         var fmt = indice(M.formatos)[c.ID_FORMATO];
         var orig = M.origen.filter(function (o) { return o.ID_COMPETICION === c.ID; }).map(function (o) { var x = M.ixComp[o.ID_COMPETICION_ORIGEN]; return x ? (x.NOMBRE_COMERCIAL || x.NOMBRE) : ''; }).filter(String);
         var tar = M.tarifas.filter(function (t) { return t.CONCEPTO === 'Inscripción equipo' && t.REF_ID === c.ID; }).sort(function (a, b) { return orden(b.FECHA_DESDE, a.FECHA_DESDE); })[0];
@@ -712,6 +1118,7 @@
         var lista = '<div class="aj5-lista">' + atras() + '<section class="aj5-ap"><h3>' + texto(c.NOMBRE_COMERCIAL || c.NOMBRE) + ' <span>' + texto(c.TIPO + (fmt ? ', ' + fmt.NOMBRE.toLowerCase() : '')) + '</span></h3>' +
           '<dl class="aj5-dl"><div><dt>Fechas</dt><dd>' + texto(cuando(c)) + '</dd></div><div><dt>Se paga</dt><dd>' +
           texto(si(c.INCLUIDA) ? 'Incluida' + (orig.length ? ' en ' + orig.join(', ') : '') + ', sin cobro' : 'Aparte' + (tar ? ', ' + euros(tar.PRECIO) : '') + (num(c.SENAL) > 0 ? ' con señal de ' + euros(c.SENAL) : '')) + '</dd></div>' +
+          (si(c.INCLUIDA) ? '' : '<div><dt>Pago final</dt><dd>' + texto(pagoFinal(c)) + '</dd></div>') +
           (c.PARTIDOS_EQUIPO ? '<div><dt>Partidos por equipo</dt><dd>' + texto(c.PARTIDOS_EQUIPO) + '</dd></div>' : '') +
           (c.DESCANSO_CADA ? '<div><dt>Semana para recuperar</dt><dd>Cada ' + texto(c.DESCANSO_CADA) + ' jornadas</dd></div>' : '') + '</dl></section>' +
           (ligas.length ? '<table class="u-tabla aj5-t"><thead><tr><th>' + (grupos ? 'Grupo' : 'Liga') + '</th><th>Días y horas</th><th class="num">Gestor</th></tr></thead><tbody>' + ligas.map(function (l) {
@@ -775,7 +1182,7 @@
       function toca(t, d, botones, ok) { return '<div class="aj5-toca' + (ok ? ' aj5-toca-ok' : '') + '"><span><b>' + texto(t) + '</b>' + texto(d || '') + '</span>' + (botones ? '<span class="n-botones">' + botones + '</span>' : '') + '</div>'; }
       function aviso(x, c) { return '<div class="tp-aviso" style="--c:var(--estado-' + (c || 'pr') + ')"><b>' + texto(x.t) + '</b>' + (x.d ? '<span>' + texto(x.d) + '</span>' : '') + '</div>'; }
       function ligasCerradas(c) {
-        return M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID && l.FECHA_CIERRE; })
+        return M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID && l.FECHA_CIERRE && !esElim(l); })
           .sort(function (a, b) { return DIAS.indexOf(a.DIA_SEMANA) - DIAS.indexOf(b.DIA_SEMANA) || entero(b.NIVEL) - entero(a.NIVEL) || String(a.NOMBRE).localeCompare(String(b.NOMBRE), 'es'); });
       }
 
@@ -783,6 +1190,7 @@
 
       function htmlRepartir() {
         var c = compDe();
+        if (c && porGrupos(M.ixComp[S.comp])) return htmlSortear(M.ixComp[S.comp]);
         if (!c) return atras() + vacio('Sin competiciones con ligas', 'Añade sus ligas en el paso Ligas.');
         var dias = diasComp(M, c.ID);
         if (dias.indexOf(S.dia) < 0) S.dia = dias[0];
@@ -926,10 +1334,11 @@
       var K_ORDEN = 'kon_tp_huecos_';
       function ordenGuardado(liga) { try { return JSON.parse(localStorage.getItem(K_ORDEN + liga) || '[]') || []; } catch (e) { return []; } }
       function guardarOrden(liga, o) { try { localStorage.setItem(K_ORDEN + liga, JSON.stringify(o)); } catch (e) { /* sin almacenamiento: se olvida */ } }
-      function nomEq(id) { return (M.ixInsc[id] || {}).NOMBRE_EQUIPO || id; }
+      function nomEq(id) { var i = M.ixInsc[id] || {}; return i.SELECCION ? conBandera(i.SELECCION) + ' (' + (i.NOMBRE_EQUIPO || id) + ')' : i.NOMBRE_EQUIPO || id; }
       function nomCampo(id) { return (M.ixCampos[id] || {}).NOMBRE || id; }
       function htmlCalendario() {
-        var l = M.ixLiga[S.liga];
+        var l = M.ixLiga[S.liga], ck = l ? M.ixComp[l.ID_COMPETICION] : M.ixComp[S.comp];
+        if (porGrupos(ck) && ck.ID_TEMPORADA === M.temp.ID) return htmlCalendarioKopa(ck);
         if (!l || (M.ixComp[l.ID_COMPETICION] || {}).ID_TEMPORADA !== M.temp.ID) {
           var c0 = compDe(), ls = c0 ? M.ligas.filter(function (x) { return x.ID_COMPETICION === c0.ID; }).sort(function (a, b) { return DIAS.indexOf(a.DIA_SEMANA) - DIAS.indexOf(b.DIA_SEMANA) || entero(b.NIVEL) - entero(a.NIVEL); }) : [];
           return cab('Calendario' + (c0 ? ' de ' + nomComp(c0) : ''), 'Elige la liga.') + (ls.length ? '<div class="aj5-ap">' + ls.map(function (x) {
@@ -947,7 +1356,17 @@
           return cab('Calendario de ' + l.NOMBRE, pl(ya.length, 'partido', 'partidos') + ' desde el ' + fecha(ya[0].FECHA) + '. Se cambian en Ligas.',
               '<div class="n-botones">' + deshacer + (emp ? '' : '<button type="button" class="u-btn" data-cal-otra>Generar otra vez</button>') + '<a class="u-btn" href="?s=ligas" data-sx="LIGAS">Ver en Ligas</a></div>') +
             (ant && deshacer ? toca('Generado otra vez', 'El de antes se puede recuperar hasta que empiece la primera jornada.', '', true) : '') +
-            '<div class="tp-jors">' + Object.keys(js).sort(function (a, b) { return a - b; }).map(function (n) { return jornadaHtml(n, js[n].map(function (p) { return { FECHA: p.FECHA, HORA: hora(p.HORA), ID_CAMPO: p.ID_CAMPO, LOCAL: p.ID_INSCRIPCION_LOCAL, VISITANTE: p.ID_INSCRIPCION_VISITANTE, ID_ARBITRO: p.ID_ARBITRO }; }), [], n === '1'); }).join('') + '</div>';
+            '<div class="tp-jors">' + Object.keys(js).sort(function (a, b) { return a - b; }).map(function (n) {
+              return jornadaHtml(n, js[n].map(function (p) {
+                var x = { FECHA: p.FECHA, HORA: hora(p.HORA), ID_CAMPO: p.ID_CAMPO, LOCAL: p.ID_INSCRIPCION_LOCAL, VISITANTE: p.ID_INSCRIPCION_VISITANTE, ID_ARBITRO: p.ID_ARBITRO, FASE: p.FASE, RONDA: p.RONDA, PUESTO_LOCAL: p.PUESTO_LOCAL, PUESTO_VISITANTE: p.PUESTO_VISITANTE };
+                if (p.FASE && !(p.ID_INSCRIPCION_LOCAL && p.ID_INSCRIPCION_VISITANTE)) {
+                  var semis = ya.filter(function (y) { return y.FASE === p.FASE && y.RONDA === 'Semifinal'; }).sort(function (a, b) { return orden(String(a.ID), String(b.ID)); })
+                    .map(function (y) { return [y.PUESTO_LOCAL, y.PUESTO_VISITANTE]; });
+                  x.ref = { de: p.RONDA === 'Tercer puesto' ? 'Perdedora' : 'Ganadora', semis: semis };
+                }
+                return x;
+              }), [], n === '1');
+            }).join('') + '</div>';
         }
         var g = generar(M, { liga: l.ID, orden: S.cal.orden, semilla: S.cal.semilla, hoy: hoy() });
         S.cal.g = g;
@@ -959,7 +1378,8 @@
             '<button type="button" class="u-btn u-btn-texto" data-cal-mover="' + i + '|1"' + (i < g.huecos.length - 1 ? '' : ' disabled') + ' aria-label="Bajar">↓</button></div>';
         }).join('') : '<p class="aj5-nota">Sin horarios.</p>') + '<button type="button" class="u-btn-texto tp-link" data-ir-cu="' + texto(l.DIA_SEMANA) + '" data-cu-liga="' + texto(l.ID) + '">Cambiar los horarios</button></section>';
         var jors = '<section class="tp-jors"><h3>' + pl(g.jornadas.length, 'jornada', 'jornadas') + (g.jornadas.length ? ', desde el ' + texto(fecha(g.jornadas[0].fecha)) : '') + '</h3>' +
-          jornadasConSaltos(g) + '</section>';
+          jornadasConSaltos(g) + (g.fase && g.fase.semanas.length ? '<div class="tp-salto">Fase final: semifinales y, la semana siguiente, final y tercer puesto, por los puestos de la clasificación' +
+            (g.fase.descansa ? ' (la ' + g.fase.descansa + '.ª no la juega)' : '') + '.</div>' + g.fase.semanas.map(function (sm) { return jornadaHtml(sm.jornada, sm.partidos, [], false); }).join('') : '') + '</section>';
         var avs = '<section class="tp-avs"><h3>' + (g.problemas.length ? 'No se puede guardar' : g.avisos.length ? 'Lo que no ha podido cumplir' : 'Todo cuadra') + '</h3>' +
           g.problemas.map(function (t) { return aviso({ t: t }, 'bl'); }).join('') + g.avisos.map(function (x) { return aviso(x, 'pr'); }).join('') + g.bien.map(function (x) { return aviso(x, 'co'); }).join('') + '</section>';
         var guardar = g.problemas.length ? '' : '<button type="button" class="u-btn u-btn-accion" data-cal-guardar>' + (ya.length ? 'Guardar este calendario' : 'Guardar el calendario') + '</button>';
@@ -969,10 +1389,11 @@
           '<div class="tp-cal">' + huecos + jors + avs + '</div>';
       }
       function jornadaHtml(n, ps, descansa, abierta) {
-        return '<details class="tp-jor"' + (abierta ? ' open' : '') + '><summary><b>Jornada ' + texto(n) + '</b><span>' + texto(ps.length ? diaSemana(ps[0].FECHA).toLowerCase() + ' ' + fecha(ps[0].FECHA, true) : '') +
+        var fase = ps.length && ps.every(function (p) { return !!p.FASE; }) ? (ps.every(function (p) { return p.RONDA === 'Semifinal'; }) ? 'Semifinales' : 'Finales') : '';
+        return '<details class="tp-jor"' + (abierta ? ' open' : '') + '><summary><b>' + (fase || 'Jornada ' + texto(n)) + '</b><span>' + texto(ps.length ? diaSemana(ps[0].FECHA).toLowerCase() + ' ' + fecha(ps[0].FECHA, true) : '') +
           (descansa.length ? ' · descansa ' + descansa.map(nomEq).join(', ') : '') + '</span></summary>' +
           ps.slice().sort(function (a, b) { return orden(a.HORA + a.ID_CAMPO, b.HORA + b.ID_CAMPO); }).map(function (p) {
-            return '<div class="tp-p"><span>' + texto(p.HORA) + '</span><span>' + texto(nomCampo(p.ID_CAMPO)) + '</span><span>' + texto(nomEq(p.LOCAL) + ' – ' + nomEq(p.VISITANTE)) + '</span>' +
+            return '<div class="tp-p"><span>' + texto(p.HORA) + '</span><span>' + texto(nomCampo(p.ID_CAMPO)) + '</span><span>' + texto(p.FASE && !(p.LOCAL && p.VISITANTE) ? p.FASE + ' · ' + (p.RONDA === 'Semifinal' ? '' : p.RONDA.toLowerCase() + ': ') + ladoFase(p, 'l') + ' – ' + ladoFase(p, 'v') : nomEq(p.LOCAL) + ' – ' + nomEq(p.VISITANTE)) + '</span>' +
               '</div>';
           }).join('') + '</details>';
       }
@@ -984,6 +1405,268 @@
           out += jornadaHtml(j.n, j.partidos, j.descansa, i === 0);
         });
         return out;
+      }
+
+
+      /* ======================= T0820 · la Kopa: grupos y eliminatoria ======================= */
+
+      function ligasDeKopa(c) { return M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID; }); }
+      function gruposDe(c) { return ligasDeKopa(c).filter(function (l) { return !esElim(l); }).sort(function (a, b) { return String(a.NOMBRE).localeCompare(String(b.NOMBRE), 'es'); }); }
+      function partidosKopa(c) { var ids = ligasDeKopa(c).map(function (l) { return l.ID; }); return M.partidos.filter(function (p) { return ids.indexOf(p.ID_LIGA) >= 0; }); }
+      function diasKopa(c) {
+        return M.diasComp.filter(function (d) { return d.ID_COMPETICION === c.ID; }).sort(function (a, b) { return orden(a.FECHA, b.FECHA) || orden(hora(a.HORA_DESDE), hora(b.HORA_DESDE)) || orden(nomCampo(a.ID_CAMPO), nomCampo(b.ID_CAMPO)); });
+      }
+      function diaLargo(f) { return diaSemana(f) + ' ' + fecha(f, true); }
+
+      /** El paso Grupos de la Kopa: el formato, los días con sus campos y horas (juntos por semana) y, ya sorteados, sus grupos. */
+      function htmlGruposKopa(c) {
+        // Antes del sorteo (sin la liga de la eliminatoria), un grupo suelto hecho a mano no cuenta: lo que sale es lo que daría el sorteo.
+        var f = formatoKopa(c), gs = ligasDeKopa(c).some(esElim) ? gruposDe(c) : [], ds = diasKopa(c), conCal = partidosKopa(c).length > 0, sem = diasKopaSemana(M, c.ID);
+        var conf = M.insc.filter(function (i) { return i.ID_COMPETICION === c.ID && i.ESTADO === 'Confirmada'; }).map(function (i) { return equipo(i, M.niveles); });
+        var n = conf.length, sorteo1 = gs.length ? null : sortearKopa(conf, f, 1, sem), ng = gs.length || sorteo1.length;
+        var nv = (gs.length ? gs : sorteo1).map(function (l) { return l.CATEGORIA || l.categoria || ''; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length || 1;
+        var formato = ap('Cómo se juega', '', '<dl class="aj5-dl"><div><dt>Días</dt><dd>' + texto(sem.length ? enLista(sem).toLowerCase().replace(/^./, function (x) { return x.toUpperCase(); }) + ': cada equipo, uno de los que puede; un partido por semana' : 'Aún sin fechas') + '</dd></div>' +
+            '<div><dt>Grupos</dt><dd>' + texto('De ' + f.equipos + (n ? ': ' + pl(ng, 'grupo', 'grupos') + ' con ' + n + ' equipos' + (gs.length ? '' : ' (al sortear)') : '')) + '</dd></div>' +
+            '<div><dt>Niveles</dt><dd>' + texto(nv > 1 ? nv + ' por día (' + NIVELES_KOPA.slice(0, nv).join(', ') + ')' : 'Uno') + (f.categorias ? '' : ' <small>(automático: 2 con más de 16 equipos un día)</small>') + '</dd></div>' +
+            '<div><dt>Partidos</dt><dd>' + texto(f.minutos + ' minutos') + '</dd></div></dl>' +
+            '<p class="aj5-nota">' + texto(resumenDias(f, ng, n, nv, sem.length)) + '</p>' +
+            (conCal ? '<p class="aj5-nota">Con calendario, el formato ya no cambia.</p>' : '<div class="n-botones"><button type="button" class="u-btn" data-k-formato>Cambiar cómo se juega</button></div>'));
+        // Los días, juntos por serie: el mismo día de la semana, campo, horas, para qué y árbitro, semana tras semana.
+        var series = {};
+        ds.forEach(function (d) {
+          var k = (d.FASE === 'Fase final' ? d.FECHA : diaSemana(d.FECHA)) + '|' + d.ID_CAMPO + '|' + hora(d.HORA_DESDE) + '|' + hora(d.HORA_HASTA) + '|' + (d.FASE || '') + '|' + (d.ID_ARBITRO || '');
+          (series[k] = series[k] || []).push(d);
+        });
+        var lista = Object.keys(series).map(function (k) { return series[k].sort(function (a, b) { return orden(a.FECHA, b.FECHA); }); })
+          .sort(function (a, b) { return (a[0].FASE === 'Fase final') - (b[0].FASE === 'Fase final') || numDia(diaSemana(a[0].FECHA)) - numDia(diaSemana(b[0].FECHA)) || orden(nomCampo(a[0].ID_CAMPO), nomCampo(b[0].ID_CAMPO)); });
+        var dias = ap('Días, campos y horas', ds.length ? pl(ds.map(function (d) { return d.FECHA; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length, 'fecha', 'fechas') : '', (lista.length ? lista.map(function (s) {
+          var d = s[0], cam = M.ixCampos[d.ID_CAMPO], a = M.ixStaff[d.ID_ARBITRO], ins = cam && M.ixIns[cam.ID_INSTALACION], ff = d.FASE === 'Fase final';
+          var cuando1 = ff ? 'Fase final, ' + diaLargo(d.FECHA).toLowerCase() : diaSemana(d.FECHA) + (s.length > 1 ? ', ' + pl(s.length, 'semana', 'semanas') + ' (del ' + fecha(d.FECHA, true) + ' al ' + fecha(s[s.length - 1].FECHA, true) + ')' : ' ' + fecha(d.FECHA, true));
+          return '<div class="aj5-per"><span><b>' + texto(cuando1) + '</b><small>' + texto((cam ? cam.NOMBRE : d.ID_CAMPO) + (ins ? ' (' + (ins.NOMBRE_CORTO || ins.NOMBRE) + ')' : '') + ', ' +
+              hora(d.HORA_DESDE) + ' a ' + hora(d.HORA_HASTA) + (ff ? '' : ', ' + (d.FASE === 'Grupos' ? 'grupos' : d.FASE === 'Eliminatoria' ? 'eliminatoria' : 'grupos y eliminatoria')) + ', ' + (a ? a.APODO : 'sin árbitro')) + '</small></span>' +
+            '<span class="aj5-fin"><button type="button" class="u-btn u-btn-texto" data-k-dia-quitar="' + texto(s.map(function (x) { return x.ID; }).join(',')) + '">Quitar</button></span></div>';
+        }).join('') : '<p class="aj5-nota">Sin días todavía: el día de la semana con sus campos y horas, semana tras semana, y el día de la fase final.</p>') +
+          '<div class="n-botones aj5-pie"><button type="button" class="u-btn u-btn-accion" data-k-dia-nuevo>' + ICO_MAS + 'Añadir un campo</button></div>');
+        var grupos = gs.length ? ap('Grupos', pl(gs.length, 'grupo', 'grupos'), gs.map(function (l) {
+          var eqs = M.insc.filter(function (i) { return i.ID_LIGA === l.ID && i.ESTADO !== 'Baja'; });
+          return '<div class="aj5-per"><span><b>' + texto(l.NOMBRE + ' · ' + l.DIA_SEMANA + (l.CATEGORIA ? ' · ' + l.CATEGORIA : '')) + '</b><small>' + texto(eqs.map(function (i) { return nomEq(i.ID); }).join(', ') || 'Sin equipos') + '</small></span>' +
+            '<span class="aj5-fin">' + (l.FECHA_CIERRE ? pill('Cerrado', 'co') : pill('Abierto', 'pr')) + '</span></div>';
+        }).join('') + '<p class="aj5-nota">Salen del sorteo (paso Sortear).</p>') : '';
+        return '<div class="aj5-lista">' + atras() + '<div class="aj5-fcab"><div><h2>' + texto(nomComp(c)) + '</h2><span class="aj5-suave">' + texto(c.TIPO + ', ' + cuando(c).toLowerCase()) + '</span></div></div>' +
+          formato + dias + grupos + '</div>';
+      }
+      function formFormato(c) {
+        var f = formatoKopa(c);
+        formulario('Cómo se juega ' + nomComp(c), 'El formato de ' + String(c.FECHA_INICIO || '').slice(0, 4) + ': se puede cambiar hasta tener calendario.',
+          '<div class="aj5-dos">' + campo('Equipos por grupo', inp('f-eq', f.equipos, 'number', ' min="2" max="8"'), 'Si no salen iguales, alguno con uno menos.') +
+            campo('Pasan de cada grupo', inp('f-pasan', f.pasan, 'number', ' min="1"'), 'Las primeras de cada grupo.') + '</div>' +
+          '<div class="aj5-dos">' + campo('Y además, las mejores siguientes', inp('f-mej', f.mejores, 'number', ' min="0"'), 'Por la clasificación conjunta: con 1 de cada grupo, las mejores segundas.') +
+            campo('Empate en la eliminatoria', sel('f-empate', [['Penaltis', 'Penaltis'], ['Mejor clasificada', 'Pasa la mejor clasificada']], f.empate)) + '</div>' +
+          '<div class="aj5-dos">' + campo('Minutos por partido', inp('f-min', f.minutos, 'number', ' min="10"'), 'Lo que ocupa el campo.') +
+            campo('Descanso mínimo', inp('f-desc', f.descanso, 'number', ' min="0"'), 'Minutos entre dos partidos de un equipo.') + '</div>' +
+          campo('Niveles', sel('f-niv', [['', 'Automático: 2 con más de 16 equipos'], ['1', 'Uno: todos juntos'], ['2', 'Dos: Oro y Plata'], ['3', 'Tres: Oro, Plata y Bronce']], f.categorias ? String(f.categorias) : ''),
+            'Como las ligas, dentro de cada día: los de más nivel juntos; cada nivel, con su eliminatoria y su campeona.') +
+          '<label class="aj5-check"><input type="checkbox" id="f-cons"' + (f.consolacion ? ' checked' : '') + '><span>Las que no pasan juegan la consolación</span></label>' +
+          '<label class="aj5-check"><input type="checkbox" id="f-tercer"' + (f.tercer ? ' checked' : '') + '><span>Partido por el tercer puesto</span></label>',
+          'Guardar', function () {
+            var v = { GRUPO_EQUIPOS: num(val('f-eq')), GRUPO_PASAN: num(val('f-pasan')), MEJORES_SIGUIENTES: num(val('f-mej')) || 0, EMPATE_ELIMINATORIA: val('f-empate'),
+              MINUTOS_PARTIDO: num(val('f-min')), DESCANSO_MINUTOS: num(val('f-desc')) || 0, CONSOLACION: !!val('f-cons'), TERCER_PUESTO: !!val('f-tercer'),
+              CATEGORIAS: val('f-niv') === '' ? '' : num(val('f-niv')) };
+            if (isNaN(v.GRUPO_EQUIPOS) || isNaN(v.GRUPO_PASAN) || isNaN(v.MINUTOS_PARTIDO)) throw new Error('Rellena los equipos por grupo, cuántos pasan y los minutos.');
+            return T.actualizar('COMPETICIONES', c.ID, v).then(function () { S.sorteo = null; return 'Guardado'; });
+          });
+      }
+      function formDiaKopa(c, d) {
+        var f0 = d ? d.FECHA : (diasKopa(c).slice(-1)[0] || {}).FECHA || c.FECHA_INICIO;
+        formulario(d ? 'Cambiar el campo del ' + diaLargo(d.FECHA).toLowerCase() : 'Un campo', nomComp(c) + ': el primer día que se juega en él (los martes, el primer martes).',
+          '<div class="aj5-dos">' + campo('Día', inp('f-fecha', f0, 'date', ' min="' + c.FECHA_INICIO + '" max="' + c.FECHA_FIN + '"')) +
+            campo('Campo', sel('f-campo', camposTemp(c.ID_TEMPORADA).concat(M.campos.filter(function (x) { return !camposTemp(c.ID_TEMPORADA).some(function (y) { return y[0] === x.ID; }); }).map(function (x) { return [x.ID, ((M.ixIns[x.ID_INSTALACION] || {}).NOMBRE_CORTO || '') + ', ' + x.NOMBRE]; })), d && d.ID_CAMPO, 'Campo')) + '</div>' +
+          '<div class="aj5-dos">' + campo('Desde', inp('f-desde', d ? hora(d.HORA_DESDE) : '10:00', 'time', ' step="300"'), 'El primer partido.') +
+            campo('Hasta', inp('f-hasta', d ? hora(d.HORA_HASTA) : '20:00', 'time', ' step="300"'), 'El último acaba antes.') + '</div>' +
+          '<div class="aj5-dos">' + campo('Para', sel('f-fase', [['', 'Grupos y eliminatoria de su día'], ['Grupos', 'Solo los grupos'], ['Eliminatoria', 'Solo la eliminatoria de su día'], ['Fase final', 'La fase final (todos juntos)']], d ? d.FASE || '' : '')) +
+            campo('Árbitro', sel('f-arb', staffOps('arbitro'), d && d.ID_ARBITRO, 'Sin árbitro')) + '</div>' +
+          (d ? '' : '<label class="aj5-check"><input type="checkbox" id="f-rep" checked><span>Cada semana, ese día, hasta el final de la competición</span></label>'),
+          d ? 'Guardar' : 'Añadir', function () {
+            var v = { ID_COMPETICION: c.ID, FECHA: val('f-fecha'), ID_CAMPO: val('f-campo'), HORA_DESDE: val('f-desde'), HORA_HASTA: val('f-hasta'), FASE: val('f-fase'), ID_ARBITRO: val('f-arb') };
+            if (!v.FECHA || !v.ID_CAMPO || !v.HORA_DESDE || !v.HORA_HASTA) throw new Error('Di el día, el campo y las horas.');
+            if (d) return T.actualizar('DIAS_COMPETICION', d.ID, v).then(function () { S.cal = null; return 'Guardado'; });
+            var fechas = [v.FECHA];
+            if (val('f-rep') && v.FASE !== 'Fase final') for (var x = sumarDias(v.FECHA, 7); x <= c.FECHA_FIN; x = sumarDias(x, 7)) fechas.push(x);
+            return fechas.reduce(function (h, x) { return h.then(function () { return T.crear('DIAS_COMPETICION', Object.assign({}, v, { FECHA: x })); }); }, Promise.resolve())
+              .then(function () { S.cal = null; return fechas.length > 1 ? 'Añadido, ' + pl(fechas.length, 'semana', 'semanas') : 'Añadido'; });
+          });
+      }
+
+      /** Sortear los grupos (16 de febrero en la maqueta): por niveles, retocable a mano, y cerrarlos. */
+      function htmlSortear(c) {
+        var f = formatoKopa(c), gs = gruposDe(c), conCal = partidosKopa(c).length > 0;
+        var conf = M.insc.filter(function (i) { return i.ID_COMPETICION === c.ID && i.ESTADO === 'Confirmada'; }).map(function (i) { return equipo(i, M.niveles); });
+        var sinSenal = M.insc.filter(function (i) { return i.ID_COMPETICION === c.ID && i.ESTADO === 'Solicitada'; });
+        var cerrados = gs.length > 1 && gs.every(function (l) { return l.FECHA_CIERRE; }) && ligasDeKopa(c).some(esElim);
+        var sem = diasKopaSemana(M, c.ID);
+        var deAhora = function () { return gs.map(function (l) { return { nombre: l.NOMBRE, dia: l.DIA_SEMANA, categoria: l.CATEGORIA || '', equipos: conf.filter(function (e) { return e.liga === l.ID; }).map(function (e) { return e.ID; }) }; }); };
+        if (!S.sorteo || S.sorteo.comp !== c.ID) S.sorteo = { comp: c.ID, semilla: 1 + Math.floor(Math.random() * 99999), grupos: cerrados ? deAhora() : null, tocado: false };
+        if (!S.sorteo.grupos) S.sorteo.grupos = sortearKopa(conf, f, S.sorteo.semilla, sem);
+        var G = S.sorteo.grupos, ix = indice(conf), editable = !conCal;
+        var cats = G.map(function (g) { return g.categoria || ''; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+        var diasG = DIAS.filter(function (d) { return G.some(function (g) { return g.dia === d; }); });
+        var bloques = []; (diasG.length ? diasG : ['']).forEach(function (d) { cats.forEach(function (k) { if (G.some(function (g) { return (g.dia || '') === d && (g.categoria || '') === k; })) bloques.push({ dia: d, cat: k }); }); });
+        var dispar = bloques.some(function (bq) { var tam = G.filter(function (g) { return (g.dia || '') === bq.dia && (g.categoria || '') === bq.cat; }).map(function (g) { return g.equipos.length; }); return tam.length > 1 && Math.max.apply(null, tam) - Math.min.apply(null, tam) > 1; });
+        var noPuede = []; G.forEach(function (g) { g.equipos.forEach(function (id) { var e = ix[id]; if (e && g.dia && !puedeDia(e.disp, g.dia)) noPuede.push(e.nombre + ' (' + g.dia.toLowerCase() + ')'); }); });
+        var fuera = conf.filter(function (e) { return !G.some(function (g) { return g.equipos.indexOf(e.ID) >= 0; }); });
+        var sub = conf.length ? pl(conf.length, 'equipo confirmado', 'equipos confirmados') + (diasG.length ? ', cada uno en un día que puede (' + diasG.join(' o ').toLowerCase() + ')' : '') +
+          (cats.length > 1 ? ', ' + cats.length + ' niveles por día' : '') + ' y ' + pl(G.length, 'grupo', 'grupos') + (G.length ? ' de ' + f.equipos : '') : 'Aún no hay equipos confirmados';
+        var botones = editable && conf.length >= 4 ? '<div class="n-botones"><button type="button" class="u-btn" data-k-sortear>Sortear de nuevo</button>' +
+          (cerrados && !S.sorteo.tocado ? '' : '<button type="button" class="u-btn u-btn-accion" data-k-cerrar' + (fuera.length ? ' disabled' : '') + '>' + (cerrados ? 'Cerrar con estos cambios' : 'Cerrar grupos') + '</button>') + '</div>' : '';
+        var h = cab('Sortear los grupos de ' + nomComp(c), sub, botones);
+        if (conCal) h += toca('Con calendario', 'Los grupos ya no cambian. Para cambiarlos, quita antes el calendario.');
+        else if (cerrados && !S.sorteo.tocado) h += toca('Grupos cerrados', 'Si sorteas de nuevo o mueves un equipo, vuelve a cerrarlos.', '', true);
+        else if (G.length) h += '<p class="aj5-nota">' + texto(resumenDias(f, G.length, conf.length, cats.length, diasG.length)) + ' El nivel de cada equipo es el de Repartir (su liga del año pasado o el que dice). Mueve un equipo de grupo si hace falta y ciérralos: quedan fijos y ya se puede generar el calendario.</p>';
+        if (sinSenal.length) h += aviso({ t: pl(sinSenal.length, 'equipo sin señal', 'equipos sin señal') + ': no entran en el sorteo', d: sinSenal.slice(0, 4).map(function (i) { return i.NOMBRE_EQUIPO; }).join(', ') + (sinSenal.length > 4 ? ' y ' + (sinSenal.length - 4) + ' más' : '') + '. Se confirman en Equipos.' });
+        if (dispar) h += aviso({ t: 'Grupos de distinto tamaño', d: G.map(function (g) { return g.nombre.replace('Grupo ', '') + ': ' + g.equipos.length; }).join(', ') + '. La conjunta compara por partido jugado, pero mejor parejos.' });
+        var sinSel = conf.filter(function (e) { return !(M.ixInsc[e.ID] || {}).SELECCION; }).length;
+        if (sinSel) h += aviso({ t: pl(sinSel, 'equipo sin selección', 'equipos sin selección'), d: 'La elige la capitana al apuntarse; aquí se puede poner o cambiar tocando el equipo.' }, 'ni');
+        if (!sem.length) h += aviso({ t: 'Faltan los días', d: 'Añade en el paso Grupos los días de la semana con sus campos y horas: cada equipo juega uno de ellos.' }, 'bl');
+        if (noPuede.length) h += aviso({ t: pl(noPuede.length, 'equipo en un día que no puede', 'equipos en un día que no pueden'), d: noPuede.join(', ') + '. Muévelos a un grupo de su día.' }, 'bl');
+        if (fuera.length) h += aviso({ t: pl(fuera.length, 'equipo sin grupo', 'equipos sin grupo'), d: fuera.map(function (e) { return e.nombre; }).join(', ') + (sem.length ? ': no puede ninguno de los días (' + sem.join(', ').toLowerCase() + ').' : ': sortea de nuevo.') }, 'bl');
+        if (!conf.length) return h + vacio('Sin equipos que sortear', 'Los equipos con la señal pagada salen aquí.');
+        var ops = G.map(function (g, i) { return [String(i), g.nombre + (g.dia ? ' · ' + g.dia : '') + (g.categoria ? ' · ' + g.categoria : '')]; });
+        return h + bloques.map(function (bq) {
+          return ((bq.dia || bq.cat) ? '<h3 class="tp-k-nivel">' + texto([bq.dia, bq.cat ? 'nivel ' + bq.cat : ''].filter(String).join(', ').replace(/^./, function (x) { return x.toUpperCase(); })) + '</h3>' : '') + '<div class="tp-k-grupos">' + G.map(function (g, gi) {
+            if ((g.dia || '') !== bq.dia || (g.categoria || '') !== bq.cat) return '';
+            return '<section class="tp-k-gr"><h3>' + texto(g.nombre) + ' <span>' + g.equipos.length + '</span></h3>' + g.equipos.map(function (id) {
+              var e = ix[id] || { nombre: nomEq(id) }, sl = (M.ixInsc[id] || {}).SELECCION;
+              return '<div class="tp-k-eq"><button type="button" class="tp-k-sel" data-k-sel="' + texto(id) + '" title="Poner o cambiar su selección"><b>' + texto(sl ? conBandera(sl) : e.nombre) + '</b><small>' +
+                texto((sl ? e.nombre + ', n' : 'Sin selección, n') + 'ivel ' + (e.nivel || '?') + (e.dias.length ? '; puede ' + e.dias.map(function (x) { return x.dia.toLowerCase(); }).join(' y ') : '')) + '</small></button>' +
+                (editable ? '<label><span class="u-oculto">Mover a</span><select data-k-mover="' + texto(id) + '">' + opciones(ops, String(gi)) + '</select></label>' : '') + '</div>';
+            }).join('') + '</section>';
+          }).join('') + '</div>';
+        }).join('');
+      }
+
+      /** El calendario de la Kopa: entero, por días; con el guardado, quitarlo, generarlo otra vez y pasar un día a otro (lluvia). */
+      function htmlCalendarioKopa(c) {
+        var gs = gruposDe(c), ya = partidosKopa(c), f = formatoKopa(c);
+        var cerrados = gs.length > 1 && gs.every(function (l) { return l.FECHA_CIERRE; }) && ligasDeKopa(c).some(esElim);
+        // Primero los días: sin ellos tampoco se puede sortear por días.
+        if (!diasKopa(c).length) return cab('Calendario de ' + nomComp(c), '') + vacio('Faltan los días', 'Los días, campos y horas, en el paso Grupos.', '<div class="n-botones"><button type="button" class="u-btn u-btn-accion" data-paso="ligas" data-comp="' + texto(c.ID) + '">Ir al paso Grupos</button></div>');
+        if (!cerrados) return cab('Calendario de ' + nomComp(c), 'Primero, los grupos.') + vacio('Los grupos aún no están cerrados', 'Sortéalos y ciérralos en el paso Sortear.', '<div class="n-botones"><button type="button" class="u-btn u-btn-accion" data-paso="repartir" data-comp="' + texto(c.ID) + '">Sortear los grupos</button></div>');
+        var emp = ya.some(function (p) { return p.ESTADO !== 'Programado' || p.FECHA < hoy(); });
+        if (ya.length && !(S.cal && S.cal.comp === c.ID && S.cal.otra)) {
+          var porDia = {}; ya.forEach(function (p) { (porDia[p.FECHA] = porDia[p.FECHA] || []).push(p); });
+          var dias = Object.keys(porDia).sort(), pendientes = dias.filter(function (d) { return porDia[d].some(function (p) { return p.ESTADO === 'Programado'; }) && d >= hoy(); });
+          return cab('Calendario de ' + nomComp(c), pl(ya.length, 'partido', 'partidos') + ', del ' + fecha(dias[0], true) + ' al ' + fecha(dias[dias.length - 1], true) + '. Se juegan y se cambian en Ligas.',
+              '<div class="n-botones">' + (emp ? '' : '<button type="button" class="u-btn u-btn-texto" data-k-quitar-cal>Quitar el calendario</button><button type="button" class="u-btn" data-k-otra>Generar otra vez</button>') +
+              (pendientes.length ? '<button type="button" class="u-btn" data-k-lluvia>Un día no se juega</button>' : '') + '<a class="u-btn" href="?s=ligas" data-sx="LIGAS">Ver en Ligas</a></div>') +
+            '<div class="tp-jors">' + dias.map(function (d, i) { return diaKopaHtml(d, porDia[d].map(function (p) { return partidoKopa(p, c); }), i === 0, f, gs.length); }).join('') + '</div>';
+        }
+        if (!S.cal || S.cal.comp !== c.ID || !S.cal.g) S.cal = { comp: c.ID, semilla: (S.cal && S.cal.comp === c.ID && S.cal.semilla) || 0, otra: !!ya.length };
+        var g = S.cal.g = generarKopa(M, { comp: c.ID, semilla: S.cal.semilla, hoy: hoy() });
+        var avs = '<section class="tp-avs"><h3>' + (g.problemas.length ? 'No se puede guardar' : g.avisos.length ? 'Lo que no ha podido cumplir' : 'Todo cuadra') + '</h3>' +
+          g.problemas.map(function (t) { return aviso({ t: t }, 'bl'); }).join('') + g.avisos.map(function (x) { return aviso(x, 'pr'); }).join('') + g.bien.map(function (x) { return aviso(x, 'co'); }).join('') + '</section>';
+        var guardar = g.problemas.length ? '' : '<button type="button" class="u-btn u-btn-accion" data-k-guardar>' + (ya.length ? 'Guardar este calendario' : 'Guardar el calendario') + '</button>';
+        var lista = g.dias.map(function (d, i) {
+          return diaKopaHtml(d.fecha, d.partidos.map(function (p) { return { FECHA: p.FECHA, HORA: p.HORA, ID_CAMPO: p.ID_CAMPO, LOCAL: p.LOCAL, VISITANTE: p.VISITANTE, GRUPO: p.GRUPO, CRUCE: p.CRUCE, CATEGORIA: p.CATEGORIA, OL: p.ORIGEN_LOCAL, OV: p.ORIGEN_VISITANTE, ARB: p.ID_ARBITRO }; }), i === 0, f, gs.length);
+        }).join('');
+        return cab('Calendario de ' + nomComp(c), (ya.length ? 'Sin guardar: el guardado sigue hasta que guardes este. ' : 'Sin guardar. ') + pl(gs.length, 'grupo', 'grupos') + ' todos contra todos y la eliminatoria.',
+            '<div class="n-botones">' + (ya.length ? '<button type="button" class="u-btn u-btn-texto" data-k-volver>Dejar el guardado</button>' : '') +
+            '<button type="button" class="u-btn" data-k-otro>Otro orden</button>' + guardar + '</div>') +
+          '<div class="tp-cal tp-cal-k"><section class="tp-jors"><h3>' + pl(g.dias.length, 'día', 'días') + (g.dias.length ? ', desde el ' + texto(fecha(g.dias[0].fecha)) : '') + '</h3>' + lista + '</section>' + avs + '</div>';
+      }
+      function partidoKopa(p, c) {
+        return { FECHA: p.FECHA, HORA: hora(p.HORA), ID_CAMPO: p.ID_CAMPO, LOCAL: p.ID_INSCRIPCION_LOCAL, VISITANTE: p.ID_INSCRIPCION_VISITANTE, GRUPO: p.CRUCE ? '' : p.ID_LIGA, CRUCE: p.CRUCE, CATEGORIA: p.CRUCE ? (M.ixLiga[p.ID_LIGA] || {}).CATEGORIA : '',
+          OL: p.ORIGEN_LOCAL, OV: p.ORIGEN_VISITANTE, ARB: p.ID_ARBITRO, ESTADO: p.ESTADO };
+      }
+      /** Un día de la Kopa: cada partido con su hora, campo, grupo o cruce y quién juega (o de dónde sale). */
+      function diaKopaHtml(f, ps, abierta, fk, ng) {
+        var cruces = ps.filter(function (p) { return p.CRUCE; }).length;
+        return '<details class="tp-jor"' + (abierta ? ' open' : '') + '><summary><b>' + texto(diaLargo(f)) + '</b><span>' + texto(pl(ps.length, 'partido', 'partidos') + (cruces === ps.length ? ', eliminatoria' : cruces ? ', grupos y eliminatoria' : ', grupos')) + '</span></summary>' +
+          ps.slice().sort(function (a, b) { return orden(a.HORA, b.HORA) || String(nomCampo(a.ID_CAMPO)).localeCompare(String(nomCampo(b.ID_CAMPO)), 'es', { numeric: true }); }).map(function (p) {
+            var que = p.CRUCE ? (p.CATEGORIA ? p.CATEGORIA + ' · ' : '') + nombreCruce(p.CRUCE) : ((M.ixLiga[p.GRUPO] || {}).NOMBRE || '') + ((M.ixLiga[p.GRUPO] || {}).CATEGORIA ? ' · ' + M.ixLiga[p.GRUPO].CATEGORIA : '');
+            var ngc = function (o) { var dd = diaDe(o); return M.ligas.filter(function (l) { return l.ID_COMPETICION === S.comp && !esElim(l) && (l.CATEGORIA || '') === (p.CATEGORIA || '') && (!dd || l.DIA_SEMANA === dd); }).length || ng; };
+            var quien = (p.LOCAL ? nomEq(p.LOCAL) : origenKopa(p.OL, fk, ngc(p.OL))) + ' – ' + (p.VISITANTE ? nomEq(p.VISITANTE) : origenKopa(p.OV, fk, ngc(p.OV)));
+            return '<div class="tp-p tp-p-k"><span>' + texto(p.HORA) + '</span><span>' + texto(nomCampo(p.ID_CAMPO)) + '</span><span><small>' + texto(que) + '</small>' + texto(quien) + '</span></div>';
+          }).join('') + '</details>';
+      }
+      function formLluvia(c) {
+        var ya = partidosKopa(c).filter(function (p) { return p.ESTADO === 'Programado' && p.FECHA >= hoy(); });
+        var dias = ya.map(function (p) { return p.FECHA; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
+        var sem = diasKopaSemana(M, c.ID), conPartidos = partidosKopa(c).map(function (p) { return p.FECHA; });
+        // Lo que propone: el siguiente día de la Kopa del mismo día de la semana sin partidos; si no hay, una semana después.
+        var propuesta = function (de) {
+          var libres = diasKopa(c).map(function (d) { return d.FECHA; }).filter(function (x, i, a) { return a.indexOf(x) === i && x > de && diaSemana(x) === diaSemana(de) && conPartidos.indexOf(x) < 0; }).sort();
+          return libres[0] || sumarDias(de, 7);
+        };
+        formulario('Un día no se juega', 'Llueve o no se puede jugar: lo que queda de ese día pasa a otro, a las mismas horas y en los mismos campos.',
+          campo('El día que no se juega', sel('f-de', dias.map(function (d) { return [d, diaLargo(d) + ', ' + pl(ya.filter(function (p) { return p.FECHA === d; }).length, 'partido', 'partidos')]; }), dias[0])) +
+          campo('Se juega el', inp('f-a', dias[0] ? propuesta(dias[0]) : '', 'date', ' min="' + hoy() + '" max="' + c.FECHA_FIN + '"'), 'Si choca con algo (otro partido en ese campo, el descanso de un equipo, la eliminatoria antes de tiempo), no se mueve nada y te dice qué.') +
+          '<p class="u-nota" id="f-a-aviso" hidden></p>',
+          'Pasarlo', function () {
+            if (!val('f-de') || !val('f-a')) throw new Error('Di los dos días.');
+            return llamar('kopa_mover_dia', { competicion: c.ID, de: val('f-de'), a: val('f-a') }).then(function (r) { return 'Pasados ' + pl(r.movidos, 'partido', 'partidos') + ' al ' + fecha(val('f-a'), true); },
+              // La base nombra el cruce por su código («2O1»): en palabras, «Martes: octavos 1».
+              function (e) { throw new Error(String((e && e.message) || e).replace(/Así (\S+) se jugaría/, function (x, k) { return 'Así «' + nombreCruce(k) + '» se jugaría'; })); });
+          }, function (f) {
+            var de = f.querySelector('#f-de'), a = f.querySelector('#f-a'), av = f.querySelector('#f-a-aviso');
+            // Un día que no es de la Kopa se puede (un jueves de recuperación), pero se dice: los equipos se apuntaron a su día.
+            var mirar = function () {
+              var d = a.value && diaSemana(a.value), fuera = d && sem.length && sem.indexOf(d) < 0;
+              av.hidden = !fuera;
+              av.textContent = fuera ? 'Ojo: los ' + d.toLowerCase() + ' no son días de la Kopa (' + enLista(sem).toLowerCase() + '): los equipos se apuntaron a su día. Avísales antes.' : '';
+            };
+            if (de) de.onchange = function () { a.value = propuesta(de.value); mirar(); };
+            if (a) a.oninput = a.onchange = mirar;
+            mirar();
+          });
+      }
+      function formSeleccion(id) {
+        var i = M.ixInsc[id] || {};
+        formulario('Selección de ' + (i.NOMBRE_EQUIPO || id), 'Con ella juega la Kopa; no puede repetirse.',
+          campo('Selección', inp('f-sel', i.SELECCION || '', 'text', ' placeholder="Brasil" autocomplete="off" list="f-sel-lista"') +
+            '<datalist id="f-sel-lista">' + SELECCIONES.map(function (x) { return '<option value="' + texto(x.nombre) + '">'; }).join('') + '</datalist>', 'Vacía: juega con su nombre. Con una de la lista, sale con su bandera.'),
+          'Guardar', function () {
+            var nueva = seleccionLimpia(val('f-sel')), otro = nueva && M.insc.filter(function (x) { return x.ID !== id && x.ID_COMPETICION === i.ID_COMPETICION && x.ESTADO !== 'Baja' && claveSel(x.SELECCION) === claveSel(nueva); })[0];
+            if (otro) throw new Error(nueva + ' ya es la de ' + (otro.NOMBRE_EQUIPO || otro.ID) + '. Elige otra.');
+            return T.actualizar('INSCRIPCIONES_EQUIPOS', id, { SELECCION: nueva }).then(function () { return 'Guardado'; },
+              function (e) { throw new Error(String((e && e.message) || e).replace(/^.*?SELECCION:\s*/, '')); });
+          });
+      }
+      function clicKopa(t) {
+        var b, c = M.ixComp[S.comp];
+        if ((b = t.closest('[data-k-sel]'))) { formSeleccion(b.getAttribute('data-k-sel')); return true; }
+        if (t.closest('[data-k-formato]')) { formFormato(c); return true; }
+        if (t.closest('[data-k-dia-nuevo]')) { formDiaKopa(c, null); return true; }
+        if ((b = t.closest('[data-k-dia]'))) { formDiaKopa(c, M.diasComp.filter(function (d) { return d.ID === b.getAttribute('data-k-dia'); })[0]); return true; }
+        if ((b = t.closest('[data-k-dia-quitar]'))) {
+          b.getAttribute('data-k-dia-quitar').split(',').reduce(function (h, id) { return h.then(function () { return T.borrar('DIAS_COMPETICION', id); }); }, Promise.resolve())
+            .then(function () { S.cal = null; ctx.aviso('Quitado'); pintar(); }, function (e) { ctx.aviso(limpio(e)); pintar(); });
+          return true;
+        }
+        if (t.closest('[data-k-sortear]')) { S.sorteo = { comp: c.ID, semilla: 1 + Math.floor(Math.random() * 99999), grupos: null, tocado: true }; pintar(); return true; }
+        if ((b = t.closest('[data-k-cerrar]'))) {
+          b.disabled = true;
+          llamar('kopa_grupos', { competicion: c.ID, grupos: S.sorteo.grupos }).then(function (r) { S.sorteo = null; S.cal = null; ctx.aviso('Grupos cerrados: ' + pl(r.grupos, 'grupo', 'grupos') + ' con ' + r.equipos + ' equipos'); pintar(); },
+            function (e) { b.disabled = false; ctx.aviso(limpio(e)); });
+          return true;
+        }
+        if (t.closest('[data-k-otro]')) { S.cal = { comp: c.ID, semilla: 1 + Math.floor(Math.random() * 99999), otra: S.cal && S.cal.otra }; pintar(); return true; }
+        if (t.closest('[data-k-otra]')) { S.cal = { comp: c.ID, semilla: 0, otra: true }; pintar(); return true; }
+        if (t.closest('[data-k-volver]')) { S.cal = null; pintar(); return true; }
+        if ((b = t.closest('[data-k-guardar]'))) {
+          var g = S.cal.g, ya = partidosKopa(c).length;
+          b.disabled = true;
+          llamar('kopa_calendario', { competicion: c.ID, partidos: paraGuardarKopa(g), rehacer: ya > 0 }).then(function (n) { S.cal = null; ctx.aviso('Guardado: ' + pl(n, 'partido', 'partidos')); pintar(); },
+            function (e) { b.disabled = false; ctx.aviso(limpio(e)); });
+          return true;
+        }
+        if (t.closest('[data-k-quitar-cal]')) {
+          formulario('¿Quitar el calendario de ' + nomComp(c) + '?', 'Se borran todos sus partidos. Solo mientras no se haya jugado nada.', '', 'Quitarlo', function () {
+            return llamar('kopa_calendario_quitar', { competicion: c.ID }).then(function (r) { S.cal = null; return 'Quitados ' + pl(r.quitados, 'partido', 'partidos'); });
+          });
+          return true;
+        }
+        if (t.closest('[data-k-lluvia]')) { formLluvia(c); return true; }
+        return false;
       }
 
       /* ---------- Avisar a las capitanas (L50 y L51) ---------- */
@@ -1059,7 +1742,7 @@
         if (!comps.length) return vacio('Sin ligas en la temporada ' + M.temp.NOMBRE, 'Añádelas desde los pasos de cada competición.');
         var selL = M.ixLiga[S.semLiga];
         var html = comps.map(function (c) {
-          var ligas = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID; });
+          var ligas = M.ligas.filter(function (l) { return l.ID_COMPETICION === c.ID && !esElim(l); });
           var niveles = ligas.map(function (l) { return l.NIVEL || ''; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(function (a, b) { return (a ? +a : 9) - (b ? +b : 9); });
           var dias = DIAS.filter(function (d) { return ligas.some(function (l) { return l.DIA_SEMANA === d; }); });
           var ej = enJuego(M, c.ID);
@@ -1293,7 +1976,7 @@
       function inp(id, v, tipo, extra) { return '<input id="' + id + '" type="' + (tipo || 'text') + '" value="' + texto(v == null ? '' : v) + '"' + (extra || '') + '>'; }
       function sel(id, ops, v, vac) { return '<select id="' + id + '">' + opciones(ops, v, vac) + '</select>'; }
       function val(id) { var e = vent.querySelector('#' + id); return !e ? '' : e.type === 'checkbox' ? e.checked : String(e.value).trim(); }
-      function formulario(titulo, sub, html, boton, guardar) {
+      function formulario(titulo, sub, html, boton, guardar, alAbrir) {
         ventana('<form novalidate><h2 id="tp-vt">' + texto(titulo) + '</h2>' + (sub ? '<p class="u-nota">' + texto(sub) + '</p>' : '') + '<div class="aj5-form">' + html + '</div>' +
           '<p class="u-error" role="alert" hidden></p><div class="n-botones"><button type="submit" class="u-btn u-btn-accion">' + boton + '</button><button type="button" class="u-btn" data-cerrar>Cancelar</button></div></form>', function () {
           var f = vent.querySelector('form');
@@ -1302,6 +1985,7 @@
             var b = f.querySelector('[type=submit]'), er = f.querySelector('.u-error'); b.disabled = true; er.hidden = true;
             Promise.resolve().then(guardar).then(function (msg) { cerrar(); if (msg) ctx.aviso(msg); pintar(); }, function (x) { b.disabled = false; er.textContent = limpio(x); er.hidden = false; });
           };
+          if (alAbrir) alAbrir(f);
         });
       }
       function staffOps(papel) {
@@ -1330,7 +2014,9 @@
           '<div class="u-campo"><span class="u-etiqueta">¿Se paga?</span><div class="aj5-seg" role="radiogroup"><label><input type="radio" name="f-paga" value="aparte"' + (!c || !si(c.INCLUIDA) ? ' checked' : '') + '><span>Aparte</span></label>' +
             '<label><input type="radio" name="f-paga" value="incluida"' + (c && si(c.INCLUIDA) ? ' checked' : '') + '><span>Incluida en otra</span></label></div></div>' +
           '<div id="f-inc">' + campo('Sus equipos salen de', sel('f-orig', otras, orig, otras.length ? undefined : 'No hay otra competición'), 'No pagan inscripción.') + '</div>' +
-          '<div id="f-apa" class="aj5-dos">' + campo('Señal', inp('f-senal', c ? c.SENAL : 100, 'number', ' min="0" step="0.01" inputmode="decimal"'), 'Para confirmar un equipo.') +
+          '<div id="f-apa"><div class="aj5-dos">' + campo('Señal', inp('f-senal', c ? c.SENAL : 100, 'number', ' min="0" step="0.01" inputmode="decimal"'), 'Para confirmar un equipo.') +
+            campo('Pago final, días antes de empezar', inp('f-pago', c && c.DIAS_PAGO_FINAL !== '' && c.DIAS_PAGO_FINAL != null ? c.DIAS_PAGO_FINAL : 14, 'number', ' min="0" step="1" inputmode="numeric"'),
+              'El resto de la inscripción. Quien se inscribe más tarde, 14 días desde que se inscribe.') + '</div>' +
             campo('Partidos por equipo', inp('f-partidos', c && c.PARTIDOS_EQUIPO, 'number', ' min="1"')) + '</div>' +
           '<div class="aj5-dos">' + campo('Empieza', inp('f-inicio', c ? c.FECHA_INICIO : M.temp.FECHA_INICIO, 'date', ' min="' + M.temp.FECHA_INICIO + '" max="' + M.temp.FECHA_FIN + '"')) +
             campo('Acaba', inp('f-fin', c ? c.FECHA_FIN : M.temp.FECHA_FIN, 'date', ' min="' + M.temp.FECHA_INICIO + '" max="' + M.temp.FECHA_FIN + '"')) + '</div>' +
@@ -1338,10 +2024,11 @@
           c ? 'Guardar' : 'Añadir', function () {
             var inc = vent.querySelector('[name=f-paga]:checked').value === 'incluida';
             var v = { ID_TEMPORADA: M.temp.ID, NOMBRE: val('f-nombre'), NOMBRE_COMERCIAL: val('f-com'), TIPO: val('f-tipo'), ID_FORMATO: val('f-formato'), INCLUIDA: inc,
-              SENAL: inc || val('f-senal') === '' ? '' : num(val('f-senal')), PARTIDOS_EQUIPO: val('f-partidos') === '' ? '' : num(val('f-partidos')),
+              SENAL: inc || val('f-senal') === '' ? '' : num(val('f-senal')), DIAS_PAGO_FINAL: inc || val('f-pago') === '' ? '' : num(val('f-pago')), PARTIDOS_EQUIPO: val('f-partidos') === '' ? '' : num(val('f-partidos')),
               FECHA_INICIO: val('f-inicio'), FECHA_FIN: val('f-fin'), DESCANSO_CADA: val('f-desc') === '' ? '' : num(val('f-desc')) };
             if (!v.NOMBRE) throw new Error('Escribe su nombre.');
             if (!v.ID_FORMATO) throw new Error('Di cómo se juega.');
+            if (v.DIAS_PAGO_FINAL !== '' && !(v.DIAS_PAGO_FINAL >= 0 && v.DIAS_PAGO_FINAL % 1 === 0)) throw new Error('El pago final, en días enteros (0 o más).');
             if (inc && !val('f-orig')) throw new Error('Di de qué competición salen sus equipos.');
             var h = c ? T.actualizar('COMPETICIONES', c.ID, v).then(function () { return c.ID; })
               : T.crear('COMPETICIONES', v).then(function () { return (T.filas('COMPETICIONES').filter(function (x) { return x.ID_TEMPORADA === v.ID_TEMPORADA && x.NOMBRE === v.NOMBRE; })[0] || {}).ID; });
@@ -1415,6 +2102,7 @@
       el.addEventListener('click', function (e) {
         var t = e.target, b;
         if (velo.contains(t)) { if (t === velo || t.closest('[data-cerrar]')) cerrar(); return; }
+        if (clicKopa(t)) return;
         if (clicDespues(t)) return;
         if (t.closest('#tp-nueva')) { S.vista = 'nueva'; pintar(); return; }
         if ((b = t.closest('[data-vista]'))) { S.vista = b.getAttribute('data-vista'); S.liga = ''; S.prop = null; pintar(); window.scrollTo(0, 0); return; }
@@ -1479,6 +2167,11 @@
         }
       });
       el.addEventListener('change', function (e) {
+        var mv = e.target.getAttribute && e.target.getAttribute('data-k-mover');
+        if (mv && S.sorteo && S.sorteo.grupos) {
+          S.sorteo.grupos.forEach(function (g) { g.equipos = g.equipos.filter(function (x) { return x !== mv; }); });
+          S.sorteo.grupos[+e.target.value].equipos.push(mv); S.sorteo.tocado = true; pintar(); return;
+        }
         if (cambioDespues(e)) return;
         if (e.target.id === 'tp-temp') { S.temp = e.target.value; S.vista = ''; S.liga = ''; pintar(); return; }
         if (e.target.name === 't-comp' || e.target.name === 't-campo') botonTraer();

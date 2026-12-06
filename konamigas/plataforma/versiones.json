@@ -1,6 +1,23 @@
 {
-  "version": "5.35-1.0",
+  "version": "5.36-2.0",
   "versiones": [
+    {
+      "v": "5.36-2.0",
+      "fecha": "06/12/2026",
+      "novedades": [
+        "En Equipos tienes cada equipo y cada jugadora con lo que pide algo arriba, y puedes darlo por bueno, dejarlo para otro día o escribir a la capitana con el mensaje ya hecho.",
+        "Las fotos de equipos y jugadoras se suben de una vez y se asignan solas por el nombre del archivo.",
+        "Al generar el calendario de una liga salen también sus semifinales, final y tercer puesto, y se guardan con él.",
+        "Si vuestro equipo ya juega con nosotras, la capitana lo apunta a una competición nueva con un código que le llega al correo, sin volver a rellenar nada.",
+        "Las tareas del equipo ya están en la plataforma, con su tablero, su calendario y su ficha, también en el móvil.",
+        "En Equipos, la pestaña Cobros dice qué debe cada equipo y qué ha vencido; al apuntar un pago se reparte solo y la señal confirma el equipo.",
+        "Las camisetas se llevan desde la plataforma: qué falta a cada equipo, el stock, los pedidos al proveedor y el recuento, y el árbitro marca en el campo las que entrega.",
+        "La Kopa se monta en la plataforma por días: cada equipo juega el día que puede, un partido por semana en su grupo, la eliminatoria de su día hasta semifinales y la fase final todas juntas; por niveles como las ligas, con la selección de cada equipo y su bandera, y el cuadro que se rellena solo con cada resultado.",
+        "Vuelve a funcionar el acta de los partidos («¿Qué pasó?») y la consulta de las ligas sin entrar.",
+        "Al entrar, «Hoy» enseña a cada uno lo que tiene pendiente, lo más urgente arriba, y bajo tu nombre ves lo que cobras, por qué, tu caja y tus datos.",
+        "Al apuntaros a la Kopa elegís vuestra selección (cada una es de un solo equipo: la primera que la coge se la queda), marcáis los días que podéis y, si sois un equipo nuevo, decís en corto cómo os veis."
+      ]
+    },
     {
       "v": "5.35-1.0",
       "fecha": "04/12/2026",

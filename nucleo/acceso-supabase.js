@@ -304,14 +304,15 @@
 
   /* ---------- las tablas y las funciones ---------- */
 
-  var funciones = [], servidor = [];
+  var funciones = [], servidor = [], cubos = [];
   (M.secciones || []).forEach(function (s) {
+    (s.cubos || []).forEach(function (c) { if (cubos.indexOf(c) < 0) cubos.push(c); }); // T0819: los cubos de sus archivos (fotos)
     (s.api || []).forEach(function (f) { if (funciones.indexOf(f) < 0) funciones.push(f); });
     (s.servidor || []).forEach(function (f) { if (servidor.indexOf(f) < 0) servidor.push(f); }); // T0394: las Edge Functions de su api
   });
   var sb = null;
   function capa() {
-    if (!sb) sb = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso']), servidor: servidor,
+    if (!sb) sb = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso']), servidor: servidor, cubos: cubos,
       fetch: function (u, x) { return fetch(u, x); } }); // el de la página (en las pruebas, el del navegador falso)
     return sb;
   }
@@ -335,18 +336,28 @@
       var mios = roles.map(function (r) { return r.rol; });
       var alto = roles.slice().sort(function (a, b) { return pos(orden, a.rol) - pos(orden, b.rol); })[0];
       var admin = mios.indexOf('admin') >= 0;
-      var secciones = (M.secciones || []).filter(function (s) {
+      var suyas = (M.secciones || []).filter(function (s) {
         return admin || s.perfiles === 'todos' || (Array.isArray(s.perfiles) && s.perfiles.some(function (p) { return mios.indexOf(p) >= 0; }));
-      }).map(function (s) {
+      });
+      // T0838 · «menuSi»: una función de la base que dice si la sección sale en el menú de quien entra (Tareas, al árbitro que
+      // tiene alguna). Si no contesta, sale: mejor de más que perderla.
+      return Promise.all(suyas.map(function (s) {
+        return s.menuSi && !admin ? capa().rpc(s.menuSi, {}).then(function (v) { return v !== false; }, function () { return true; }) : true;
+      })).then(function (salen) { return [yo, ver, roles, mios, alto, admin, suyas.filter(function (s, i) { return salen[i]; })]; });
+    }).then(function (x) {
+      var yo = x[0], ver = x[1], roles = x[2], mios = x[3], alto = x[4], admin = x[5];
+      var correo = bajo((leer() || {}).correo || S.correoLocal || '');
+      var secciones = x[6].map(function (s) {
         var o = { id: s.id, titulo: tituloDe(s, mios), icono: s.icono, web: s.web, version: s.version, config: s.config || {} };
         if (s.enPerfil) o.enPerfil = true;
+        if (s.perfil) o.perfil = true; // T0823: pinta también su bloque en el Perfil del marco (perfil(el, ctx) de su JS)
         if (s.menu === false) o.menu = false;
         if (s.cifra) o.cifra = s.cifra; // T0412: el número del menú (nucleo.js · cifras)
         return o;
       }).filter(function (s) { return s.menu !== false; });
       if (avisos) avisos.refrescar(); // T0432: sin esperar
       return {
-        persona: yo.nombre, correo: bajo(yo.correo || correo), perfil: alto.nombre + (alto.ambito !== 'todo' && alto.ambito_id ? ' en ' + alto.ambito_id : ''),
+        persona: yo.nombre, correo: bajo(yo.correo || correo), perfil: alto.nombre + (alto.ambito !== 'todo' && alto.ambito_id && !/^[A-Z]{2,4}\d{3,}$/.test(alto.ambito_id) ? ' en ' + alto.ambito_id : ''), // T0823: sin códigos («Árbitro», no «Árbitro en PAR000001»)
         admin: admin, negocio: M.negocio || '', dev: ENTORNO === 'prod' ? '' : (ENTORNO === 'dev' ? 'DEV' : 'Local') + (RAMA ? ' · ' + decodeURIComponent(RAMA) : '') + ' · Supabase ' + (P.nombre || 'de pruebas') + (M.commit ? ' · ' + M.commit : ''),
         secciones: secciones, version: (ver && ver.version) || M.version || '', versiones: (ver && ver.versiones) || [], persona_id: yo.persona, roles: roles,
         perfilEnMenu: M.perfilEnMenu !== false   // T0415: false, Perfil fuera del menú (con el nombre de la cabecera)

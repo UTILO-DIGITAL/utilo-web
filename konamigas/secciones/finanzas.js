@@ -61,8 +61,8 @@
     op = op || {};
     n = num(n);
     if (isNaN(n)) return '';
-    var neg = n < 0, a = Math.abs(n);
-    var s = op.sinCent ? String(Math.round(a)) : a.toFixed(2);
+    var a = Math.abs(n);
+    var s = op.sinCent ? String(Math.round(a)) : a.toFixed(2), neg = n < 0 && /[1-9]/.test(s);
     var p = s.split('.'), ent = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     return (neg ? '−' : op.signo && n > 0 ? '+' : '') + ent + (p[1] ? ',' + p[1] : '') + (op.sinEuro ? '' : ' €');
   }
@@ -348,7 +348,8 @@
       }
       function tabla(cab, grupos, filaHtml, vacioHtml) {
         if (!grupos.some(function (g) { return g.filas.length; })) return '<div class="aj5-lista">' + vacioHtml + '</div>';
-        return '<div class="aj5-lista"><table class="u-tabla aj5-t"><thead><tr>' + cab.map(function (c) { return '<th' + (c.r ? ' class="num"' : '') + '>' + c.t + '</th>'; }).join('') +
+        var oc = cab.map(function (c, i) { return c.m ? ' ec5-o' + (i + 1) : ''; }).join('');
+        return '<div class="aj5-lista"><table class="u-tabla aj5-t ec5-t' + oc + '"><thead><tr>' + cab.map(function (c) { return '<th' + (c.r ? ' class="num"' : '') + '>' + c.t + '</th>'; }).join('') +
           '</tr></thead><tbody>' + grupos.map(function (g) {
             return (g.titulo ? '<tr class="aj5-grp"><td colspan="' + cab.length + '">' + texto(g.titulo) + '</td></tr>' : '') + g.filas.map(filaHtml).join('');
           }).join('') + '</tbody></table></div>';
@@ -369,7 +370,8 @@
         var p = piden(M.saldos, M.pend, hoy()).map(function (x) { return { t: x.t, d: x.d, accion: x.tipo === 'emitir' ? 'data-ir="movimientos|Facturas"' : x.tipo === 'pdf' ? 'data-ir="movimientos|Facturas"' : 'data-ir="caja|Cajas"' }; });
         var npen = pendientes(M.pend, '', cajasPiden()).total;
         if (npen) p.push({ t: npen === 1 ? 'Ver el pendiente' : 'Ver los ' + npen + ' pendientes', d: '', accion: 'data-ir="pendientes|"' });
-        if (!c) return sel + franja('Piden algo', p) + vacio('Aún no hay movimientos en ' + M.temp.NOMBRE, 'Apunta el primero con «Apuntar».');
+        var tit = S.comp ? 'Piden algo (de toda la temporada)' : 'Piden algo';
+        if (!c) return sel + franja(tit, p) + vacio('Aún no hay movimientos en ' + M.temp.NOMBRE, 'Apunta el primero con «Apuntar».');
         var cif = '<div class="ec5-cif">' +
           '<div><small>Resultado</small><b>' + euros(c.resultado, { sinCent: true }) + '</b><em>Presupuesto ' + euros(c.presupuesto, { sinCent: true }) + '</em></div>' +
           '<div><small>Ingresos</small><b>' + euros(c.ingresos, { sinCent: true }) + '</b><em>' + (c.pctIng == null ? 'Sin presupuesto' : c.pctIng + ' % de lo previsto') + '</em></div>' +
@@ -377,7 +379,7 @@
           '<div><small>Temporada jugada</small><b>' + (c.avance == null ? '—' : c.avance + ' %') + '</b><em>' + c.jugados + ' de ' + c.partidos + ' partidos · ' + c.equipos + ' equipos</em></div></div>' +
           (c.frase ? '<p class="ec5-frase' + (c.desviacion < 0 ? ' ec5-peor' : '') + '">' + texto(c.frase) + '</p>' : '');
         var ps = partidas(M.resultado, S.temp, S.comp);
-        var t = '<table class="u-tabla aj5-t ec5-partidas"><thead><tr><th>Partida</th><th class="num">Presupuesto</th><th class="num">Real</th><th>Cobrado o gastado</th><th class="num">Queda</th></tr></thead><tbody>' +
+        var t = '<table class="u-tabla aj5-t ec5-t ec5-o4 ec5-partidas"><thead><tr><th>Partida</th><th class="num">Presupuesto</th><th class="num">Real</th><th>Cobrado o gastado</th><th class="num">Queda</th></tr></thead><tbody>' +
           ps.map(function (x) {
             var k = x.tipo + '|' + x.nombre, ab = !!S.abiertas[k];
             return '<tr class="ec5-g' + (x.pasa ? ' ec5-pasa' : '') + '" data-partida="' + texto(k) + '" tabindex="0"><td><span class="ec5-fl">' + (ab ? '▾' : '▸') + '</span>' + texto(x.nombre) + '</td><td class="num">' + euros(x.previsto, { sinCent: true }) +
@@ -387,6 +389,8 @@
                   '</td><td>' + barra(y.pct, y.tipo === 'Gasto' && y.previsto > 0 && y.real > y.previsto + 0.5) + '</td><td class="num">' + euros(y.queda, { sinCent: true }) + '</td></tr>';
               }).join('') : '');
           }).join('') + '</tbody></table>';
+        t = '<div class="aj5-lista">' + t + '</div>';
+        if (!ps.length) t = vacio('Sin partidas', 'Ni presupuesto ni movimientos con categoría en ' + M.temp.NOMBRE + '.');
         var porComp = M.compet.filter(function (x) { return x.ID_TEMPORADA === S.temp && !si(x.TODAS) && (num(x.INGRESOS) || num(x.GASTOS) || num(x.EQUIPOS)); });
         var abajo = '<div class="ec5-dos">' + ap('Por competición', '', porComp.map(function (x) {
             return fila('<b>' + texto(x.ID_COMPETICION ? x.COMPETICION : 'Gastos generales') + '</b>' + (x.ID_COMPETICION ? ' <small>' + num(x.EQUIPOS) + ' equipos</small>' : ''),
@@ -394,7 +398,7 @@
           }).join('') || '<p class="aj5-nota">Nada todavía.</p>') +
           ap('Beneficio y reparto', '', fila('Beneficio', euros(c.resultado, { sinCent: true })) + fila('Repartido a los socios', euros(repartido(), { sinCent: true })) +
             '<div class="n-botones"><button type="button" class="u-btn" data-repartir>Repartir…</button></div>') + '</div>';
-        return sel + franja('Piden algo', p) + cif + t + '<p class="aj5-nota">En rojo, un gasto que pasa de lo previsto. Al tocar una partida, sus categorías; al tocar una categoría, sus movimientos.</p>' + abajo;
+        return sel + franja(tit, p) + cif + t + '<p class="aj5-nota">En rojo, un gasto que pasa de lo previsto. Al tocar una partida, sus categorías; al tocar una categoría, sus movimientos.</p>' + abajo;
       }
       function repartido() { return suma(M.resultado.filter(function (x) { return x.ID_TEMPORADA === S.temp && si(x.ES_REPARTO); }).map(function (x) { return Math.abs(num(x.HASTA_HOY) || 0); })); }
 
@@ -407,11 +411,12 @@
         var f = S.f;
         var filtros = '<div class="ec5-filtros"><label class="aj5-busca"><span class="u-oculto">Buscar</span><input type="search" id="ec-busca" placeholder="Buscar" autocomplete="off" value="' + texto(S.busca) + '"></label>' +
           '<select id="ec-f-cuenta" aria-label="Cuenta">' + opciones(M.cuentas.map(function (c) { return [c.ID, c.NOMBRE]; }), f.cuenta, 'Todas las cuentas') + '</select>' +
-          '<select id="ec-f-cat" aria-label="Categoría">' + opciones(M.cats.map(function (c) { return [c.ID, c.NOMBRE]; }), f.categoria, 'Todas las categorías') + '</select>' +
+          '<select id="ec-f-cat" aria-label="Categoría">' + opciones(M.cats.map(function (c) { return [c.ID, c.NOMBRE]; }), f.categoria || (f.categorias && f.categorias.length === 1 ? f.categorias[0] : ''), 'Todas las categorías') + '</select>' +
           '<label class="aj5-check"><input type="checkbox" id="ec-f-borrados"' + (f.borrados ? ' checked' : '') + '><span>Ver borrados</span></label>' +
+          (f.categorias && f.competicion ? '<span class="aj5-nota">Solo ' + texto(comp(f.competicion)) + '</span>' : '') +
           (f.categorias ? '<button type="button" class="u-btn u-btn-texto" data-quitar-desde>' + ICO_ATRAS + 'Volver al Resumen</button>' : '') + '</div>';
         var g = movimientos(M.mov, Object.assign({}, f, { busca: S.busca }));
-        var l = tabla([{ t: 'Cuándo' }, { t: 'Concepto' }, { t: 'Competición' }, { t: 'Importe', r: 1 }], g, function (m) {
+        var l = tabla([{ t: 'Cuándo' }, { t: 'Concepto' }, { t: 'Competición', m: 1 }, { t: 'Importe', r: 1 }], g, function (m) {
           var b = !!m.BORRADO, sinFac = m.TIPO === 'Gasto' && !m.ID_FACTURA && String(m.TIPO_IVA) !== '0%';
           return '<tr tabindex="0" data-sel="' + texto(m.ID) + '"' + (S.sel === m.ID ? ' aria-current="true"' : '') + (b ? ' class="aj5-baja"' : '') + '>' +
             '<td><b>' + texto(b ? 'Borrado' : hace(m.FECHA)) + '</b><small>' + fecha(m.FECHA, true) + '</small></td>' +
@@ -448,7 +453,7 @@
         var emitir = M.pend.filter(function (p) { return p.QUE === 'Por emitir'; });
         var fr = tipo === 'Emitida' ? franja('Por emitir', emitir.map(function (p) { return { t: p.NOMBRE, d: 'Pidió factura y ha pagado · ' + euros(p.TOTAL), accion: 'data-emitir="' + texto(p.REF_ID) + '"' }; })) : '';
         var l0 = M.fac.filter(function (f) { return f.TIPO === tipo; }).sort(function (a, b) { return orden(String(b.FECHA), String(a.FECHA)) || orden(String(b.NUMERO), String(a.NUMERO)); });
-        var l = tabla([{ t: 'Número' }, { t: 'A quién' }, { t: 'Fecha' }, { t: 'Total', r: 1 }, { t: 'Estado' }], [{ titulo: '', filas: l0 }], function (f) {
+        var l = tabla([{ t: 'Número' }, { t: 'A quién' }, { t: 'Fecha', m: 1 }, { t: 'Total', r: 1 }, { t: 'Estado' }], [{ titulo: '', filas: l0 }], function (f) {
           var an = f.ESTADO === 'Anulada';
           var est = an ? pill('Anulada', 'x') : f.ESTADO === 'Pagada' ? pill('Pagada', 'co') : pill(tipo === 'Emitida' ? 'Por cobrar' : 'Por pagar', 'pr');
           return '<tr tabindex="0" data-sel="' + texto(f.ID) + '"' + (S.sel === f.ID ? ' aria-current="true"' : '') + (an ? ' class="aj5-baja"' : '') + '><td><b' + (an ? ' class="ec5-tach"' : '') + '>' + texto(f.NUMERO) + '</b></td>' +
@@ -476,7 +481,7 @@
       function htmlIva() {
         var l0 = M.iva.slice().sort(function (a, b) { return orden(String(b.INICIO), String(a.INICIO)); });
         var col = { Cuadra: 'co', Abierto: 'ec', Futuro: 'x', 'Falta el 303': 'pr', 'Pago no cuadra': 'bl', 'No cuadra': 'bl' };
-        var l = tabla([{ t: 'Trimestre' }, { t: 'IVA cobrado', r: 1 }, { t: 'IVA pagado', r: 1 }, { t: 'Resultado', r: 1 }, { t: 'Estado' }], [{ titulo: '', filas: l0 }], function (x) {
+        var l = tabla([{ t: 'Trimestre' }, { t: 'IVA cobrado', r: 1, m: 1 }, { t: 'IVA pagado', r: 1, m: 1 }, { t: 'Resultado', r: 1 }, { t: 'Estado' }], [{ titulo: '', filas: l0 }], function (x) {
           return '<tr tabindex="0" data-sel="' + texto(x.TRIMESTRE) + '"' + (S.sel === x.TRIMESTRE ? ' aria-current="true"' : '') + '><td><b>' + texto(x.TRIMESTRE) + '</b><small>plazo ' + fecha(x.PLAZO, true) + '</small></td>' +
             '<td class="num">' + euros(x.IVA_COBRADO) + '</td><td class="num">' + euros(x.IVA_PAGADO) + '</td><td class="num">' + euros(x.RESULTADO) + '</td><td>' + pill(x.ESTADO, col[x.ESTADO] || 'x') + '</td></tr>';
         }, vacio('Aún no hay IVA', 'Sale solo de los movimientos de cada trimestre.'));
@@ -531,7 +536,7 @@
         var sin = M.pend.filter(function (p) { return p.QUE === 'Pago sin dueño'; });
         var p = sin.map(function (x) { return { t: 'Pago sin dueño · ' + euros(x.TOTAL), d: x.DETALLE || x.NOMBRE, accion: 'data-ir-mov="' + texto(x.ID_MOVIMIENTO) + '"' }; });
         var st = staff(M.staff);
-        var l = tabla([{ t: 'Quién' }, { t: 'Partidos', r: 1 }, { t: 'Ganado', r: 1 }, { t: 'Pagado', r: 1 }, { t: 'Se le debe', r: 1 }], [{ titulo: '', filas: st }], function (x) {
+        var l = tabla([{ t: 'Quién' }, { t: 'Partidos', r: 1, m: 1 }, { t: 'Ganado', r: 1 }, { t: 'Pagado', r: 1, m: 1 }, { t: 'Se le debe', r: 1 }], [{ titulo: '', filas: st }], function (x) {
           var debe = num(x.DEBE), mas = num(x.DE_MAS);
           return '<tr tabindex="0" data-sel="' + texto(x.ID_STAFF) + '"' + (S.sel === x.ID_STAFF ? ' aria-current="true"' : '') + '><td><b>' + texto(x.APODO) + '</b><small>' +
             texto([num(x.ARBITRADOS) ? 'Arbitra' : '', num(x.GESTIONADOS) ? 'Gestiona' : ''].filter(String).join(' y ')) + (num(x.SIN_TARIFA) ? ' · <span class="ec5-falta">' + num(x.SIN_TARIFA) + ' sin tarifa</span>' : '') + '</small></td>' +
@@ -578,9 +583,11 @@
             'Pago sin dueño': '<button type="button" class="u-btn" data-ir-mov="' + texto(p.ID_MOVIMIENTO) + '">Corregir</button>' }[p.QUE] || '';
         };
         var filas = r.filas;
-        var l = tabla([{ t: 'Qué falta' }, { t: 'Qué es' }, { t: 'Cuándo' }, { t: 'Importe', r: 1 }, { t: '' }], [{ titulo: '', filas: filas }], function (p) {
+        var l = tabla([{ t: 'Qué falta', m: 1 }, { t: 'Qué es' }, { t: 'Cuándo', m: 1 }, { t: 'Importe', r: 1 }, { t: '' }], [{ titulo: '', filas: filas }], function (p) {
           var k = PEND[p.QUE] || [p.QUE, 'x'];
-          return '<tr><td>' + pill(k[0], k[1]) + '</td><td><b>' + texto(p.NOMBRE) + '</b><small>' + texto(p.DETALLE || p.NUMERO || (p.QUE === 'Por emitir' ? 'Pidió factura y ha pagado' : '')) + '</small></td>' +
+          var det = texto(p.DETALLE || p.NUMERO || (p.QUE === 'Por emitir' ? 'Pidió factura y ha pagado' : ''));
+          var cuando = p.FECHA ? '<span class="ec5-movil">' + (det ? ' · ' : '') + fecha(p.FECHA, true) + '</span>' : '';
+          return '<tr><td>' + pill(k[0], k[1]) + '</td><td><span class="ec5-movil ec5-movil-b">' + pill(k[0], k[1]) + '</span><b>' + texto(p.NOMBRE) + '</b><small>' + det + cuando + '</small></td>' +
             '<td>' + (p.FECHA ? fecha(p.FECHA, true) : '') + '</td><td class="num">' + (p.TOTAL !== undefined && p.TOTAL !== '' ? euros(p.TOTAL) : '') + '</td><td class="num">' +
             (p._caja ? '<button type="button" class="u-btn" data-sel-caja="' + texto(p._caja) + '">Resolver</button>' : accion(p)) + '</td></tr>';
         }, vacio('No falta nada', 'Lo que se apunte a medias o quede por hacer saldrá aquí.'));
@@ -594,7 +601,7 @@
         var av = M.avisos.filter(function (a) { return a.ID_TEMPORADA === S.temp; }).sort(function (a, b) { return num(a.NIVEL) - num(b.NIVEL); });
         var fr = franja('Avisos', av.map(function (a) { return { t: a.CATEGORIA + (num(a.NIVEL) === 1 ? ': te has pasado' : ''), d: a.AVISO + ' ' + (a.CONSEJO || ''), accion: a.ID_CATEGORIA ? 'data-sel-pres="' + texto(a.ID_CATEGORIA) + '"' : '' }; }));
         var ps = presupuesto(M.pres, S.temp);
-        var l = tabla([{ t: 'Partida' }, { t: 'Previsto', r: 1 }, { t: 'De dónde sale' }, { t: 'Real', r: 1 }, { t: 'Queda', r: 1 }], [{ titulo: '', filas: ps }], function (x) {
+        var l = tabla([{ t: 'Partida' }, { t: 'Previsto', r: 1 }, { t: 'De dónde sale', m: 1 }, { t: 'Real', r: 1, m: 1 }, { t: 'Queda', r: 1 }], [{ titulo: '', filas: ps }], function (x) {
           return '<tr tabindex="0" data-sel="' + texto(x.id) + '"' + (S.sel === x.id ? ' aria-current="true"' : '') + (x.pasa ? ' class="ec5-pasa"' : '') + '><td><b>' + texto(x.nombre) + '</b></td>' +
             '<td class="num">' + (x.previsto ? euros(x.previsto, { sinCent: true }) : '—') + '</td><td><small>' + texto(origen(x.origen)) + '</small></td>' +
             '<td class="num' + (x.pasa ? ' ec5-neg' : '') + '">' + euros(x.real, { sinCent: true }) + '</td><td class="num' + (x.pasa ? ' ec5-neg' : '') + '">' + euros(x.queda, { sinCent: true }) + '</td></tr>';
@@ -602,7 +609,7 @@
         var sig = M.temps.filter(function (t) { return t.FECHA_INICIO > M.temp.FECHA_INICIO; }).slice(-1)[0];
         var x = ps.filter(function (y) { return y.id === S.sel; })[0];
         return fr + marco(l, x ? fichaPresupuesto(x) : '') +
-          '<div class="n-botones aj5-pie"><button type="button" class="u-btn" data-preparar="' + texto(S.temp) + '">Preparar el de ' + texto(M.temp.NOMBRE) + ' con lo de la anterior</button>' +
+          '<div class="n-botones aj5-pie ec5-preparar"><button type="button" class="u-btn" data-preparar="' + texto(S.temp) + '">Preparar el de ' + texto(M.temp.NOMBRE) + ' con lo de la anterior</button>' +
           (sig ? '<button type="button" class="u-btn" data-preparar="' + texto(sig.ID) + '">Preparar el de ' + texto(sig.NOMBRE) + '</button>' : '') + '</div>' +
           '<p class="aj5-nota">«Preparar» pone, por equipos, lo de la temporada anterior en lo que va a mano; no pisa lo que ya está puesto.</p>';
       }
@@ -622,7 +629,7 @@
         var hs = historico(M.resultado, M.temps);
         if (!hs.temporadas.length) return vacio('Aún no hay temporadas con movimientos', '');
         var ts = hs.temporadas.slice(-6);
-        return '<p class="aj5-nota">Resultado sin IVA de cada temporada. Las de antes llegan con la migración de los movimientos antiguos.</p><div class="aj5-lista"><table class="u-tabla aj5-t ec5-hist"><thead><tr><th></th>' +
+        return '<p class="aj5-nota">Resultado sin IVA de cada temporada. Las de antes llegan con la migración de los movimientos antiguos.</p><div class="aj5-lista"><table class="u-tabla aj5-t ec5-t ec5-hist"><thead><tr><th></th>' +
           ts.map(function (t) { return '<th class="num">' + texto(t.NOMBRE) + '</th>'; }).join('') + '</tr></thead><tbody>' +
           hs.filas.map(function (f) { return '<tr><td>' + texto(f.nombre) + '</td>' + ts.map(function (t) { return '<td class="num">' + (f.v[t.ID] !== undefined ? euros(f.v[t.ID], { sinCent: true, sinEuro: true }) : '') + '</td>'; }).join('') + '</tr>'; }).join('') +
           '<tr class="aj5-grp"><td>Resultado</td>' + ts.map(function (t) { return '<td class="num">' + euros(hs.resultado[t.ID], { sinCent: true, sinEuro: true }) + '</td>'; }).join('') + '</tr></tbody></table></div>';
@@ -632,7 +639,7 @@
 
       function htmlLigas() {
         var g = ligas(M.rent, S.temp);
-        var l = tabla([{ t: 'Liga' }, { t: 'Equipos', r: 1 }, { t: 'Ingresos', r: 1 }, { t: 'Jugarla cuesta', r: 1 }, { t: 'Deja por equipo', r: 1 }, { t: '%', r: 1 }], g, function (r) {
+        var l = tabla([{ t: 'Liga' }, { t: 'Equipos', r: 1, m: 1 }, { t: 'Ingresos', r: 1, m: 1 }, { t: 'Jugarla cuesta', r: 1, m: 1 }, { t: 'Deja por equipo', r: 1 }, { t: '%', r: 1 }], g, function (r) {
           return '<tr tabindex="0" data-sel="' + texto(r.ID_LIGA) + '"' + (S.sel === r.ID_LIGA ? ' aria-current="true"' : '') + '><td><b>' + texto(r.LIGA) + '</b><small>' + texto(r.DIA || '') + '</small></td>' +
             '<td class="num">' + num(r.EQUIPOS) + '</td><td class="num">' + euros(r.INGRESOS, { sinCent: true }) + '</td><td class="num">' + euros(r._cuesta, { sinCent: true }) + '</td>' +
             '<td class="num' + (r._peor || num(r.RESULTADO_EQUIPO) < 0 ? ' ec5-neg' : '') + '">' + euros(r.RESULTADO_EQUIPO, { sinCent: true }) + '</td><td class="num' + (r._peor ? ' ec5-neg' : '') + '">' + (r.MARGEN_PCT === '' || r.MARGEN_PCT == null ? '' : Math.round(num(r.MARGEN_PCT))) + '</td></tr>';

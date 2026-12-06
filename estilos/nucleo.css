@@ -175,6 +175,7 @@ body.u { margin: 0; background: var(--color-fondo); color: var(--color-texto);
 .u .kz-otros { display: flex; gap: var(--e2); }
 .u .kz-otros button { flex: 1 1 0; font-size: 14px; }
 .u .kz-buzon { padding: var(--e3); border: 1px dashed var(--color-linea); border-radius: 8px; font-size: 14px; display: flex; flex-direction: column; gap: var(--e2); overflow-wrap: anywhere; }
+.u .n-perfil-secc { margin: 0 0 var(--e4); } /* T0823: los bloques que las secciones con «perfil» pintan en el Perfil del marco */
 .u .n-correos { margin-top: var(--e5); padding-top: var(--e4); border-top: 1px solid var(--color-linea); display: flex; flex-direction: column; gap: var(--e3); }
 .u .n-correos h3 { margin: 0; font-size: 16px; }
 .u .n-correos .u-nota { margin: 0; }
