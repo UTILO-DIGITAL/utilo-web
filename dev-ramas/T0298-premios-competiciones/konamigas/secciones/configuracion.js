@@ -100,6 +100,19 @@
     if (num(p.SALDO) > 0) return { t: 'Guarda ' + euros(p.SALDO) + ' desde ' + hace(p.SALDO_DESDE, h), d: 'Cuando lo entregue, se apunta en Economía.' };
     return null;
   }
+  /** Si quien mira es socia (o administra): «Ver lo que ve» es solo para ellas (T0863; la base tampoco deja a nadie más). */
+  function esSocia(ctx) {
+    return !!(ctx && (ctx.admin || (ctx.roles || []).some(function (r) { return r && (r.rol === 'socio' || r.rol === 'admin'); })));
+  }
+  /**
+   * T0863 · «Ver lo que ve» en la ficha de una persona: el enlace a su Hoy (?s=hoy&como=<persona>) o '' si no toca. Solo a
+   * las socias, con Hoy en su menú, y de alguien en activo con acceso (PERSONA) que no sea ella misma.
+   */
+  function enlaceVerComo(p, ctx) {
+    if (!p || !esSocia(ctx) || !si(p.ACTIVO) || !p.PERSONA || String(p.PERSONA) === String((ctx && ctx.personaId) || '')) return '';
+    if (!((ctx && ctx.secciones) || []).some(function (s) { return s && s.id === 'HOY'; })) return '';
+    return '?s=hoy&como=' + encodeURIComponent(p.PERSONA);
+  }
 
   /* ---------- campos ---------- */
 
@@ -262,7 +275,7 @@
     return '';
   }
 
-  var CALC = { gruposEpicas: gruposEpicas, codigoEpica: codigoEpica, AREAS: AREAS, hace: hace, invitado: invitado, queHace: queHace, pide: pide, gruposPersonas: gruposPersonas, avisoPersona: avisoPersona, preciosCampo: preciosCampo,
+  var CALC = { gruposEpicas: gruposEpicas, codigoEpica: codigoEpica, AREAS: AREAS, hace: hace, invitado: invitado, queHace: queHace, pide: pide, gruposPersonas: gruposPersonas, avisoPersona: avisoPersona, esSocia: esSocia, enlaceVerComo: enlaceVerComo, preciosCampo: preciosCampo,
     precioDia: precioDia, dias: dias, horarioCampo: horarioCampo, tarifasDe: tarifasDe, tramo: tramo, temporadaDe: temporadaDe, limpio: limpio,
     euros: euros, fecha: fecha, TABLAS: TABLAS, CAMBIA: CAMBIA };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
@@ -285,10 +298,12 @@
     abrir: function (el, ctx) {
       var T = ctx.tablas;
       var url = new URL(location.href);
-      var S = { tab: url.searchParams.get('pestana') || leerLocal('tab') || 'personas', temp: url.searchParams.get('temporada') || '', sel: '', busca: '' };
+      // T0863: ?persona=<ID> abre su ficha (al volver de «Ver lo que ve», se queda donde estaba).
+      var S = { tab: url.searchParams.get('pestana') || leerLocal('tab') || 'personas', temp: url.searchParams.get('temporada') || '', sel: url.searchParams.get('persona') || '', busca: '' };
       if (!PESTANAS[S.tab]) S.tab = 'personas';
-      if (url.searchParams.get('pestana') || url.searchParams.get('temporada')) {
-        url.searchParams.delete('pestana'); url.searchParams.delete('temporada'); history.replaceState(history.state, '', url.pathname + url.search);
+      if (S.sel) S.tab = 'personas';
+      if (url.searchParams.get('pestana') || url.searchParams.get('temporada') || url.searchParams.get('persona')) {
+        url.searchParams.delete('pestana'); url.searchParams.delete('temporada'); url.searchParams.delete('persona'); history.replaceState(history.state, '', url.pathname + url.search);
       }
       function leerLocal(k) { try { return localStorage.getItem(CLAVE + '_' + k) || ''; } catch (e) { return ''; } }
       function guardarLocal(k, v) { try { localStorage.setItem(CLAVE + '_' + k, v); } catch (e) {} }
@@ -378,9 +393,10 @@
           .sort(function (a, b) { return DIAS.indexOf(a.x.DIA_SEMANA) - DIAS.indexOf(b.x.DIA_SEMANA) || orden(a.x.HORA, b.x.HORA); });
         var estado = !si(p.ACTIVO) ? pill(p.FECHA_BAJA ? 'De baja desde el ' + fecha(p.FECHA_BAJA, true) : 'De baja', 'x')
           : p.ENTRAR === 'Invitado' ? pill(invitado(p, h), 'pr') : pill(p.ENTRAR, 'co');
-        var s = M.staff[p.ID];
+        var s = M.staff[p.ID], ver = enlaceVerComo(p, ctx);
         return '<div class="aj5-fcab"><div><h2>' + texto(p.NOMBRE_COMPLETO || p.NOMBRE) + '</h2>' + estado + '</div>' +
-            '<button type="button" class="u-btn" data-editar>Editar</button></div>' +
+            '<div class="n-botones">' + (ver ? '<a class="u-btn" href="' + texto(ver) + '" data-sx="HOY" data-aj-como="' + texto(p.ID) + '">Ver lo que ve</a>' : '') +
+            '<button type="button" class="u-btn" data-editar>Editar</button></div></div>' +
           (av ? '<div class="aj5-toca"><span><b>' + texto(av.t) + '</b>' + texto(av.d) + '</span>' + (av.copiar ? '<button type="button" class="u-btn" data-copiar>Copiar enlace</button>' : '') + '</div>' : '') +
           ap('Qué hace', '', fila('Hace', texto(queHace(p)) || '—') + (si(p.ES_ARBITRO) && si(p.ACTIVO) ? fila('Partidos pitados', texto(p.PITADOS || 0)) : '') +
             (p.CAJA ? fila('Su caja', euros(p.SALDO || 0) + (num(p.SALDO) > 0 ? ' <small>desde el ' + fecha(p.SALDO_DESDE, true) + '</small>' : '')) : '')) +
@@ -777,6 +793,9 @@
         var f = t.closest('[data-sel]');
         if (f) { S.sel = f.getAttribute('data-sel'); pintar(); var a = cuerpo.querySelector('.aj5-ficha'); if (a && window.innerWidth < 900) window.scrollTo(0, 0); return; }
         if (t.closest('[data-volver]')) { S.sel = ''; pintar(); return; }
+        // T0863: «Ver lo que ve» lo abre el marco (a[data-sx]); antes, esta dirección guarda la ficha para volver a ella.
+        var vc = t.closest('[data-aj-como]');
+        if (vc) { history.replaceState(history.state, '', '?s=ajustes&pestana=personas&persona=' + encodeURIComponent(vc.getAttribute('data-aj-como'))); return; }
         var p = M.personas.filter(function (x) { return x.ID === S.sel; })[0];
         if (t.closest('[data-editar]') && p) { formPersona(p); return; }
         if (t.closest('[data-baja]') && p) { formBaja(p); return; }
