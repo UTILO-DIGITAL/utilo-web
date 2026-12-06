@@ -20,13 +20,15 @@
   'use strict';
 
   var TABLAS = ['PERSONAS_AJUSTES', 'STAFF', 'HUECOS', 'LIGAS', 'COMPETICIONES', 'TEMPORADAS', 'INSTALACIONES', 'CAMPOS', 'CAMPOS_TEMPORADA',
-    'CAMPOS_PRECIOS', 'DISPONIBILIDAD_CAMPOS', 'TARIFAS'];
+    'CAMPOS_PRECIOS', 'DISPONIBILIDAD_CAMPOS', 'TARIFAS', 'EPICAS_EQUIPO', 'TAREAS_EQUIPO'];
   /** Lo que cambia en la base con cada función: se vuelve a leer al acabar. */
   var CAMBIA = {
     ajustes_persona: ['PERSONAS_AJUSTES', 'STAFF'], ajustes_baja: ['PERSONAS_AJUSTES', 'STAFF'], ajustes_arbitro_horario: ['HUECOS', 'PERSONAS_AJUSTES'],
     ajustes_precio_campo: ['CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS'], ajustes_cerrar_campo: ['DISPONIBILIDAD_CAMPOS']
   };
-  var PESTANAS = { personas: 'Personas', instalaciones: 'Instalaciones', dinero: 'Dinero' };
+  var PESTANAS = { personas: 'Personas', instalaciones: 'Instalaciones', dinero: 'Dinero', tareas: 'Tareas' };
+  // T0838 · Las áreas de las épicas de Tareas (EPICAS.AREA).
+  var AREAS = ['Competición', 'Operaciones', 'Comunicación', 'Crecimiento', 'Empresa', 'Herramientas'];
   var DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   var IVAS = ['21%', '10%', '4%', '0%'];
   var TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -97,6 +99,19 @@
     }
     if (num(p.SALDO) > 0) return { t: 'Guarda ' + euros(p.SALDO) + ' desde ' + hace(p.SALDO_DESDE, h), d: 'Cuando lo entregue, se apunta en Economía.' };
     return null;
+  }
+  /** Si quien mira es socia (o administra): «Ver lo que ve» es solo para ellas (T0863; la base tampoco deja a nadie más). */
+  function esSocia(ctx) {
+    return !!(ctx && (ctx.admin || (ctx.roles || []).some(function (r) { return r && (r.rol === 'socio' || r.rol === 'admin'); })));
+  }
+  /**
+   * T0863 · «Ver lo que ve» en la ficha de una persona: el enlace a su Hoy (?s=hoy&como=<persona>) o '' si no toca. Solo a
+   * las socias, con Hoy en su menú, y de alguien en activo con acceso (PERSONA) que no sea ella misma.
+   */
+  function enlaceVerComo(p, ctx) {
+    if (!p || !esSocia(ctx) || !si(p.ACTIVO) || !p.PERSONA || String(p.PERSONA) === String((ctx && ctx.personaId) || '')) return '';
+    if (!((ctx && ctx.secciones) || []).some(function (s) { return s && s.id === 'HOY'; })) return '';
+    return '?s=hoy&como=' + encodeURIComponent(p.PERSONA);
   }
 
   /* ---------- campos ---------- */
@@ -234,7 +249,33 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  var CALC = { hace: hace, invitado: invitado, queHace: queHace, pide: pide, gruposPersonas: gruposPersonas, avisoPersona: avisoPersona, preciosCampo: preciosCampo,
+  /* ---------- Tareas (T0838): las épicas ---------- */
+
+  /** Las épicas por área (en el orden de AREAS), cada una con sus tareas abiertas y todas: [{ titulo, filas: [{ e, abiertas, total }] }]. */
+  function gruposEpicas(epicas, tareas, busca) {
+    var q = String(busca || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    var n = {};
+    (tareas || []).forEach(function (t) {
+      var x = n[t.EPICA] = n[t.EPICA] || { abiertas: 0, total: 0 };
+      x.total++; if (t.ESTADO !== 'Completada' && t.ESTADO !== 'Eliminada') x.abiertas++;
+    });
+    return AREAS.concat(['Sin área']).map(function (a) {
+      var fs = (epicas || []).filter(function (e) { return (AREAS.indexOf(e.AREA) >= 0 ? e.AREA : 'Sin área') === a; })
+        .filter(function (e) { return !q || (e.ID + ' ' + e.EPICA + ' ' + (e.QUE_ENTRA || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) >= 0; })
+        .sort(function (x, y) { return String(x.EPICA).localeCompare(String(y.EPICA), 'es'); })
+        .map(function (e) { var c = n[e.EPICA] || { abiertas: 0, total: 0 }; return { e: e, abiertas: c.abiertas, total: c.total }; });
+      return { titulo: a, filas: fs };
+    }).filter(function (g) { return g.filas.length; });
+  }
+  /** El código de una épica: tres letras en mayúsculas (LIG, COP); el aviso si no lo es, o ''. */
+  function codigoEpica(c, epicas, propio) {
+    c = String(c || '').trim().toUpperCase();
+    if (!/^[A-ZÑ]{3}$/.test(c)) return 'El código son tres letras (LIG, COP…): es el del nombre del chat con Claude.';
+    if ((epicas || []).some(function (e) { return e.ID === c && e.ID !== propio; })) return 'Ya hay una épica con el código ' + c + '.';
+    return '';
+  }
+
+  var CALC = { gruposEpicas: gruposEpicas, codigoEpica: codigoEpica, AREAS: AREAS, hace: hace, invitado: invitado, queHace: queHace, pide: pide, gruposPersonas: gruposPersonas, avisoPersona: avisoPersona, esSocia: esSocia, enlaceVerComo: enlaceVerComo, preciosCampo: preciosCampo,
     precioDia: precioDia, dias: dias, horarioCampo: horarioCampo, tarifasDe: tarifasDe, tramo: tramo, temporadaDe: temporadaDe, limpio: limpio,
     euros: euros, fecha: fecha, TABLAS: TABLAS, CAMBIA: CAMBIA };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
@@ -257,10 +298,12 @@
     abrir: function (el, ctx) {
       var T = ctx.tablas;
       var url = new URL(location.href);
-      var S = { tab: url.searchParams.get('pestana') || leerLocal('tab') || 'personas', temp: url.searchParams.get('temporada') || '', sel: '', busca: '' };
+      // T0863: ?persona=<ID> abre su ficha (al volver de «Ver lo que ve», se queda donde estaba).
+      var S = { tab: url.searchParams.get('pestana') || leerLocal('tab') || 'personas', temp: url.searchParams.get('temporada') || '', sel: url.searchParams.get('persona') || '', busca: '' };
       if (!PESTANAS[S.tab]) S.tab = 'personas';
-      if (url.searchParams.get('pestana') || url.searchParams.get('temporada')) {
-        url.searchParams.delete('pestana'); url.searchParams.delete('temporada'); history.replaceState(history.state, '', url.pathname + url.search);
+      if (S.sel) S.tab = 'personas';
+      if (url.searchParams.get('pestana') || url.searchParams.get('temporada') || url.searchParams.get('persona')) {
+        url.searchParams.delete('pestana'); url.searchParams.delete('temporada'); url.searchParams.delete('persona'); history.replaceState(history.state, '', url.pathname + url.search);
       }
       function leerLocal(k) { try { return localStorage.getItem(CLAVE + '_' + k) || ''; } catch (e) { return ''; } }
       function guardarLocal(k, v) { try { localStorage.setItem(CLAVE + '_' + k, v); } catch (e) {} }
@@ -281,7 +324,8 @@
       function preparar() {
         M = { personas: T.filas('PERSONAS_AJUSTES'), staff: indice(T.filas('STAFF')), huecos: T.filas('HUECOS'), ligas: indice(T.filas('LIGAS')),
           comps: T.filas('COMPETICIONES'), temps: temporadas(T.filas('TEMPORADAS')), ins: T.filas('INSTALACIONES'), campos: T.filas('CAMPOS'),
-          ct: T.filas('CAMPOS_TEMPORADA'), precios: T.filas('CAMPOS_PRECIOS'), disp: T.filas('DISPONIBILIDAD_CAMPOS'), tarifas: T.filas('TARIFAS') };
+          ct: T.filas('CAMPOS_TEMPORADA'), precios: T.filas('CAMPOS_PRECIOS'), disp: T.filas('DISPONIBILIDAD_CAMPOS'), tarifas: T.filas('TARIFAS'),
+          epicas: T.filas('EPICAS_EQUIPO'), tareas: T.filas('TAREAS_EQUIPO') };
         M.ixComp = indice(M.comps); M.ixCampos = indice(M.campos);
         M.temp = M.temps.filter(function (t) { return t.ID === S.temp; })[0] || temporadaDe(M.temps, hoy());
         if (M.temp) S.temp = M.temp.ID;
@@ -297,13 +341,13 @@
         preparar();
         [].forEach.call(el.querySelectorAll('[data-tab]'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === S.tab ? 'true' : 'false'); });
         var ts = $('aj-temp');
-        $('aj-temp-l').hidden = S.tab === 'personas' || !M.temps.length;
+        $('aj-temp-l').hidden = S.tab === 'personas' || S.tab === 'tareas' || !M.temps.length;
         ts.innerHTML = opciones(M.temps.map(function (t) { return [t.ID, 'Temporada ' + t.NOMBRE]; }), S.temp);
-        $('aj-mas').querySelector('span').textContent = { personas: 'Añadir persona', instalaciones: 'Añadir instalación', dinero: 'Añadir tarifa' }[S.tab];
+        $('aj-mas').querySelector('span').textContent = { personas: 'Añadir persona', instalaciones: 'Añadir instalación', dinero: 'Añadir tarifa', tareas: 'Añadir épica' }[S.tab];
         $('aj-mas').hidden = S.tab === 'dinero' && !M.temp;
-        var html = S.tab === 'personas' ? htmlPersonas() : S.tab === 'instalaciones' ? htmlInstalaciones() : htmlDinero();
+        var html = S.tab === 'personas' ? htmlPersonas() : S.tab === 'instalaciones' ? htmlInstalaciones() : S.tab === 'tareas' ? htmlEpicas() : htmlDinero();
         // T0837 (L27) · Una temporada que ya acabó se puede corregir, avisando.
-        var vieja = S.tab !== 'personas' && M.temp && M.temp.FECHA_FIN < hoy();
+        var vieja = S.tab !== 'personas' && S.tab !== 'tareas' && M.temp && M.temp.FECHA_FIN < hoy();
         cuerpo.innerHTML = (vieja ? '<div class="aj5-toca"><span><b>La temporada ' + texto(M.temp.NOMBRE) + ' ya acabó</b>Se puede corregir, pero lo que cambies aquí cambia lo que pasó.</span></div>' : '') + html;
         el.classList.toggle('aj5-con-ficha', !!S.sel && !!cuerpo.querySelector('.aj5-ficha'));
       }
@@ -349,9 +393,10 @@
           .sort(function (a, b) { return DIAS.indexOf(a.x.DIA_SEMANA) - DIAS.indexOf(b.x.DIA_SEMANA) || orden(a.x.HORA, b.x.HORA); });
         var estado = !si(p.ACTIVO) ? pill(p.FECHA_BAJA ? 'De baja desde el ' + fecha(p.FECHA_BAJA, true) : 'De baja', 'x')
           : p.ENTRAR === 'Invitado' ? pill(invitado(p, h), 'pr') : pill(p.ENTRAR, 'co');
-        var s = M.staff[p.ID];
+        var s = M.staff[p.ID], ver = enlaceVerComo(p, ctx);
         return '<div class="aj5-fcab"><div><h2>' + texto(p.NOMBRE_COMPLETO || p.NOMBRE) + '</h2>' + estado + '</div>' +
-            '<button type="button" class="u-btn" data-editar>Editar</button></div>' +
+            '<div class="n-botones">' + (ver ? '<a class="u-btn" href="' + texto(ver) + '" data-sx="HOY" data-aj-como="' + texto(p.ID) + '">Ver lo que ve</a>' : '') +
+            '<button type="button" class="u-btn" data-editar>Editar</button></div></div>' +
           (av ? '<div class="aj5-toca"><span><b>' + texto(av.t) + '</b>' + texto(av.d) + '</span>' + (av.copiar ? '<button type="button" class="u-btn" data-copiar>Copiar enlace</button>' : '') + '</div>' : '') +
           ap('Qué hace', '', fila('Hace', texto(queHace(p)) || '—') + (si(p.ES_ARBITRO) && si(p.ACTIVO) ? fila('Partidos pitados', texto(p.PITADOS || 0)) : '') +
             (p.CAJA ? fila('Su caja', euros(p.SALDO || 0) + (num(p.SALDO) > 0 ? ' <small>desde el ' + fecha(p.SALDO_DESDE, true) + '</small>' : '')) : '')) +
@@ -433,6 +478,46 @@
           (i.CONTACTO_NOMBRE || i.CONTACTO_TELEFONO || i.CONTACTO_EMAIL ? ap('Contacto', '', '<dl class="aj5-dl">' + [['Persona', i.CONTACTO_NOMBRE], ['Teléfono', i.CONTACTO_TELEFONO], ['Correo', i.CONTACTO_EMAIL]]
             .filter(function (x) { return x[1]; }).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + texto(x[1]) + '</dd></div>'; }).join('') + '</dl>') : '') +
           '<div class="n-botones aj5-pie"><button type="button" class="u-btn u-btn-texto" data-borrar-ins="' + texto(i.ID) + '">Borrar la instalación</button></div>';
+      }
+
+      /* ---------- Tareas (T0838): las épicas, con su área y su código de chat ---------- */
+
+      function htmlEpicas() {
+        var gs = gruposEpicas(M.epicas, M.tareas, S.busca);
+        var sel = M.epicas.filter(function (e) { return e.ID === S.sel; })[0];
+        var lista = '<label class="aj5-busca"><span class="u-oculto">Buscar épica</span><input type="search" id="aj-busca" placeholder="Buscar épica" value="' + texto(S.busca) + '" autocomplete="off"></label>' +
+          (gs.length ? '<div class="aj5-lista"><table class="u-tabla aj5-t"><thead><tr><th>Épica</th><th>Código</th><th class="num">Tareas abiertas</th></tr></thead><tbody>' + gs.map(function (g) {
+            return '<tr class="aj5-grp"><td colspan="3">' + texto(g.titulo) + ' (' + g.filas.length + ')</td></tr>' + g.filas.map(function (f) {
+              return '<tr tabindex="0" data-sel="' + texto(f.e.ID) + '"' + (S.sel === f.e.ID ? ' aria-current="true"' : '') + '><td>' + texto(f.e.EPICA) + (f.e.QUE_ENTRA ? '<small>' + texto(f.e.QUE_ENTRA) + '</small>' : '') + '</td><td>' + texto(f.e.ID) + '</td><td class="num">' + (f.abiertas || '<span class="aj5-suave">Ninguna</span>') + '</td></tr>';
+            }).join('');
+          }).join('') + '</tbody></table></div>' : M.epicas.length ? '<div class="aj5-lista">' + vacio('Ninguna épica con «' + S.busca + '»') + '</div>' : '<div class="aj5-lista">' + vacio('Aún no hay épicas', 'Cada tarea va en una: añade las que uséis (Ligas, Camisetas, Sponsors…).') + '</div>');
+        var ficha = '';
+        if (sel) {
+          var n = M.tareas.filter(function (t) { return t.EPICA === sel.EPICA; }), ab = n.filter(function (t) { return t.ESTADO !== 'Completada' && t.ESTADO !== 'Eliminada'; }).length;
+          ficha = '<div class="aj5-fcab"><div><span class="aj5-cod">' + texto(sel.ID) + '</span><h2>' + texto(sel.EPICA) + '</h2><span class="aj5-suave">' + texto(sel.AREA) + '</span></div>' +
+            '<button type="button" class="u-btn" data-epica="' + texto(sel.ID) + '">Editar</button></div>' +
+            ap('Qué entra', '', '<p>' + (sel.QUE_ENTRA ? texto(sel.QUE_ENTRA) : '<span class="aj5-suave">Sin decir.</span>') + '</p>') +
+            ap('Tareas', n.length ? ab + (ab === 1 ? ' abierta' : ' abiertas') + ' de ' + n.length : '', '<p class="aj5-nota">' + (n.length ? 'Se ven en Tareas, con el filtro de esta épica.' : 'Ninguna todavía.') + '</p>') +
+            ap('Nombre del chat con Claude', '', '<p class="aj5-nota">' + texto(sel.ID) + ' · T0xxx y el título de la tarea</p>') +
+            '<div class="n-botones aj5-pie"><button type="button" class="u-btn u-btn-texto" data-borrar-epica="' + texto(sel.ID) + '">Borrar la épica</button></div>';
+        }
+        return marco(lista, ficha);
+      }
+      function formEpica(e) {
+        formulario(e ? 'Editar ' + e.EPICA : 'Épica nueva', e ? 'Cambiar el nombre lo cambia en todas sus tareas.' : 'Las tareas se agrupan por épicas; el código va en el nombre del chat con Claude.',
+          campo('Nombre', '<input id="f-nombre" type="text" value="' + texto(e ? e.EPICA : '') + '" autocomplete="off">') +
+          '<div class="aj5-dos">' + campo('Código', '<input id="f-cod" type="text" maxlength="3" value="' + texto(e ? e.ID : '') + '" autocomplete="off" style="text-transform:uppercase">', 'Tres letras: LIG, COP…') +
+          campo('Área', sel('f-area', AREAS, e ? e.AREA : '', 'Elige…')) + '</div>' +
+          campo('Qué entra', '<textarea id="f-que" rows="3">' + texto(e ? e.QUE_ENTRA || '' : '') + '</textarea>', 'Qué tareas van aquí, para que se elija bien.'),
+          e ? 'Guardar' : 'Añadir épica', function () {
+            var nombre = val('f-nombre').toUpperCase(), cod = val('f-cod').toUpperCase(), area = val('f-area');
+            if (!nombre) throw new Error('Escribe el nombre de la épica.');
+            var av = codigoEpica(cod, M.epicas, e && e.ID); if (av) throw new Error(av);
+            if (!area) throw new Error('Elige el área.');
+            if (M.epicas.some(function (x) { return x.EPICA === nombre && (!e || x.ID !== e.ID); })) throw new Error('Ya hay una épica que se llama ' + nombre + '.');
+            var v = { ID: cod, EPICA: nombre, AREA: area, QUE_ENTRA: val('f-que') };
+            return (e ? T.actualizar('EPICAS_EQUIPO', e.ID, v) : T.crear('EPICAS_EQUIPO', v)).then(function () { S.sel = cod; return e ? 'Guardada' : 'Épica añadida'; });
+          });
       }
 
       /* ---------- Dinero ---------- */
@@ -699,7 +784,7 @@
         var tab = t.closest('[data-tab]');
         if (tab) { S.tab = tab.getAttribute('data-tab'); S.sel = ''; guardarLocal('tab', S.tab); pintar(); return; }
         if (t.closest('#aj-mas')) {
-          if (S.tab === 'personas') formPersona(null); else if (S.tab === 'instalaciones') formInstalacion(null); else formTarifaNueva();
+          if (S.tab === 'personas') formPersona(null); else if (S.tab === 'instalaciones') formInstalacion(null); else if (S.tab === 'tareas') formEpica(null); else formTarifaNueva();
           return;
         }
         if (t.closest('[data-cerrar]') && velo.contains(t)) { cerrar(); return; }
@@ -708,6 +793,9 @@
         var f = t.closest('[data-sel]');
         if (f) { S.sel = f.getAttribute('data-sel'); pintar(); var a = cuerpo.querySelector('.aj5-ficha'); if (a && window.innerWidth < 900) window.scrollTo(0, 0); return; }
         if (t.closest('[data-volver]')) { S.sel = ''; pintar(); return; }
+        // T0863: «Ver lo que ve» lo abre el marco (a[data-sx]); antes, esta dirección guarda la ficha para volver a ella.
+        var vc = t.closest('[data-aj-como]');
+        if (vc) { history.replaceState(history.state, '', '?s=ajustes&pestana=personas&persona=' + encodeURIComponent(vc.getAttribute('data-aj-como'))); return; }
         var p = M.personas.filter(function (x) { return x.ID === S.sel; })[0];
         if (t.closest('[data-editar]') && p) { formPersona(p); return; }
         if (t.closest('[data-baja]') && p) { formBaja(p); return; }
@@ -723,6 +811,13 @@
         if ((b = t.closest('[data-cierre]'))) { formCerrar(b.getAttribute('data-cierre')); return; }
         if ((b = t.closest('[data-estado]'))) { formEstado(b.getAttribute('data-estado')); return; }
         if ((b = t.closest('[data-usar]'))) { formUsar(b.getAttribute('data-usar')); return; }
+        if ((b = t.closest('[data-epica]'))) { formEpica(M.epicas.filter(function (x) { return x.ID === b.getAttribute('data-epica'); })[0]); return; }
+        if ((b = t.closest('[data-borrar-epica]'))) {
+          var ep = M.epicas.filter(function (x) { return x.ID === b.getAttribute('data-borrar-epica'); })[0], nt = M.tareas.filter(function (x) { return x.EPICA === ep.EPICA; }).length;
+          if (nt) { ventana('<h2 id="aj-vt">No se puede borrar ' + texto(ep.EPICA) + '</h2><p>Tiene ' + (nt === 1 ? '1 tarea' : nt + ' tareas') + ' (también las cerradas). Pásalas a otra épica desde Tareas, o cámbiale el nombre.</p><div class="n-botones"><button type="button" class="u-btn" data-cerrar>Entendido</button></div>'); return; }
+          formulario('¿Borrar ' + ep.EPICA + '?', 'No tiene ninguna tarea.', '', 'Borrar', function () { return T.borrar('EPICAS_EQUIPO', ep.ID).then(function () { S.sel = ''; return 'Borrada'; }); });
+          return;
+        }
         if ((b = t.closest('[data-ins]'))) { formInstalacion(M.ins.filter(function (x) { return x.ID === b.getAttribute('data-ins'); })[0]); return; }
         if ((b = t.closest('[data-campo-nuevo]'))) { formCampo(b.getAttribute('data-campo-nuevo')); return; }
         if ((b = t.closest('[data-borrar-campo]'))) { var c = M.ixCampos[b.getAttribute('data-borrar-campo')]; borrar('CAMPOS', c.ID, c.NOMBRE); return; }

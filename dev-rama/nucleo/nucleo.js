@@ -733,7 +733,7 @@
       '<div class="n-perfil-cab"><h2 id="n-perfil-t">Tu perfil</h2><button type="button" class="n-perfil-x" id="n-perfil-cerrar" aria-label="Cerrar" title="Cerrar">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + htmlPerfil() + '</div></div>';
     document.body.appendChild(velo);
-    correosPerfil(); avisosPerfil();
+    perfilSecciones(); correosPerfil(); avisosPerfil();
     function cerrar() {
       document.removeEventListener('keydown', tecla, true);
       if (velo.parentNode) velo.parentNode.removeChild(velo);
@@ -885,7 +885,7 @@
     // sección también lo atendía la anterior, y volver a una le duplicaba los suyos).
     var viejo = $('n-sec'), el = viejo.cloneNode(false);
     viejo.parentNode.replaceChild(el, viejo);
-    if (s.propia) { el.innerHTML = htmlPerfil(); correosPerfil(); avisosPerfil(); return; }
+    if (s.propia) { el.innerHTML = htmlPerfil(); perfilSecciones(); correosPerfil(); avisosPerfil(); return; }
     var t = setTimeout(function () { if (actual === s.id && !el.childNodes.length) el.innerHTML = '<div class="kz-centro" role="status"><div class="u-carga"></div></div>'; }, 150);
     cargar(s).then(function (def) {
       clearTimeout(t);
@@ -1060,6 +1060,7 @@
     var dentro = todas().filter(function (s) { return s.enPerfil; });
     return '<div class="u-perfil"><div class="u-perfil-quien"><strong>' + texto(cred.persona) + '</strong>' +
       '<span>' + texto(cred.admin ? (cred.perfil ? cred.perfil + ' · administras el negocio' : 'Administras el negocio') : cred.perfil) + '</span></div>' +
+      (todas().some(function (s) { return s.perfil; }) ? '<div class="n-perfil-secc" id="n-perfil-secc"></div>' : '') + // T0823
       '<dl><dt>Cuenta</dt><dd>' + texto(cred.correo || '') + '</dd>' +
       '<dt>Secciones</dt><dd>' + texto(ves || 'Ninguna') + '</dd>' +
       '<dt>Dispositivo</dt><dd>' + (cred.como ? 'Viendo como ' + texto(cred.persona) + ' desde la cuenta de ' + texto(cred.como.persona) : 'Sesión guardada en este dispositivo') + '</dd></dl>' +
@@ -1073,6 +1074,29 @@
       (dentro.length ? '<div class="n-botones">' + dentro.map(function (s) {
         return '<a class="u-btn" href="?s=' + encodeURIComponent(s.id.toLowerCase()) + '" data-sx="' + texto(s.id) + '">' + texto(s.titulo) + '</a>';
       }).join('') + '</div>' : '') + htmlPersonalizar() + '</div>' + htmlAspecto() + htmlVersion(); // T0740: Aspecto
+  }
+
+  /**
+   * T0823 · Los bloques que las secciones con «perfil» (modulo.json · seccion.perfil) pintan en el Perfil del marco, bajo el
+   * nombre: su JS (una vez) y su perfil(el, ctx), cada una en su caja y en el orden del menú. Si una falla, sale su aviso y
+   * lo demás del Perfil se ve igual.
+   */
+  function perfilSecciones() {
+    var caja = $('n-perfil-secc');
+    if (!caja) return;
+    todas().filter(function (s) { return s.perfil && s.web; }).forEach(function (s) {
+      var el = document.createElement('div');
+      el.className = 'n-perfil-de';
+      el.setAttribute('data-de', s.id);
+      el.innerHTML = '<div class="kz-centro" role="status"><div class="u-carga"></div></div>';
+      caja.appendChild(el);
+      cargar(s).then(function (def) {
+        if (!document.body.contains(el)) return;
+        if (def && typeof def.perfil === 'function') { el.innerHTML = ''; def.perfil(el, ctxDe(s)); } else el.parentNode.removeChild(el);
+      }, function () {
+        if (document.body.contains(el)) el.innerHTML = '<p class="u-nota">No se ha podido cargar lo de ' + texto(s.titulo) + '. Comprueba la conexión y vuelve a abrir tu perfil.</p>';
+      });
+    });
   }
 
   function conCodigo() { return !!(window.UG.formas && window.UG.formas().indexOf('codigo') >= 0); }

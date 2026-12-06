@@ -214,6 +214,57 @@
     return t;
   }
 
+  /** ¿El color es claro? Para poner el dorsal de la camiseta dibujada en oscuro o en blanco. Sin color, claro. */
+  function claro(hex) {
+    var h = String(hex || '');
+    if (!/^#[0-9a-f]{6}$/i.test(h)) return true;
+    return (parseInt(h.substr(1, 2), 16) * 299 + parseInt(h.substr(3, 2), 16) * 587 + parseInt(h.substr(5, 2), 16) * 114) / 1000 > 150;
+  }
+  /** Cuántas camisetas de un equipo ya tienen su dueña: { hechas, total } (sin bajas ni «Sin camiseta»). */
+  function progreso(e) { return { hechas: n0(e.ENTREGADAS), total: n0(e.CAMISETAS) }; }
+  /** Cuántos equipos salen con cada «Qué enseñar», con los demás filtros y lo buscado: { hacer: n, entregar: n, … }. */
+  function cuentas(equipos, F, q, camsPorEq, h) {
+    var r = {};
+    QUE.forEach(function (x) { r[x[0]] = filtrarEquipos(equipos, Object.assign({}, F, { que: x[0] }), q, camsPorEq, h).length; });
+    return r;
+  }
+  /** Los dorsales que llevan dos o más jugadoras de un equipo, con sus nombres: «El 7 lo llevan Ana y Laia». */
+  function repetidosTxt(cams) {
+    var d = {};
+    (cams || []).filter(function (c) { return !si(c.BAJA) && c.ESTADO !== 'Sin camiseta' && c.DORSAL; }).forEach(function (c) { (d[c.DORSAL] = d[c.DORSAL] || []).push(String(c.NOMBRE || '').split(' ')[0]); });
+    return Object.keys(d).filter(function (k) { return d[k].length > 1; }).sort(function (a, b) { return (+a || 999) - (+b || 999); })
+      .map(function (k) { return 'El ' + k + ' lo llevan ' + d[k].slice(0, -1).join(', ') + ' y ' + d[k][d[k].length - 1] + ': solo una va con la inscripción.'; });
+  }
+  /** C21 · El mensaje a la capitana para que devuelvan las camisetas de las que se han dado de baja. */
+  function mensajeRecuperar(e, cams) {
+    var l = (cams || []).filter(function (c) { return c.QUE === 'recuperar'; }).sort(ordenDorsal);
+    if (!l.length) return '';
+    var cap = String(e.CAPITANA || '').split(' ')[0];
+    return 'Hola' + (cap ? ' ' + cap : '') + ': ' + (l.length === 1 ? 'la camiseta de ' : 'las camisetas de ') +
+      l.map(function (c) { return String(c.NOMBRE || '').split(' ')[0] + ' (' + corto(c.DORSAL, c.TALLA) + ')'; }).join(', ') +
+      (l.length === 1 ? ' es' : ' son') + ' de Konamigas y ya no juega' + (l.length === 1 ? '' : 'n') + ' con vosotras. ¿Nos ' + (l.length === 1 ? 'la' : 'las') +
+      ' devolvéis? Dádsela' + (l.length === 1 ? '' : 's') + ' al árbitro o al gestor de vuestro próximo partido. ¡Gracias!';
+  }
+  /** Equipo a equipo de una competición: incluidas, personalizadas y lo que se cobra, con lo que le queda del pack. */
+  function equipoAEquipo(equipos, comp) {
+    var l = (equipos || []).filter(function (e) { return e.ID_COMPETICION === comp && n0(e.CAMISETAS); }).map(function (e) {
+      return { id: e.ID, nombre: e.NOMBRE, hex: e.COLOR_HEX, baja: esBaja(e), incluidas: n0(e.INCLUIDAS), pers: n0(e.PERSONALIZADAS), cobro: n0(e.PERSONALIZADAS) * n0(e.PRECIO), libres: e.PACK_LIBRES || '', repetidos: e.REPETIDOS || '' };
+    }).sort(function (a, b) { return String(a.nombre).localeCompare(String(b.nombre), 'es'); });
+    var t = l.reduce(function (s, x) { return { incluidas: s.incluidas + x.incluidas, pers: s.pers + x.pers, cobro: s.cobro + x.cobro }; }, { incluidas: 0, pers: 0, cobro: 0 });
+    return { equipos: l, total: t };
+  }
+  /** Las jugadoras de un pedido que ya tienen su camiseta: { hechas, total }. */
+  function entregadasPedido(cams, pedido) {
+    var l = (cams || []).filter(function (c) { return c.ID_PEDIDO === pedido && c.ESTADO !== 'Sin camiseta'; });
+    return { hechas: l.filter(function (c) { return c.ESTADO === 'Entregada'; }).length, total: l.length };
+  }
+  /** El pedido para el local por colores (C45): [{ id_color, dorsal, talla, cantidad }] de lo que no es 0. n: { 'COL|dorsal': n }. */
+  function lineasLocal(pack, colores, n) {
+    var l = [];
+    (colores || []).forEach(function (c) { (pack || []).forEach(function (p) { var k = c + '|' + p.DORSAL, x = parseInt(n && n[k], 10) || 0; if (x > 0) l.push({ id_color: c, dorsal: p.DORSAL, talla: p.TALLA, cantidad: x }); }); });
+    return l;
+  }
+
   /* ---------- stock ---------- */
 
   /** El cuadro de un modelo: por color, sus filas dorsal-talla (las que tienen algo) con en el local, apartadas, libres y en
@@ -228,6 +279,18 @@
       if (n0(s.LOCAL) < 0 || n0(s.LIBRES) < 0) g[k].mal++;
     });
     return Object.keys(g).map(function (k) { g[k].filas.sort(ordenDorsal); return g[k]; }).sort(function (a, b) { return String(a.nombre).localeCompare(String(b.nombre), 'es'); });
+  }
+
+  /** C29 · El cuadro del Excel: colores en filas y dorsal-talla en columnas, con el total de cada color. que: 'LOCAL' o 'LIBRES'. */
+  function tablaStock(stock, modelo, colores, que) {
+    que = que || 'LOCAL';
+    var cs = cuadro(stock, modelo, colores), cols = [], vistas = {};
+    cs.forEach(function (c) { c.filas.forEach(function (f) { var k = corto(f.DORSAL, f.TALLA) || f.TALLA; if (!vistas[k] && n0(f[que])) { vistas[k] = f; cols.push(k); } }); });
+    cols.sort(function (a, b) { return ordenDorsal(vistas[a], vistas[b]); });
+    return { columnas: cols, filas: cs.map(function (c) {
+      var v = {}; c.filas.forEach(function (f) { v[corto(f.DORSAL, f.TALLA) || f.TALLA] = n0(f[que]); });
+      return { id: c.id, nombre: c.nombre, hex: c.hex, celdas: cols.map(function (k) { return v[k] || 0; }), total: cols.reduce(function (s, k) { return s + (v[k] || 0); }, 0) };
+    }).filter(function (r) { return r.celdas.some(function (x) { return x; }); }) };
   }
 
   /* ---------- pedidos ---------- */
@@ -371,7 +434,8 @@
     gruposEquipos: gruposEquipos, partidoTxt: partidoTxt, lleva: lleva, botonFila: botonFila, estadoTxt: estadoTxt, acciones: acciones, seCobra: seCobra,
     mensajeEquipo: mensajeEquipo, cuadro: cuadro, pasoN: pasoN, pasoTxt: pasoTxt, enMarcha: enMarcha, proveedoresPara: proveedoresPara, contacto: contacto,
     extracto: extracto, resumenTallas: resumenTallas, filasRecuento: filasRecuento, baseRecuento: baseRecuento, diferencias: diferencias, leerPack: leerPack,
-    anterior: anterior, partidosArbitro: partidosArbitro, historia: historia, limpio: limpio, euros: euros, fecha: fecha, diaCorto: diaCorto, corto: corto,
+    anterior: anterior, partidosArbitro: partidosArbitro, claro: claro, progreso: progreso, cuentas: cuentas, repetidosTxt: repetidosTxt, mensajeRecuperar: mensajeRecuperar,
+    equipoAEquipo: equipoAEquipo, entregadasPedido: entregadasPedido, lineasLocal: lineasLocal, tablaStock: tablaStock, historia: historia, limpio: limpio, euros: euros, fecha: fecha, diaCorto: diaCorto, corto: corto,
     CAMBIA: CAMBIA, DE_SOCIO: DE_SOCIO, DE_ARBITRO: DE_ARBITRO };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
 
@@ -394,6 +458,14 @@
   var CLAVE = 'konamigas-camisetas';
   function nada() {}
   function pill(t, c) { return '<span class="aj5-pill" style="--c:var(--estado-' + (c || 'ni') + ')">' + texto(t) + '</span>'; }
+  /** La camiseta dibujada, del color del equipo y con el dorsal encima (como en la versión del núcleo): se reconoce de un vistazo. */
+  function camiseta(hex, dorsal, peq) {
+    var ok = /^#[0-9a-f]{6}$/i.test(String(hex || ''));
+    return '<span class="cm6-cami' + (peq ? ' cm6-cami-p' : '') + (claro(hex) ? ' cm6-cami-clara' : '') + '" aria-hidden="true"' + (ok ? ' style="--cm-c:' + hex + '"' : '') + '>' +
+      '<svg viewBox="0 0 24 24"><path d="M6.5 3 1.5 6.2l2.1 4.2 2.9-1.1V21.5h11V9.3l2.9 1.1 2.1-4.2L17.5 3c-.7 1.7-2.8 2.8-5.5 2.8S7.2 4.7 6.5 3z"/></svg>' +
+      '<b' + (String(dorsal || '').length > 1 ? ' class="cm6-cami-2"' : '') + '>' + texto(dorsal || '–') + '</b></span>';
+  }
+  function barra(h, t) { return '<span class="cm6-avbar" aria-hidden="true"><i style="width:' + (t ? Math.round(100 * h / t) : 100) + '%"></i></span>'; }
   function muestra(hex) { return '<span class="cm6-muestra" style="--m:' + texto(hex || 'transparent') + '"></span>'; }
 
   window.UN.registrar('CAMISETAS', {
@@ -406,7 +478,12 @@
       var S = { tab: 'entregas', temp: '', comp: '', sel: '', busca: '', F: { que: 'hacer', juegan: '' }, modelo: '', color: '', partido: '', pedido: '' };
       var guardada = leerLocal('tab');
       if (PESTANAS.some(function (p) { return p[0] === guardada; })) S.tab = guardada;
-      if (url.searchParams.get('ficha')) { S.sel = url.searchParams.get('ficha'); S.tab = 'entregas'; S.F.que = 'todos'; url.searchParams.delete('ficha'); history.replaceState(history.state, '', url.pathname + url.search); }
+      var ABRIR = '';
+      if (url.searchParams.get('ficha')) {
+        var fi = url.searchParams.get('ficha'); S.tab = 'entregas'; S.F.que = 'todos';
+        if (/^CMS/.test(fi)) ABRIR = fi; else S.sel = fi;
+        url.searchParams.delete('ficha'); history.replaceState(history.state, '', url.pathname + url.search);
+      }
       var DESHACER = null, RELOJ = null;
       function leerLocal(k) { try { return localStorage.getItem(CLAVE + '_' + k) || ''; } catch (e) { return ''; } }
       function guardarLocal(k, v) { try { localStorage.setItem(CLAVE + '_' + k, v); } catch (e) {} }
@@ -472,6 +549,7 @@
         $('cm-temp-l').hidden = M.temps.length < 2 || ['stock', 'recuento'].indexOf(S.tab) >= 0;
         var html = S.tab === 'stock' ? htmlStock() : S.tab === 'pedidos' ? htmlPedidos() : S.tab === 'recuento' ? htmlRecuento() : S.tab === 'modelos' ? htmlModelos() : htmlEntregas();
         cuerpo.innerHTML = html;
+        if (S.tab === 'pedidos' && S.pedido) registro(S.pedido);
         el.classList.toggle('aj5-con-ficha', !!S.sel && !!cuerpo.querySelector('.aj5-ficha'));
       }
 
@@ -486,6 +564,10 @@
         var mandos = '<div class="cm6-mandos"><label class="aj5-busca cm6-busca"><span class="u-oculto">Buscar</span><input type="search" id="cm-busca" autocomplete="off" placeholder="Equipo, jugadora, color o «7M»" value="' + texto(S.busca) + '"></label>' +
           '<button type="button" class="u-btn" data-filtros>' + ICO.filtro + '<span>Filtros' + (nFiltros() ? ' (' + nFiltros() + ')' : '') + '</span></button></div>';
         M.compsCon = comps;
+        var cu = cuentas(M.equipos, S.F, S.busca, M.camsEq, h);
+        mandos += '<div class="cm6-chips" role="group" aria-label="Qué enseñar">' + QUE.map(function (x) {
+          return '<button type="button" class="cm6-chip" data-que="' + x[0] + '" aria-pressed="' + (S.F.que === x[0]) + '">' + texto(x[1]) + ' <span>' + cu[x[0]] + '</span></button>';
+        }).join('') + '</div>';
         var lst = filtrarEquipos(M.equipos, S.F, S.busca, M.camsEq, h);
         var g = gruposEquipos(lst, h);
         var resto = M.equipos.filter(function (e) { return grupoDe(e, h) === 'ok'; }).length;
@@ -496,7 +578,8 @@
             return '<tr class="aj5-grp"><td colspan="3">' + texto(x.titulo) + '</td></tr>' + x.filas.map(function (e) {
               var q = queFalta(e, M.camsEq[e.ID], h), p = partidoTxt(e, h), q0 = q[0] || { t: 'Todo entregado', d: '' };
               return '<tr data-sel="' + texto(e.ID) + '" tabindex="0"' + (S.sel === e.ID ? ' aria-current="true"' : '') + ' style="--m:' + texto(e.COLOR_HEX || 'transparent') + '" class="cm6-eq' + (esBaja(e) ? ' aj5-baja' : '') + '">' +
-                '<td><b>' + texto(e.NOMBRE) + '</b><small>' + texto(esBaja(e) ? 'De baja' : e.LIGA || e.COMPETICION) + '</small></td>' +
+                '<td><b>' + texto(e.NOMBRE) + '</b><small>' + texto(esBaja(e) ? 'De baja' : e.LIGA || e.COMPETICION) + (progreso(e).total ? ' · ' + progreso(e).hechas + ' de ' + progreso(e).total : '') + '</small>' +
+                  (progreso(e).total && !esBaja(e) ? barra(progreso(e).hechas, progreso(e).total) : '') + '</td>' +
                 '<td><b class="' + (q0.c === 'bl' ? 'cm6-rojo' : q0.c === 'pr' ? 'cm6-ambar' : '') + '">' + texto(q0.t) + (q.length > 1 ? ' <span class="aj5-suave">y ' + (q.length - 1) + ' más</span>' : '') + '</b><small>' + texto(q0.d) + '</small></td>' +
                 '<td class="cm6-pc">' + texto(p.t) + '<small class="' + (p.sin ? 'cm6-ambar' : '') + '">' + texto(p.d) + '</small></td></tr>';
             }).join('');
@@ -504,7 +587,7 @@
         var e = S.sel && M.ixEq[S.sel];
         return cab + mandos + marco(tabla, e ? fichaEquipo(e) : '');
       }
-      function nFiltros() { return (S.F.que !== 'hacer') + !!S.F.juegan + !!S.F.comp; }
+      function nFiltros() { return !!S.F.juegan + !!S.F.comp; }
       function fichaEquipo(e) {
         var h = M.h, cams = (M.camsEq[e.ID] || []).slice().sort(ordenDorsal), ll = lleva(e, h);
         var act = cams.filter(function (c) { return c.QUE !== 'sin'; }), hechas = act.filter(function (c) { return c.QUE === 'hecha'; });
@@ -512,12 +595,15 @@
         var prep = cams.filter(function (c) { return c.QUE === 'entregar'; });
         var avs = M.avisos.filter(function (a) { return a.ID_INSCRIPCION_EQUIPO === e.ID; });
         return '<div class="aj5-fcab cm6-fcab" style="--m:' + texto(e.COLOR_HEX || 'transparent') + '"><div><h2>' + texto(e.NOMBRE) + '</h2><span class="aj5-suave">' +
-            texto([esBaja(e) ? 'De baja' : e.LIGA, [e.MODELO, e.COLOR ? String(e.COLOR).toLowerCase() : ''].filter(Boolean).join(', ')].filter(Boolean).join('. ')) + '</span></div></div>' +
+            texto([esBaja(e) ? 'De baja' : e.LIGA, [e.MODELO, e.COLOR ? String(e.COLOR).toLowerCase() : ''].filter(Boolean).join(', ')].filter(Boolean).join('. ')) + '</span>' +
+            (progreso(e).total && !esBaja(e) ? '<span class="cm6-avance"><b>' + progreso(e).hechas + ' de ' + progreso(e).total + '</b> entregadas' + barra(progreso(e).hechas, progreso(e).total) + '</span>' : '') + '</div></div>' +
+          (n0(e.RECUPERAR) ? '<div class="aj5-toca"><div><b>' + plural(n0(e.RECUPERAR), 'camiseta por recuperar', 'camisetas por recuperar') + '</b>De jugadoras que se han dado de baja. Al devolverla, toca su nombre › «La ha devuelto».</div>' +
+            '<button type="button" class="u-btn" data-recuperar-msg="' + texto(e.ID) + '">' + ICO.msj + 'Pedírsela a la capitana</button></div>' : '') +
           (ll ? '<div class="aj5-toca' + (ll.mal ? '' : ' aj5-toca-ok') + '"><div><b>' + texto(ll.t) + '</b>' + texto(ll.d) + '</div></div>' : '') +
           avs.filter(function (a) { return a.TIPO !== 'hoy'; }).map(function (a) { return '<div class="aj5-toca"><div><b>' + texto(a.TITULO.replace(e.NOMBRE + ': ', '')) + '</b>' + texto(a.DETALLE) + '</div></div>'; }).join('') +
           ap('Jugadoras', String(act.length), (ver.length ? ver.map(function (c) {
             var b = botonFila(c);
-            return '<div class="aj5-per cm6-jug" data-cam="' + texto(c.ID) + '" role="button" tabindex="0"><span class="cm6-dorsal">' + texto(c.DORSAL || '—') + '</span><span><b>' + texto(c.NOMBRE) + '</b><small>Talla ' + texto(c.TALLA) +
+            return '<div class="aj5-per cm6-jug" data-cam="' + texto(c.ID) + '" role="button" tabindex="0">' + camiseta(c.COLOR_HEX, c.DORSAL, true) + '<span><b>' + texto(corto(c.DORSAL, c.TALLA)) + ' · ' + texto(c.NOMBRE) + '</b><small>Talla ' + texto(c.TALLA) +
               (si(c.PERSONALIZADA) && c.PRECIO ? ', personalizada' : '') + '</small></span><span class="aj5-fin">' +
               (b ? '<button type="button" class="u-btn cm6-marca" data-marcar="' + texto(c.ID) + '" data-estado="' + b.estado + '" data-visto="' + texto(c.ESTADO) + '" style="--c:var(--estado-' + COLOR_ESTADO[b.estado] + ')">' + b.t + '</button>'
                 : '<span class="cm6-est cm6-e-' + texto(c.QUE) + '">' + texto(estadoTxt(c)) + (c.QUE === 'hecha' && c.FECHA_ENTREGA ? '<small>' + fecha(c.FECHA_ENTREGA, true) + '</small>' : c.QUE === 'pedida' ? '<small>' + (si(c.PEDIDO_LLEGADO) ? 'Pendiente con el proveedor' : c.PEDIDO_LLEGA ? 'Llega el ' + fecha(c.PEDIDO_LLEGA, true) : 'Pedida') + '</small>' : '') + '</span>') +
@@ -526,7 +612,7 @@
             (hechas.length && !S.todas ? '<p class="aj5-nota"><button type="button" class="u-btn u-btn-texto" data-todas>Y ' + plural(hechas.length, 'entregada más', 'entregadas más') + '</button></p>' : '')) +
           (prep.length > 1 ? '<div class="n-botones"><button type="button" class="u-btn u-btn-accion" data-todo="' + texto(e.ID) + '">Entregar todo el equipo (' + prep.length + ')</button></div>' : '') +
           ap('El pack', plural(n0(e.INCLUIDAS), 'incluida', 'incluidas') + ', ' + plural(n0(e.PERSONALIZADAS), 'personalizada', 'personalizadas'),
-            '<dl class="aj5-dl"><div><dt>Les quedan del pack</dt><dd>' + texto(e.PACK_LIBRES || 'Ninguno') + '</dd></div>' + (e.REPETIDOS ? '<div><dt>Dorsales repetidos</dt><dd class="cm6-ambar">' + texto(e.REPETIDOS) + '</dd></div>' : '') +
+            '<dl class="aj5-dl"><div><dt>Les quedan del pack</dt><dd>' + texto(e.PACK_LIBRES || 'Ninguno') + '</dd></div>' + (e.REPETIDOS ? '<div><dt>Dorsales repetidos</dt><dd class="cm6-ambar">' + texto(repetidosTxt(cams).join(' ') || e.REPETIDOS) + '</dd></div>' : '') +
             (n0(e.PERSONALIZADAS) && e.PRECIO ? '<div><dt>Personalizadas</dt><dd>' + euros(e.PRECIO) + ' cada una, con la inscripción</dd></div>' : '') + '</dl>' +
             '<div class="aj5-bots"><button type="button" class="u-btn" data-mensaje="' + texto(e.ID) + '">' + ICO.msj + 'Mensaje al equipo</button></div>');
       }
@@ -535,7 +621,7 @@
 
       function fichaCamiseta(id) {
         var c = M.ixCam[id]; if (!c) return;
-        ventana('<h2 id="cm-vt"><span class="cm6-dorsal cm6-dorsal-g">' + texto(c.DORSAL || '—') + '</span> ' + texto(c.NOMBRE) + '</h2><p class="u-nota">' + texto(c.EQUIPO + ', talla ' + c.TALLA + (c.COLOR ? ', ' + String(c.COLOR).toLowerCase() : '')) + '</p>' +
+        ventana('<div class="cm6-fcami">' + camiseta(c.COLOR_HEX, c.DORSAL) + '<h2 id="cm-vt">' + texto(c.NOMBRE) + '</h2></div><p class="u-nota">' + texto(c.EQUIPO + ', talla ' + c.TALLA + (c.COLOR ? ', ' + String(c.COLOR).toLowerCase() : '')) + '</p>' +
           '<p>' + pill(estadoTxt(c), COLOR_ESTADO[c.ESTADO]) + (si(c.PERSONALIZADA) ? ' ' + pill('Personalizada' + (c.PRECIO ? ', ' + euros(c.PRECIO) : ''), 'pr') : '') + '</p>' +
           '<h3 class="cm6-h">Qué le pasó</h3><div id="cm-hist" class="cm6-hist"><p class="aj5-nota">Cargando…</p></div>' +
           (acciones(c).length ? '<h3 class="cm6-h">Qué hacer</h3><div class="cm6-acc">' + acciones(c).map(function (a) {
@@ -580,7 +666,7 @@
         d.innerHTML = '<span>' + texto(t.charAt(0).toUpperCase() + t.slice(1)) + '</span><button type="button" class="u-btn u-btn-texto" data-deshacer>Deshacer</button>';
         d.hidden = false;
         clearTimeout(RELOJ);
-        RELOJ = setTimeout(function () { d.hidden = true; DESHACER = null; }, 8000);
+        RELOJ = setTimeout(function () { d.hidden = true; DESHACER = null; }, 15000);
       }
       function formTalla(c) {
         formulario('Talla equivocada', c.NOMBRE + ', ' + corto(c.DORSAL, c.TALLA), campo('La talla buena', sel('f-talla', TALLAS.filter(function (t) { return t !== c.TALLA; }), '', 'Elige')) +
@@ -606,16 +692,16 @@
       function formTodo(e) {
         var prep = (M.camsEq[e.ID] || []).filter(function (c) { return c.QUE === 'entregar'; }).sort(ordenDorsal);
         formulario('Entregar todo el equipo', e.NOMBRE, '<div class="cm6-lista-ck">' + prep.map(function (c) {
-          return '<label class="aj5-check"><input type="checkbox" name="f-c" value="' + texto(c.ID) + '" data-visto="' + texto(c.ESTADO) + '" checked><span><b>' + texto(corto(c.DORSAL, c.TALLA)) + '</b> ' + texto(c.NOMBRE) + '</span></label>';
+          return '<label class="aj5-check"><input type="checkbox" name="f-c" value="' + texto(c.ID) + '" data-visto="' + texto(c.ESTADO) + '" checked>' + camiseta(c.COLOR_HEX, c.DORSAL, true) + '<span><b>' + texto(corto(c.DORSAL, c.TALLA)) + '</b> ' + texto(c.NOMBRE) + '</span></label>';
         }).join('') + '</div><p class="aj5-nota">Quita las que no se lleven hoy.</p>', 'Entregarlas', function () {
           var ids = [].map.call(vent.querySelectorAll('input[name="f-c"]:checked') || [], function (x) { return x.value; });
           if (!ids.length) throw new Error('Marca alguna.');
           return marcar(ids, 'Entregada', ids.map(function () { return 'Preparada'; }), '').then(function () { return ''; });
         });
       }
-      function verMensaje(e) {
-        var t = mensajeEquipo(e, M.camsEq[e.ID]);
-        ventana('<h2 id="cm-vt">Mensaje al equipo</h2><p class="u-nota">Para ' + texto(e.CAPITANA || 'la capitana') + ', por WhatsApp.</p><textarea class="cm6-msg" id="f-msg" rows="9" readonly>' + texto(t) + '</textarea>' +
+      function verMensaje(e, recuperar) {
+        var t = recuperar ? mensajeRecuperar(e, M.camsEq[e.ID]) : mensajeEquipo(e, M.camsEq[e.ID]);
+        ventana('<h2 id="cm-vt">' + (recuperar ? 'Pedir las camisetas de las bajas' : 'Mensaje al equipo') + '</h2><p class="u-nota">Para ' + texto(e.CAPITANA || 'la capitana') + ', por WhatsApp.</p><textarea class="cm6-msg" id="f-msg" rows="9" readonly>' + texto(t) + '</textarea>' +
           '<div class="n-botones">' + (e.CAPITANA_TELEFONO ? '<a class="u-btn u-btn-accion" href="https://wa.me/' + texto(String(e.CAPITANA_TELEFONO).replace(/\D/g, '')) + '?text=' + encodeURIComponent(t) + '" target="_blank" rel="noopener">' + ICO.msj + 'Abrir WhatsApp</a>' : '') +
           '<button type="button" class="u-btn" data-copiar>' + ICO.copiar + 'Copiar</button><button type="button" class="u-btn" data-cerrar>Cerrar</button></div>', function () {
           vent.onclick = function (ev) { if (ev.target.closest('[data-copiar]')) copiar(t); };
@@ -636,19 +722,25 @@
         var mod = M.modelos.filter(function (m) { return m.ID === S.modelo; })[0] || {};
         var cs = cuadro(M.stock, S.modelo, M.colores);
         var tot = cs.reduce(function (s, c) { return { local: s.local + c.local, libres: s.libres + c.libres, camino: s.camino + c.camino, mal: s.mal + c.mal }; }, { local: 0, libres: 0, camino: 0, mal: 0 });
-        var h = '<div class="cm6-mandos">' + selModelo('cm-modelo') + '<button type="button" class="u-btn" data-sacar>' + ICO.menos + 'Sacar del local</button>' +
+        var h = '<div class="cm6-mandos">' + selModelo('cm-modelo') + '<button type="button" class="u-btn" data-sacar>' + ICO.menos + 'Sacar del local</button><button type="button" class="u-btn" data-tab="recuento">Hacer recuento</button>' +
           (n0(mod.DEL_LOCAL) ? '<button type="button" class="u-btn u-btn-accion" data-libres>Dar ' + plural(n0(mod.DEL_LOCAL), 'libre', 'libres') + ' a quien le falta</button>' : '') + '</div>' +
           '<div class="cm6-cifras">' + cifra(tot.local, 'en el local', 'En la caja sin bolsa, también las apartadas') + cifra(tot.libres, 'libres', 'No son de nadie: se dan a quien le falte') +
           cifra(tot.camino, 'en camino') + (tot.mal ? cifra(tot.mal, 'no cuadran', 'Constan más salidas que llegadas: lo arregla un recuento', 'cm6-mal') : '') + '</div>';
         if (!cs.length) return h + vacio('Nada en el local', 'Lo que llega de los pedidos y los recuentos sale aquí, color a color.');
-        return h + cs.map(function (c) {
+        var tb = tablaStock(M.stock, S.modelo, M.colores, S.verStock === 'libres' ? 'LIBRES' : 'LOCAL');
+        h += '<div class="cm6-solo-pc"><div class="cm6-chips" role="group" aria-label="Qué contar">' + [['local', 'En el local'], ['libres', 'Libres']].map(function (x) {
+            return '<button type="button" class="cm6-chip" data-ver-stock="' + x[0] + '" aria-pressed="' + ((S.verStock || 'local') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+          (tb.filas.length ? '<div class="aj5-lista"><table class="u-tabla aj5-t cm6-tstock"><thead><tr><th>Color</th>' + tb.columnas.map(function (k) { return '<th class="num">' + texto(k) + '</th>'; }).join('') + '<th class="num">Total</th></tr></thead><tbody>' +
+            tb.filas.map(function (r) { return '<tr><td>' + muestra(r.hex) + texto(r.nombre) + '</td>' + r.celdas.map(function (n) { return '<td class="num' + (n < 0 ? ' cm6-rojo' : '') + '">' + (n || '') + '</td>'; }).join('') + '<td class="num"><b>' + r.total + '</b></td></tr>'; }).join('') +
+            '</tbody></table></div>' : '<p class="aj5-nota">Ninguna libre de este modelo.</p>') + '</div>';
+        return h + '<div class="cm6-solo-movil">' + cs.map(function (c) {
           return '<section class="aj5-ap cm6-color"><h3>' + muestra(c.hex) + texto(c.nombre) + ' <span>' + plural(c.local, 'en el local', 'en el local') + ', ' + plural(c.libres, 'libre', 'libres') + (c.camino ? ', ' + c.camino + ' en camino' : '') + '</span></h3>' +
             '<div class="cm6-cuadro">' + c.filas.map(function (s) {
               var mal = n0(s.LOCAL) < 0 || n0(s.LIBRES) < 0;
               return '<div class="cm6-celda' + (mal ? ' cm6-mal' : n0(s.LIBRES) > 0 ? ' cm6-libre' : '') + '" title="' + texto(corto(s.DORSAL, s.TALLA) + ': ' + n0(s.LOCAL) + ' en el local, ' + n0(s.RESERVADAS) + ' apartadas, ' + n0(s.LIBRES) + ' libres' + (n0(s.EN_CAMINO) ? ', ' + n0(s.EN_CAMINO) + ' en camino' : '')) + '">' +
                 '<span>' + texto(corto(s.DORSAL, s.TALLA) || '—') + '</span><b>' + n0(s.LOCAL) + '</b><small>' + (mal ? 'no cuadra' : n0(s.LIBRES) > 0 ? plural(n0(s.LIBRES), 'libre', 'libres') : n0(s.RESERVADAS) ? 'apartada' + (n0(s.RESERVADAS) > 1 ? 's' : '') : n0(s.EN_CAMINO) ? n0(s.EN_CAMINO) + ' en camino' : '') + '</small></div>';
             }).join('') + '</div></section>';
-        }).join('') + '<p class="aj5-nota">«En el local»: las que hay en la caja sin bolsa, también las apartadas para alguien (por preparar). Las preparadas ya están en su bolsa y no cuentan.</p>';
+        }).join('') + '</div><p class="aj5-nota">«En el local»: las que hay en la caja sin bolsa, también las apartadas para alguien (por preparar). Las preparadas ya están en su bolsa y no cuentan.</p>';
       }
       function formSacar() {
         var cols = cuadro(M.stock, S.modelo, M.colores).filter(function (c) { return c.libres > 0; });
@@ -683,7 +775,7 @@
         var fila = function (p) {
           var n = pasoN(p);
           return '<tr data-pedido="' + texto(p.ID) + '" tabindex="0"' + (S.pedido === p.ID ? ' aria-current="true"' : '') + '><td><b>' + texto(p.ID) + '</b><small>' + texto(p.PROVEEDOR) + ', ' + fecha(p.FECHA_PEDIDO, true) + '</small></td>' +
-            '<td>' + n0(p.CAMISETAS) + '<small>' + (n0(p.JUGADORAS) ? plural(n0(p.JUGADORAS), 'jugadora', 'jugadoras') : 'Para el local') + '</small></td>' +
+            '<td>' + n0(p.CAMISETAS) + '<small>' + (n0(p.JUGADORAS) ? (function (x) { return x.hechas + ' de ' + plural(x.total, 'jugadora', 'jugadoras') + ' con la suya'; })(entregadasPedido(filas('CAMISETAS_LISTA'), p.ID)) : 'Para el local') + '</small></td>' +
             '<td><div class="cm6-pasos" aria-label="Paso ' + n + ' de 3">' + PASOS.map(function (x, i) { return '<i class="' + (i < n ? 'ok' : '') + (p.PASO === 'incompleto' && i === 2 ? ' mal' : '') + '"></i>'; }).join('') + '</div><small class="' + (p.PASO === 'incompleto' || (p.PASO === 'sinConfirmar') ? 'cm6-ambar' : '') + '">' + texto(pasoTxt(p, h)) + '</small></td></tr>';
         };
         var tabla = function (l) { return '<div class="aj5-lista"><table class="u-tabla aj5-t cm6-t"><thead><tr><th>Pedido</th><th>Camisetas</th><th>Paso</th></tr></thead><tbody>' + l.map(fila).join('') + '</tbody></table></div>'; };
@@ -708,15 +800,30 @@
           ap('Proveedor', prov.NOMBRE || p.PROVEEDOR, '<dl class="aj5-dl">' + contacto(prov.CONTACTO || p.CONTACTO).map(function (x) { return '<div><dt>' + texto(x[0] || 'Contacto') + '</dt><dd>' + texto(x[1]) + '</dd></div>'; }).join('') +
             (prov.ULTIMO_PRECIO ? '<div><dt>Último precio</dt><dd>' + euros(prov.ULTIMO_PRECIO) + ' por camiseta, sin IVA</dd></div>' : '') + '</dl>') +
           ap('El pedido', '', '<dl class="aj5-dl"><div><dt>Hecho el</dt><dd>' + fecha(p.FECHA_PEDIDO) + '</dd></div>' + (p.FECHA_ESTIMADA ? '<div><dt>Llegada prevista</dt><dd>' + fecha(p.FECHA_ESTIMADA) + '</dd></div>' : '') +
-            (p.FECHA_RECIBIDO ? '<div><dt>Llegó</dt><dd>' + fecha(p.FECHA_RECIBIDO) + '</dd></div>' : '') + '<div><dt>Jugadoras</dt><dd>' + (n0(p.JUGADORAS) ? n0(p.JUGADORAS) + ' de ' + n0(p.CAMISETAS) : 'Para el local') + '</dd></div>' +
+            (p.FECHA_RECIBIDO ? '<div><dt>Llegó</dt><dd>' + fecha(p.FECHA_RECIBIDO) + '</dd></div>' : '') + '<div><dt>Jugadoras con la suya</dt><dd>' + (n0(p.JUGADORAS) ? entregadasPedido(filas('CAMISETAS_LISTA'), p.ID).hechas + ' de ' + entregadasPedido(filas('CAMISETAS_LISTA'), p.ID).total + barra(entregadasPedido(filas('CAMISETAS_LISTA'), p.ID).hechas, entregadasPedido(filas('CAMISETAS_LISTA'), p.ID).total) : 'Para el local') + '</dd></div>' +
             (p.PRECIO_CAMISETA ? '<div><dt>Por camiseta</dt><dd>' + euros(p.PRECIO_CAMISETA) + ' sin IVA</dd></div>' : '') + (p.TOTAL ? '<div><dt>' + (p.ID_FACTURA ? 'Pagado' : 'Total del catálogo') + '</dt><dd>' + euros(p.TOTAL) + (n0(p.PEDIDOS_FACTURA) > 1 ? ' (su parte de la factura)' : '') + '</dd></div>' : '') +
             '<div><dt>Factura</dt><dd>' + (p.ID_FACTURA ? (p.FACTURA_URL ? '<a href="' + texto(p.FACTURA_URL) + '" target="_blank" rel="noopener">' + texto(p.FACTURA_NUMERO || p.ID_FACTURA) + '</a>' : texto(p.FACTURA_NUMERO || p.ID_FACTURA)) : 'Sin factura') + '</dd></div>' +
             (p.DISENO_URL ? '<div><dt>Diseño</dt><dd><a href="' + texto(p.DISENO_URL) + '" target="_blank" rel="noopener">Ver el diseño</a></dd></div>' : '') + (p.NOTAS ? '<div><dt>Notas</dt><dd>' + texto(p.NOTAS) + '</dd></div>' : '') + '</dl>' +
             '<div class="aj5-bots"><button type="button" class="u-btn" data-extracto>' + ICO.copiar + 'Extracto para el proveedor</button><button type="button" class="u-btn" data-pdf>' + ICO.imprimir + 'PDF</button><button type="button" class="u-btn u-btn-texto" data-editar-pedido>Cambiar</button></div>') +
+          ap('Registro', '', '<div class="cm6-hist" id="cm-reg"><p class="aj5-nota">Cargando…</p></div>') +
           ap('Por color', '', '<table class="aj5-mini">' + Object.keys(r).map(function (k) {
             var c = col[k] || {}, tot = Object.keys(r[k]).reduce(function (s, t) { return s + r[k][t]; }, 0);
             return '<tr><td>' + muestra(c.COLOR_HEX) + ' ' + texto(c.NOMBRE || k) + '<small> ' + TALLAS.filter(function (t) { return r[k][t]; }).map(function (t) { return t + ' ' + r[k][t]; }).join(' · ') + '</small></td><td class="num">' + tot + '</td></tr>';
           }).join('') + '</table>');
+      }
+      /** El registro del pedido (T0814): quién lo hizo, lo confirmó, apuntó que llegó o enlazó su factura, y cuándo. */
+      function registro(id) {
+        ctx.llamar('historial_fila', [{ tabla: 'pedidos', fila: id, limite: 30 }]).then(function (r) {
+          var d = cuerpo.querySelector('#cm-reg'); if (!d) return;
+          var l = (Array.isArray(r) ? r.slice().reverse() : []).map(function (x) {
+            var a = x.despues || {}; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = {}; } }
+            var t = x.que === 'Alta' ? 'Pedido creado' : a.fecha_recibido ? 'Ha llegado al local' : a.confirmado === true ? 'Confirmado por el proveedor' : a.id_factura ? 'Factura enlazada' :
+              a.fecha_estimada ? 'Llegada prevista: ' + fecha(a.fecha_estimada, true) : a.id_proveedor ? 'Cambiado el proveedor' : a.notas !== undefined ? 'Cambiadas las notas' : 'Cambio';
+            return { cuando: String(x.cuando || '').slice(0, 10), t: t, quien: si(x.sistema) ? '' : x.quien || '' };
+          });
+          d.innerHTML = l.length ? l.map(function (x) { return '<div class="cm6-paso"><span>' + fecha(x.cuando, true) + '</span><b>' + texto(x.t) + '</b>' + (x.quien ? '<small>Por ' + texto(x.quien) + '</small>' : '') + '</div>'; }).join('')
+            : '<p class="aj5-nota">Sin cambios apuntados desde la carga de los datos.</p>';
+        }, function () { var d = cuerpo.querySelector('#cm-reg'); if (d) d.innerHTML = '<p class="aj5-nota">No se ha podido leer su registro.</p>'; });
       }
       function coloresPorPedir(modelo) {
         return filas('CAMISETAS_LISTA').filter(function (c) { return c.ID_MODELO === modelo && c.QUE === 'pedir'; }).map(function (c) { return c.ID_COLOR; });
@@ -746,26 +853,34 @@
       function formLocal() {
         var comps = M.compsT.filter(function (c) { return c.ID_MODELO && c.PACK; });
         if (!comps.length) { ctx.aviso('Ninguna competición de esta temporada tiene modelo y pack: ponlos en Modelos.'); return; }
-        var c0 = comps[0];
-        formulario('Pedido para el local', 'Antes de la temporada, a medida: los dorsales bajos se acaban antes', campo('Competición', sel('f-comp', comps.map(function (c) { return [c.ID, c.NOMBRE]; }), c0.ID)) +
-          campo('Color', sel('f-col', M.colores.map(function (c) { return [c.ID, c.NOMBRE]; }), '')) + '<div class="cm6-rejilla" id="f-rej"></div>' +
+        var N = {}, c0 = comps[0];
+        formulario('Pedido para el local', 'Antes de que las jugadoras elijan: al llegar quedan libres. De entrada, una de cada dorsal por equipo de ese color; los dorsales bajos se acaban antes, súbelos; los que sobran, a 0.',
+          campo('Competición', sel('f-comp', comps.map(function (c) { return [c.ID, c.NOMBRE]; }), c0.ID)) + '<div class="aj5-lista" id="f-rej"></div>' +
           campo('Proveedor', sel('f-prov', [], '')) + campo('Llegada prevista', inp('f-llega', sumarDias(M.h, 20), 'date')), 'Preparar el pedido', function () {
             var c = comps.filter(function (x) { return x.ID === val('f-comp'); })[0] || c0;
-            var lineas = leerPack(c.PACK).pack.map(function (p) { var e = vent.querySelector('#f-n' + p.DORSAL); return { id_color: val('f-col'), dorsal: p.DORSAL, talla: p.TALLA, cantidad: parseInt(e && e.value, 10) || 0 }; })
-              .filter(function (l) { return l.cantidad > 0; });
-            if (!val('f-col')) throw new Error('Elige el color.');
-            if (!lineas.length) throw new Error('Pon cuántas de cada dorsal.');
+            [].forEach.call(vent.querySelectorAll('[data-n]') || [], function (x) { N[x.getAttribute('data-n')] = x.value; });
+            var lineas = lineasLocal(leerPack(c.PACK).pack, coloresComp(c), N);
+            if (!lineas.length) throw new Error('Pon cuántas de cada dorsal y color.');
             return llamar('camisetas_pedir_local', { modelo: c.ID_MODELO, temporada: S.temp, lineas: lineas, proveedor: val('f-prov') || null, llega: val('f-llega') || null })
               .then(function (r) { S.pedido = r && r.id || ''; return 'Pedido para el local: ' + plural(r && r.camisetas || 0, 'camiseta', 'camisetas'); });
           }, function () {
             var pon = function () {
-              var c = comps.filter(function (x) { return x.ID === val('f-comp'); })[0] || c0;
-              var eqs = M.equipos.filter(function (e) { return e.ID_COMPETICION === c.ID && e.ID_COLOR === val('f-col') && !esBaja(e); }).length || 1;
-              vent.querySelector('#f-rej').innerHTML = leerPack(c.PACK).pack.map(function (p) { return '<label class="u-campo"><span class="u-etiqueta">' + texto(corto(p.DORSAL, p.TALLA)) + '</span><input id="f-n' + texto(p.DORSAL) + '" type="number" min="0" inputmode="numeric" value="' + eqs + '"></label>'; }).join('');
-              vent.querySelector('#f-prov').innerHTML = opciones(opcionesProv(c.ID_MODELO, val('f-col') ? [val('f-col')] : []));
+              var c = comps.filter(function (x) { return x.ID === val('f-comp'); })[0] || c0, cols = coloresComp(c), pk = leerPack(c.PACK).pack, ix = indice(M.colores);
+              var eqs = {}; M.equipos.forEach(function (e) { if (e.ID_COMPETICION === c.ID && !esBaja(e) && e.ID_COLOR) eqs[e.ID_COLOR] = (eqs[e.ID_COLOR] || 0) + 1; });
+              var d = vent.querySelector('#f-rej');
+              if (d) d.innerHTML = cols.length ? '<table class="u-tabla aj5-t cm6-tlocal"><thead><tr><th>Dorsal</th>' + cols.map(function (k) { return '<th class="num">' + muestra((ix[k] || {}).COLOR_HEX) + texto((ix[k] || {}).NOMBRE || k) + '<small>' + plural(eqs[k] || 0, 'equipo', 'equipos') + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+                pk.map(function (p) { return '<tr><td><b>' + texto(corto(p.DORSAL, p.TALLA)) + '</b></td>' + cols.map(function (k) { return '<td class="num"><input type="number" min="0" inputmode="numeric" data-n="' + texto(k + '|' + p.DORSAL) + '" value="' + (eqs[k] || 0) + '" aria-label="' + texto(corto(p.DORSAL, p.TALLA) + ' ' + ((ix[k] || {}).NOMBRE || k)) + '"></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'
+                : '<p class="aj5-nota">Ningún equipo de esta competición tiene color todavía.</p>';
+              var pv = vent.querySelector('#f-prov'); if (pv) pv.innerHTML = opciones(opcionesProv(c.ID_MODELO, cols));
             };
-            pon(); vent.onchange = function (ev) { if (ev.target.id === 'f-comp' || ev.target.id === 'f-col') pon(); };
+            pon(); vent.onchange = function (ev) { if (ev.target.id === 'f-comp') pon(); };
           });
+      }
+      /** Los colores de los equipos de una competición (los que tienen alguno). */
+      function coloresComp(c) {
+        var l = []; M.equipos.forEach(function (e) { if (e.ID_COMPETICION === c.ID && !esBaja(e) && e.ID_COLOR && l.indexOf(e.ID_COLOR) < 0) l.push(e.ID_COLOR); });
+        var ix = indice(M.colores);
+        return l.sort(function (a, b) { return String((ix[a] || {}).NOMBRE || a).localeCompare(String((ix[b] || {}).NOMBRE || b), 'es'); });
       }
       function formConfirmar(p) {
         formulario('Confirmado por el proveedor', p.ID + ', ' + p.PROVEEDOR, campo('Llegada prevista', inp('f-llega', p.FECHA_ESTIMADA || '', 'date')), 'Guardar', function () {
@@ -798,8 +913,8 @@
       function verExtracto(p) {
         var t = extracto(p, M.lineas, M.colores, M.catalogo);
         ventana('<h2 id="cm-vt">Extracto para el proveedor</h2><p class="u-nota">Sin nombres de jugadoras. Para WhatsApp o correo.</p><textarea class="cm6-msg" rows="14" readonly>' + texto(t) + '</textarea>' +
-          '<div class="n-botones"><button type="button" class="u-btn u-btn-accion" data-copiar>' + ICO.copiar + 'Copiar</button><button type="button" class="u-btn" data-cerrar>Cerrar</button></div>', function () {
-          vent.onclick = function (ev) { if (ev.target.closest('[data-copiar]')) copiar(t); };
+          '<div class="n-botones"><button type="button" class="u-btn u-btn-accion" data-copiar>' + ICO.copiar + 'Copiar</button>' + (navigator.share ? '<button type="button" class="u-btn" data-compartir>Compartir</button>' : '') + '<button type="button" class="u-btn" data-cerrar>Cerrar</button></div>', function () {
+          vent.onclick = function (ev) { if (ev.target.closest('[data-copiar]')) copiar(t); if (ev.target.closest('[data-compartir]')) navigator.share({ title: 'Pedido ' + p.ID, text: t }).catch(nada); };
         });
       }
       /** El PDF para el proveedor: una página con la marca de Konamigas que se imprime o se guarda como PDF desde el navegador. */
@@ -841,13 +956,16 @@
           '<div class="cm6-recuento"><div class="cm6-barra-color" style="--m:' + texto(c.hex || 'transparent') + '"></div><h2>' + texto(c.nombre) + '</h2><p class="aj5-suave">' + hechos + ' de ' + plural(cs.length, 'color contado', 'colores contados') + '</p>' +
           fs.map(function (f) {
             var v = f.clave in b.contado ? n0(b.contado[f.clave]) : f.empieza, d = v - f.dice;
-            return '<div class="aj5-per cm6-cuenta' + (d ? ' cm6-dif' : '') + '"><span class="cm6-dorsal">' + texto(f.DORSAL || '—') + '</span><span><b>Talla ' + texto(f.TALLA) + '</b><small>La app dice ' + f.dice + (f.dice < 0 ? ' (no cuadra)' : '') + '</small>' +
+            return '<div class="aj5-per cm6-cuenta' + (d ? ' cm6-dif' : '') + '">' + camiseta(c.hex, f.DORSAL, true) + '<span><b>' + texto(corto(f.DORSAL, f.TALLA) || 'Talla ' + f.TALLA) + '</b><small>La app dice ' + f.dice + (f.dice < 0 ? ' (no cuadra)' : '') + '</small>' +
               (d < 0 ? '<select data-por="' + texto(f.clave) + '" aria-label="Por qué falta">' + opciones(FALTA, b.por[f.clave] || '') + '</select>' : '') + '</span>' +
               '<span class="aj5-fin cm6-paso-n"><button type="button" class="u-btn u-btn-icono" data-cuenta="' + texto(f.clave) + '" data-d="-1" aria-label="Una menos">−</button><b class="' + (d ? 'cm6-ambar' : '') + '">' + v + '</b><button type="button" class="u-btn u-btn-icono" data-cuenta="' + texto(f.clave) + '" data-d="1" aria-label="Una más">+</button></span></div>';
           }).join('') +
-          (b.otras.length ? '<p class="aj5-nota">Han aparecido: ' + b.otras.map(function (o) { return texto(corto(o.dorsal, o.talla) + ' ' + ((indice(M.colores)[o.id_color] || {}).NOMBRE || '') + ' ×' + o.n); }).join(', ') + '</p>' : '') +
+          (b.otras.length ? ap('Han aparecido', String(b.otras.length), b.otras.map(function (o, i) { var cc = indice(M.colores)[o.id_color] || {};
+            return '<div class="aj5-per">' + camiseta(cc.COLOR_HEX, o.dorsal, true) + '<span><b>' + texto((corto(o.dorsal, o.talla) || o.talla) + ' ' + (cc.NOMBRE || '')) + '</b><small>' + plural(o.n, 'camiseta', 'camisetas') + '</small></span>' +
+              '<span class="aj5-fin"><button type="button" class="u-btn u-btn-texto" data-quitar-otra="' + i + '">Quitar</button></span></div>'; }).join('')) : '') +
           (difs.length ? '<div class="aj5-toca"><div><b>' + plural(difs.length, 'diferencia', 'diferencias') + ' hasta ahora</b>Se guardan al aplicar, con su motivo. Si alguien entrega mientras cuentas, no se pisa: te dice qué volver a contar.</div></div>' : '') +
           '<div class="n-botones"><button type="button" class="u-btn" data-otra>' + ICO.mas + 'Hay otra</button>' +
+          (Object.keys(b.contado).length || b.otras.length || hechos ? '<button type="button" class="u-btn u-btn-texto" data-de-cero>Empezar de cero</button>' : '') +
           (i < cs.length - 1 ? '<button type="button" class="u-btn u-btn-accion" data-siguiente="' + texto(cs[i + 1].id) + '">Siguiente color: ' + texto(String(cs[i + 1].nombre).toLowerCase()) + '</button>'
             : '<button type="button" class="u-btn u-btn-accion" data-aplicar>Aplicar el recuento</button>') + '</div></div>';
       }
@@ -863,8 +981,12 @@
         todos.forEach(function (f) { if (f.dice < 0 && !(f.clave in (b.contado || {}))) (b.contado = b.contado || {})[f.clave] = 0; });
         var difs = diferencias(todos, b.contado || {});
         var contado = difs.map(function (x) { return { id_color: x.ID_COLOR, dorsal: x.DORSAL || null, talla: x.TALLA, n: x.n, tipo: (b.por || {})[x.clave] || null }; });
+        var ixc = indice(M.colores);
         formulario('Aplicar el recuento', plural(difs.length, 'diferencia', 'diferencias') + (b.otras && b.otras.length ? ' y ' + plural(b.otras.length, 'que aparece', 'que aparecen') : ''),
-          '<p class="aj5-nota">El stock pasa a ser lo contado. Lo que falta queda apuntado con su motivo.</p>', 'Aplicar', function () {
+          '<table class="aj5-mini">' + difs.map(function (x) { return '<tr><td>' + muestra((ixc[x.ID_COLOR] || {}).COLOR_HEX) + texto(((ixc[x.ID_COLOR] || {}).NOMBRE || '') + ' ' + (corto(x.DORSAL, x.TALLA) || x.TALLA)) +
+              '<small> ' + texto(x.d < 0 ? ((b.por || {})[x.clave] || 'No se sabe por qué falta') : 'Recuento') + '</small></td><td class="num' + (x.d < 0 ? ' cm6-rojo' : '') + '"><b>' + (x.d > 0 ? '+' : '') + x.d + '</b></td></tr>'; })
+            .concat((b.otras || []).map(function (o) { return '<tr><td>' + muestra((ixc[o.id_color] || {}).COLOR_HEX) + texto(((ixc[o.id_color] || {}).NOMBRE || '') + ' ' + (corto(o.dorsal, o.talla) || o.talla)) + '<small> no estaba en el cuadro</small></td><td class="num"><b>+' + o.n + '</b></td></tr>'; })).join('') + '</table>' +
+          '<p class="aj5-nota">Cada cambio se apunta en el stock con tu nombre y la fecha de hoy.</p>', 'Apuntar ' + plural(difs.length + (b.otras || []).length, 'cambio', 'cambios'), function () {
             return llamar('camisetas_recuento', { modelo: S.modelo, base: baseRecuento(M.stock, S.modelo), contado: contado, otras: b.otras || [] }).then(function (r) {
               if (r && r.ok === false) {
                 var ks = (r.cambiado || []).map(function (x) { return x.clave; });
@@ -894,7 +1016,8 @@
         return ap('Competiciones de la temporada', String(comps.length), comps.length ? comps.map(function (c) {
             return '<div class="aj5-per"><span><b>' + texto(c.NOMBRE) + '</b><small>' + (si(c.INCLUIDA) ? 'Va incluida en otra: usa las camisetas de la suya' : c.MODELO ? texto(c.MODELO) + ', ' + plural(n0(c.POR_JUGADORA), 'por jugadora', 'por jugadora') + '. Pack: ' + texto(c.PACK || 'sin pack (todas personalizadas)') : 'Sin modelo') + '</small>' +
               (n0(c.CAMISETAS) ? '<small>' + n0(c.CAMISETAS) + ' camisetas: ' + n0(c.INCLUIDAS) + ' incluidas y ' + n0(c.PERSONALIZADAS) + ' personalizadas' + (c.COBRO ? ' (' + euros(c.COBRO) + ' a cobrar)' : '') + '</small>' : '') + '</span>' +
-              (si(c.INCLUIDA) ? '' : '<span class="aj5-fin"><button type="button" class="u-btn" data-comp="' + texto(c.ID) + '">' + (c.MODELO ? 'Cambiar' : 'Ponerle modelo') + '</button></span>') + '</div>';
+              (si(c.INCLUIDA) ? '' : '<span class="aj5-fin">' + (n0(c.CAMISETAS) ? '<button type="button" class="u-btn u-btn-texto" data-cobro="' + texto(c.ID) + '">Equipo a equipo</button>' : '') +
+                '<button type="button" class="u-btn" data-comp="' + texto(c.ID) + '">' + (c.MODELO ? 'Cambiar' : 'Ponerle modelo') + '</button></span>') + '</div>';
           }).join('') : '<p class="aj5-nota">Esta temporada aún no tiene competiciones (Temporada).</p>') +
           ap('Modelos', String(mods.length), mods.map(function (m) {
             var x = M.modelos.filter(function (y) { return y.ID === m.ID; })[0] || {};
@@ -912,6 +1035,16 @@
                 '<td class="num">' + (c.PRECIO !== '' && c.PRECIO != null ? euros(c.PRECIO) : '') + '</td><td class="num"><button type="button" class="u-btn u-btn-texto" data-cat="' + texto(c.ID) + '">Cambiar</button></td></tr>';
             }).join('') + '</table>' : '<p class="aj5-nota">Aún no tiene nada en su catálogo.</p>') + '<div class="aj5-bots"><button type="button" class="u-btn" data-cat="" data-prov="' + texto(p.ID) + '">' + ICO.mas + 'Añadir al catálogo</button></div>');
           }).join('') + '<p class="aj5-nota">Los proveedores, con su contacto, se dan de alta en Economía.</p>';
+      }
+      function verCobro(id) {
+        var c = M.comps.filter(function (x) { return x.ID === id; })[0] || {}, d = equipoAEquipo(M.equipos, id);
+        ventana('<h2 id="cm-vt">' + texto(c.NOMBRE) + ' · equipo a equipo</h2><p class="u-nota">' + (c.PRECIO ? 'Cada personalizada, ' + euros(c.PRECIO) + ' con la inscripción.' : 'Falta la tarifa «Camiseta» de esta temporada.') +
+          ' Debajo de cada equipo, lo que le queda del pack.</p><div class="aj5-lista"><table class="u-tabla aj5-t"><thead><tr><th>Equipo</th><th class="num">Incluidas</th><th class="num">Personalizadas</th><th class="num">A cobrar</th></tr></thead><tbody>' +
+          d.equipos.map(function (e) {
+            return '<tr' + (e.baja ? ' class="aj5-baja"' : '') + '><td>' + muestra(e.hex) + texto(e.nombre) + (e.baja ? ' (baja)' : '') + '<small>' + texto(e.libres ? 'Le quedan del pack: ' + e.libres : 'Sin dorsales libres del pack') + '</small>' +
+              (e.repetidos ? '<small class="cm6-ambar">Dorsal repetido: ' + texto(e.repetidos) + '</small>' : '') + '</td><td class="num">' + e.incluidas + '</td><td class="num">' + e.pers + '</td><td class="num">' + (e.cobro ? euros(e.cobro) : '') + '</td></tr>';
+          }).join('') + '<tr><td><b>Total</b></td><td class="num"><b>' + d.total.incluidas + '</b></td><td class="num"><b>' + d.total.pers + '</b></td><td class="num"><b>' + euros(d.total.cobro) + '</b></td></tr></tbody></table></div>' +
+          '<div class="n-botones"><button type="button" class="u-btn" data-cerrar>Cerrar</button></div>');
       }
       function formComp(id) {
         var c = M.comps.filter(function (x) { return x.ID === id; })[0]; if (!c) return;
@@ -984,7 +1117,7 @@
           p.equipos.map(function (e) {
             return ap('Para ' + e.nombre, e.hechas + ' de ' + e.cams.length, e.cams.map(function (c) {
               var hecha = c.ESTADO === 'Entregada';
-              return '<div class="aj5-per cm6-jug"><span class="cm6-dorsal">' + texto(c.DORSAL || '—') + '</span><span><b>' + texto(c.NOMBRE) + '</b><small>Talla ' + texto(c.TALLA) + (hecha ? ', entregada' + (c.FECHA_ENTREGA === M.h ? ' ahora' : ' el ' + fecha(c.FECHA_ENTREGA, true)) : '') + '</small></span>' +
+              return '<div class="aj5-per cm6-jug">' + camiseta(c.COLOR_HEX, c.DORSAL, true) + '<span><b>' + texto(c.NOMBRE) + '</b><small>Talla ' + texto(c.TALLA) + (hecha ? ', entregada' + (c.FECHA_ENTREGA === M.h ? ' ahora' : ' el ' + fecha(c.FECHA_ENTREGA, true)) : '') + '</small></span>' +
                 '<span class="aj5-fin">' + (p.puede ? '<button type="button" class="cm6-ck' + (hecha ? ' on' : '') + '" data-entregar="' + texto(c.ID_CAMISETA) + '" data-nombre="' + texto(c.NOMBRE) + '" data-visto="' + texto(c.ESTADO) + '" aria-pressed="' + hecha + '" aria-label="' + (hecha ? 'Entregada' : 'Entregar') + ' a ' + texto(c.NOMBRE) + '">' + ICO.check + '</button>' : '') + '</span></div>';
             }).join(''));
           }).join('') + '<p class="aj5-nota">Lo que no entregues vuelve al local y sale al árbitro de su próximo partido.</p>';
@@ -1024,9 +1157,9 @@
       }
       function formFiltros() {
         var cs = M.compsCon || [];
-        formulario('Filtros', '', campo('Qué enseñar', radios('f-que', QUE, S.F.que)) + campo('Juegan', radios('f-juegan', JUEGAN, S.F.juegan)) +
+        formulario('Filtros', '', campo('Juegan', radios('f-juegan', JUEGAN, S.F.juegan)) +
           (cs.length > 1 ? campo('Competición', radios('f-comp', [['', 'Todas']].concat(cs.map(function (c) { return [c.ID, c.NOMBRE]; })), S.F.comp)) : ''), 'Ver', function () {
-          S.F.que = marcado('f-que') || 'hacer'; S.F.juegan = marcado('f-juegan') || ''; S.F.comp = marcado('f-comp') || ''; return '';
+          S.F.juegan = marcado('f-juegan') || ''; S.F.comp = marcado('f-comp') || ''; return '';
         });
       }
 
@@ -1063,7 +1196,9 @@
         if (t.closest('[data-filtros]')) { formFiltros(); return; }
         if ((b = t.closest('[data-todo]'))) { var e1 = M.ixEq[b.getAttribute('data-todo')]; if (e1) formTodo(e1); return; }
         if ((b = t.closest('[data-mensaje]'))) { var e2 = M.ixEq[b.getAttribute('data-mensaje')]; if (e2) verMensaje(e2); return; }
+        if ((b = t.closest('[data-recuperar-msg]'))) { var e4 = M.ixEq[b.getAttribute('data-recuperar-msg')]; if (e4) verMensaje(e4, true); return; }
         if (t.closest('[data-sacar]')) { formSacar(); return; }
+        if ((b = t.closest('[data-ver-stock]'))) { S.verStock = b.getAttribute('data-ver-stock'); pintar(); return; }
         if (t.closest('[data-libres]')) { llamar('camisetas_dar_libres', { modelo: S.modelo }).then(function (r) { ctx.aviso(plural(r && r.dadas || 0, 'camiseta', 'camisetas') + ' del local, por preparar'); pintar(); }, function (er) { ctx.aviso(limpio(er)); }); return; }
         if ((b = t.closest('[data-pedir]'))) { formPedir(b.getAttribute('data-pedir')); return; }
         if (t.closest('[data-local]')) { formLocal(); return; }
@@ -1078,7 +1213,10 @@
         if ((b = t.closest('[data-siguiente]'))) { var bo = borrador(); (bo.revisado = bo.revisado || {})[S.color] = true; guardarBorrador(bo); S.color = b.getAttribute('data-siguiente'); pintar(); window.scrollTo(0, 0); return; }
         if (t.closest('[data-aplicar]')) { var ba = borrador(); (ba.revisado = ba.revisado || {})[S.color] = true; guardarBorrador(ba); aplicar(); return; }
         if (t.closest('[data-otra]')) { formOtra(); return; }
+        if ((b = t.closest('[data-quitar-otra]'))) { var bq = borrador(); (bq.otras || []).splice(+b.getAttribute('data-quitar-otra'), 1); guardarBorrador(bq); pintar(); return; }
+        if (t.closest('[data-de-cero]')) { guardarBorrador({}); S.color = ''; pintar(); ctx.aviso('Recuento vacío: empieza de nuevo'); return; }
         if ((b = t.closest('[data-comp]'))) { formComp(b.getAttribute('data-comp')); return; }
+        if ((b = t.closest('[data-cobro]'))) { verCobro(b.getAttribute('data-cobro')); return; }
         if ((b = t.closest('[data-modelo]'))) { formModelo(b.getAttribute('data-modelo')); return; }
         if ((b = t.closest('[data-color]'))) { formColor(b.getAttribute('data-color')); return; }
         if ((b = t.closest('[data-cat]'))) { formCatalogo(b.getAttribute('data-cat'), b.getAttribute('data-prov')); return; }
@@ -1105,7 +1243,12 @@
       });
 
       ctx.alCambiar(function (t) { if (TABLAS.indexOf(t) >= 0 && !velo.classList.contains('abierto')) pintar(); });
-      T.leer(TABLAS).then(pintar, function (er) { cuerpo.innerHTML = vacio('No se ha podido leer', limpio(er)); });
+      T.leer(TABLAS).then(function () {
+        if (ABRIR && SOCIO) { preparar(); var c0 = M.ixCam[ABRIR]; if (c0) S.sel = c0.ID_INSCRIPCION_EQUIPO; }
+        pintar();
+        if (ABRIR && M.ixCam && M.ixCam[ABRIR]) fichaCamiseta(ABRIR);
+        ABRIR = '';
+      }, function (er) { cuerpo.innerHTML = vacio('No se ha podido leer', limpio(er)); });
     },
     cerrar: function () {}
   });

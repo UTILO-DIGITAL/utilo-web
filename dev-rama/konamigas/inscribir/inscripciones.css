@@ -377,3 +377,65 @@ html.dev-app .ins-barra { bottom: var(--dev-abajo); }
 .ins-cod-fin .ins-boton.secundario { background: transparent; color: #fff; border-color: #fff; }
 .ins-cod-fin .ins-enlace input { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .35); }
 .ins-cod-fin .ins-enlace button { background: var(--color-destacado); color: var(--color-principal); }
+
+/* T0855 · La Kopa: la selección (buscador y lista en dos o tres columnas, las cogidas en gris) y cómo os veis (tres opciones) */
+.ins-sel-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 296px; overflow: auto; margin-top: 8px; padding: 2px; }
+.ins-sel-lista .ins-ficha span { min-height: 44px; padding: 10px 12px; }
+.ins-sel-lista .ins-ficha b { font-weight: 600; }
+.ins-sel-lista .ins-ficha small { font-size: 12px; }
+.ins-sel-lista .ins-ficha input:disabled + span { opacity: .45; background: var(--color-bloque); }
+.ins-sel-lista > p { grid-column: 1 / -1; margin: 4px 0; }
+.ins-campo.mal .ins-sel-lista { border: 1.5px solid #C0213A; border-radius: var(--radio); }
+.ins-tres-op { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ins-tres-op .ins-ficha span { height: 100%; padding: 12px; }
+.ins-tres-op .ins-ficha b { display: block; }
+.ins-tres-op .ins-ficha small { font-size: 13px; }
+@media (max-width: 480px) { .ins-tres-op { grid-template-columns: 1fr; } }
+@media (min-width: 900px) { .ins-sel-lista { grid-template-columns: repeat(3, 1fr); max-height: 340px; } }
+.ins-cod-sel { font-weight: 700; margin: -4px 0 12px; }
+
+/* T0848 · Protocolo de diseño 1.5 (página pública: toda la marca). Igual en inscripciones/ e inscribir/.
+   Formularios: una sola columna también en el ordenador, la etiqueta encima, el campo, su aviso y la ayuda debajo; 8 px de la
+   etiqueta al campo, 4 px del campo a la ayuda, 20 px entre campos; el campo activo, con el borde y la etiqueta del color de acción
+   (en texto, su tono que pasa 4,5:1). Cargando: bloques con la forma de lo que va a salir. El pie, sin «·» ni mayúsculas. */
+.ins-fila { display: block; margin-bottom: 0; }
+.ins-fila .ins-campo, .ins-campo { margin: 20px 0; }
+div.ins-campo { display: flex; flex-direction: column; }
+div.ins-campo > * { order: 1; }
+div.ins-campo > label { order: 0; margin-bottom: 8px; }
+div.ins-campo > .ins-nota-mal, div.ins-campo > .ins-nota-campo { order: 2; }
+div.ins-campo > .ins-ayuda, .ins-fila .ins-campo > .ins-ayuda { order: 3; margin: 4px 0 0; }
+.ins-campo > legend { margin-bottom: 8px; }
+.ins-campo:focus-within > label, .ins-campo:focus-within > legend { color: var(--color-accion-texto, var(--color-principal)); }
+.ins-campo input:focus, .ins-campo select:focus, .ins-campo textarea:focus { border-color: var(--color-accion); box-shadow: 0 0 0 1px var(--color-accion); }
+.ins-boton { margin-top: 24px; }
+
+.ins-pie { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 24px; }
+.ins-pie a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; font-weight: 600; }
+.ins-pie svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.ins-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.ins-esqueleto i, .ins-esq-portada, .ins-esq-comp, .ins-esq-comp i { display: block; background: var(--color-tarjeta); border-radius: var(--radio); animation: ins-pulso 1.6s ease-in-out infinite; }
+.ins-esq-portada { height: 230px; margin-bottom: 24px; background: var(--color-tarjeta-cab); }
+.ins-esq-comps { display: grid; gap: 16px; }
+.ins-esq-comp { height: 300px; padding: 18px; animation: none; border-top: 6px solid var(--color-tarjeta-cab); }
+.ins-esq-comp i { background: var(--color-tarjeta-cab); height: 18px; width: 50%; margin-bottom: 14px; }
+.ins-esq-comp i:nth-child(2) { height: 38px; width: 40%; }
+.ins-esq-comp i:nth-child(3) { height: 72px; width: 90%; }
+.ins-esq-comp i:nth-child(4) { height: 52px; width: 100%; margin: 48px 0 0; }
+.ins-esqueleto.es-fichas { display: flex; flex-wrap: wrap; gap: 8px; }
+.ins-esqueleto.es-fichas i { width: 112px; height: 44px; }
+.ins-esqueleto.es-tarjetas { display: grid; gap: 12px; }
+.ins-esqueleto.es-tarjetas i { height: 180px; }
+.ins-esqueleto.es-colores { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
+.ins-esqueleto.es-colores i { height: 120px; }
+.ins-esqueleto.es-ficha i { height: 20px; margin: 0 0 14px; width: 80%; }
+.ins-esqueleto.es-ficha i:first-child { height: 40px; width: 60%; margin-bottom: 20px; }
+@media (min-width: 700px) { .ins-esqueleto.es-tarjetas { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); } }
+@media (min-width: 900px) { .ins-esq-portada { height: 260px; } .ins-esq-comps { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
+@keyframes ins-pulso { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .ins-esqueleto i, .ins-esq-portada, .ins-esq-comp i { animation: none; } }
+
+.ins-color-eq b { display: block; }
+.ins-color-eq small { display: block; font-weight: 400; }
+
