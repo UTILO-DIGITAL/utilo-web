@@ -2553,9 +2553,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0864-hoy-temporada",
-   "commit": "96ad13c6",
-   "fecha": "2026-12-06T10:05:09.239Z",
+   "rama": "T0298-premios-competiciones",
+   "commit": "b2512079",
+   "fecha": "2026-12-06T10:22:37.777Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2621,6 +2621,8 @@
     "20261207123317_hoy.sql",
     "20261207123318_hoy_mis_datos.sql",
     "20261207140000_economia_avisos_rapidos.sql",
+    "20261207140001_premios_tablas.sql",
+    "20261207140100_premios.sql",
     "20261207150000_hoy_temporada.sql",
     "20261207182990_descuentos.sql"
    ]
