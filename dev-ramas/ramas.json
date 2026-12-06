@@ -2529,9 +2529,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0858-economia-konamigas-carga",
-   "commit": "02b4b30c",
-   "fecha": "2026-12-05T23:49:40.043Z",
+   "rama": "T0855-kopa-dias-seleccion",
+   "commit": "f30fdad5",
+   "fecha": "2026-12-06T00:06:52.129Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
