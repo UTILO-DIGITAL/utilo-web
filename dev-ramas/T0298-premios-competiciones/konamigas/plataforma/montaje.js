@@ -67,7 +67,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Equipos",
    "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16.5 14.3c2.4.1 4 1.7 4.5 4.6\"/>",
    "web": "konamigas/secciones/equipos.js",
-   "version": "62f1f4cfb4",
+   "version": "bc984cfa31",
    "perfiles": [
     "socio",
     "gestor"
@@ -96,6 +96,8 @@ window.NUCLEO_MONTAJE = {
     "cobros_mensaje",
     "cobros_enviar",
     "cobros_facturar",
+    "cobros_descuento",
+    "cobros_descuento_quitar",
     "historial_fila"
    ],
    "cubos": [
@@ -5788,6 +5790,46 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "PARTES",
       "tipo": "json"
+     }
+    ],
+    "restricciones": {}
+   },
+   "COBROS_DESCUENTOS": {
+    "db": "cobros_descuentos",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "IMPORTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "IMPORTE_IVA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "MOTIVO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "QUIEN",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CUANDO",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}
