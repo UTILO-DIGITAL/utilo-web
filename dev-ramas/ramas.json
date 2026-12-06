@@ -891,12 +891,12 @@
   },
   "T0871-competicion-en-la-web": {
    "tarea": "T0871",
-   "titulo": "Cada competición dice si sale en konamigas.com",
-   "pr": null,
-   "commit": "930b45b0",
-   "ultimo": "T0871: La prueba de la jugadora llega a la competición oculta",
+   "titulo": "Cada competición puede salir o no en la web de Konamigas",
+   "pr": 482,
+   "commit": "6182800d",
+   "ultimo": "T0871: Al día con main",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T12:34:31.633Z",
+   "fecha": "2026-12-06T12:48:12.918Z",
    "toca": [
     "konamigas"
    ],
