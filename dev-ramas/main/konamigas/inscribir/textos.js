@@ -725,3 +725,50 @@ window.INS_TEXTOS.en = {
   }
   Object.keys(NUEVO).forEach(function (l) { if (window.INS_TEXTOS[l]) mezclar(window.INS_TEXTOS[l], NUEVO[l]); });
 })();
+
+/* T0855 · Apuntarse a la Kopa: la selección (de una lista cerrada; la primera que la coge se la queda), los días que puede el
+   equipo (jugará uno) y, si es nuevo, cómo se ve en corto. Se mezcla con lo de arriba. */
+(function () {
+  var NUEVO = {
+    es: {
+      avisos: { seleccion: '{S} se la acaba de quedar otro equipo. Elige otra.' },
+      kopa: {
+        seleccion: '¿Con qué selección jugáis?', seleccionAyuda: 'Cada selección es de un solo equipo: la primera que la elige se la queda.',
+        buscar: 'Busca un país', cogida: 'Ya tiene equipo', ninguna: 'Ninguna con «{Q}». Si la vuestra no está en la lista, escríbenos por WhatsApp.',
+        nivel: '¿Cómo os veis?', nivelAyuda: 'Para poneros con equipos parecidos al hacer los grupos. Si no lo sabéis, dejadlo: empezáis en el nivel más bajo.',
+        niveles: [['1', 'Principiantes', 'Estamos empezando'], ['3', 'Intermedio', 'Llevamos un tiempo jugando'], ['5', 'Avanzado', 'Competimos y nos sale bien']],
+        dias: '¿Qué días podéis jugar?', diasAyuda: 'Marcad todos los que podáis. Jugaréis solo uno, con un partido a la semana: os lo decimos al hacer los grupos.',
+        conSeleccion: 'Con {S}', resumen: 'Selección', horas: 'Los partidos empiezan entre las {A} y las {B}.', errores: { seleccion: 'Elegid vuestra selección.' }
+      }
+    },
+    ca: {
+      avisos: { seleccion: "{S} se l'acaba de quedar un altre equip. Tria'n una altra." },
+      kopa: {
+        seleccion: 'Amb quina selecció jugueu?', seleccionAyuda: "Cada selecció és d'un sol equip: la primera que la tria se la queda.",
+        buscar: 'Busca un país', cogida: 'Ja té equip', ninguna: "Cap amb «{Q}». Si la vostra no és a la llista, escriu-nos per WhatsApp.",
+        nivel: 'Com us veieu?', nivelAyuda: "Per posar-vos amb equips semblants en fer els grups. Si no ho sabeu, deixeu-ho: comenceu al nivell més baix.",
+        niveles: [['1', 'Principiants', 'Estem començant'], ['3', 'Intermedi', 'Fa temps que juguem'], ['5', 'Avançat', 'Competim i ens surt bé']],
+        dias: 'Quins dies podeu jugar?', diasAyuda: "Marqueu tots els que pugueu. En jugareu només un, amb un partit a la setmana: us ho diem en fer els grups.",
+        conSeleccion: 'Amb {S}', resumen: 'Selecció', horas: 'Els partits comencen entre les {A} i les {B}.', errores: { seleccion: 'Trieu la vostra selecció.' }
+      }
+    },
+    en: {
+      avisos: { seleccion: 'Another team has just taken {S}. Choose another one.' },
+      kopa: {
+        seleccion: 'Which national team will you play as?', seleccionAyuda: 'Each national team goes to one team only: the first to choose it keeps it.',
+        buscar: 'Search for a country', cogida: 'Already taken', ninguna: "None with \"{Q}\". If yours isn't on the list, message us on WhatsApp.",
+        nivel: 'How would you describe your team?', nivelAyuda: "So we can group you with similar teams. If you're not sure, leave it: you'll start at the lowest level.",
+        niveles: [['1', 'Beginners', "We're just starting"], ['3', 'Intermediate', "We've been playing for a while"], ['5', 'Advanced', 'We compete and do well']],
+        dias: 'Which days can you play?', diasAyuda: "Tick all the days you can. You'll play on just one, one match a week: we'll tell you which when we make the groups.",
+        conSeleccion: 'As {S}', resumen: 'National team', horas: 'Matches start between {A} and {B}.', errores: { seleccion: 'Choose your national team.' }
+      }
+    }
+  };
+  function mezclar(a, b) {
+    Object.keys(b).forEach(function (k) {
+      if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) { a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}; mezclar(a[k], b[k]); }
+      else a[k] = b[k];
+    });
+  }
+  Object.keys(NUEVO).forEach(function (l) { if (window.INS_TEXTOS[l]) mezclar(window.INS_TEXTOS[l], NUEVO[l]); });
+})();

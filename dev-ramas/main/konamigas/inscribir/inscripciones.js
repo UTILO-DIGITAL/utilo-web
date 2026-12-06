@@ -160,7 +160,7 @@
     e.extra = extra || {};
     if (e.hint && t('avisos.' + e.hint) !== 'avisos.' + e.hint) {
       var libres = (e.extra.libres || []).map(String);
-      e.message = t('avisos.' + e.hint, { C: e.extra.competicion || '', D: e.extra.dorsal || '', E: e.extra.equipo || '', EDAD: e.extra.edad || EDAD_MIN,
+      e.message = t('avisos.' + e.hint, { C: e.extra.competicion || '', D: e.extra.dorsal || '', E: e.extra.equipo || '', S: e.extra.seleccion || '', EDAD: e.extra.edad || EDAD_MIN,
         LIBRES: libres.length ? listaTxt(libres) : '' });
       if (e.hint === 'dorsal' && !libres.length) e.message = t('avisos.dorsalSin', { D: e.extra.dorsal || '', E: e.extra.equipo || '' });
     }
@@ -526,6 +526,54 @@
       }).join('') + '</tbody></table>';
   }
 
+  /* ----- T0855 · la Kopa: selección, días y nivel en corto ----- */
+  /** ¿Se apunta con selección y días de la Kopa? Las competiciones por grupos (la base lo dice: porGrupos). */
+  function esKopa(c) { return !!(c && c.porGrupos); }
+  /** «Brasil» → su bandera en emoji, con las dos letras de la lista de la base (Inglaterra, Escocia y Gales, la suya). */
+  function bandera(nombre) {
+    var x = (datos.selecciones || []).filter(function (s) { return s.nombre === nombre; })[0];
+    if (!x || !x.codigo) return '';
+    if (/^gb/.test(x.codigo)) return String.fromCodePoint.apply(null, [0x1F3F4].concat(x.codigo.split('').map(function (ch) { return 0xE0000 + ch.charCodeAt(0); }), [0xE007F]));
+    return String.fromCodePoint.apply(null, x.codigo.split('').map(function (ch) { return 0x1F1E6 + ch.charCodeAt(0) - 65; }));
+  }
+  function conBandera(nombre) { var b = bandera(nombre); return (b ? b + ' ' : '') + nombre; }
+  /** La selección: un buscador y la lista; las que ya tienen equipo, en gris y sin poder elegirlas. */
+  function campoSeleccion(sel) {
+    return grupo('SELECCION', t('kopa.seleccion'), '<input type="search" id="buscar-seleccion" placeholder="' + esc(t('kopa.buscar')) + '" autocomplete="off" aria-label="' + esc(t('kopa.buscar')) + '">' +
+      '<div class="ins-opciones ins-sel-lista" id="lista-seleccion" data-sel="' + esc(sel || '') + '"></div>', t('kopa.seleccionAyuda'));
+  }
+  /** Rellena la lista con lo buscado (sin tildes ni mayúsculas); la elegida, siempre arriba. */
+  function pintarSelecciones(f, c) {
+    var caja = document.getElementById('lista-seleccion');
+    if (!caja) return;
+    var sel = marcadas(f, 'SELECCION')[0] || caja.getAttribute('data-sel') || '', q = norm((document.getElementById('buscar-seleccion') || {}).value || '');
+    var cogidas = (c.cogidas || []).map(norm);
+    var lista = (datos.selecciones || []).filter(function (s) { return s.nombre === sel || !q || norm(s.nombre).indexOf(q) >= 0; });
+    lista.sort(function (a, b) { return (b.nombre === sel) - (a.nombre === sel); });
+    caja.innerHTML = lista.map(function (s) {
+      var cogida = s.nombre !== sel && cogidas.indexOf(norm(s.nombre)) >= 0;
+      return ficha('radio', 'SELECCION', s.nombre, '<b>' + esc(conBandera(s.nombre)) + '</b>' + (cogida ? '<small>' + esc(t('kopa.cogida')) + '</small>' : ''), s.nombre === sel, cogida ? ' disabled' : '');
+    }).join('') || '<p class="ins-ayuda">' + esc(t('kopa.ninguna', { Q: (document.getElementById('buscar-seleccion') || {}).value || '' })) + '</p>';
+  }
+  /** El nivel del equipo nuevo en la Kopa, en corto y opcional. */
+  function campoNivelKopa(nv) {
+    return grupo('NIVEL_KOPA', t('kopa.nivel'), '<div class="ins-opciones ins-tres-op">' + t('kopa.niveles').map(function (x) {
+      return ficha('radio', 'NIVEL_KOPA', x[0], '<b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small>', x[0] === nv);
+    }).join('') + '</div>', t('kopa.nivelAyuda'));
+  }
+  /** La selección que la base dice cogida al enviar: se marca en la lista, sale en gris y se pide otra. */
+  function seleccionCogida(f, c, e) {
+    if (!e || e.hint !== 'seleccion') return;
+    var s = (e.extra && e.extra.seleccion) || marcadas(f, 'SELECCION')[0];
+    if (s && (c.cogidas || []).indexOf(s) < 0) c.cogidas = (c.cogidas || []).concat([s]);
+    var caja = document.getElementById('lista-seleccion');
+    if (caja) caja.setAttribute('data-sel', '');
+    [].forEach.call(f.querySelectorAll('input[name="SELECCION"]:checked'), function (x) { x.checked = false; });
+    pintarSelecciones(f, c);
+    f.dispatchEvent(new Event('change')); // el resumen (y la barra del móvil) dejan de dar la selección por buena
+    marcarMal(f, ['SELECCION'], mensaje(e), { SELECCION: mensaje(e) });
+  }
+
   function pintarEquipo(p) {
     raiz.innerHTML = conResumen(t('equipo.titulo'), '<p>' + esc(t('equipo.para')) + '</p><div id="ins-aviso-borrador"></div>',
       '<form id="ins-form" novalidate>' + elegirCompeticion(p.c || '', t('equipo.competicionAyuda')) +
@@ -541,8 +589,8 @@
         campo('EMAIL', t('equipo.email'), texto('EMAIL', 'email', ' autocomplete="email" inputmode="email" autocapitalize="none"') + '<p class="ins-nota-mal" id="nota-EMAIL" hidden></p>', t('equipo.emailAyuda')) + '</div>' +
       campoTelefono('TELEFONO', t('equipo.telefono')) + campoIdioma() +
       campo('NUM_JUGADORAS', t('equipo.cuantas'), texto('NUM_JUGADORAS', 'number', ' min="1" max="40" inputmode="numeric" class="ins-corto"'), t('equipo.cuantasAyuda'), true) +
-      grupo('NIVEL', t('equipo.nivel'), '<div class="ins-opciones ins-nivel">' + ['1', '2', '3', '4', '5'].map(function (n) { return ficha('radio', 'NIVEL', n, n); }).join('') +
-        '</div><div class="ins-extremos"><span>' + esc(t('equipo.nivelExtremos')[0]) + '</span><span>' + esc(t('equipo.nivelExtremos')[1]) + '</span></div>', t('equipo.nivelAyuda')) +
+      '<div id="ins-nivel-liga">' + grupo('NIVEL', t('equipo.nivel'), '<div class="ins-opciones ins-nivel">' + ['1', '2', '3', '4', '5'].map(function (n) { return ficha('radio', 'NIVEL', n, n); }).join('') +
+        '</div><div class="ins-extremos"><span>' + esc(t('equipo.nivelExtremos')[0]) + '</span><span>' + esc(t('equipo.nivelExtremos')[1]) + '</span></div>', t('equipo.nivelAyuda')) + '</div>' +
       '<div id="ins-dep"></div>' +
       grupo('BUSCA_JUGADORAS', t('equipo.busca'), '<div class="ins-opciones">' + ficha('radio', 'BUSCA_JUGADORAS', 'si', esc(t('general.si'))) + ficha('radio', 'BUSCA_JUGADORAS', 'no', esc(t('general.no')), true) + '</div>' +
         '<div id="ins-cuantas-busca" hidden>' + campo('CUANTAS_BUSCA', t('equipo.buscaCuantas'), texto('CUANTAS_BUSCA', 'number', ' min="1" max="15" inputmode="numeric" class="ins-corto"')) + '</div>', t('equipo.buscaAyuda')) +
@@ -566,8 +614,16 @@
       if (!c) { d.innerHTML = ''; return; }
       var antes = marcadas(f, 'DISPONIBILIDAD');
       var completos = Object.keys(c.plazas || {}).some(function (k) { return c.plazas[k].estado === 'completo'; });
-      d.innerHTML = grupo('DISPONIBILIDAD', t('equipo.dias'), cuadroDias(c.opciones, antes, c.plazas) + (completos ? '<p class="ins-ayuda">' + esc(t('equipo.esperaAyuda')) + '</p>' : ''), t('equipo.diasAyuda')) +
-        '<p class="ins-aviso">' + esc(horario(c)) + ' ' + esc(t('equipo.horasAyuda')) + '</p>';
+      var espera = completos ? '<p class="ins-ayuda">' + esc(t('equipo.esperaAyuda')) + '</p>' : '';
+      if (esKopa(c)) { // T0855 · la Kopa: selección, cómo os veis (si sois nuevas) y los días que podéis (jugaréis uno)
+        d.innerHTML = campoSeleccion(marcadas(f, 'SELECCION')[0]) + '<div id="ins-nivel-kopa">' + campoNivelKopa(marcadas(f, 'NIVEL_KOPA')[0]) + '</div>' +
+          ((c.opciones || []).length ? grupo('DISPONIBILIDAD', t('kopa.dias'), cuadroDias(c.opciones, antes, c.plazas) + espera, t('kopa.diasAyuda')) +
+            (c.horas ? '<p class="ins-aviso">' + esc(t('kopa.horas', { A: c.horas.desde, B: c.horas.hasta })) + '</p>' : '') : '');
+      } else {
+        d.innerHTML = grupo('DISPONIBILIDAD', t('equipo.dias'), cuadroDias(c.opciones, antes, c.plazas) + espera, t('equipo.diasAyuda')) +
+          '<p class="ins-aviso">' + esc(horario(c)) + ' ' + esc(t('equipo.horasAyuda')) + '</p>';
+      }
+      if (esKopa(c)) pintarSelecciones(f, c); // antes de poner el borrador, para que vuelva la elegida
       b.poner();
     }
     function anteriores() {
@@ -591,6 +647,10 @@
       document.getElementById('ins-anterior').hidden = marcadas(f, 'jugado')[0] !== 'si' || conCodigo;
       document.getElementById('ins-cuantas-busca').hidden = marcadas(f, 'BUSCA_JUGADORAS')[0] !== 'si';
       document.getElementById('ins-factura').hidden = marcadas(f, 'FACTURA')[0] !== 'si';
+      // T0855 · En la Kopa, el nivel en corto y solo para las nuevas (las de la liga van con el de su liga).
+      var k = esKopa(elegida()), nk = document.getElementById('ins-nivel-kopa');
+      document.getElementById('ins-nivel-liga').hidden = k;
+      if (nk) nk.hidden = !k || marcadas(f, 'jugado')[0] === 'si';
     }
     /** El email, al salir del campo (revisión, 33: no mientras se escribe); al escribir solo se quita el aviso si ya vale. */
     function revisarEmail(alSalir) {
@@ -621,8 +681,10 @@
       resumen([[t(R + 'competicion'), c ? c.nombre : '', true, 'ID_COMPETICION'], [t(R + 'otros'), jug === 'no' ? t(R + 'nuevas') : ant ? ant.nombre : '', true, jug === 'si' ? 'ID_EQUIPO' : 'jugado'],
         [t(R + 'nombre'), valor(f, 'NOMBRE_EQUIPO').length <= 20 && !f.querySelector('[data-campo="NOMBRE_EQUIPO"]').classList.contains('mal') ? valor(f, 'NOMBRE_EQUIPO') : '', true, 'NOMBRE_EQUIPO'], [t(R + 'capitana'), valor(f, 'CAPITANA').split(/\s+/).length > 1 ? valor(f, 'CAPITANA') : '', true, 'CAPITANA'],
         [t(R + 'email'), EMAIL.test(valor(f, 'EMAIL')) ? valor(f, 'EMAIL') : '', true, 'EMAIL'],
-        [t(R + 'telefono'), telefono(valor(f, 'PREFIJO_TELEFONO'), valor(f, 'TELEFONO')), true, 'TELEFONO'], [t(R + 'nivel'), marcadas(f, 'NIVEL')[0] || '', true, 'NIVEL'],
-        [t(R + 'dias'), marcadas(f, 'DISPONIBILIDAD').map(opcionTxt).join(', '), true, 'DISPONIBILIDAD']]
+        [t(R + 'telefono'), telefono(valor(f, 'PREFIJO_TELEFONO'), valor(f, 'TELEFONO')), true, 'TELEFONO']]
+        .concat(esKopa(c) ? [[t('kopa.resumen'), marcadas(f, 'SELECCION')[0] ? conBandera(marcadas(f, 'SELECCION')[0]) : '', true, 'SELECCION']]
+          .concat((c.opciones || []).length ? [[t(R + 'dias'), marcadas(f, 'DISPONIBILIDAD').map(opcionTxt).join(', '), true, 'DISPONIBILIDAD']] : [])
+          : [[t(R + 'nivel'), marcadas(f, 'NIVEL')[0] || '', true, 'NIVEL'], [t(R + 'dias'), marcadas(f, 'DISPONIBILIDAD').map(opcionTxt).join(', '), true, 'DISPONIBILIDAD']])
         .concat(marcadas(f, 'BUSCA_JUGADORAS')[0] === 'si' ? [[t(R + 'buscan'), valor(f, 'CUANTAS_BUSCA'), false, 'CUANTAS_BUSCA']] : [])
         .concat(marcadas(f, 'FACTURA')[0] === 'si' ? [[t(R + 'factura'), valor(f, 'FACTURA_NOMBRE') && valor(f, 'FACTURA_NIF') && valor(f, 'FACTURA_DIRECCION') && EMAIL.test(valor(f, 'FACTURA_EMAIL')) ? valor(f, 'FACTURA_NOMBRE') : '', true, 'FACTURA_NOMBRE']] : [])
         .concat([[t(R + 'precio'), c && c.precio ? precio(c.precio) : '', false]]));
@@ -645,6 +707,7 @@
     });
     f.addEventListener('input', function (ev) {
       if (ev.target.id === 'buscar-anterior') anteriores();
+      if (ev.target.id === 'buscar-seleccion') { pintarSelecciones(f, elegida()); return; }
       avisar('');
       if (ev.target.name === 'NOMBRE_EQUIPO') { contar(); quitarMal(ev.target); revisarNombre(); }
       else quitarMal(ev.target);
@@ -669,6 +732,7 @@
       var v = { ID_COMPETICION: marcadas(f, 'ID_COMPETICION')[0] || '', ID_EQUIPO: marcadas(f, 'jugado')[0] === 'si' ? marcadas(f, 'ID_EQUIPO')[0] || '' : '',
         NOMBRE_EQUIPO: valor(f, 'NOMBRE_EQUIPO'), CAPITANA: valor(f, 'CAPITANA'), EMAIL: valor(f, 'EMAIL'), PREFIJO: valor(f, 'PREFIJO_TELEFONO'), TELEFONO: valor(f, 'TELEFONO'),
         IDIOMA: marcadas(f, 'IDIOMA')[0] || LANG, NUM_JUGADORAS: valor(f, 'NUM_JUGADORAS'), NIVEL: marcadas(f, 'NIVEL')[0] || '', DISPONIBILIDAD: marcadas(f, 'DISPONIBILIDAD'),
+        SELECCION: marcadas(f, 'SELECCION')[0] || '',
         BUSCA_JUGADORAS: marcadas(f, 'BUSCA_JUGADORAS')[0] === 'si', CUANTAS_BUSCA: valor(f, 'CUANTAS_BUSCA'),
         FACTURA: marcadas(f, 'FACTURA')[0] === 'si', FACTURA_NOMBRE: valor(f, 'FACTURA_NOMBRE'), FACTURA_NIF: valor(f, 'FACTURA_NIF'), FACTURA_DIRECCION: valor(f, 'FACTURA_DIRECCION'), FACTURA_EMAIL: valor(f, 'FACTURA_EMAIL'),
         COMENTARIOS: valor(f, 'COMENTARIOS'), ACEPTA_CAPITANA: !!marcadas(f, 'ACEPTA_CAPITANA').length, SIN_NOVEDADES: false, web: valor(f, 'web') };
@@ -681,16 +745,24 @@
       if (v.CAPITANA.split(/\s+/).length < 2) mal.push('CAPITANA');
       if (!revisarEmail(true)) mal.push('EMAIL');
       if (!revisarTelefono(f, 'TELEFONO', true)) mal.push('TELEFONO');
-      if (!v.NIVEL) mal.push('NIVEL');
-      if (!v.DISPONIBILIDAD.length) mal.push('DISPONIBILIDAD');
+      var kc = elegida();
+      if (esKopa(kc)) { // T0855 · la Kopa: la selección siempre; los días, si ya los tiene; el nivel, opcional (y solo de las nuevas)
+        v.NIVEL = marcadas(f, 'jugado')[0] === 'si' ? '' : marcadas(f, 'NIVEL_KOPA')[0] || '';
+        if (!v.SELECCION) mal.push('SELECCION');
+        if ((kc.opciones || []).length && !v.DISPONIBILIDAD.length) mal.push('DISPONIBILIDAD');
+      } else {
+        delete v.SELECCION;
+        if (!v.NIVEL) mal.push('NIVEL');
+        if (!v.DISPONIBILIDAD.length) mal.push('DISPONIBILIDAD');
+      }
       if (v.FACTURA) {
         if (!v.FACTURA_NOMBRE) mal.push('FACTURA_NOMBRE');
         if (!revisarNif(true)) mal.push('FACTURA_NIF');
         if (!v.FACTURA_DIRECCION) mal.push('FACTURA_DIRECCION');
         if (!EMAIL.test(v.FACTURA_EMAIL)) mal.push('FACTURA_EMAIL');
       }
-      if (mal.length) return marcarMal(f, mal, t('general.revisa'), { CAPITANA: t('equipo.errores.capitana'), DISPONIBILIDAD: t('equipo.errores.dias'), ID_EQUIPO: t('equipo.errores.anterior'), jugado: t('equipo.errores.jugado'), NIVEL: t('equipo.errores.nivel'), ACEPTA_CAPITANA: t('equipo.errores.capitanaConfirma') });
-      enviar(f, t('general.enviando'), llamar('inscripcionesEquipo', [v]).then(function (r) { b.borrar(); hechoEquipo(r, v); }), b);
+      if (mal.length) return marcarMal(f, mal, t('general.revisa'), { CAPITANA: t('equipo.errores.capitana'), DISPONIBILIDAD: t('equipo.errores.dias'), ID_EQUIPO: t('equipo.errores.anterior'), jugado: t('equipo.errores.jugado'), NIVEL: t('equipo.errores.nivel'), ACEPTA_CAPITANA: t('equipo.errores.capitanaConfirma'), SELECCION: t('kopa.errores.seleccion') });
+      enviar(f, t('general.enviando'), llamar('inscripcionesEquipo', [v]).then(function (r) { b.borrar(); hechoEquipo(r, v); }, function (e) { seleccionCogida(f, kc, e); throw e; }), b);
     });
   }
 
@@ -700,7 +772,7 @@
     var cap = v.CAPITANA.split(/\s+/);
     guardado('ins_rellenar', JSON.stringify({ NOMBRE: cap[0], APELLIDO_1: cap[1] || '', APELLIDO_2: cap.slice(2).join(' '), PREFIJO_TELEFONO: v.PREFIJO, TELEFONO: v.TELEFONO, EMAIL: v.EMAIL, EMAIL_2: v.EMAIL, IDIOMA: v.IDIOMA }));
     var espera = (r.espera || []).map(opcionTxt);
-    raiz.innerHTML = '<div class="ins-hecho"><p class="ins-gracias">' + esc(t('equipo.gracias')) + '</p><h1>' + esc(t(r.soloEspera ? 'equipo.enEspera' : 'equipo.inscrito')) + '</h1><p class="ins-hecho-eq">' + esc(r.equipo) + '</p><p>' + esc(r.competicion) + '</p></div>' +
+    raiz.innerHTML = '<div class="ins-hecho"><p class="ins-gracias">' + esc(t('equipo.gracias')) + '</p><h1>' + esc(t(r.soloEspera ? 'equipo.enEspera' : 'equipo.inscrito')) + '</h1><p class="ins-hecho-eq">' + esc(r.equipo) + '</p><p>' + esc(r.competicion) + (r.seleccion ? '. ' + esc(t('kopa.conSeleccion', { S: conBandera(r.seleccion) })) : '') + '</p></div>' +
       '<div class="ins-estrecho">' + (espera.length ? '<p class="ins-aviso-ambar">' + esc(t(r.soloEspera ? 'equipo.esperaTodo' : 'equipo.esperaAlgunos', { D: espera.join(', ') })) + '</p>' : '') +
       '<p>' + esc(t(r.soloEspera ? 'equipo.graciasEspera' : 'equipo.graciasTexto', { SENAL: r.senal ? ' (' + euros(r.senal) + ')' : '' })) + '</p><div class="ins-aviso"><p><b>' + esc(t('equipo.siguiente')) + '</b></p>' +
       compartir(url, t('equipo.mensaje', { EQUIPO: r.equipo, URL: url })) + boton(url, t('equipo.laMia')) + '</div><p class="ins-hecho"><b>' + esc(t('despedida')) + '</b></p></div>';
@@ -910,7 +982,7 @@
 
   /** P2: quién viene. La capitana va siempre; la que ya va con otro equipo (la Kopa) y la menor sin tutor, sin casilla. */
   function pantallaApuntar(e) {
-    var c = COD.c, js = e.jugadoras || [], minimo = Number(COD.d.minimo) || 0, corta_ = corta(c);
+    var c = COD.c, js = e.jugadoras || [], minimo = Number(COD.d.minimo) || 0, kopa = esKopa(c), corta_ = !kopa && corta(c);
     var yo = js.filter(function (j) { return j.capitana; })[0];
     var dias = (e.dias || []).filter(function (x) { return (c.opciones || []).indexOf(x) >= 0; });
     var fila = function (j) {
@@ -921,7 +993,9 @@
     };
     var f0 = e.factura;
     raiz.innerHTML = atras() + '<div class="ins-estrecho">' + bandaEquipo(e) + '<form id="ins-form" novalidate>' +
-      (corta_ ? '' : grupo('DISPONIBILIDAD', t(c.tipo === 'Liga' ? 'codigo.dias' : 'codigo.diasOtra'), cuadroDias(c.opciones || [], dias, c.plazas), t('codigo.diasAyuda')) +
+      // T0855 · En la Kopa, su selección y los días que podéis (si ya los tiene); el nivel, el de vuestra liga.
+      (kopa ? campoSeleccion('') + ((c.opciones || []).length ? grupo('DISPONIBILIDAD', t('kopa.dias'), cuadroDias(c.opciones, dias, c.plazas), t('kopa.diasAyuda')) : '') :
+        corta_ ? '' : grupo('DISPONIBILIDAD', t(c.tipo === 'Liga' ? 'codigo.dias' : 'codigo.diasOtra'), cuadroDias(c.opciones || [], dias, c.plazas), t('codigo.diasAyuda')) +
         grupo('NIVEL', t('equipo.nivel'), '<div class="ins-opciones ins-nivel">' + ['1', '2', '3', '4', '5'].map(function (n) { return ficha('radio', 'NIVEL', n, n, n === e.nivel); }).join('') + '</div>')) +
       '<div class="ins-cod-linea" data-campo="FACTURA"><span>' + esc(t('codigo.factura')) + '</span><b id="ins-cod-fac">' + esc(f0 ? f0.nombre : t('codigo.sinFactura')) + '</b>' +
         '<button type="button" class="ins-enl" id="ins-cod-fac-cambiar">' + esc(t('general.cambiar')) + '</button></div>' +
@@ -937,6 +1011,10 @@
           (c.senal ? '<p class="ins-ayuda ins-centro">' + esc(t('codigo.senalPlaza', { S: euros(c.senal) })) + '</p>' : '')) +
       '</form></div>';
     var f = document.getElementById('ins-form');
+    if (kopa) {
+      pintarSelecciones(f, c);
+      f.addEventListener('input', function (ev) { if (ev.target.id === 'buscar-seleccion') pintarSelecciones(f, c); });
+    }
     function contar() {
       var n = marcadas(f, 'JUG').filter(function (id) { return !yo || id !== yo.id; }).length + (yo ? 1 : 0), total = js.length;
       document.getElementById('ins-cod-cuenta').textContent = t('codigo.vienen', { N: n, T: total });
@@ -952,7 +1030,11 @@
       ev.preventDefault();
       var v = { ID_COMPETICION: c.id, ID_EQUIPO: e.id, JUGADORAS: marcadas(f, 'JUG').filter(function (id) { return !yo || id !== yo.id; }), IDIOMA: LANG };
       var mal = [];
-      if (!corta_) {
+      if (kopa) {
+        v.SELECCION = marcadas(f, 'SELECCION')[0] || ''; v.DISPONIBILIDAD = marcadas(f, 'DISPONIBILIDAD');
+        if (!v.SELECCION) mal.push('SELECCION');
+        if ((c.opciones || []).length && !v.DISPONIBILIDAD.length) mal.push('DISPONIBILIDAD');
+      } else if (!corta_) {
         v.DISPONIBILIDAD = marcadas(f, 'DISPONIBILIDAD'); v.NIVEL = marcadas(f, 'NIVEL')[0] || '';
         if (!v.DISPONIBILIDAD.length) mal.push('DISPONIBILIDAD');
         if (!v.NIVEL) mal.push('NIVEL');
@@ -967,8 +1049,8 @@
           if (!EMAIL.test(v.FACTURA_EMAIL)) mal.push('FACTURA_EMAIL');
         }
       }
-      if (mal.length) return marcarMal(f, mal, t('general.revisa'), { DISPONIBILIDAD: t('equipo.errores.dias'), NIVEL: t('equipo.errores.nivel'), FACTURA_NIF: t('equipo.errores.nif') });
-      enviar(f, t('codigo.apuntando'), llamar('inscripcionesReinscribir', [v]).then(function (r) { pantallaHecho(r, e); }));
+      if (mal.length) return marcarMal(f, mal, t('general.revisa'), { DISPONIBILIDAD: t('equipo.errores.dias'), NIVEL: t('equipo.errores.nivel'), FACTURA_NIF: t('equipo.errores.nif'), SELECCION: t('kopa.errores.seleccion') });
+      enviar(f, t('codigo.apuntando'), llamar('inscripcionesReinscribir', [v]).then(function (r) { pantallaHecho(r, e); }, function (x) { seleccionCogida(f, c, x); throw x; }));
     });
     contar();
     window.scrollTo(0, 0);
@@ -979,6 +1061,7 @@
     var url = location.origin + location.pathname + '?f=jugadora&c=' + encodeURIComponent(COD.c.id) + '&e=' + encodeURIComponent(r.id);
     var espera = (r.espera || []).map(opcionTxt), pend = r.pendientes || [];
     raiz.innerHTML = '<div class="ins-estrecho ins-cod-fin"><p class="ins-cod-pintada">' + esc(t('codigo.hecho')) + '</p><h1>' + esc(t('codigo.hechoEn', { E: r.equipo, C: r.competicion })) + '</h1>' +
+      (r.seleccion ? '<p class="ins-cod-sel">' + esc(t('kopa.conSeleccion', { S: conBandera(r.seleccion) })) + '</p>' : '') +
       (espera.length ? '<p class="ins-aviso-ambar">' + esc(t(r.soloEspera ? 'equipo.esperaTodo' : 'equipo.esperaAlgunos', { D: espera.join(', ') })) + '</p>' : '') +
       '<p>' + esc(r.senal && !r.soloEspera ? t('codigo.hechoSenal', { S: euros(r.senal) }) : t('codigo.hechoSin')) + (r.email ? ' ' + esc(t('codigo.hechoCorreo', { C: r.email })) : '') + '</p>' +
       '<div class="ins-cod-fin-pie"><p><b>' + esc(t(r.jugadoras === 1 ? 'codigo.dentroUna' : 'codigo.dentroVarias', { N: r.jugadoras })) + '</b></p>' +

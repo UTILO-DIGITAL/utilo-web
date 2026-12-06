@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "eba0e864",
-   "ultimo": "Merge pull request #470 from UTILO-DIGITAL/T0823-perfil-staff",
+   "commit": "2a65eed6",
+   "ultimo": "Merge pull request #469 from UTILO-DIGITAL/T0855-kopa-dias-seleccion",
    "quien": "",
-   "fecha": "2026-12-06T08:11:48.202Z",
+   "fecha": "2026-12-06T08:35:44.744Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -303,6 +303,7 @@
      "20261206150100_kopa_dias.sql",
      "20261206150200_publico_competiciones.sql",
      "20261206150300_kopa_mover_dia.sql",
+     "20261207120000_inscribir_kopa.sql",
      "20261207123317_hoy.sql",
      "20261207123318_hoy_mis_datos.sql",
      "20261207140000_economia_avisos_rapidos.sql"

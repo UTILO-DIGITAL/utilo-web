@@ -377,3 +377,19 @@ html.dev-app .ins-barra { bottom: var(--dev-abajo); }
 .ins-cod-fin .ins-boton.secundario { background: transparent; color: #fff; border-color: #fff; }
 .ins-cod-fin .ins-enlace input { background: rgba(255, 255, 255, .1); color: #fff; border-color: rgba(255, 255, 255, .35); }
 .ins-cod-fin .ins-enlace button { background: var(--color-destacado); color: var(--color-principal); }
+
+/* T0855 · La Kopa: la selección (buscador y lista en dos o tres columnas, las cogidas en gris) y cómo os veis (tres opciones) */
+.ins-sel-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 296px; overflow: auto; margin-top: 8px; padding: 2px; }
+.ins-sel-lista .ins-ficha span { min-height: 44px; padding: 10px 12px; }
+.ins-sel-lista .ins-ficha b { font-weight: 600; }
+.ins-sel-lista .ins-ficha small { font-size: 12px; }
+.ins-sel-lista .ins-ficha input:disabled + span { opacity: .45; background: var(--color-bloque); }
+.ins-sel-lista > p { grid-column: 1 / -1; margin: 4px 0; }
+.ins-campo.mal .ins-sel-lista { border: 1.5px solid #C0213A; border-radius: var(--radio); }
+.ins-tres-op { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ins-tres-op .ins-ficha span { height: 100%; padding: 12px; }
+.ins-tres-op .ins-ficha b { display: block; }
+.ins-tres-op .ins-ficha small { font-size: 13px; }
+@media (max-width: 480px) { .ins-tres-op { grid-template-columns: 1fr; } }
+@media (min-width: 900px) { .ins-sel-lista { grid-template-columns: repeat(3, 1fr); max-height: 340px; } }
+.ins-cod-sel { font-weight: 700; margin: -4px 0 12px; }
