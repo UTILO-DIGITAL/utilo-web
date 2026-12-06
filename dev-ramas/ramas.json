@@ -1996,9 +1996,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0871-competicion-en-la-web",
-   "commit": "930b45b0",
-   "fecha": "2026-12-06T12:41:15.576Z",
+   "rama": "T0868-quitar-ver-otra-hoy",
+   "commit": "3f871686",
+   "fecha": "2026-12-06T12:56:54.490Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2069,7 +2069,8 @@
     "20261207150000_hoy_temporada.sql",
     "20261207182990_descuentos.sql",
     "20261207182991_competicion_oculta_web.sql",
-    "20261207182992_competicion_en_la_web.sql"
+    "20261207182992_competicion_en_la_web.sql",
+    "20261207190000_hoy_sin_personas.sql"
    ]
   },
   "utilo": {
