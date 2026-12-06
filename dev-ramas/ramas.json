@@ -1260,12 +1260,12 @@
   },
   "T0852-sin-cero-negativo": {
    "tarea": "T0852",
-   "titulo": "Sin «−0,00 €» en las fichas de Economía ni en otros importes a cero",
-   "pr": null,
-   "commit": "fc9b0e4f",
-   "ultimo": "T0852: Sin «−0,00 €» en las fichas de Economía ni en otros importes a cero",
+   "titulo": "Economía ya no enseña «−0,00 €» en lo que está a cero",
+   "pr": 479,
+   "commit": "0345e21e",
+   "ultimo": "T0852: Al día con main",
    "quien": "Javi Canela",
-   "fecha": "2026-12-06T12:23:26.954Z",
+   "fecha": "2026-12-06T12:34:15.331Z",
    "toca": [
     "konamigas"
    ],
