@@ -975,7 +975,7 @@
   "utilo": {
    "rama": "main y las ramas abiertas",
    "commit": "220c367f",
-   "fecha": "2026-12-07T14:13:33.616Z",
+   "fecha": "2026-12-08T14:55:50.567Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
