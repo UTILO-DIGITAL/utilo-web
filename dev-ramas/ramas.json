@@ -895,9 +895,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0868-quitar-ver-otra-hoy",
-   "commit": "a34163b5",
-   "fecha": "2026-12-06T15:18:00.102Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "220c367f",
+   "fecha": "2026-12-08T14:56:12.448Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -917,7 +917,6 @@
     "20261111220000_correo_enviar.sql",
     "20261112130000_ligas_baja.sql",
     "20261112140000_clasificacion_baja.sql",
-    "20261112150000_ligas_premios.sql",
     "20261112155900_fase_final_columnas.sql",
     "20261112160000_fase_final.sql",
     "20261202120000_ligas_recuperada.sql",
