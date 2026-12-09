@@ -1269,10 +1269,10 @@
    "tarea": "T0889",
    "titulo": "Llaves de producción en el entorno «produccion», app Utilo en Publicar y candado en main",
    "pr": null,
-   "commit": "5661ae11",
-   "ultimo": "T0889: La app se llama Utilo Publicar",
+   "commit": "5b7750d1",
+   "ultimo": "Merge remote-tracking branch 'origin/main' into T0889-llaves-dev-produccion",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T16:18:30.405Z",
+   "fecha": "2026-12-09T18:42:49.321Z",
    "toca": [],
    "comun": false,
    "paginas": [
