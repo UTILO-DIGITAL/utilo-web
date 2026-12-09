@@ -1711,9 +1711,9 @@
    ]
   },
   "utilo": {
-   "rama": "main y las ramas abiertas",
-   "commit": "220c367f",
-   "fecha": "2026-12-08T14:55:50.567Z",
+   "rama": "T0891-avisar-publicar",
+   "commit": "9101dc0c",
+   "fecha": "2026-12-09T12:24:23.780Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1762,7 +1762,8 @@
     "20261120083736_zona.sql",
     "20261120115014_dependencia_en_main_tablas.sql",
     "20261120115015_dependencia_en_main.sql",
-    "20261120230000_vigilar_tablas.sql"
+    "20261120230000_vigilar_tablas.sql",
+    "20261209120000_toca_publicar.sql"
    ]
   }
  },
