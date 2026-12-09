@@ -1091,6 +1091,24 @@
     return ('Ticket · ' + (c || fecha(fechaIso))).slice(0, 40).trim();
   }
 
+  /**
+   * T0764 · Lo que se dice cuando la foto de un ticket o una factura no se sube (donde: 'factura' o 'gasto').
+   * Si Google no deja escribir en Drive (la app no tiene el permiso: «No tienes permiso para llamar a drive.files.create»),
+   * no sirve «Prueba otra vez»: se dice qué pasa, a quién avisar y cómo seguir sin la foto. Lo demás, como venía.
+   */
+  function fotoNoSubida(e, donde) {
+    var m = String((e && e.message) || e || '').replace(/^[A-Z]+: /, '').trim().replace(/\.+$/, '');
+    var permiso = /permiso para llamar|permission to call|permisos necesarios|required permissions/i.test(m);
+    if (donde === 'gasto') {
+      return 'El gasto está apuntado, pero la foto no se ha subido: ' + (permiso
+        ? 'la app no tiene permiso para guardar en Drive. Avisa a Utilo y, cuando esté arreglado, añádela desde el gasto.'
+        : (m || 'no se sabe por qué') + '. Añádela desde el gasto.');
+    }
+    return 'La foto no se ha subido: ' + (permiso
+      ? 'la app no tiene permiso para guardar en Drive. Avisa a Utilo. Mientras, quita la foto y guarda la factura sin ella: la foto se añade después.'
+      : (m || 'no se sabe por qué') + '. Prueba otra vez.');
+  }
+
   /* ----- T0733 · Para tu gestoría: el IVA y las facturas de cada trimestre (modelos 303 y 111) ----- */
 
   /** El trimestre de una fecha: '2026-11-21' → { ano: '2026', t: 4 } (o null). */
@@ -1196,7 +1214,7 @@
   }
 
   var CALC = { esRectificativa: esRectificativa, anticipoDeVenta: anticipoDeVenta, importeAnticipo: importeAnticipo, lineaAnticipo: lineaAnticipo, lineaDescuentoAnticipo: lineaDescuentoAnticipo,
-    rectificativasDe: rectificativasDe, lineasRectificar: lineasRectificar, baseEmitidaMal: baseEmitidaMal, claseDicha: claseDicha, facturaDeVenta: facturaDeVenta, ventasSinFactura: ventasSinFactura, lineaDeVenta: lineaDeVenta, lineasVenta: lineasVenta, envioLinea: envioLinea, lineasFacturaVenta: lineasFacturaVenta, anticipoMarca: anticipoMarca, facturaDelCobro: facturaDelCobro, numeroTicket: numeroTicket, facturaCerrada: facturaCerrada, puedeSacarPdf: puedeSacarPdf, faltaCantidad: faltaCantidad, ultimaEmitida: ultimaEmitida, fechaEmitidaMal: fechaEmitidaMal,
+    rectificativasDe: rectificativasDe, lineasRectificar: lineasRectificar, baseEmitidaMal: baseEmitidaMal, claseDicha: claseDicha, facturaDeVenta: facturaDeVenta, ventasSinFactura: ventasSinFactura, lineaDeVenta: lineaDeVenta, lineasVenta: lineasVenta, envioLinea: envioLinea, lineasFacturaVenta: lineasFacturaVenta, anticipoMarca: anticipoMarca, facturaDelCobro: facturaDelCobro, numeroTicket: numeroTicket, fotoNoSubida: fotoNoSubida, facturaCerrada: facturaCerrada, puedeSacarPdf: puedeSacarPdf, faltaCantidad: faltaCantidad, ultimaEmitida: ultimaEmitida, fechaEmitidaMal: fechaEmitidaMal,
     filtrosMovPuestos: filtrosMovPuestos, cajaPartes: cajaPartes, clientesFactura: clientesFactura, direccionCliente: direccionCliente, categoriaUnica: categoriaUnica, cts: cts, pct: pct, tipoIva: tipoIva, opciones: opciones, opcionesConValor: opcionesConValor, importe: importe, baseDeTotal: baseDeTotal, eur: eur, eur0: eur0, fecha: fecha, periodos: periodos, periodoActual: periodoActual,
     anteriores: anteriores, movDe: movDe, facDe: facDe, preDe: preDe, resumen: resumen, saldos: saldos, cuenta: cuenta, pendientes: pendientes,
     sinFactura: sinFactura, presupuesto: presupuesto, grupos: grupos, estadoLinea: estadoLinea, avisos: avisos, cruzados: cruzados,
@@ -2244,7 +2262,7 @@
             if (idf) return T.actualizar('MOVIMIENTOS', idMov, { ID_FACTURA: idf });
           });
         }).then(function () { if (ctx.abierta()) ctx.aviso('Ticket guardado en Drive y unido al gasto.'); },
-          function (e) { if (ctx.abierta()) ctx.aviso('El gasto está apuntado, pero la foto no se ha subido: ' + String((e && e.message) || e).replace(/^[A-Z]+: /, '') + '. Añádela desde el gasto.'); });
+          function (e) { if (ctx.abierta()) ctx.aviso(fotoNoSubida(e, 'gasto')); });
       }
 
       /** Si una factura Pendiente ya está cobrada o pagada del todo con sus movimientos, se marca Pagada. */
@@ -2858,7 +2876,7 @@
               subirFoto('f', val('f-NUMERO') || tipoAhora(), val('f-FECHA')).then(function (url) {
                 vent.querySelector('#f-ARCHIVO_URL').value = url; quitarFoto('f');
                 bf0.disabled = false; bf0.textContent = 'Guardar factura'; bf0.click();
-              }, function (e) { bf0.disabled = false; bf0.textContent = 'Guardar factura'; verError(['La foto no se ha subido: ' + String((e && e.message) || e).replace(/^[A-Z]+: /, '') + '. Prueba otra vez.']); });
+              }, function (e) { bf0.disabled = false; bf0.textContent = 'Guardar factura'; verError([fotoNoSubida(e, 'factura')]); });
               return;
             }
             var lin = porLineas(), p = guardar(); if (!p) return;
