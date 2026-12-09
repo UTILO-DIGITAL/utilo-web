@@ -497,7 +497,18 @@
     return s.charAt(0).toUpperCase() + s.slice(1) + '.';
   }
 
-  var CALC = { desbloquea: desbloquea, fraseDesbloquea: fraseDesbloquea, frases: frases, numerada: numerada, partesTexto: partesTexto, htmlTexto: htmlTexto, conEnlaces: conEnlaces, motivoClaude: motivoClaude, ANTES_DE_EMPEZAR: ANTES_DE_EMPEZAR,
+  /**
+   * T0917 · «Está bien hecho cuando…» al crear: el campo opcional va al final de la DESCRIPCION, en su línea. Sin nada en el
+   * campo, o si la DESCRIPCION ya lo dice, queda igual; si quien lo escribe repite «Está bien hecho cuando», no se duplica.
+   */
+  function descripcionConCriterio(descripcion, criterio) {
+    var d = String(descripcion == null ? '' : descripcion).trim();
+    var c = String(criterio == null ? '' : criterio).trim().replace(HECHO, '').trim();
+    if (!c || /\bbien hech[oa] (cuando|si)\b/i.test(d.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return d;
+    return (d ? d + '\n' : '') + 'Está bien hecho cuando ' + c.charAt(0).toLowerCase() + c.slice(1);
+  }
+
+  var CALC = { descripcionConCriterio: descripcionConCriterio, desbloquea: desbloquea, fraseDesbloquea: fraseDesbloquea, frases: frases, numerada: numerada, partesTexto: partesTexto, htmlTexto: htmlTexto, conEnlaces: conEnlaces, motivoClaude: motivoClaude, ANTES_DE_EMPEZAR: ANTES_DE_EMPEZAR,
     enlaceDev: enlaceDev, textoParaChrome: textoParaChrome, COMPROBAR: COMPROBAR, EN_REVISION: EN_REVISION, VER_EN_DEV: VER_EN_DEV, SIN_CODIGO: SIN_CODIGO,
     porPublicar: porPublicar, gruposPorPublicar: gruposPorPublicar, enlaceBoton: enlaceBoton, botonesQuePulsar: botonesQuePulsar, sitioTexto: sitioTexto };
   // En las pruebas (node, sin navegador), solo las cuentas.
@@ -1038,6 +1049,8 @@
         return campo('TITULO', 'Título', '<input type="text" id="tb-f-TITULO" value="' + texto(val('TITULO')) + '" required autocomplete="off" data-limite="60">', false,
             '<span class="contador" data-cuenta="tb-f-TITULO">' + val('TITULO').length + ' / 60</span> · Empieza por un verbo y di qué se entrega.') +
           campo('DESCRIPCION', 'Qué hay que hacer', '<textarea id="tb-f-DESCRIPCION" rows="4" required>' + texto(val('DESCRIPCION')) + '</textarea>', false, 'Tal cual lo pide quien lo pide.') +
+          (nueva ? campo('CRITERIO', 'Está bien hecho cuando…', '<textarea id="tb-f-CRITERIO" rows="2" placeholder="Qué tiene que pasar, con un caso."></textarea>', true,
+            'Si lo sabes, di cuándo daremos la tarea por buena. Si lo dejas vacío, la tarea se crea igual y Claude lo escribe al empezarla.') : '') +
           campo('INICIATIVA', 'Iniciativa', '<select id="tb-f-INICIATIVA" required>' + opciones(ctx.tablas.filas(TI).map(function (i) { return [i.ID, i.NOMBRE || i.ID]; }), ini) + '</select>') +
           campo('ENTREGA', 'Entrega', '<select id="tb-f-ENTREGA">' + opciones(entregasDe(ini), val('ENTREGA'), 'Sin entrega') + '</select>', true) +
           campo('EPICA', 'Épica', '<select id="tb-f-EPICA">' + opciones(epicasCon(val('EPICA')), val('EPICA'), 'Sin épica') + '<option value="' + OTRA + '">Otra épica…</option></select>' +
@@ -1096,7 +1109,7 @@
           q.closest('[data-dep]').remove();
         });
       }
-      var COLS = ['TITULO', 'DESCRIPCION', 'INICIATIVA', 'ENTREGA', 'EPICA', 'ASIGNADO', 'REVISA', 'P', 'T', 'DEADLINE', 'DISPONIBLE_DESDE', 'HERRAMIENTA', 'DOCUMENTOS_RELEVANTES', 'CONCLUSIONES'];
+      var COLS = ['TITULO', 'DESCRIPCION', 'INICIATIVA', 'ENTREGA', 'EPICA', 'ASIGNADO', 'REVISA', 'P', 'T', 'DEADLINE', 'DISPONIBLE_DESDE', 'HERRAMIENTA', 'DOCUMENTOS_RELEVANTES', 'CONCLUSIONES', 'CRITERIO'];
       /** Lo que hay en el formulario: { valores: { COLUMNA: valor }, deps: [IDs] , mal: [avisos] }. */
       function leerForm(f) {
         var o = {}, mal = [];
@@ -1137,7 +1150,8 @@
           var r = leerForm(altaForm), er = altaForm.querySelector('#alta-error');
           if (r.mal.length) { er.textContent = r.mal.join(' '); er.style.display = 'block'; return; }
           var v = {};
-          Object.keys(r.valores).forEach(function (k) { if (r.valores[k] !== '' && k !== 'CONCLUSIONES') v[k] = r.valores[k]; });
+          r.valores.DESCRIPCION = descripcionConCriterio(r.valores.DESCRIPCION, r.valores.CRITERIO); // T0917
+          Object.keys(r.valores).forEach(function (k) { if (r.valores[k] !== '' && k !== 'CONCLUSIONES' && k !== 'CRITERIO') v[k] = r.valores[k]; });
           cerrarVelo();
           var local = Object.assign({}, v, { ESTADO: r.deps.length || (v.DISPONIBLE_DESDE && v.DISPONIBLE_DESDE > hoyISO()) ? 'Esperando' : 'En cola' });
           ctx.tablas.crear(T, local, { fn: 'tablasCrear', args: ['TAREAS', v] }).then(function (x) {
