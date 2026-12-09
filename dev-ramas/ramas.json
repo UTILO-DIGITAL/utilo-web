@@ -896,11 +896,12 @@
    "tarea": "T0890",
    "titulo": "Decir con qué tarea ponerse: «Siguiente»",
    "pr": 487,
-   "commit": "b6641241",
-   "ultimo": "T0890: «en paralelo» solo cuando todas las propuestas tienen zona",
+   "commit": "d276b8da",
+   "ultimo": "T0890: los montajes de Konamigas, al día con kanban.css",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T07:36:48.474Z",
+   "fecha": "2026-12-09T07:48:22.009Z",
    "toca": [
+    "konamigas",
     "utilo"
    ],
    "comun": true,
@@ -946,7 +947,7 @@
       "google",
       "codigo"
      ],
-     "cambia": false
+     "cambia": true
     },
     {
      "ruta": "dev/plataforma/",
@@ -1020,7 +1021,7 @@
       "codigo",
       "google"
      ],
-     "cambia": false
+     "cambia": true
     },
     {
      "ruta": "dev/konamigas/competiciones/",
@@ -1045,7 +1046,7 @@
       "nombre": "konamigas-dev"
      },
      "publica": true,
-     "cambia": false
+     "cambia": true
     },
     {
      "ruta": "dev/konamigas/inscribir/",
