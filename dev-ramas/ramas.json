@@ -2375,10 +2375,10 @@
    "tarea": "T0888",
    "titulo": "T0888 (prueba, no fusionar): un fallo a propósito en las pantallas",
    "pr": 491,
-   "commit": "b482df3e",
-   "ultimo": "T0888: Fallo a propósito en K-03 (PR de prueba, no se fusiona)",
+   "commit": "ad7d0128",
+   "ultimo": "Merge branch 'T0888-playwright-capturas' into T0888-prueba-fallo",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T07:54:44.567Z",
+   "fecha": "2026-12-09T08:05:41.980Z",
    "toca": [],
    "comun": false,
    "paginas": [
