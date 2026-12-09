@@ -1637,9 +1637,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0915-recarga-ensayo",
-   "commit": "1ecb0a32",
-   "fecha": "2026-12-09T09:04:07.367Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "1207de16",
+   "fecha": "2026-12-09T17:23:38.341Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
