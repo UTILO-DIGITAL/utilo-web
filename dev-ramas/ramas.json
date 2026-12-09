@@ -1714,9 +1714,9 @@
    ]
   },
   "utilo": {
-   "rama": "T0891-avisar-publicar",
-   "commit": "316e71ff",
-   "fecha": "2026-12-09T12:30:11.342Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "1207de16",
+   "fecha": "2026-12-09T17:21:44.298Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
