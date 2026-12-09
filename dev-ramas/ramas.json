@@ -1635,12 +1635,12 @@
   },
   "T0879-deshacer-tareas-carga": {
    "tarea": "T0879",
-   "titulo": "Deshacer la carga de la temporada quita también las tareas del DAILY y el 3-0",
-   "pr": null,
-   "commit": "1bc042f6",
-   "ultimo": "T0879: Deshacer la carga de la temporada quita también las tareas del DAILY y el 3-0",
+   "titulo": "Deshacer la carga de la temporada de Konamigas quita también sus tareas del DAILY y el 3-0",
+   "pr": 488,
+   "commit": "ed6b04e1",
+   "ultimo": "Merge remote-tracking branch 'origin/T0910-pruebas-sin-fecha' into T0879-deshacer-tareas-carga",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T07:45:36.983Z",
+   "fecha": "2026-12-09T07:59:36.191Z",
    "toca": [
     "konamigas"
    ],
