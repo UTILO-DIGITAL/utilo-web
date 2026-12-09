@@ -1263,12 +1263,12 @@
   },
   "T0895-app-escritorio-remote-control": {
    "tarea": "T0895",
-   "titulo": "Reglas de la memoria de Claude, al repositorio",
-   "pr": null,
-   "commit": "001a6f7f",
-   "ultimo": "T0895: Reglas de la memoria de Claude, al repositorio",
+   "titulo": "Las reglas de la memoria de Claude, en el método",
+   "pr": 503,
+   "commit": "f377a891",
+   "ultimo": "T0895: Al día con main (T0923)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T14:01:44.627Z",
+   "fecha": "2026-12-09T14:57:11.038Z",
    "toca": [
     "konamigas",
     "telas"
