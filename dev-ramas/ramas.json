@@ -896,10 +896,10 @@
    "tarea": "T0891",
    "titulo": "Aviso al móvil cuando toca publicar",
    "pr": 495,
-   "commit": "9101dc0c",
-   "ultimo": "T0891: Aviso al móvil cuando toca publicar",
+   "commit": "316e71ff",
+   "ultimo": "T0891: Al día con main (T0919, T0893, T0917, T0918, T0887, T0892)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T09:43:03.233Z",
+   "fecha": "2026-12-09T12:27:26.915Z",
    "toca": [
     "utilo"
    ],
