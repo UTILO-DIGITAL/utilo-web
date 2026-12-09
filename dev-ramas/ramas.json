@@ -1635,10 +1635,10 @@
    "tarea": "T0887",
    "titulo": "Por qué vuelven las tareas a revisión: tabla de causas, tres medidas y aviso sin «Está bien hecho cuando…»",
    "pr": null,
-   "commit": "106873e0",
-   "ultimo": "T0887: Por qué vuelven las tareas a revisión: tabla de causas, tres medidas y aviso sin «Está bien hecho cuando…»",
+   "commit": "0636abeb",
+   "ultimo": "T0887: Sin tocar /empezar, que reescribe T0892",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T09:44:22.831Z",
+   "fecha": "2026-12-09T09:44:38.790Z",
    "toca": [],
    "comun": false,
    "paginas": [
