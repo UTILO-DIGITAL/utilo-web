@@ -894,12 +894,12 @@
   },
   "T0890-siguiente": {
    "tarea": "T0890",
-   "titulo": "«Siguiente»: con qué tareas ponerse, en Para mí y en daily.js siguiente",
-   "pr": null,
-   "commit": "e8b2aa0b",
-   "ultimo": "T0890: «Siguiente»: con qué tareas ponerse, en Para mí y en daily.js siguiente",
+   "titulo": "Decir con qué tarea ponerse: «Siguiente»",
+   "pr": 487,
+   "commit": "b6641241",
+   "ultimo": "T0890: «en paralelo» solo cuando todas las propuestas tienen zona",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T07:30:50.681Z",
+   "fecha": "2026-12-09T07:36:48.474Z",
    "toca": [
     "utilo"
    ],

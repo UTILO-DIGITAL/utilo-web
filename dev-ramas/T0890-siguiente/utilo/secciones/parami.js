@@ -84,7 +84,7 @@
    * - la ZONA (T0696): nunca una que se cruza con una tarea activa (En curso, Necesita tu respuesta, Bloqueada, Para revisar)
    *   de quien sea, ni dos propuestas que se crucen entre sí: las propuestas van juntas en paralelo y las que chocan van en
    *   serie, detrás de la tarea con la que comparten zona. La regla de cruzar es la de herramientas/solapes.js (seCruzan).
-   * Devuelve { enMarcha, porRevisar, hueco, sinHueco, ahora: [{ t, porque }], despues: [{ t, tras, zona }], cuandoHaya }.
+   * Devuelve { paralelo (todas las propuestas tienen ZONA: se puede decir que no chocan), enMarcha, porRevisar, hueco, sinHueco, ahora: [{ t, porque }], despues: [{ t, tras, zona }], cuandoHaya }.
    */
   var LIMITES = { marcha: 4, revisar: 4, propuestas: 3 };
   var ACTIVAS = ['En curso', 'Necesita tu respuesta', 'Bloqueada', 'Para revisar'];
@@ -154,7 +154,8 @@
       if (ahora.length < Math.min(hueco, lim.propuestas)) ahora.push({ t: t, porque: porque(t, hoy) });
       else if (!hueco && !cuandoHaya) cuandoHaya = { t: t, porque: porque(t, hoy) };
     });
-    return { enMarcha: enMarcha, marchaTxt: marchaTxt, porRevisar: porRevisar, hueco: hueco, sinHueco: sinHueco, ahora: ahora, despues: despues.slice(0, 3), cuandoHaya: cuandoHaya, limites: lim };
+    var paralelo = ahora.length > 1 && ahora.every(function (p) { return zonas(p.t).length; });
+    return { paralelo: paralelo, enMarcha: enMarcha, marchaTxt: marchaTxt, porRevisar: porRevisar, hueco: hueco, sinHueco: sinHueco, ahora: ahora, despues: despues.slice(0, 3), cuandoHaya: cuandoHaya, limites: lim };
   }
 
   /** Sus tareas En curso con el deadline pasado (antes de hoy), la más vencida arriba. */
@@ -450,7 +451,7 @@
         else {
           cuerpoSig = cabSig;
           if (sg.ahora.length) cuerpoSig += '<ol class="pm-l">' + sg.ahora.map(propuesta).join('') + '</ol>' +
-            (sg.ahora.length > 1 ? '<p class="pm-nota">Van juntas, en paralelo: no comparten zona.</p>' : '');
+            (sg.paralelo ? '<p class="pm-nota">Van juntas, en paralelo: no comparten zona.</p>' : '');
           else if (sg.cuandoHaya) cuerpoSig += '<h3 class="pm-h3">Cuando haya hueco</h3><ol class="pm-l">' + propuesta(sg.cuandoHaya) + '</ol>';
           else if (sg.hueco) cuerpoSig += '<p class="pm-vacio">Todo lo de tu cola choca con algo que ya está abierto: mira abajo con qué.</p>';
           if (sg.despues.length) cuerpoSig += '<h3 class="pm-h3">Después, en serie</h3><ul class="pm-serie">' + sg.despues.map(function (d) {
