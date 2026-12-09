@@ -2742,9 +2742,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "main y las ramas abiertas",
-   "commit": "220c367f",
-   "fecha": "2026-12-08T14:56:12.448Z",
+   "rama": "T0879-deshacer-tareas-carga",
+   "commit": "ed6b04e1",
+   "fecha": "2026-12-09T08:22:12.814Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
