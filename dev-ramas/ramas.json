@@ -2005,12 +2005,12 @@
   },
   "T0888-playwright-capturas": {
    "tarea": "T0888",
-   "titulo": "Pruebas de pantalla con Playwright y una captura por caso en cada PR",
-   "pr": null,
-   "commit": "172b02a7",
-   "ultimo": "T0888: Pruebas de pantalla con Playwright y una captura por caso en cada PR",
+   "titulo": "Pruebas de pantalla solas, con una captura por caso en cada PR",
+   "pr": 490,
+   "commit": "bb1cbb6c",
+   "ultimo": "T0888: Las pantallas esperan a que la sección acabe de leer (capturas sin bloques de «leyendo»)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T07:54:08.243Z",
+   "fecha": "2026-12-09T08:05:44.633Z",
    "toca": [],
    "comun": false,
    "paginas": [
