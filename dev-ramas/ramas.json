@@ -896,10 +896,10 @@
    "tarea": "T0890",
    "titulo": "Decir con qué tarea ponerse: «Siguiente»",
    "pr": 487,
-   "commit": "d276b8da",
-   "ultimo": "T0890: los montajes de Konamigas, al día con kanban.css",
+   "commit": "a70d54bc",
+   "ultimo": "T0890: Al día con main (T0888, T0879, T0910, T0314)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T07:48:22.009Z",
+   "fecha": "2026-12-09T09:06:32.714Z",
    "toca": [
     "konamigas",
     "utilo"
