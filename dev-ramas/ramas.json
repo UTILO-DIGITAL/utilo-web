@@ -1267,10 +1267,10 @@
    "tarea": "T0887",
    "titulo": "Por qué vuelven las tareas a revisión, tres medidas y aviso al crear una tarea sin «Está bien hecho cuando…»",
    "pr": 496,
-   "commit": "4ec40a0f",
-   "ultimo": "T0887: Al día con main (T0892)",
+   "commit": "586c7476",
+   "ultimo": "T0887: Lo que aún no existe (T0917, T0918), con qué regla se contaron las rondas y sus límites",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T10:18:36.098Z",
+   "fecha": "2026-12-09T10:28:54.720Z",
    "toca": [],
    "comun": false,
    "paginas": [
