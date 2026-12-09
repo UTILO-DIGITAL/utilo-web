@@ -1265,12 +1265,12 @@
   },
   "T0314-ensayo-temporada": {
    "tarea": "T0314",
-   "titulo": "El ensayo de la temporada con sus 58 casos, y lo que falta en tareas",
-   "pr": null,
-   "commit": "8c1875e4",
-   "ultimo": "T0314: El ensayo de la temporada con sus 58 casos, y lo que falta en tareas",
+   "titulo": "El ensayo de la temporada de Konamigas con sus 58 casos",
+   "pr": 489,
+   "commit": "66faaa0b",
+   "ultimo": "T0314: Lo que contestó Javi del sponsor, el desempate y la baja a mitad",
    "quien": "Javi Canela",
-   "fecha": "2026-12-09T07:40:23.294Z",
+   "fecha": "2026-12-09T07:53:10.730Z",
    "toca": [
     "konamigas"
    ],
