@@ -463,7 +463,41 @@
     return orden.sort(function (a, b) { return a.peso - b.peso || a.clave.localeCompare(b.clave); });
   }
 
-  var CALC = { frases: frases, numerada: numerada, partesTexto: partesTexto, htmlTexto: htmlTexto, conEnlaces: conEnlaces, motivoClaude: motivoClaude, ANTES_DE_EMPEZAR: ANTES_DE_EMPEZAR,
+  /**
+   * T0890 · Lo que desbloquea aprobar una tarea: las que la esperan (DEPENDENCIAS: TAREA espera a DE), están en Esperando y
+   * no esperan a nada más (sus otras dependencias, cumplidas como en la base: Entregada o Descartada, o Aprobada y en main
+   * sin esperar a producción, T0664; y sin DISPONIBLE_DESDE futuro). Las que esperan a esta en producción (ESPERA_PRODUCCION)
+   * no se desbloquean al aprobarla, sino al entregarla: van aparte. tarea(id) da la fila del tablero.
+   * { pasan: [filas], alEntregar: [filas] }, por ID.
+   */
+  function enMainDe(pp) { try { return !!pp && (typeof pp === 'string' ? JSON.parse(pp) : pp).en_main === true; } catch (e) { return false; } }
+  function cumplidaDe(f, produccion) { return !!f && (CERRADOS.indexOf(f.ESTADO) >= 0 || (!produccion && f.ESTADO === 'Aprobada' && enMainDe(f.POR_PUBLICAR))); }
+  function desbloquea(id, deps, tarea, hoy) {
+    var pasan = [], alEntregar = [];
+    (deps || []).filter(function (d) { return d.DE === id; }).forEach(function (d) {
+      var x = tarea(d.TAREA);
+      if (!x || x.ESTADO !== 'Esperando') return;
+      var desde = String(x.DISPONIBLE_DESDE || '').slice(0, 10);
+      if (desde && hoy && desde > hoy) return;
+      var otras = (deps || []).filter(function (o) { return o.TAREA === d.TAREA && o.DE !== id; });
+      if (!otras.every(function (o) { return cumplidaDe(tarea(o.DE), !!o.ESPERA_PRODUCCION); })) return;
+      (d.ESPERA_PRODUCCION ? alEntregar : pasan).push(x);
+    });
+    var porId = function (a, b) { return String(a.ID).localeCompare(String(b.ID)); };
+    return { pasan: pasan.sort(porId), alEntregar: alEntregar.sort(porId) };
+  }
+  /** T0890 · Lo mismo en una frase, para la ficha y el aviso al aprobar; '' si no desbloquea nada. */
+  function fraseDesbloquea(d) {
+    var ids = function (l) { return l.map(function (x) { return x.ID; }).join(', ').replace(/, (?=[^,]*$)/, ' y '); };
+    var f = [];
+    if (d.pasan.length) f.push((d.pasan.length === 1 ? 'Pasa a la cola ' : 'Pasan a la cola ') + ids(d.pasan) + ', en cuanto su PR llegue a main');
+    if (d.alEntregar.length) f.push((d.alEntregar.length === 1 ? 'espera a que se publique ' : 'esperan a que se publique: ') + ids(d.alEntregar));
+    if (!f.length) return '';
+    var s = f.join('; ');
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+  }
+
+  var CALC = { desbloquea: desbloquea, fraseDesbloquea: fraseDesbloquea, frases: frases, numerada: numerada, partesTexto: partesTexto, htmlTexto: htmlTexto, conEnlaces: conEnlaces, motivoClaude: motivoClaude, ANTES_DE_EMPEZAR: ANTES_DE_EMPEZAR,
     enlaceDev: enlaceDev, textoParaChrome: textoParaChrome, COMPROBAR: COMPROBAR, EN_REVISION: EN_REVISION, VER_EN_DEV: VER_EN_DEV, SIN_CODIGO: SIN_CODIGO,
     porPublicar: porPublicar, gruposPorPublicar: gruposPorPublicar, enlaceBoton: enlaceBoton, botonesQuePulsar: botonesQuePulsar, sitioTexto: sitioTexto };
   // En las pruebas (node, sin navegador), solo las cuentas.
@@ -536,6 +570,8 @@
       }
       /** Las tareas que esperan a esta y a las que espera esta (DEPENDENCIAS: TAREA espera a DE). */
       function esperaA(id) { return ctx.tablas.filas(TD).filter(function (d) { return d.TAREA === id; }).map(function (d) { return d.DE; }); }
+      /** T0890 · Lo que desbloquea aprobarla, en una frase (desbloquea()). */
+      function lasDesbloquea(id) { return fraseDesbloquea(desbloquea(String(id), ctx.tablas.filas(TD), tarea, hoyISO())); }
       function laEsperan(id) { return ctx.tablas.filas(TD).filter(function (d) { return d.DE === id; }).map(function (d) { return d.TAREA; }); }
 
       /* ---------- filtros ---------- */
@@ -1327,6 +1363,7 @@
           var entrega = r.publicar === false || (r.publicar == null && !t.PUBLICAR);
           h = lista + '<p>' + (abiertas ? (abiertas === 1 ? 'Se fusiona la PR' : 'Se fusionan las ' + abiertas + ' PR') + ' y ' + id : (prs.length ? '' : 'No tiene PR: ') + id) +
             (entrega ? ' pasa a Entregada: no lleva nada que publicar.' : ' pasa a Por publicar.') + '</p>' +
+            (lasDesbloquea(id) ? '<p class="fap-des">' + texto(lasDesbloquea(id)) + '</p>' : '') +
             '<div class="fcl-b">' + bot(a.paso === 'aprobando' ? (abiertas ? 'Fusionando…' : 'Aprobando…') : (abiertas ? 'Aprobar y fusionar' : 'Aprobar'),
               'data-aprobar-si' + (a.paso === 'aprobando' ? ' disabled' : ''), 'u-btn-accion') +
             (a.paso === 'aprobando' ? '' : bot('Ahora no', 'data-aprobar-no', 'u-btn-texto')) + '</div>';
@@ -1363,9 +1400,9 @@
           r = r || {};
           if (probar) { aprob[id] = { paso: r.puede ? 'confirmar' : 'no', r: r }; return; }
           delete aprob[id];
-          var n = r.fusionadas || 0;
+          var n = r.fusionadas || 0, des = lasDesbloquea(id); // T0890: lo que desbloquea, leído antes de que cambie
           if (ctx.abierta()) ctx.aviso(id + ' aprobada' + (n ? ' y ' + (n === 1 ? 'su PR, fusionada' : 'sus ' + n + ' PR, fusionadas') : '') +
-            (r.estado === 'Entregada' ? ': no lleva nada que publicar, queda Entregada.' : ': queda Por publicar.') + porPublicarYa(r) + (r.simulada ? ' (En local no sale nada hacia GitHub.)' : ''));
+            (r.estado === 'Entregada' ? ': no lleva nada que publicar, queda Entregada.' : ': queda Por publicar.') + porPublicarYa(r) + (r.simulada ? ' (En local no sale nada hacia GitHub.)' : '') + (des ? ' ' + des : ''));
           return alDia(id);
         }, function (e) {
           if (aprob[id] !== a) return;

@@ -4,8 +4,10 @@
  * Lo primero que abre cada persona (plan de la plataforma, «Vista Para mí»), igual en el móvil que en el ordenador:
  * - Te espera: las tareas que esperan su respuesta (Necesita tu respuesta, si la pidió) o su revisión (Para revisar, si la
  *   revisa), lo más antiguo arriba: desde que entraron en ese estado (ESTADO_DESDE del tablero).
- * - Lo siguiente: sus tres primeras tareas En cola (ASIGNADO), por prioridad, después por deadline y, a igualdad, por cuántas
- *   tareas desbloquean (DESBLOQUEA); lo urgente, delante, como en la cola. Cada una con su herramienta.
+ * - Lo siguiente (T0890, «Siguiente»): con qué ponerse ahora, de 1 a 3 tareas de su cola con el porqué en una línea, según
+ *   el hueco (4 en marcha y 4 por revisar), lo que vence, la prioridad, lo que desbloquean y la ZONA de lo que ya está
+ *   abierto (siguiente(), la misma regla que `daily.js siguiente`). Las propuestas van juntas en paralelo; las que chocan
+ *   de zona, debajo, «Después, en serie», con la tarea a la que esperan. Sin hueco, lo dice y enseña la que viene.
  * - Avisos: sus tareas En curso con el deadline pasado (solo si hay).
  * Las preguntas se responden ahí mismo (responder() de la base: la respuesta va a la DESCRIPCION y a la
  * bitácora y la tarea vuelve a la cola); lo escrito se guarda mientras la vista se pone al día.
@@ -68,6 +70,92 @@
         (dia(a.DEADLINE) || '9999').localeCompare(dia(b.DEADLINE) || '9999') ||
         ((Number(b.DESBLOQUEA) || 0) - (Number(a.DESBLOQUEA) || 0)) || String(a.ID).localeCompare(String(b.ID));
     }).slice(0, n == null ? SIGUIENTES : n);
+  }
+
+  /*
+   * T0890 · «Siguiente»: con qué tareas ponerse ahora, con reglas y sin tokens. La misma regla en Para mí y en
+   * `node herramientas/daily.js siguiente` (que lee esta función). Mira:
+   * - el hueco: Javi trabaja cómodo con 4 en marcha (En curso y Necesita tu respuesta, que son sesiones abiertas) y hasta 4
+   *   en Para revisar (las suyas: ASIGNADO o REVISA). Sin hueco, no propone ninguna: dice por qué y cuál viene después.
+   * - las candidatas: las suyas En cola (la base ya deja en Esperando las que esperan a otra o a una fecha, T0383/T0664;
+   *   aun así, fuera las que traen ESPERA_A, que daily.js calcula, y las de DISPONIBLE_DESDE futuro) sin cambios pedidos
+   *   (que ya salen en Te espera, T0449).
+   * - el orden: lo que vence en 3 días o menos (o ya vencido), delante; después prioridad, deadline, cuántas desbloquea e ID.
+   * - la ZONA (T0696): nunca una que se cruza con una tarea activa (En curso, Necesita tu respuesta, Bloqueada, Para revisar)
+   *   de quien sea, ni dos propuestas que se crucen entre sí: las propuestas van juntas en paralelo y las que chocan van en
+   *   serie, detrás de la tarea con la que comparten zona. La regla de cruzar es la de herramientas/solapes.js (seCruzan).
+   * Devuelve { paralelo (todas las propuestas tienen ZONA: se puede decir que no chocan), enMarcha, porRevisar, hueco, sinHueco, ahora: [{ t, porque }], despues: [{ t, tras, zona }], cuandoHaya }.
+   */
+  var LIMITES = { marcha: 4, revisar: 4, propuestas: 3 };
+  var ACTIVAS = ['En curso', 'Necesita tu respuesta', 'Bloqueada', 'Para revisar'];
+  var PALABRA_P = { '!!!!': 'urgente', '!!!': 'alta', '!!': 'media', '!': 'baja' };
+  var DIAS_APRIETA = 3;
+  function limpiaZona(z) {
+    return String(z || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s*[·/]\s*/g, ' · ').replace(/\s+/g, ' ').trim();
+  }
+  function zonas(t) {
+    var vs = [];
+    String((t && t.ZONA) || '').split(/[,\n]/).map(limpiaZona).forEach(function (z) { if (z && vs.indexOf(z) < 0) vs.push(z); });
+    return vs;
+  }
+  function seCruzan(a, b) { return a === b || a.indexOf(b + ' · ') === 0 || b.indexOf(a + ' · ') === 0; }
+  /** La primera zona que comparten dos tareas, o ''. */
+  function zonaComun(a, b) {
+    var za = zonas(a), zb = zonas(b);
+    for (var i = 0; i < za.length; i++) for (var j = 0; j < zb.length; j++) if (seCruzan(za[i], zb[j])) return za[i].length <= zb[j].length ? za[i] : zb[j];
+    return '';
+  }
+  function fechaCorta(s) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? m[3] + '/' + m[2] : ''; }
+  /** El porqué en una línea, con palabras: «Vence mañana, prioridad media y al acabarla pasan 2 a la cola.» */
+  function porque(t, hoy) {
+    var dl = dia(t.DEADLINE), q = dl ? diasEntre(hoy, dl) : null, partes = [];
+    if (dl && q < 0) partes.push('venció el ' + fechaCorta(dl));
+    else if (dl && q === 0) partes.push('vence hoy');
+    else if (dl && q === 1) partes.push('vence mañana');
+    else if (dl && q <= DIAS_APRIETA) partes.push('vence en ' + q + ' días');
+    partes.push('prioridad ' + (PALABRA_P[t.P] || 'sin poner'));
+    if (dl && q > DIAS_APRIETA) partes.push('para el ' + fechaCorta(dl));
+    var n = Number(t.DESBLOQUEA) || 0;
+    if (n) partes.push(n === 1 ? 'otra la espera' : n + ' más la esperan');
+    var s = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' y ' + partes[partes.length - 1] : partes[0];
+    s = s.charAt(0).toUpperCase() + s.slice(1) + '.';
+    if (!zonas(t).length) s += ' Sin zona: al empezarla, /empezar mira si choca.';
+    return s;
+  }
+  function aprieta(t, hoy) { var dl = dia(t.DEADLINE); return dl && diasEntre(hoy, dl) <= DIAS_APRIETA ? 1 : 0; }
+  function siguiente(filas, yo, hoy, lim) {
+    lim = lim || LIMITES; hoy = hoy || hoyIso(); filas = filas || [];
+    var vacio = { enMarcha: 0, marchaTxt: '0 en curso', porRevisar: 0, hueco: 0, sinHueco: '', ahora: [], despues: [], cuandoHaya: null, limites: lim };
+    if (!yo) return vacio;
+    var enCurso = filas.filter(function (t) { return t.ASIGNADO === yo && t.ESTADO === 'En curso'; }).length;
+    var preguntas = filas.filter(function (t) { return t.ASIGNADO === yo && t.ESTADO === 'Necesita tu respuesta'; }).length;
+    var enMarcha = enCurso + preguntas;
+    var marchaTxt = preguntas ? enCurso + ' en curso y ' + preguntas + ' esperando respuesta' : enMarcha + ' en curso';
+    var porRevisar = filas.filter(function (t) { return t.ESTADO === 'Para revisar' && (t.ASIGNADO === yo || t.REVISA === yo); }).length;
+    var hueco = Math.max(0, Math.min(lim.marcha - enMarcha, lim.revisar - porRevisar));
+    var sinHueco = hueco > 0 ? '' : enMarcha >= lim.marcha
+      ? 'Llevas ' + marchaTxt + ': acaba una (o déjala para revisar) antes de coger otra.'
+      : 'Tienes ' + porRevisar + ' por revisar: revisa antes de empezar otra.';
+    var activas = filas.filter(function (t) { return ACTIVAS.indexOf(t.ESTADO) >= 0; });
+    var cands = filas.filter(function (t) {
+      return t.ESTADO === 'En cola' && t.ASIGNADO === yo && !t.CAMBIOS_PEDIDOS && !(t.ESPERA_A && t.ESPERA_A.length) &&
+        !(dia(t.DISPONIBLE_DESDE) && dia(t.DISPONIBLE_DESDE) > hoy);
+    }).sort(function (a, b) {
+      return (aprieta(b, hoy) - aprieta(a, hoy)) || ((P[b.P] || 0) - (P[a.P] || 0)) ||
+        (dia(a.DEADLINE) || '9999').localeCompare(dia(b.DEADLINE) || '9999') ||
+        ((Number(b.DESBLOQUEA) || 0) - (Number(a.DESBLOQUEA) || 0)) || String(a.ID).localeCompare(String(b.ID));
+    });
+    var ahora = [], despues = [], cuandoHaya = null;
+    cands.forEach(function (t) {
+      var tras = null, z = '';
+      for (var i = 0; i < activas.length && !tras; i++) { z = zonaComun(t, activas[i]); if (z) tras = activas[i]; }
+      for (var j = 0; j < ahora.length && !tras; j++) { z = zonaComun(t, ahora[j].t); if (z) tras = ahora[j].t; }
+      if (tras) { despues.push({ t: t, tras: tras, zona: z }); return; }
+      if (ahora.length < Math.min(hueco, lim.propuestas)) ahora.push({ t: t, porque: porque(t, hoy) });
+      else if (!hueco && !cuandoHaya) cuandoHaya = { t: t, porque: porque(t, hoy) };
+    });
+    var paralelo = ahora.length > 1 && ahora.every(function (p) { return zonas(p.t).length; });
+    return { paralelo: paralelo, enMarcha: enMarcha, marchaTxt: marchaTxt, porRevisar: porRevisar, hueco: hueco, sinHueco: sinHueco, ahora: ahora, despues: despues.slice(0, 3), cuandoHaya: cuandoHaya, limites: lim };
   }
 
   /** Sus tareas En curso con el deadline pasado (antes de hoy), la más vencida arriba. */
@@ -171,7 +259,8 @@
     return r;
   }
 
-  var CALC = { solicitudes: solicitudes, lanzar: lanzar, esperan: esperan, cambios: cambios, siguientes: siguientes, avisos: avisos, enCurso: enCurso, resumen: resumen, prDe: prDe, pedidoDe: pedidoDe, hace: hace, diasEntre: diasEntre, hoyIso: hoyIso,
+  var CALC = { siguiente: siguiente, porque: porque, zonaComun: zonaComun, LIMITES: LIMITES,
+    solicitudes: solicitudes, lanzar: lanzar, esperan: esperan, cambios: cambios, siguientes: siguientes, avisos: avisos, enCurso: enCurso, resumen: resumen, prDe: prDe, pedidoDe: pedidoDe, hace: hace, diasEntre: diasEntre, hoyIso: hoyIso,
     incidencias: incidencias, veces: veces, enlaceDe: enlaceDe };
   if (typeof window === 'undefined' || !window.UN) { if (typeof module !== 'undefined') module.exports = CALC; return; }
 
@@ -263,7 +352,7 @@
         if (!fs.length && !leido) { cont.innerHTML = '<p class="pm-vacio">Cargando lo tuyo…</p>'; return; }
         if (!yo) { cont.innerHTML = '<p class="pm-vacio">No sabemos quién eres en la base todavía. Vuelve a entrar.</p>'; return; }
         var sols = BANDEJA ? ctx.tablas.filas(TS) : [], ss = solicitudes(sols);
-        var es = esperan(fs, yo), cp = cambios(fs, yo), si = siguientes(fs, yo), av = avisos(fs, yo, hoy), ec = enCurso(fs, yo, hoy), r = resumen(fs, yo, hoy, sols);
+        var es = esperan(fs, yo), cp = cambios(fs, yo), av = avisos(fs, yo, hoy), ec = enCurso(fs, yo, hoy), r = resumen(fs, yo, hoy, sols);
         var varias = fs.reduce(function (o, t) { o[t.INICIATIVA] = 1; return o; }, {});
         varias = Object.keys(varias).length > 1;
 
@@ -345,16 +434,33 @@
             }).join('') + '</ul></details>' : ''), ' pm-avisos');
         }
 
-        var cen = bloque('pm-sig', 'Lo siguiente', 0, si.length ? '<ol class="pm-l">' + si.map(function (t) {
-          var dl = dia(t.DEADLINE), q = dl ? diasEntre(hoy, dl) : null;
+        // T0890 · «Siguiente»: con qué ponerse ahora (siguiente()), con el porqué, el hueco y lo que va en serie.
+        var sg = siguiente(fs, yo, hoy);
+        var propuesta = function (p) {
+          var t = p.t;
           return tarjeta(t, 's-ni', '<span class="pm-meta">' +
             (t.AUTONOMA ? ICO_AUTO : '') + // T0319: el robot de la tarjeta del tablero, no una etiqueta más
             '<span class="u-chip" title="Prioridad">' + texto(t.P) + '</span>' + (t.T ? '<span class="u-chip" title="Tamaño">' + texto(t.T) + '</span>' : '') +
-            (t.HERRAMIENTA ? '<span class="u-chip pm-herr">' + texto(t.HERRAMIENTA) + '</span>' : '<span class="u-chip pm-sin">Sin herramienta</span>') +
-            (dl ? '<span class="pm-dl' + (q < 0 ? ' vencida' : q <= 7 ? ' pronto' : '') + '">para el ' + fechaEs(dl) + '</span>' : '') +
-            (Number(t.DESBLOQUEA) > 0 ? '<span class="pm-des">desbloquea ' + t.DESBLOQUEA + '</span>' : '') + '</span>', '', varias);
-        }).join('') + '</ol>' + (r.enCola > si.length ? '<a class="pm-mas" href="?s=tablero" data-sx="TABLERO">Ver toda tu cola en Tareas (' + r.enCola + ')</a>' : '')
-          : '<p class="pm-vacio">No tienes nada en cola.</p>');
+            (t.HERRAMIENTA ? '<span class="u-chip pm-herr">' + texto(t.HERRAMIENTA) + '</span>' : '<span class="u-chip pm-sin">Sin herramienta</span>') + '</span>' +
+            '<span class="pm-por">' + texto(p.porque) + '</span>', '', varias);
+        };
+        var cabSig = '<div class="pm-hueco"><b>' + texto(sg.hueco ? (sg.hueco === 1 ? 'Hueco para una más' : 'Hueco para ' + sg.hueco + ' más') : 'Sin hueco ahora') + '</b>' +
+          '<span>' + texto(sg.sinHueco || ('Llevas ' + sg.marchaTxt + ', y ' + sg.porRevisar + ' por revisar. Cómodo: hasta ' + sg.limites.marcha + ' en marcha y ' + sg.limites.revisar + ' por revisar.')) + '</span></div>';
+        var cuerpoSig;
+        if (!r.enCola) cuerpoSig = '<p class="pm-vacio">No tienes nada en cola.</p>';
+        else {
+          cuerpoSig = cabSig;
+          if (sg.ahora.length) cuerpoSig += '<ol class="pm-l">' + sg.ahora.map(propuesta).join('') + '</ol>' +
+            (sg.paralelo ? '<p class="pm-nota">Van juntas, en paralelo: no comparten zona.</p>' : '');
+          else if (sg.cuandoHaya) cuerpoSig += '<h3 class="pm-h3">Cuando haya hueco</h3><ol class="pm-l">' + propuesta(sg.cuandoHaya) + '</ol>';
+          else if (sg.hueco) cuerpoSig += '<p class="pm-vacio">Todo lo de tu cola choca con algo que ya está abierto: mira abajo con qué.</p>';
+          if (sg.despues.length) cuerpoSig += '<h3 class="pm-h3">Después, en serie</h3><ul class="pm-serie">' + sg.despues.map(function (d) {
+            return '<li><a href="' + ficha(d.t) + '" data-sx="TABLERO"><b>' + texto(d.t.ID) + '</b> ' + texto(d.t.TITULO) + '</a>' +
+              '<span>Cuando acabe ' + texto(d.tras.ID) + ': las dos tocan ' + texto(d.zona) + '.</span></li>';
+          }).join('') + '</ul>';
+          cuerpoSig += '<a class="pm-mas" href="?s=tablero" data-sx="TABLERO">Ver toda tu cola en Tareas (' + r.enCola + ')</a>';
+        }
+        var cen = bloque('pm-sig', 'Lo siguiente', 0, cuerpoSig);
         var der = '';
         if (av.length) der += bloque('pm-avisos', 'Avisos', av.length, '<ul class="pm-l">' + av.map(function (t) {
           var n = diasEntre(dia(t.DEADLINE), hoy);
