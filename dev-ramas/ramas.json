@@ -1640,9 +1640,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "main y las ramas abiertas",
-   "commit": "1207de16",
-   "fecha": "2026-12-09T17:23:38.341Z",
+   "rama": "T0929-auditar-seguridad-konamigas",
+   "commit": "36ccc9d4",
+   "fecha": "2026-12-10T09:41:59.125Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1713,7 +1713,8 @@
     "20261207182990_descuentos.sql",
     "20261207182991_competicion_oculta_web.sql",
     "20261207182992_competicion_en_la_web.sql",
-    "20261207190000_hoy_sin_personas.sql"
+    "20261207190000_hoy_sin_personas.sql",
+    "20261210120000_banco_sin_menores.sql"
    ]
   },
   "utilo": {
