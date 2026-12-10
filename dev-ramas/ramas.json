@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "0c88aa06",
-   "ultimo": "Merge pull request #510 from UTILO-DIGITAL/T0931-prueba-carga",
+   "commit": "5f97f03f",
+   "ultimo": "Merge pull request #507 from UTILO-DIGITAL/T0867-configuracion-konamigas",
    "quien": "",
-   "fecha": "2026-12-10T10:44:24.520Z",
+   "fecha": "2026-12-10T11:07:41.875Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -314,7 +314,8 @@
      "20261207182991_competicion_oculta_web.sql",
      "20261207182992_competicion_en_la_web.sql",
      "20261207190000_hoy_sin_personas.sql",
-     "20261210120000_banco_sin_menores.sql"
+     "20261210120000_banco_sin_menores.sql",
+     "20261210140000_dias_competicion_id.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
