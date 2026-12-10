@@ -1737,8 +1737,8 @@
   },
   "utilo": {
    "rama": "T0771-avisar-errores",
-   "commit": "a6600e74",
-   "fecha": "2026-12-10T14:12:47.136Z",
+   "commit": "c616e295",
+   "fecha": "2026-12-10T14:23:56.126Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
