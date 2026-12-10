@@ -1283,10 +1283,10 @@
    "tarea": "T0771",
    "titulo": "Avisar a Javi al momento de cada error",
    "pr": null,
-   "commit": "a6600e74",
-   "ultimo": "T0771: Avisar a Javi al momento de cada error",
+   "commit": "c616e295",
+   "ultimo": "T0771: Un dispositivo con la clave mal no para el aviso a los demás",
    "quien": "Javi Canela",
-   "fecha": "2026-12-10T14:09:26.572Z",
+   "fecha": "2026-12-10T14:21:05.810Z",
    "toca": [
     "telas",
     "utilo"
