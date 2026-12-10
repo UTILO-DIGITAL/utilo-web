@@ -2031,9 +2031,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0342-inscripcion-publica",
-   "commit": "e7e6e4e2",
-   "fecha": "2026-12-10T18:39:24.293Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "5c49268d",
+   "fecha": "2026-12-10T18:57:44.710Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
