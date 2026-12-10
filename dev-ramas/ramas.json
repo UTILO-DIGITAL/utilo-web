@@ -898,10 +898,10 @@
    "tarea": "T0867",
    "titulo": "Los días de la Kopa se pueden añadir",
    "pr": 507,
-   "commit": "61f4b3ab",
-   "ultimo": "T0867: Al día con main (T0937)",
+   "commit": "a0b70866",
+   "ultimo": "T0867: Al día con main (T0938)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-10T10:22:08.377Z",
+   "fecha": "2026-12-10T10:38:41.471Z",
    "toca": [
     "konamigas"
    ],
