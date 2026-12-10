@@ -898,10 +898,10 @@
    "tarea": "T0867",
    "titulo": "Los días de la Kopa se pueden añadir",
    "pr": 507,
-   "commit": "78498757",
-   "ultimo": "T0867: La migración del ID se puede volver a aplicar",
+   "commit": "450733e1",
+   "ultimo": "T0867: Al día con main (T0929)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-10T09:44:12.770Z",
+   "fecha": "2026-12-10T10:06:35.617Z",
    "toca": [
     "konamigas"
    ],
@@ -1210,6 +1210,7 @@
      "20261207182991_competicion_oculta_web.sql",
      "20261207182992_competicion_en_la_web.sql",
      "20261207190000_hoy_sin_personas.sql",
+     "20261210120000_banco_sin_menores.sql",
      "20261210140000_dias_competicion_id.sql"
     ],
     "utilo": [
