@@ -1736,9 +1736,9 @@
    ]
   },
   "utilo": {
-   "rama": "main y las ramas abiertas",
-   "commit": "1207de16",
-   "fecha": "2026-12-09T17:21:44.298Z",
+   "rama": "T0771-avisar-errores",
+   "commit": "a6600e74",
+   "fecha": "2026-12-10T14:12:47.136Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1788,7 +1788,8 @@
     "20261120115014_dependencia_en_main_tablas.sql",
     "20261120115015_dependencia_en_main.sql",
     "20261120230000_vigilar_tablas.sql",
-    "20261209120000_toca_publicar.sql"
+    "20261209120000_toca_publicar.sql",
+    "20261210120000_errores_apps.sql"
    ]
   }
  },
