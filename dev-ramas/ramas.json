@@ -1271,10 +1271,10 @@
    "tarea": "T0931",
    "titulo": "Probar la web pública con cientos a la vez",
    "pr": 510,
-   "commit": "776c6763",
-   "ultimo": "T0931: Prueba de carga de la parte pública de Konamigas",
+   "commit": "89bafe79",
+   "ultimo": "T0931: Al día con main (T0938)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-10T10:25:37.224Z",
+   "fecha": "2026-12-10T10:36:16.866Z",
    "toca": [
     "konamigas"
    ],
