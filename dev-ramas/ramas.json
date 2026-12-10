@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "4926b205",
-   "ultimo": "Merge pull request #504 from UTILO-DIGITAL/T0916-quitar-copiar-plan-pruebas",
+   "commit": "a22228d0",
+   "ultimo": "Merge pull request #506 from UTILO-DIGITAL/T0929-auditar-seguridad-konamigas",
    "quien": "",
-   "fecha": "2026-12-10T08:46:17.930Z",
+   "fecha": "2026-12-10T09:50:35.029Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -313,7 +313,8 @@
      "20261207182990_descuentos.sql",
      "20261207182991_competicion_oculta_web.sql",
      "20261207182992_competicion_en_la_web.sql",
-     "20261207190000_hoy_sin_personas.sql"
+     "20261207190000_hoy_sin_personas.sql",
+     "20261210120000_banco_sin_menores.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
