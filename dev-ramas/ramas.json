@@ -899,10 +899,10 @@
    "tarea": "T0940",
    "titulo": "Claude pone solo el nombre de la sesión en Claude Code",
    "pr": 511,
-   "commit": "f78aa20c",
-   "ultimo": "T0940: Claude pone solo el nombre de la sesión en Claude Code",
+   "commit": "71ad6296",
+   "ultimo": "T0940: Al día con main (T0867)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-10T10:57:31.012Z",
+   "fecha": "2026-12-10T11:09:42.305Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -1209,7 +1209,8 @@
      "20261207182991_competicion_oculta_web.sql",
      "20261207182992_competicion_en_la_web.sql",
      "20261207190000_hoy_sin_personas.sql",
-     "20261210120000_banco_sin_menores.sql"
+     "20261210120000_banco_sin_menores.sql",
+     "20261210140000_dias_competicion_id.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
