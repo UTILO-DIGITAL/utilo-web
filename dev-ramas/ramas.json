@@ -1857,9 +1857,9 @@
    ]
   },
   "telas": {
-   "rama": "main",
-   "commit": "9b19f64a",
-   "fecha": "2026-12-11T17:05:17.116Z",
+   "rama": "T0945-correos-avisos-sin-datos",
+   "commit": "2c2defeb",
+   "fecha": "2026-12-11T17:14:11.725Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
