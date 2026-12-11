@@ -1419,6 +1419,9 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .aj5-con-ficha .aj5-lista, .u .aj5-con-ficha .aj5-busca, .u .aj5-con-ficha .aj5-barra { display: none; }
   .u .aj5-ocultar2 th:nth-child(2), .u .aj5-ocultar2 td:nth-child(2) { display: none; }
   .u .aj5-ocultar2 .aj5-grp td { display: table-cell; }
+  /* T0950 · Menores: en el móvil, bajo el nombre (con lo que hace) */
+  .u .aj5-ocultar4 th:nth-child(4), .u .aj5-ocultar4 td:nth-child(4) { display: none; }
+  .u .aj5-ocultar4 .aj5-grp td { display: table-cell; }
 }
 @media (min-width: 900px) { .u .aj5-movil { display: none !important; } }
 
@@ -1997,6 +2000,16 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .hy-nada span { font-size: 14px; color: var(--color-suave); max-width: 46ch; }
 .u .hy-nada svg { width: 24px; height: 24px; fill: none; stroke: var(--color-suave); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .u .hy-ver { margin: var(--e2) 2px 0; font-size: 14px; }
+/* T0950 · El compromiso de confidencialidad, arriba de Hoy hasta que lo acepta */
+.u .hy-compromiso { padding: var(--e3) var(--e4); border: 2px solid var(--color-principal); border-radius: var(--radio); background: var(--color-superficie); }
+.u .hy-comp-intro { margin: 0 0 var(--e2); font-size: 14px; color: var(--color-suave); }
+.u .hy-comp-texto { max-height: 260px; overflow-y: auto; padding: var(--e2) var(--e3); border-radius: var(--radio); background: var(--color-bloque); font-size: 14px; }
+.u .hy-comp-texto p { margin: 0 0 var(--e2); }
+.u .hy-comp-texto p:last-child { margin: 0; }
+.u .hy-comp-si { display: flex; align-items: center; gap: var(--e2); min-height: 44px; margin: var(--e2) 0 0; font-size: 14px; font-weight: 600; }
+.u .hy-comp-si input { width: 20px; height: 20px; }
+.u .hy-compromiso .u-btn-accion { width: 100%; justify-content: center; }
+@media (min-width: 700px) { .u .hy-compromiso .u-btn-accion { width: auto; } }
 .u .hy-ver a { font-weight: 700; }
 .u .hy-franja { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e3);
   margin: 0 0 var(--e4); padding: var(--e2) var(--e3); border-radius: var(--radio); background: var(--color-principal-oscuro); color: #fff; font-size: 14px; }

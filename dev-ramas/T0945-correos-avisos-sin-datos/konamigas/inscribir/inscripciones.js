@@ -16,7 +16,7 @@
  * - ?f=color&e=IE…&k=… (T0343): la capitana elige el color de su equipo entre los libres de su liga, con el enlace que le
  *   manda Konamigas (la clave k es solo de su equipo), a la hora en que se abren los colores de su liga;
  * - ?autorizar=<clave> (T0816): el padre, la madre o el tutor autoriza a una jugadora de 15 a 17 (y, aparte, sus fotos);
- * - ?f=privacidad y ?f=aviso-legal: la política de privacidad y el aviso legal y cookies, de la base (textos.privacidad y
+ * - ?f=privacidad, ?f=aviso-legal y ?f=proteccion (T0950): la política de privacidad, el aviso legal y cookies y la protección de menores, de la base (textos.privacidad y
  *   textos.aviso_legal, T0943), con su fecha de versión.
  * Idiomas (Javi): castellano, catalán e inglés; los textos, en textos.js (window.INS_TEXTOS). El elegido se guarda en el
  * dispositivo (o ?lang=ca). Lo que se escribe se guarda en el dispositivo como borrador hasta que se envía.
@@ -404,6 +404,8 @@
     if (pp) pp.textContent = t('general.privacidadPie');
     var al = document.getElementById('ins-pie-aviso'); // T0943 · el aviso legal y cookies (T0411)
     if (al) al.textContent = t('general.avisoLegal');
+    var pm = document.getElementById('ins-pie-proteccion'); // T0950 · protección de menores (LOPIVI)
+    if (pm) pm.textContent = t('general.proteccion');
   }
   function conResumen(titulo, para, form) {
     return volver() + '<div class="ins-dos-col"><div class="ins-col-form"><h1>' + esc(titulo) + '</h1>' + para + form + '</div>' +
@@ -451,6 +453,7 @@
     if (p.f === 'color') return pintarColor(p);
     if (p.f === 'privacidad') return pintarLegal('privacidad');
     if (p.f === 'aviso-legal') return pintarLegal('aviso_legal'); // T0943
+    if (p.f === 'proteccion') return pintarLegal('proteccion'); // T0950 · el delegado de protección y las normas del staff (LOPIVI)
     pintarPortada();
   }
 
@@ -1191,7 +1194,8 @@
         '<div class="solo-equipo">' + campo('NUM_DOCUMENTO', t('jugadora.documento'), texto('NUM_DOCUMENTO', 'text', ' autocapitalize="characters" autocomplete="off"') + '<p class="ins-nota-mal" id="nota-NUM_DOCUMENTO" hidden></p>') + '</div></div>' +
       // T0816 · De 15 a 17 años: los datos del padre, la madre o el tutor, que autoriza desde su correo (maqueta aprobada).
       '<fieldset class="ins-campo ins-tutor" id="ins-tutor" data-campo="TUTOR" hidden><legend>' + esc(t('tutor.titulo')) + '</legend>' +
-        '<div class="ins-aviso">' + esc(legal('menor_aviso', t('tutor.aviso'))) + '</div>' +
+        '<div class="ins-aviso">' + esc(legal('menor_aviso', t('tutor.aviso'))) +
+          ' <a href="?f=proteccion" target="_blank" rel="noopener">' + esc(t('general.proteccionLeer')) + ' ›</a></div>' + // T0950
         campo('TUTOR_NOMBRE', t('tutor.nombre'), texto('TUTOR_NOMBRE', 'text', ' autocomplete="off"') + '<p class="ins-nota-mal" id="nota-TUTOR_NOMBRE" hidden></p>') +
         campo('TUTOR_DOCUMENTO', t('tutor.documento'), texto('TUTOR_DOCUMENTO', 'text', ' autocapitalize="characters" autocomplete="off"') + '<p class="ins-nota-mal" id="nota-TUTOR_DOCUMENTO" hidden></p>') +
         campo('TUTOR_EMAIL', t('tutor.email'), texto('TUTOR_EMAIL', 'email', ' autocomplete="off" inputmode="email" autocapitalize="none"') + '<p class="ins-nota-mal" id="nota-TUTOR_EMAIL" hidden></p>', t('tutor.emailAyuda')) +
@@ -1609,7 +1613,8 @@
       '<form id="ins-form" novalidate><div class="ins-acepta" data-campo="AUTORIZA">' +
         '<label class="ins-si"><input type="checkbox" name="AUTORIZA" value="si"> <span>' + esc(legal('tutor_autoriza', t('tutor.autoriza'), { JUGADORA: r.jugadora, COMPETICION: r.competicion })) + '</span></label>' +
         '<label class="ins-si ins-si-opc"><input type="checkbox" name="FOTOS" value="si"> <span><span class="opc">(' + esc(t('general.opcional')) + ')</span> ' + esc(legal('tutor_fotos', t('tutor.fotos'))) + '</span></label>' +
-        '<p><a href="?f=privacidad" target="_blank" rel="noopener">' + esc(t('general.privacidad')) + ' ›</a></p></div>' +
+        '<p><a href="?f=privacidad" target="_blank" rel="noopener">' + esc(t('general.privacidad')) + ' ›</a> · ' +
+          '<a href="?f=proteccion" target="_blank" rel="noopener">' + esc(t('general.proteccionLeer')) + ' ›</a></p></div>' + // T0950
       '<div class="ins-trampa" aria-hidden="true"><label>Web <input name="web" tabindex="-1" autocomplete="off"></label></div>' +
       '<div id="ins-error"></div><button class="ins-boton" type="submit" id="ins-enviar">' + esc(t('tutor.boton', { NOMBRE: nombre })) + '</button></form>' +
       '<p class="ins-ayuda">' + esc(t('tutor.siNo', { NOMBRE: nombre })) + '</p></div>';
