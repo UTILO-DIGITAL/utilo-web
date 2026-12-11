@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "538e63e0",
-   "ultimo": "Merge pull request #532 from UTILO-DIGITAL/T0939-consulta-publica-rapida",
+   "commit": "3800ec03",
+   "ultimo": "Merge pull request #531 from UTILO-DIGITAL/T0773-fotos-telas-supabase",
    "quien": "",
-   "fecha": "2026-12-11T18:34:45.685Z",
+   "fecha": "2026-12-11T19:41:55.672Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -336,7 +336,8 @@
      "20261210104839_esquema.sql",
      "20261210110000_roles.sql",
      "20261210111000_reglas.sql",
-     "20261211100100_sin_contrasenas.sql"
+     "20261211100100_sin_contrasenas.sql",
+     "20261211200000_fotos.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
