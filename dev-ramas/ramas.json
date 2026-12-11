@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "5c49268d",
-   "ultimo": "Merge pull request #511 from UTILO-DIGITAL/T0940-nombre-sesion",
+   "commit": "2a054726",
+   "ultimo": "Merge pull request #513 from UTILO-DIGITAL/T0342-inscripcion-publica",
    "quien": "",
-   "fecha": "2026-12-10T11:17:57.702Z",
+   "fecha": "2026-12-11T09:36:21.755Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -315,7 +315,8 @@
      "20261207182992_competicion_en_la_web.sql",
      "20261207190000_hoy_sin_personas.sql",
      "20261210120000_banco_sin_menores.sql",
-     "20261210140000_dias_competicion_id.sql"
+     "20261210140000_dias_competicion_id.sql",
+     "20261210160000_inscripciones_web.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
