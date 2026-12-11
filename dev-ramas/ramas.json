@@ -1698,8 +1698,8 @@
  "bases": {
   "konamigas": {
    "rama": "T0944-suplantacion-inscripcion",
-   "commit": "fde492f7",
-   "fecha": "2026-12-11T11:46:04.034Z",
+   "commit": "a623e4a8",
+   "fecha": "2026-12-11T12:23:45.904Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
