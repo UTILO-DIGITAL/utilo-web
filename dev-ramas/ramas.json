@@ -1744,9 +1744,9 @@
    ]
   },
   "utilo": {
-   "rama": "main y las ramas abiertas",
-   "commit": "5c49268d",
-   "fecha": "2026-12-10T18:55:34.294Z",
+   "rama": "T0936-claude-security-konamigas",
+   "commit": "319ec9fd",
+   "fecha": "2026-12-11T10:04:17.895Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1797,7 +1797,8 @@
     "20261120115015_dependencia_en_main.sql",
     "20261120230000_vigilar_tablas.sql",
     "20261209120000_toca_publicar.sql",
-    "20261210120000_errores_apps.sql"
+    "20261210120000_errores_apps.sql",
+    "20261211100100_sin_contrasenas.sql"
    ]
   }
  },
