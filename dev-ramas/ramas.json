@@ -1325,10 +1325,10 @@
    "tarea": "T0950",
    "titulo": "Cumplir la LOPIVI antes de admitir menores",
    "pr": 533,
-   "commit": "d6108c7e",
-   "ultimo": "T0950: Pruebas de pantalla de protección de menores y contadores de tablas",
+   "commit": "157b1642",
+   "ultimo": "T0950: Al día con main (T0773)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T19:37:44.272Z",
+   "fecha": "2026-12-11T20:07:39.362Z",
    "toca": [
     "konamigas"
    ],
@@ -1661,7 +1661,8 @@
      "20261210104839_esquema.sql",
      "20261210110000_roles.sql",
      "20261210111000_reglas.sql",
-     "20261211100100_sin_contrasenas.sql"
+     "20261211100100_sin_contrasenas.sql",
+     "20261211200000_fotos.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",

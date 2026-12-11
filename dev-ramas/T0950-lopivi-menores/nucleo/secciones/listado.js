@@ -1624,11 +1624,14 @@
     return d < 0 ? 'hace ' + (-d) + ' días' : 'en ' + d + ' días';
   }
   /** T0602 · La imagen de un campo foto: un enlace de Drive a un archivo («…/file/d/ID/view», «open?id=ID») se ve con su
-   *  miniatura; otra dirección o una imagen «data:», tal cual; lo demás, '' (no es una imagen). */
-  function imagen(v) {
+   *  miniatura; otra dirección o una imagen «data:», tal cual; lo demás, '' (no es una imagen).
+   *  T0773 · Una foto del almacén de Supabase guardada en dos tamaños («…/storage/v1/object/public/<cubo>/…-g.jpg», la
+   *  grande, y la misma con «-m», la miniatura de 640 px): con mini (listas, tarjetas y muestrario), la miniatura. */
+  function imagen(v, mini) {
     v = String(v === undefined || v === null ? '' : v).trim();
     var d = /^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/i.exec(v);
     if (d) return 'https://drive.google.com/thumbnail?id=' + d[1] + '&sz=w800';
+    if (mini && /\/storage\/v1\/object\/public\/[\w-]+\/[\w\/-]+-g\.(?:jpe?g|png|webp)$/i.test(v)) return v.replace(/-g\.(\w+)$/, '-m.$1');
     return /^(https?:|data:image\/)/i.test(v) ? v : '';
   }
 
@@ -2422,7 +2425,7 @@
           if (cp.tipo === 'foto' && imagen(v) && !enTabla) return '<img class="li-foto" src="' + texto(imagen(v)) + '" alt="" referrerpolicy="no-referrer" data-li-foto>' +
             (/^https?:/i.test(String(v)) ? ' <a class="li-enl li-verfoto" href="' + texto(v) + '" target="_blank" rel="noopener">' + ICONO_FOTO + '<span>Ver foto</span></a>' : '');
         }
-        if (cp.tipo === 'foto') return imagen(v) ? '<img class="li-mini" src="' + texto(imagen(v)) + '" alt="" referrerpolicy="no-referrer" data-li-foto>' : texto(t);
+        if (cp.tipo === 'foto') return imagen(v) ? '<img class="li-mini" src="' + texto(imagen(v, true)) + '" alt="" referrerpolicy="no-referrer" data-li-foto>' : texto(t);
         if (cp.tipo === 'estado' || cp.colores) {
           var col = (cp.colores || {})[String(v)] || '';
           return '<span class="u-chip li-estado' + (col ? ' li-' + texto(col) : '') + '">' + texto(t) + '</span>';
@@ -2817,7 +2820,7 @@
           // T0677: lo que ya dice un aviso de la tarjeta no sale dos veces («Esperando respuesta» y «Esperando respuesta hace días»).
           .filter(function (h) { return !loDiceUnAviso(h.replace(/<[^>]*>/g, ''), mar); });
         // T0633: con foto, a la izquierda (sin foto, un hueco igual, para que los nombres caigan en línea).
-        var src = foto && !prohibido(f[foto], PROHIB).length ? imagen(f[foto]) : '';
+        var src = foto && !prohibido(f[foto], PROHIB).length ? imagen(f[foto], true) : '';
         var img = !foto ? '' : (src ? '<img class="li-mini li-t-img" src="' + texto(src) + '" alt="" referrerpolicy="no-referrer" loading="lazy" data-li-foto>' : '<span class="li-t-img li-t-vacia" aria-hidden="true"></span>');
         var cuerpo = '<strong>' + titulo2(a, f, cli) + '</strong>' +
           (dets.length ? '<span class="li-det">' + dets.map(function (h) { return '<span>' + h + '</span>'; }).join('') + '</span>' : '') +
@@ -2947,7 +2950,7 @@
           return gl.sinCifra ? '<span class="li-gal-c li-gal-sin">' + texto(gl.sinCifra) + '</span>' : '';
         };
         var una = function (f) {
-          var src = foto && !prohibido(f[foto], PROHIB).length ? imagen(f[foto]) : '';
+          var src = foto && !prohibido(f[foto], PROHIB).length ? imagen(f[foto], true) : '';
           return '<li><button type="button" class="li-gal-t" data-id="' + texto(f[a.clave]) + '">' +
             '<span class="li-gal-foto">' + (src ? '<img class="li-gal-img" src="' + texto(src) + '" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" data-li-foto>' : '') + '</span>' +
             '<span class="li-gal-txt"><strong>' + txt(tit, f) + '</strong>' + deb.map(function (c) { var h = txt(c, f); return h ? '<span class="li-gal-d">' + h + '</span>' : ''; }).join('') +
