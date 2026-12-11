@@ -567,7 +567,7 @@
       function sel(id, ops, v, vac) { return '<select id="' + id + '">' + opciones(ops, v, vac) + '</select>'; }
       function val(id) { var e = vent.querySelector('#' + id); return !e ? '' : e.type === 'checkbox' ? e.checked : String(e.value).trim(); }
       function verError(t) { var e = vent.querySelector('.u-error'); e.textContent = t || ''; e.hidden = !t; }
-      function pie(boton) { return '<p class="u-error" role="alert" hidden></p><div class="n-botones"><button type="submit" class="u-btn u-btn-accion">' + boton + '</button><button type="button" class="u-btn" data-cerrar>Cancelar</button></div>'; }
+      function pie(boton) { return '<p class="u-error" role="alert" hidden></p><div class="n-botones"><button type="submit" class="u-btn u-btn-accion">' + texto(boton) + '</button><button type="button" class="u-btn" data-cerrar>Cancelar</button></div>'; }
       function formulario(titulo, sub, cuerpoHtml, boton, guardar) {
         ventana('<form novalidate><h2 id="aj-vt">' + texto(titulo) + '</h2>' + (sub ? '<p class="u-nota">' + texto(sub) + '</p>' : '') + '<div class="aj5-form">' + cuerpoHtml + '</div>' + pie(boton) + '</form>', function () {
           var f = vent.querySelector('form');

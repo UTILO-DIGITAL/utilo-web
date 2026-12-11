@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "aa79329f",
-   "ultimo": "Merge pull request #514 from UTILO-DIGITAL/T0771-avisar-errores",
+   "commit": "507b5aba",
+   "ultimo": "Merge pull request #515 from UTILO-DIGITAL/T0936-claude-security-konamigas",
    "quien": "",
-   "fecha": "2026-12-11T09:37:19.625Z",
+   "fecha": "2026-12-11T10:29:53.053Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -316,7 +316,10 @@
      "20261207190000_hoy_sin_personas.sql",
      "20261210120000_banco_sin_menores.sql",
      "20261210140000_dias_competicion_id.sql",
-     "20261210160000_inscripciones_web.sql"
+     "20261210160000_inscripciones_web.sql",
+     "20261211100000_dev_cerrado_sin_automaticos.sql",
+     "20261211100100_sin_contrasenas.sql",
+     "20261211100200_vistas_sanciones_menores.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
@@ -368,7 +371,8 @@
      "20261120115015_dependencia_en_main.sql",
      "20261120230000_vigilar_tablas.sql",
      "20261209120000_toca_publicar.sql",
-     "20261210120000_errores_apps.sql"
+     "20261210120000_errores_apps.sql",
+     "20261211100100_sin_contrasenas.sql"
     ]
    },
    "rama": "main"

@@ -331,7 +331,7 @@
       var pr = d.proximo;
       html += '<div class="hy-nada"><b>Esta semana no pitas</b><span>' + (pr ?
         'Tu próximo partido es el ' + DIAS_L[deIso(pr.cuando).getUTCDay()] + ' ' + deIso(pr.cuando).getUTCDate() + '/' + (deIso(pr.cuando).getUTCMonth() + 1) +
-          ' a las ' + hora(pr.hora) + (pr.campo ? ', en ' + pr.campo : '') + ': ' + pr.detalle + '.' :
+          ' a las ' + hora(pr.hora) + (pr.campo ? ', en ' + texto(pr.campo) : '') + ': ' + texto(pr.detalle) + '.' :
         'No tienes ningún partido más asignado. Cuando te asignen uno, sale aquí.') + '</span></div>';
     }
     html += gs.filter(function (g) { return g.id !== 'adelante' && g.id !== 'atrasado'; }).map(function (g) { return htmlGrupo(g, ves); }).join('');

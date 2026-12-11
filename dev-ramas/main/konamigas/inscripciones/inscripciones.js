@@ -31,7 +31,9 @@
     var casan = q.length < BUSCAR_MIN ? [] : (lista || []).filter(function (e) { return e.id !== sel && norm(e.nombre).indexOf(q) >= 0; });
     return elegido.concat(casan).slice(0, Math.max(BUSCAR_MAX, elegido.length));
   }
-  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { buscarAnteriores: buscarAnteriores }; return; }
+  // T0936 · El filtro ?c= del banco solo vale si es una competición de las que da la base: lo demás no llega a la página (F1/F2).
+  function compDelBanco(c, comps) { c = String(c == null ? '' : c); return (comps || []).some(function (x) { return x && x.id === c; }) ? c : ''; }
+  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { compDelBanco: compDelBanco, buscarAnteriores: buscarAnteriores }; return; }
 
   var C = window.KANBAN || {};
   var TT = window.INS_TEXTOS || {};
@@ -963,11 +965,11 @@
   function pintarBanco2(p) {
     var d = document.getElementById('ins-banco');
     if (!d) return;
-    var tab = p.t === 'jugadoras' ? 'jugadoras' : 'equipos', cf = p.c || '', B = 'banco.';
+    var tab = p.t === 'jugadoras' ? 'jugadoras' : 'equipos', cf = compDelBanco(p.c, banco.competiciones), B = 'banco.';
     var nomC = function (id) { var c = banco.competiciones.filter(function (x) { return x.id === id; })[0]; return c ? c.nombre : ''; };
     var eqs = banco.equipos.filter(function (e) { return !cf || e.competicion === cf; }), jus = banco.jugadoras.filter(function (j) { return !cf || j.competicion === cf; });
     var diasTxt = function (s) { return String(s || '').split(/\s*,\s*/).filter(Boolean).map(dia).join(', '); };
-    var q = function (tb, c) { return 'f=banco&t=' + tb + (c ? '&c=' + c : ''); };
+    var q = function (tb, c) { return esc('f=banco&t=' + tb + (c ? '&c=' + encodeURIComponent(c) : '')); };
     d.innerHTML = '<div class="ins-tabs" role="tablist">' + ['equipos', 'jugadoras'].map(function (k) {
         return '<a role="tab" href="?' + q(k, cf) + '" data-ir="' + q(k, cf) + '" aria-selected="' + (k === tab) + '">' + esc(t(B + k)) + ' <em>' + (k === 'equipos' ? eqs : jus).length + '</em></a>';
       }).join('') + '</div>' +
@@ -1003,7 +1005,7 @@
               '<p class="ins-comp-d">' + lineas([nomC(j.competicion), diasTxt(j.dias) ? t(B + 'puede', { D: diasTxt(j.dias) }) : '']) + '</p>' +
               (hace !== null ? '<p class="ins-comp-d">' + esc(hace === 0 ? t(B + 'desdeHoy') : hace === 1 ? t(B + 'desdeAyer') : t(B + 'desdeHace', { N: hace })) + '</p>' : '') + acc + '</article>';
           }).join('') + '</div>' : '<p class="ins-aviso">' + esc(t(B + 'sinJugadoras')) + '</p>') +
-          '<div class="ins-bloque"><h3>' + esc(t(B + 'apuntate')) + '</h3>' + boton('?f=jugadora' + (cf ? '&c=' + cf : ''), t(B + 'apuntateBoton'), 'secundario', ' data-ir="f=jugadora' + (cf ? '&c=' + cf : '') + '"') + '</div>') +
+          '<div class="ins-bloque"><h3>' + esc(t(B + 'apuntate')) + '</h3>' + boton('?f=jugadora' + (cf ? '&c=' + encodeURIComponent(cf) : ''), t(B + 'apuntateBoton'), 'secundario', ' data-ir="' + esc('f=jugadora' + (cf ? '&c=' + encodeURIComponent(cf) : '')) + '"') + '</div>') +
       '<p class="ins-aviso-ambar" id="ins-otra-comp"' + (avisoOtraComp ? '' : ' hidden') + '>' + esc(t(B + 'otraComp')) + '</p>' +
       '<details class="ins-salir" id="salir"' + (location.hash === '#salir' ? ' open' : '') + '><summary>' + esc(t(B + 'salir')) + '</summary><p>' + esc(t(B + 'salirTexto')) + '</p>' +
         '<form id="ins-form-salir" novalidate>' + campoTelefono('TELEFONO', t('jugadora.telefono')) + campo('EMAIL', t('jugadora.email'), texto('EMAIL', 'email', ' autocomplete="email" inputmode="email" autocapitalize="none"')) +
