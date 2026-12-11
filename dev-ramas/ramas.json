@@ -1708,9 +1708,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0944-suplantacion-inscripcion",
-   "commit": "a623e4a8",
-   "fecha": "2026-12-11T12:23:45.904Z",
+   "rama": "T0946-inscripciones-falsas",
+   "commit": "0d083574",
+   "fecha": "2026-12-11T16:25:52.750Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1788,7 +1788,8 @@
     "20261211100000_dev_cerrado_sin_automaticos.sql",
     "20261211100100_sin_contrasenas.sql",
     "20261211100200_vistas_sanciones_menores.sql",
-    "20261211120000_inscribir_sin_suplantar.sql"
+    "20261211120000_inscribir_sin_suplantar.sql",
+    "20261211160000_inscribir_sin_confirmar.sql"
    ]
   },
   "utilo": {
