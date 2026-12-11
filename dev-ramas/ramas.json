@@ -1709,10 +1709,10 @@
    "tarea": "T0943",
    "titulo": "Los textos legales definitivos en la inscripción",
    "pr": 529,
-   "commit": "5bebaaeb",
-   "ultimo": "T0943: Al día con main",
+   "commit": "63bfa0ea",
+   "ultimo": "T0943: El aviso legal también en el pie de la página de DEV",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T16:27:59.761Z",
+   "fecha": "2026-12-11T16:48:55.416Z",
    "toca": [
     "konamigas"
    ],
