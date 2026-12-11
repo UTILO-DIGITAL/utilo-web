@@ -1723,9 +1723,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0950-lopivi-menores",
-   "commit": "d6108c7e",
-   "fecha": "2026-12-11T19:44:08.558Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "3800ec03",
+   "fecha": "2026-12-11T20:09:58.415Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
