@@ -2113,9 +2113,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0939-consulta-publica-rapida",
-   "commit": "29b80e0a",
-   "fecha": "2026-12-11T17:49:12.004Z",
+   "rama": "T0945-correos-avisos-sin-datos",
+   "commit": "3315abd4",
+   "fecha": "2026-12-11T18:17:04.503Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2199,6 +2199,7 @@
     "20261211163000_inscribir_sin_confirmar.sql",
     "20261211170000_codigos_con_limite.sql",
     "20261211170100_inscribir_correos_limite.sql",
+    "20261211170200_inscribir_tras_t0946.sql",
     "20261211180000_permisos_una_vez.sql"
    ]
   },
