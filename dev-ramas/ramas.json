@@ -1317,12 +1317,12 @@
   },
   "T0939-consulta-publica-rapida": {
    "tarea": "T0939",
-   "titulo": "Los permisos de Konamigas, una vez por consulta y no una vez por fila",
-   "pr": null,
-   "commit": "29b80e0a",
-   "ultimo": "T0939: Los permisos de Konamigas, una vez por consulta y no una vez por fila",
+   "titulo": "La consulta pública de Konamigas, rápida con mucha gente a la vez",
+   "pr": 532,
+   "commit": "433e01ca",
+   "ultimo": "T0939: Los números de la carga en DEV, antes y después",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T17:34:31.748Z",
+   "fecha": "2026-12-11T17:57:33.867Z",
    "toca": [
     "konamigas"
    ],
