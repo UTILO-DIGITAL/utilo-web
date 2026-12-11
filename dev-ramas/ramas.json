@@ -1855,6 +1855,24 @@
     "20261210120000_errores_apps.sql",
     "20261211100100_sin_contrasenas.sql"
    ]
+  },
+  "telas": {
+   "rama": "main",
+   "commit": "9b19f64a",
+   "fecha": "2026-12-11T17:05:17.116Z",
+   "migraciones": [
+    "20261105150000_latido.sql",
+    "20261105170000_acceso.sql",
+    "20261107175900_correos.sql",
+    "20261111190000_personas_de_prueba.sql",
+    "20261111210000_dev_cerrado.sql",
+    "20261111220000_correo_enviar.sql",
+    "20261210104839_esquema.sql",
+    "20261210110000_roles.sql",
+    "20261210111000_reglas.sql",
+    "20261211100100_sin_contrasenas.sql",
+    "20261211170000_codigos_con_limite.sql"
+   ]
   }
  },
  "selector": "11cf730191",
