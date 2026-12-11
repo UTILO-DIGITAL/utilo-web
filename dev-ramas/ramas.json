@@ -921,10 +921,10 @@
    "tarea": "T0945",
    "titulo": "Correos y avisos que no delatan datos, con límite",
    "pr": 528,
-   "commit": "99a906d4",
-   "ultimo": "T0945: Al día con main (T0943 y T0946): plantillas desde la versión de T0943 y prueba de T0946 con el asunto nuevo",
+   "commit": "3315abd4",
+   "ultimo": "T0945: Lo de T0943 y T0946, en otra migración (170200): DEV ya tiene la 170100",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T18:00:32.624Z",
+   "fecha": "2026-12-11T18:07:56.480Z",
    "toca": [
     "konamigas",
     "telas",
@@ -1246,7 +1246,8 @@
      "20261211160300_textos_legales_definitivos.sql",
      "20261211163000_inscribir_sin_confirmar.sql",
      "20261211170000_codigos_con_limite.sql",
-     "20261211170100_inscribir_correos_limite.sql"
+     "20261211170100_inscribir_correos_limite.sql",
+     "20261211170200_inscribir_tras_t0946.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",
