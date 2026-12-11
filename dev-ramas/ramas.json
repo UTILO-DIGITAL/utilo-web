@@ -2502,9 +2502,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "main y las ramas abiertas",
-   "commit": "4a92e0bc",
-   "fecha": "2026-12-11T17:27:46.666Z",
+   "rama": "T0946-inscripciones-falsas",
+   "commit": "b4ef6679",
+   "fecha": "2026-12-11T17:41:58.057Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
