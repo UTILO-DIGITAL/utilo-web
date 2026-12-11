@@ -1327,12 +1327,12 @@
   },
   "T0765-load-failed-hoy": {
    "tarea": "T0765",
-   "titulo": "Las lecturas que corta el móvil en segundo plano se repiten solas",
-   "pr": null,
-   "commit": "c4e9ba63",
-   "ultimo": "T0765: Las lecturas que corta el móvil en segundo plano se repiten solas",
+   "titulo": "Abrir Hoy en el móvil ya no da «Load failed» al volver de segundo plano",
+   "pr": 534,
+   "commit": "74143e01",
+   "ultimo": "T0765: Al día con main (T0950)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T20:29:40.973Z",
+   "fecha": "2026-12-11T20:41:41.793Z",
    "toca": [],
    "comun": true,
    "paginas": [
@@ -1649,7 +1649,9 @@
      "20261211160237_capitana_menor.sql",
      "20261211160300_textos_legales_definitivos.sql",
      "20261211163000_inscribir_sin_confirmar.sql",
-     "20261211180000_permisos_una_vez.sql"
+     "20261211180000_permisos_una_vez.sql",
+     "20261211180158_proteccion_menores_tabla.sql",
+     "20261211180300_proteccion_menores.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",

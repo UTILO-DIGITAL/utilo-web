@@ -821,7 +821,7 @@ window.INS_TEXTOS.en = {
 (function () {
   var NUEVO = {
     es: {
-      general: { avisoLegal: 'Aviso legal' },
+      general: { avisoLegal: 'Aviso legal', proteccion: 'Protección de menores', proteccionLeer: 'Cómo protegemos a las menores' },
       equipo: {
         mayor: '¿Tienes 18 años o más?', mayorSi: 'Sí', mayorNo: 'No, soy menor',
         menorAviso: 'Como eres menor, tu equipo necesita una persona de contacto mayor de edad. Konamigas hablará con ella para organizar los partidos y le pedirá los datos de factura.',
@@ -832,7 +832,7 @@ window.INS_TEXTOS.en = {
       tutor: { titulo: 'Autorización de tu padre, madre o tutor legal' }
     },
     ca: {
-      general: { avisoLegal: 'Avís legal' },
+      general: { avisoLegal: 'Avís legal', proteccion: 'Protecció de menors', proteccionLeer: 'Com protegim les menors' },
       equipo: {
         mayor: 'Tens 18 anys o més?', mayorSi: 'Sí', mayorNo: 'No, sóc menor',
         menorAviso: "Com que ets menor, el teu equip necessita una persona de contacte major d'edat. Konamigas hi parlarà per organitzar els partits i li demanarà les dades de facturació.",
@@ -843,7 +843,7 @@ window.INS_TEXTOS.en = {
       tutor: { titulo: 'Autorització del teu pare, mare o tutor legal' }
     },
     en: {
-      general: { avisoLegal: 'Legal notice' },
+      general: { avisoLegal: 'Legal notice', proteccion: 'Child protection', proteccionLeer: 'How we protect minors' },
       equipo: {
         mayor: 'Are you 18 or over?', mayorSi: 'Yes', mayorNo: "No, I'm under 18",
         menorAviso: 'As you are under 18, your team needs an adult contact person. Konamigas will deal with them to organise matches and will ask them for the billing details.',
