@@ -1307,10 +1307,10 @@
    "tarea": "T0952",
    "titulo": "Las inscripciones antiguas de Konamigas se cierran y mandan a app.konamigas.com/inscripciones/",
    "pr": 523,
-   "commit": "9d734afb",
-   "ultimo": "T0952: Al día con main",
+   "commit": "05ab0dbf",
+   "ultimo": "T0952: Al día con main (T0605)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T13:11:29.542Z",
+   "fecha": "2026-12-11T15:11:25.132Z",
    "toca": [
     "konamigas"
    ],
