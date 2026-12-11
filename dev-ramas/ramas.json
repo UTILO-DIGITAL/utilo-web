@@ -905,10 +905,10 @@
    "tarea": "T0772",
    "titulo": "Diseñar la base de Telas en Supabase",
    "pr": 512,
-   "commit": "80588b72",
-   "ultimo": "T0772: Los secretos de producción de Telas, en el entorno «produccion»",
+   "commit": "0ade2888",
+   "ultimo": "T0772: Al día con main (T0936, T0771, T0342) y lo común nuevo en Telas",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T11:15:50.596Z",
+   "fecha": "2026-12-11T11:40:04.598Z",
    "toca": [
     "telas"
    ],
@@ -1218,7 +1218,11 @@
      "20261207182992_competicion_en_la_web.sql",
      "20261207190000_hoy_sin_personas.sql",
      "20261210120000_banco_sin_menores.sql",
-     "20261210140000_dias_competicion_id.sql"
+     "20261210140000_dias_competicion_id.sql",
+     "20261210160000_inscripciones_web.sql",
+     "20261211100000_dev_cerrado_sin_automaticos.sql",
+     "20261211100100_sin_contrasenas.sql",
+     "20261211100200_vistas_sanciones_menores.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",
@@ -1229,7 +1233,8 @@
      "20261111220000_correo_enviar.sql",
      "20261210104839_esquema.sql",
      "20261210110000_roles.sql",
-     "20261210111000_reglas.sql"
+     "20261210111000_reglas.sql",
+     "20261211100100_sin_contrasenas.sql"
     ],
     "utilo": [
      "20261105150000_latido.sql",
@@ -1280,7 +1285,9 @@
      "20261120115014_dependencia_en_main_tablas.sql",
      "20261120115015_dependencia_en_main.sql",
      "20261120230000_vigilar_tablas.sql",
-     "20261209120000_toca_publicar.sql"
+     "20261209120000_toca_publicar.sql",
+     "20261210120000_errores_apps.sql",
+     "20261211100100_sin_contrasenas.sql"
     ]
    },
    "rama": "T0772-base-telas-supabase"

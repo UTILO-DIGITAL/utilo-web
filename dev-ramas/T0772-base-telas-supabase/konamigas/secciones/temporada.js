@@ -1401,7 +1401,7 @@
       function jornadaHtml(n, ps, descansa, abierta) {
         var fase = ps.length && ps.every(function (p) { return !!p.FASE; }) ? (ps.every(function (p) { return p.RONDA === 'Semifinal'; }) ? 'Semifinales' : 'Finales') : '';
         return '<details class="tp-jor"' + (abierta ? ' open' : '') + '><summary><b>' + (fase || 'Jornada ' + texto(n)) + '</b><span>' + texto(ps.length ? diaSemana(ps[0].FECHA).toLowerCase() + ' ' + fecha(ps[0].FECHA, true) : '') +
-          (descansa.length ? ' · descansa ' + descansa.map(nomEq).join(', ') : '') + '</span></summary>' +
+          (descansa.length ? ' · descansa ' + texto(descansa.map(nomEq).join(', ')) : '') + '</span></summary>' +
           ps.slice().sort(function (a, b) { return orden(a.HORA + a.ID_CAMPO, b.HORA + b.ID_CAMPO); }).map(function (p) {
             return '<div class="tp-p"><span>' + texto(p.HORA) + '</span><span>' + texto(nomCampo(p.ID_CAMPO)) + '</span><span>' + texto(p.FASE && !(p.LOCAL && p.VISITANTE) ? p.FASE + ' · ' + (p.RONDA === 'Semifinal' ? '' : p.RONDA.toLowerCase() + ': ') + ladoFase(p, 'l') + ' – ' + ladoFase(p, 'v') : nomEq(p.LOCAL) + ' – ' + nomEq(p.VISITANTE)) + '</span>' +
               '</div>';
@@ -1988,7 +1988,7 @@
       function val(id) { var e = vent.querySelector('#' + id); return !e ? '' : e.type === 'checkbox' ? e.checked : String(e.value).trim(); }
       function formulario(titulo, sub, html, boton, guardar, alAbrir) {
         ventana('<form novalidate><h2 id="tp-vt">' + texto(titulo) + '</h2>' + (sub ? '<p class="u-nota">' + texto(sub) + '</p>' : '') + '<div class="aj5-form">' + html + '</div>' +
-          '<p class="u-error" role="alert" hidden></p><div class="n-botones"><button type="submit" class="u-btn u-btn-accion">' + boton + '</button><button type="button" class="u-btn" data-cerrar>Cancelar</button></div></form>', function () {
+          '<p class="u-error" role="alert" hidden></p><div class="n-botones"><button type="submit" class="u-btn u-btn-accion">' + texto(boton) + '</button><button type="button" class="u-btn" data-cerrar>Cancelar</button></div></form>', function () {
           var f = vent.querySelector('form');
           f.onsubmit = function (e) {
             e.preventDefault();
