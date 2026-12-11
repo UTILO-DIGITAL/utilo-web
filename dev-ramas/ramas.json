@@ -1695,12 +1695,12 @@
   },
   "T0952-cerrar-inscripciones-apps-script": {
    "tarea": "T0952",
-   "titulo": "Cerrar las inscripciones del Apps Script de Konamigas",
-   "pr": null,
-   "commit": "faf22d4a",
-   "ultimo": "T0952: Cerrar las inscripciones del Apps Script de Konamigas",
+   "titulo": "Las inscripciones antiguas de Konamigas se cierran y mandan a app.konamigas.com/inscripciones/",
+   "pr": 523,
+   "commit": "9d734afb",
+   "ultimo": "T0952: Al día con main",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T13:00:37.724Z",
+   "fecha": "2026-12-11T13:11:29.542Z",
    "toca": [
     "konamigas"
    ],
