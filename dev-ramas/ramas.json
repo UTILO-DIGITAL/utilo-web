@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "c8313a21",
-   "ultimo": "Merge pull request #512 from UTILO-DIGITAL/T0772-base-telas-supabase",
+   "commit": "be6b2d5f",
+   "ultimo": "Merge pull request #516 from UTILO-DIGITAL/T0944-suplantacion-inscripcion",
    "quien": "",
-   "fecha": "2026-12-11T11:49:15.975Z",
+   "fecha": "2026-12-11T12:27:49.371Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -319,7 +319,8 @@
      "20261210160000_inscripciones_web.sql",
      "20261211100000_dev_cerrado_sin_automaticos.sql",
      "20261211100100_sin_contrasenas.sql",
-     "20261211100200_vistas_sanciones_menores.sql"
+     "20261211100200_vistas_sanciones_menores.sql",
+     "20261211120000_inscribir_sin_suplantar.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",
