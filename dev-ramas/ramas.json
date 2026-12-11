@@ -1675,9 +1675,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0936-claude-security-konamigas",
-   "commit": "319ec9fd",
-   "fecha": "2026-12-11T10:13:10.644Z",
+   "rama": "T0944-suplantacion-inscripcion",
+   "commit": "fde492f7",
+   "fecha": "2026-12-11T11:46:04.034Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1754,7 +1754,8 @@
     "20261210160000_inscripciones_web.sql",
     "20261211100000_dev_cerrado_sin_automaticos.sql",
     "20261211100100_sin_contrasenas.sql",
-    "20261211100200_vistas_sanciones_menores.sql"
+    "20261211100200_vistas_sanciones_menores.sql",
+    "20261211120000_inscribir_sin_suplantar.sql"
    ]
   },
   "utilo": {
