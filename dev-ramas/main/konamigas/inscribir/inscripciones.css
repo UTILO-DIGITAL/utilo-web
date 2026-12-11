@@ -170,6 +170,7 @@ h3 { font-size: 16px; margin: 0 0 4px; }
 .ins-acepta ol { padding-left: 22px; }
 .ins-acepta ol li { margin: 6px 0; }
 .ins-si { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; cursor: pointer; padding: 6px 0; }
+.ins-si[hidden] { display: none; } /* T0943: la casilla de novedades no sale a una menor */
 .ins-si input { width: 22px; height: 22px; flex: none; margin: 1px 0 0; accent-color: var(--color-principal); }
 .ins-acepta.mal { border-color: #C0213A; }
 

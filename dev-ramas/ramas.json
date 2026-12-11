@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "9b19f64a",
-   "ultimo": "Merge pull request #530 from UTILO-DIGITAL/T0772-semilla-nueva",
+   "commit": "4a92e0bc",
+   "ultimo": "Merge pull request #529 from UTILO-DIGITAL/T0943-textos-legales-definitivos",
    "quien": "",
-   "fecha": "2026-12-11T17:02:50.157Z",
+   "fecha": "2026-12-11T17:03:11.765Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -320,7 +320,9 @@
      "20261211100000_dev_cerrado_sin_automaticos.sql",
      "20261211100100_sin_contrasenas.sql",
      "20261211100200_vistas_sanciones_menores.sql",
-     "20261211120000_inscribir_sin_suplantar.sql"
+     "20261211120000_inscribir_sin_suplantar.sql",
+     "20261211160237_capitana_menor.sql",
+     "20261211160300_textos_legales_definitivos.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",

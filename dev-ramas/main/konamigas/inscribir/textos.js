@@ -691,7 +691,7 @@ window.INS_TEXTOS.en = {
         boton: 'Autorizar a {NOMBRE}', siNo: 'Si no conoces a {NOMBRE} o no quieres autorizarla, no hagas nada: su inscripción no sigue adelante.',
         hecho: 'Hecho', yaEsta: '{NOMBRE} ya está en {EQUIPO}', leMandamos: 'Le hemos mandado un correo para que lo sepa.',
         conFotos: 'Con fotos: has autorizado que se publiquen.', sinFotos: 'Sin fotos: no has autorizado que se publiquen.',
-        retirar: 'Puedes retirar la autorización cuando quieras escribiendo a privacidad@konamigas.com.',
+        retirar: 'Puedes retirar la autorización cuando quieras escribiendo a konamigasbarcelona@gmail.com.',
         caducadaTitulo: 'Este enlace ya no vale', caducada: 'Han pasado más de 30 días y la inscripción ya no sigue adelante. Si quieres que juegue, que vuelva a inscribirse o escríbenos por WhatsApp.'
       }
     },
@@ -723,7 +723,7 @@ window.INS_TEXTOS.en = {
         boton: 'Autoritzar {NOMBRE}', siNo: "Si no coneixes {NOMBRE} o no la vols autoritzar, no facis res: la seva inscripció no tira endavant.",
         hecho: 'Fet', yaEsta: '{NOMBRE} ja és a {EQUIPO}', leMandamos: "Li hem enviat un correu perquè ho sàpiga.",
         conFotos: "Amb fotos: has autoritzat que es publiquin.", sinFotos: "Sense fotos: no has autoritzat que es publiquin.",
-        retirar: "Pots retirar l'autorització quan vulguis escrivint a privacidad@konamigas.com.",
+        retirar: "Pots retirar l'autorització quan vulguis escrivint a konamigasbarcelona@gmail.com.",
         caducadaTitulo: 'Aquest enllaç ja no val', caducada: "Han passat més de 30 dies i la inscripció ja no tira endavant. Si vols que jugui, que torni a inscriure's o escriu-nos per WhatsApp."
       }
     },
@@ -755,7 +755,7 @@ window.INS_TEXTOS.en = {
         boton: 'Give permission for {NOMBRE}', siNo: "If you don't know {NOMBRE} or don't want to give permission, do nothing: her registration won't go ahead.",
         hecho: 'Done', yaEsta: '{NOMBRE} is now in {EQUIPO}', leMandamos: "We've emailed her to let her know.",
         conFotos: 'With photos: you have allowed them to be published.', sinFotos: "No photos: you haven't allowed them to be published.",
-        retirar: 'You can withdraw your permission at any time by writing to privacidad@konamigas.com.',
+        retirar: 'You can withdraw your permission at any time by writing to konamigasbarcelona@gmail.com.',
         caducadaTitulo: 'This link has expired', caducada: "More than 30 days have passed and the registration won't go ahead. If you want her to play, she can register again or message us on WhatsApp."
       }
     }
@@ -805,6 +805,53 @@ window.INS_TEXTOS.en = {
         dias: 'Which days can you play?', diasAyuda: "Tick all the days you can. You'll play on just one, one match a week: we'll tell you which when we make the groups.",
         conSeleccion: 'As {S}', resumen: 'National team', horas: 'Matches start between {A} and {B}.', errores: { seleccion: 'Choose your national team.' }
       }
+    }
+  };
+  function mezclar(a, b) {
+    Object.keys(b).forEach(function (k) {
+      if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) { a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}; mezclar(a[k], b[k]); }
+      else a[k] = b[k];
+    });
+  }
+  Object.keys(NUEVO).forEach(function (l) { if (window.INS_TEXTOS[l]) mezclar(window.INS_TEXTOS[l], NUEVO[l]); });
+})();
+
+/* T0943 · Los textos legales definitivos (T0411): la capitana menor con su persona de contacto mayor de edad, el aviso legal
+   en el pie y el padre, la madre o el tutor legal. Los legales salen de la base; estos, por si faltan. Se mezcla con lo de arriba. */
+(function () {
+  var NUEVO = {
+    es: {
+      general: { avisoLegal: 'Aviso legal' },
+      equipo: {
+        mayor: '¿Tienes 18 años o más?', mayorSi: 'Sí', mayorNo: 'No, soy menor',
+        menorAviso: 'Como eres menor, tu equipo necesita una persona de contacto mayor de edad. Konamigas hablará con ella para organizar los partidos y le pedirá los datos de factura.',
+        contactoNombre: 'Persona de contacto (nombre y apellidos)', contactoTelefono: 'Su teléfono', contactoEmail: 'Su correo', contactoEmailAyuda: 'El suyo, no el tuyo.',
+        errores: { mayor: 'Dinos si tienes 18 años o más.', contactoNombre: 'Escribe su nombre y su apellido.', contactoEmail: 'Tiene que ser el correo de la persona de contacto, no el tuyo.' },
+        resumen: { contacto: 'Contacto' }
+      },
+      tutor: { titulo: 'Autorización de tu padre, madre o tutor legal' }
+    },
+    ca: {
+      general: { avisoLegal: 'Avís legal' },
+      equipo: {
+        mayor: 'Tens 18 anys o més?', mayorSi: 'Sí', mayorNo: 'No, sóc menor',
+        menorAviso: "Com que ets menor, el teu equip necessita una persona de contacte major d'edat. Konamigas hi parlarà per organitzar els partits i li demanarà les dades de facturació.",
+        contactoNombre: 'Persona de contacte (nom i cognoms)', contactoTelefono: 'El seu telèfon', contactoEmail: 'El seu correu', contactoEmailAyuda: 'El seu, no el teu.',
+        errores: { mayor: "Digues-nos si tens 18 anys o més.", contactoNombre: 'Escriu el seu nom i el seu cognom.', contactoEmail: 'Ha de ser el correu de la persona de contacte, no el teu.' },
+        resumen: { contacto: 'Contacte' }
+      },
+      tutor: { titulo: 'Autorització del teu pare, mare o tutor legal' }
+    },
+    en: {
+      general: { avisoLegal: 'Legal notice' },
+      equipo: {
+        mayor: 'Are you 18 or over?', mayorSi: 'Yes', mayorNo: "No, I'm under 18",
+        menorAviso: 'As you are under 18, your team needs an adult contact person. Konamigas will deal with them to organise matches and will ask them for the billing details.',
+        contactoNombre: 'Contact person (full name)', contactoTelefono: 'Their phone', contactoEmail: 'Their email', contactoEmailAyuda: 'Theirs, not yours.',
+        errores: { mayor: 'Tell us whether you are 18 or over.', contactoNombre: 'Write their first name and surname.', contactoEmail: "It must be the contact person's email, not yours." },
+        resumen: { contacto: 'Contact' }
+      },
+      tutor: { titulo: "Your parent's or legal guardian's permission" }
     }
   };
   function mezclar(a, b) {
