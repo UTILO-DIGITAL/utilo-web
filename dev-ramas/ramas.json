@@ -1322,12 +1322,12 @@
   },
   "T0773-fotos-telas-supabase": {
    "tarea": "T0773",
-   "titulo": "Las fotos de Telas, en el almacén de Supabase",
-   "pr": null,
-   "commit": "4672c982",
-   "ultimo": "T0773: Las fotos de Telas, en el almacén de Supabase",
+   "titulo": "Las fotos de Telas, en el almacén de Supabase y al momento",
+   "pr": 531,
+   "commit": "5b864f20",
+   "ultimo": "T0773: Al día con main (T0946)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T17:41:05.283Z",
+   "fecha": "2026-12-11T19:11:10.573Z",
    "toca": [
     "telas"
    ],
@@ -1644,7 +1644,8 @@
      "20261211100200_vistas_sanciones_menores.sql",
      "20261211120000_inscribir_sin_suplantar.sql",
      "20261211160237_capitana_menor.sql",
-     "20261211160300_textos_legales_definitivos.sql"
+     "20261211160300_textos_legales_definitivos.sql",
+     "20261211163000_inscribir_sin_confirmar.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",

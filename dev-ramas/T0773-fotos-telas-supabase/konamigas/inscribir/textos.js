@@ -862,3 +862,68 @@ window.INS_TEXTOS.en = {
   }
   Object.keys(NUEVO).forEach(function (l) { if (window.INS_TEXTOS[l]) mezclar(window.INS_TEXTOS[l], NUEVO[l]); });
 })();
+
+/* T0946 · Sin entrar, el equipo se confirma con un enlace al correo de la capitana: hasta entonces no ocupa plaza ni
+   selección (inscripciones_confirmar). Lo que ve al enviarla y al abrir el enlace. Se mezcla con lo de arriba. */
+(function () {
+  var NUEVO = {
+    es: {
+      avisos: {
+        sinConfirmar: 'Ahora mismo hay muchas inscripciones de {C} sin confirmar. Escríbenos por WhatsApp y te apuntamos.',
+        confirmarNoVale: 'Este enlace ya no vale. Si ya has confirmado la inscripción, te lo hemos dicho en otro correo; si no, vuelve a inscribir al equipo.',
+        caducada: 'Este enlace ha caducado: vuelve a inscribir al equipo.'
+      },
+      confirmarEquipo: {
+        casi: 'Casi', titulo: 'Confírmalo en tu correo',
+        mandado: 'Te hemos mandado un enlace a {EMAIL}. Ábrelo y pulsa «Confirmar» para que {EQUIPO} quede inscrito en {C}.',
+        hasta: 'Hasta que no lo confirmes no os guardamos la plaza{SEL}. El enlace vale {H} horas.', sel: ' ni la selección',
+        noLlega: '¿No te llega? Mira en Promociones o Spam, o escríbenos por WhatsApp.',
+        abrirTitulo: 'Confirma la inscripción', equipo: 'Equipo', competicion: 'Competición', seleccion: 'Selección', capitana: 'Capitana',
+        boton: 'Confirmar la inscripción', siNo: 'Si no has sido tú, no hagas nada: la inscripción no sigue adelante.',
+        seleccionCogida: '{S} se la ha quedado otro equipo que confirmó antes. Vuelve a inscribir al equipo con otra selección.',
+        caducadaTitulo: 'Este enlace ya no vale', caducada: 'Han pasado más de 48 horas sin confirmarla. Vuelve a inscribir al equipo y confírmalo al momento.'
+      }
+    },
+    ca: {
+      avisos: {
+        sinConfirmar: "Ara mateix hi ha moltes inscripcions de {C} sense confirmar. Escriu-nos per WhatsApp i t'apuntem.",
+        confirmarNoVale: "Aquest enllaç ja no val. Si ja has confirmat la inscripció, t'ho hem dit en un altre correu; si no, torna a inscriure l'equip.",
+        caducada: "Aquest enllaç ha caducat: torna a inscriure l'equip."
+      },
+      confirmarEquipo: {
+        casi: 'Gairebé', titulo: 'Confirma-ho al teu correu',
+        mandado: "T'hem enviat un enllaç a {EMAIL}. Obre'l i prem «Confirmar» perquè {EQUIPO} quedi inscrit a {C}.",
+        hasta: "Fins que no ho confirmis no us guardem la plaça{SEL}. L'enllaç val {H} hores.", sel: ' ni la selecció',
+        noLlega: "No t'arriba? Mira a Promocions o Correu brossa, o escriu-nos per WhatsApp.",
+        abrirTitulo: 'Confirma la inscripció', equipo: 'Equip', competicion: 'Competició', seleccion: 'Selecció', capitana: 'Capitana',
+        boton: 'Confirmar la inscripció', siNo: 'Si no has estat tu, no facis res: la inscripció no tira endavant.',
+        seleccionCogida: "{S} se l'ha quedat un altre equip que ha confirmat abans. Torna a inscriure l'equip amb una altra selecció.",
+        caducadaTitulo: 'Aquest enllaç ja no val', caducada: "Han passat més de 48 hores sense confirmar-la. Torna a inscriure l'equip i confirma-ho de seguida."
+      }
+    },
+    en: {
+      avisos: {
+        sinConfirmar: "There are a lot of unconfirmed registrations for {C} right now. Message us on WhatsApp and we'll sign you up.",
+        confirmarNoVale: "This link is no longer valid. If you've already confirmed the registration, we told you in another email; if not, register the team again.",
+        caducada: 'This link has expired: register the team again.'
+      },
+      confirmarEquipo: {
+        casi: 'Almost there', titulo: 'Confirm it in your email',
+        mandado: "We've sent a link to {EMAIL}. Open it and press \"Confirm\" so {EQUIPO} is registered for {C}.",
+        hasta: "Until you confirm it, we don't hold your place{SEL}. The link is valid for {H} hours.", sel: ' or your national team',
+        noLlega: "Not there? Check Promotions or Spam, or message us on WhatsApp.",
+        abrirTitulo: 'Confirm the registration', equipo: 'Team', competicion: 'Competition', seleccion: 'National team', capitana: 'Captain',
+        boton: 'Confirm the registration', siNo: "If it wasn't you, do nothing: the registration won't go ahead.",
+        seleccionCogida: '{S} has been taken by another team that confirmed first. Register the team again with another national team.',
+        caducadaTitulo: 'This link is no longer valid', caducada: "More than 48 hours have passed without confirming it. Register the team again and confirm it straight away."
+      }
+    }
+  };
+  function mezclar(a, b) {
+    Object.keys(b).forEach(function (k) {
+      if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) { a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}; mezclar(a[k], b[k]); }
+      else a[k] = b[k];
+    });
+  }
+  Object.keys(NUEVO).forEach(function (l) { if (window.INS_TEXTOS[l]) mezclar(window.INS_TEXTOS[l], NUEVO[l]); });
+})();
