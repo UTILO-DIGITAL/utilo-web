@@ -920,10 +920,10 @@
    "tarea": "T0946",
    "titulo": "El equipo inscrito sin entrar se confirma con el enlace del correo de su capitana",
    "pr": 527,
-   "commit": "0d083574",
-   "ultimo": "T0946: El equipo inscrito sin entrar se confirma con el enlace del correo de su capitana",
+   "commit": "d6122126",
+   "ultimo": "T0946: Al día con main (T0772, T0952, T0925)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T16:13:23.784Z",
+   "fecha": "2026-12-11T17:08:07.539Z",
    "toca": [
     "konamigas"
    ],
