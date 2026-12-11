@@ -1311,10 +1311,10 @@
    "tarea": "T0945",
    "titulo": "Correos y avisos que no delatan datos, con límite",
    "pr": 528,
-   "commit": "f376e173",
-   "ultimo": "T0945: probar-codigo, con el alta y el correo ajeno que no delatan",
+   "commit": "2c2defeb",
+   "ultimo": "T0945: Al día con main (T0772)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T16:33:21.524Z",
+   "fecha": "2026-12-11T16:58:36.107Z",
    "toca": [
     "konamigas",
     "telas",
