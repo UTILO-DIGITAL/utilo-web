@@ -1283,12 +1283,12 @@
   },
   "T0936-claude-security-konamigas": {
    "tarea": "T0936",
-   "titulo": "Arreglar los 4 hallazgos altos de Claude Security",
-   "pr": null,
-   "commit": "099f5993",
-   "ultimo": "T0936: Arreglar los medios baratos de Claude Security (F5, F11, F14, F17, F26, F35, F38)",
+   "titulo": "Arreglar los fallos de seguridad altos de Konamigas",
+   "pr": 515,
+   "commit": "319ec9fd",
+   "ultimo": "T0936: Ajustar el plan de inscripciones tras main y quitar la fecha fija de probar-equipos",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T09:49:08.040Z",
+   "fecha": "2026-12-11T10:00:20.018Z",
    "toca": [
     "konamigas",
     "utilo"
@@ -1600,6 +1600,7 @@
      "20261207190000_hoy_sin_personas.sql",
      "20261210120000_banco_sin_menores.sql",
      "20261210140000_dias_competicion_id.sql",
+     "20261210160000_inscripciones_web.sql",
      "20261211100000_dev_cerrado_sin_automaticos.sql",
      "20261211100100_sin_contrasenas.sql",
      "20261211100200_vistas_sanciones_menores.sql"
@@ -1654,6 +1655,7 @@
      "20261120115015_dependencia_en_main.sql",
      "20261120230000_vigilar_tablas.sql",
      "20261209120000_toca_publicar.sql",
+     "20261210120000_errores_apps.sql",
      "20261211100100_sin_contrasenas.sql"
     ]
    },
