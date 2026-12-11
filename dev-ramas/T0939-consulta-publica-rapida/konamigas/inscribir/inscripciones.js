@@ -137,6 +137,9 @@
     inscripcionesElegirColor: ['inscripciones_elegir_color', ['v']],
     inscripcionesTutor: ['inscripciones_tutor', ['clave']],
     inscripcionesAutorizar: ['inscripciones_autorizar', ['v']],
+    // T0946 · El equipo sin entrar se confirma con el enlace al correo de la capitana.
+    inscripcionesPorConfirmar: ['inscripciones_por_confirmar', ['clave']],
+    inscripcionesConfirmar: ['inscripciones_confirmar', ['v']],
     // T0836 · Con la sesión de la capitana que ha entrado con su código (sin ella, la base no deja llamarlas).
     inscripcionesMisEquipos: ['inscripciones_mis_equipos', ['comp', 'web'], true],
     inscripcionesReinscribir: ['inscripciones_reinscribir', ['v'], true]
@@ -441,6 +444,7 @@
     cabecera();
     var p = parametros();
     if (p.autorizar || /[?&]autorizar=/.test(location.search)) return pintarTutor(p); // vacío también: «no es válido», no la portada
+    if (p.confirmar || /[?&]confirmar=/.test(location.search)) return pintarConfirmarEquipo(p);
     if (p.f === 'equipo') return pintarEquipo(p);
     if (p.f === 'jugadora') return pintarJugadora(p);
     if (p.f === 'banco') return pintarBanco(p);
@@ -825,9 +829,10 @@
   }
 
   function hechoEquipo(r, v) {
+    if (r.pendiente) return pendienteEquipo(r);
     var url = location.origin + location.pathname + '?f=jugadora&c=' + encodeURIComponent(v.ID_COMPETICION) + '&e=' + encodeURIComponent(r.id);
     // «Rellenar ahora la mía» con sus datos de capitana ya puestos (revisión, 29): se pasan por el dispositivo, una vez.
-    var cap = v.CAPITANA.split(/\s+/);
+    var cap = String(v.CAPITANA || '').split(/\s+/);
     guardado('ins_rellenar', JSON.stringify({ NOMBRE: cap[0], APELLIDO_1: cap[1] || '', APELLIDO_2: cap.slice(2).join(' '), PREFIJO_TELEFONO: v.PREFIJO, TELEFONO: v.TELEFONO, EMAIL: v.EMAIL, EMAIL_2: v.EMAIL, IDIOMA: v.IDIOMA }));
     var espera = (r.espera || []).map(opcionTxt);
     raiz.innerHTML = '<div class="ins-hecho"><p class="ins-gracias">' + esc(t('equipo.gracias')) + '</p><h1>' + esc(t(r.soloEspera ? 'equipo.enEspera' : 'equipo.inscrito')) + '</h1><p class="ins-hecho-eq">' + esc(r.equipo) + '</p><p>' + esc(r.competicion) + (r.seleccion ? '. ' + esc(t('kopa.conSeleccion', { S: conBandera(r.seleccion) })) : '') + '</p></div>' +
@@ -835,6 +840,40 @@
       '<p>' + esc(t(r.soloEspera ? 'equipo.graciasEspera' : 'equipo.graciasTexto', { SENAL: r.senal ? ' (' + euros(r.senal) + ')' : '' })) + '</p><div class="ins-aviso"><p><b>' + esc(t('equipo.siguiente')) + '</b></p>' +
       compartir(url, t('equipo.mensaje', { EQUIPO: r.equipo, URL: url })) + boton(url, t('equipo.laMia')) + '</div><p class="ins-hecho"><b>' + esc(t('despedida')) + '</b></p></div>';
     window.scrollTo(0, 0);
+  }
+  /** T0946 · Sin entrar, falta un paso: el enlace de su correo. Hasta entonces no ocupa plaza ni selección. */
+  function pendienteEquipo(r) {
+    raiz.innerHTML = '<div class="ins-hecho"><p class="ins-gracias">' + esc(t('confirmarEquipo.casi')) + '</p><h1>' + esc(t('confirmarEquipo.titulo')) + '</h1></div>' +
+      '<div class="ins-estrecho"><p>' + esc(t('confirmarEquipo.mandado', { EMAIL: r.email || '', EQUIPO: r.equipo || '', C: r.competicion || '' })) + '</p>' +
+      '<p class="ins-aviso-ambar">' + esc(t('confirmarEquipo.hasta', { SEL: r.seleccion ? t('confirmarEquipo.sel') : '', H: r.horas || 48 })) + '</p>' +
+      '<p class="ins-ayuda">' + esc(t('confirmarEquipo.noLlega')) + '</p></div>';
+    window.scrollTo(0, 0);
+  }
+  /** T0946 · ?confirmar=<clave>, desde su correo: qué se confirma y el botón (no se confirma solo al abrirlo). */
+  function pintarConfirmarEquipo(p) {
+    raiz.innerHTML = esqueleto('ficha');
+    llamar('inscripcionesPorConfirmar', [p.confirmar || '']).then(function (r) { pintarConfirmarEquipo2(p, r); })
+      .catch(function (e) { raiz.innerHTML = '<p class="ins-error">' + esc(mensaje(e)) + '</p>'; });
+  }
+  function pintarConfirmarEquipo2(p, r) {
+    if (r.estado === 'caducada') { raiz.innerHTML = '<h1>' + esc(t('confirmarEquipo.caducadaTitulo')) + '</h1><p>' + esc(t('confirmarEquipo.caducada')) + '</p>'; return; }
+    var fila = function (k, v) { return v ? '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>' : ''; };
+    raiz.innerHTML = '<div class="ins-estrecho"><h1>' + esc(t('confirmarEquipo.abrirTitulo')) + '</h1>' +
+      '<dl class="ins-detalle">' + fila(t('confirmarEquipo.equipo'), r.equipo) + fila(t('confirmarEquipo.competicion'), r.competicion) +
+        fila(t('confirmarEquipo.seleccion'), r.seleccion ? conBandera(r.seleccion) : '') + fila(t('confirmarEquipo.capitana'), r.capitana) + '</dl>' +
+      '<form id="ins-form" novalidate><div class="ins-trampa" aria-hidden="true"><label>Web <input name="web" tabindex="-1" autocomplete="off"></label></div>' +
+      '<div id="ins-error"></div><button class="ins-boton" type="submit" id="ins-enviar">' + esc(t('confirmarEquipo.boton')) + '</button></form>' +
+      '<p class="ins-ayuda">' + esc(t('confirmarEquipo.siNo')) + '</p></div>';
+    var f = document.getElementById('ins-form');
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var v = { clave: p.confirmar, web: valor(f, 'web') };
+      enviar(f, t('general.enviando'), llamar('inscripcionesConfirmar', [v]).then(function (x) { hechoEquipo(x, x.datos || {}); }, function (e) {
+        // La selección se la ha quedado otra que confirmó antes: aquí no se puede cambiar, se vuelve a inscribir.
+        if (e && e.hint === 'seleccion') e.message = t('confirmarEquipo.seleccionCogida', { S: (e.extra && e.extra.seleccion) || r.seleccion || '' });
+        throw e;
+      }));
+    });
   }
   /** El enlace para pasar: copiarlo o enviarlo por WhatsApp. */
   function compartir(url, msg) {
@@ -1795,7 +1834,7 @@
       avisar(mensaje(e));
       if (f.id === 'ins-form-salir' && sesionLeer() && document.getElementById('ins-error')) document.getElementById('ins-error').insertAdjacentHTML('beforeend', '<button type="button" class="ins-enl" data-entrar="otroCorreo">' + esc(t('entrar.otroCorreo')) + '</button>');
       var caja = document.getElementById('ins-error');
-      if (e && e.hint === 'cerrada' && TT.WHATSAPP && caja) caja.insertAdjacentHTML('beforeend', '<a class="ins-boton secundario" href="' + esc(wa(TT.WHATSAPP, '')) + '" target="_blank" rel="noopener">' + esc(t('avisos.escribir')) + '</a>');
+      if (e && (e.hint === 'cerrada' || e.hint === 'sinConfirmar') && TT.WHATSAPP && caja) caja.insertAdjacentHTML('beforeend', '<a class="ins-boton secundario" href="' + esc(wa(TT.WHATSAPP, '')) + '" target="_blank" rel="noopener">' + esc(t('avisos.escribir')) + '</a>');
       if (caja && caja.scrollIntoView) caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }).then(function () { enviando = false; if (document.body.contains(bt)) { bt.disabled = false; bt.textContent = antes; } });
   }

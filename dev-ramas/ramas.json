@@ -1323,10 +1323,10 @@
    "tarea": "T0939",
    "titulo": "La consulta pública de Konamigas, rápida con mucha gente a la vez",
    "pr": 532,
-   "commit": "433e01ca",
-   "ultimo": "T0939: Los números de la carga en DEV, antes y después",
+   "commit": "5ecc898c",
+   "ultimo": "T0939: Al día con main (T0946)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T17:57:33.867Z",
+   "fecha": "2026-12-11T18:14:23.519Z",
    "toca": [
     "konamigas"
    ],
@@ -1644,6 +1644,7 @@
      "20261211120000_inscribir_sin_suplantar.sql",
      "20261211160237_capitana_menor.sql",
      "20261211160300_textos_legales_definitivos.sql",
+     "20261211163000_inscribir_sin_confirmar.sql",
      "20261211180000_permisos_una_vez.sql"
     ],
     "telas": [
