@@ -14,6 +14,8 @@
  * T0209: sesión larga. Si el motor la tiene («inicio» · sesionLarga, que guarda UG.configurar), al entrar se pide a Google
  * un código y el motor devuelve la llave de una hora y la de renovación cifrada, que se guarda aquí («sesion»). Cuando la
  * llave caduca se renueva sola (fn «renovar»), sin clics. Solo si Google ya no acepta la renovación se pide entrar otra vez.
+ * T0765: una lectura que se corta por la red se repite sola (enviar): el iPhone corta lo que está a medias al pasar a segundo
+ * plano o bloquearse y, al volver, Safari da «Load failed». Lo que escribe no se repite (podría quedar hecho dos veces).
  */
 (function () {
   'use strict';
@@ -34,6 +36,37 @@
       .then(function (o) { if (!o.ok) throw new Error(String(o.error || 'Error').replace(/^(ACCESO|SESION):\s*/, '')); return o.r; });
   }
   var renovando = null;
+
+  /* T0765 · Las lecturas que se cortan por la red: se repiten cuando la página se vuelve a ver, hasta 3 veces, sin que la persona
+   * lo note. Todos los «Load failed (tablasLeer)» de Telas venían de eso (el iPhone de Marta en segundo plano con la lectura a
+   * medias). Si aun así no llega, el error en castellano. */
+  var LECTURAS = { tablasLeer: 1, tablasFila: 1 };
+  var ESPERAS = [500, 2000, 5000];
+  var SIN_RED = 'No hay conexión. Comprueba la red y vuelve a intentarlo.';
+  /** Lo que da fetch cuando no llega: Safari «Load failed», Chrome «Failed to fetch», Firefox «NetworkError…». */
+  function deRed(e) {
+    return !!e && (e.name === 'TypeError' || /Load failed|Failed to fetch|NetworkError|network connection was lost/i.test(String(e.message)));
+  }
+  /** Espera a que la página se vea (en segundo plano no sirve de nada volver a pedir). */
+  function cuandoSeVea() {
+    return new Promise(function (ok) {
+      if (typeof document === 'undefined' || document.visibilityState !== 'hidden') return ok();
+      var f = function () { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', f); ok(); } };
+      document.addEventListener('visibilitychange', f);
+    });
+  }
+  /** El POST al motor; si es una lectura y se corta por la red, otra vez cuando se vea la página. */
+  function enviar(api, c, intento) {
+    intento = intento || 0;
+    return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(c) }).catch(function (e) {
+      if (!deRed(e)) throw e;
+      if (!LECTURAS[c.fn] || intento >= ESPERAS.length) throw new Error(SIN_RED);
+      return cuandoSeVea()
+        .then(function () { return new Promise(function (ok) { setTimeout(ok, ESPERAS[intento]); }); })
+        .then(cuandoSeVea)
+        .then(function () { return enviar(api, c, intento + 1); });
+    });
+  }
 
   /** Carga la librería de Google la primera vez que hace falta. */
   function cargarGoogle() {
@@ -172,7 +205,7 @@
         var c = {};
         for (var k in cuerpo) if (Object.prototype.hasOwnProperty.call(cuerpo, k)) c[k] = cuerpo[k];
         c.token = tok;
-        return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(c) });
+        return enviar(api, c); // T0765: las lecturas que corta la red, otra vez
       }).then(function (r) {
         if (!r.ok) throw new Error('No hay conexión con el DAILY (' + r.status + ').');
         return r.json();
