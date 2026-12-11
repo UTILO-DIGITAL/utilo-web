@@ -1722,9 +1722,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0939-consulta-publica-rapida",
-   "commit": "5ecc898c",
-   "fecha": "2026-12-11T18:29:17.503Z",
+   "rama": "T0950-lopivi-menores",
+   "commit": "d6108c7e",
+   "fecha": "2026-12-11T19:44:08.558Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1809,7 +1809,9 @@
     "20261211170000_codigos_con_limite.sql",
     "20261211170100_inscribir_correos_limite.sql",
     "20261211170200_inscribir_tras_t0946.sql",
-    "20261211180000_permisos_una_vez.sql"
+    "20261211180000_permisos_una_vez.sql",
+    "20261211180158_proteccion_menores_tabla.sql",
+    "20261211180300_proteccion_menores.sql"
    ]
   },
   "utilo": {
