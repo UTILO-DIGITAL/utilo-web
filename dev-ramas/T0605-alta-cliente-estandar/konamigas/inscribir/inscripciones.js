@@ -127,10 +127,11 @@
   var FUNCIONES = {
     inscripcionesDatos: ['inscripciones_datos', []],
     inscripcionesDorsales: ['inscripciones_dorsales', ['ie']],
-    inscripcionesEquipo: ['inscripciones_equipo', ['v']],
-    inscripcionesJugadora: ['inscripciones_jugadora', ['v']],
+    // T0944 · Con la sesión, si la hay: la que ya está en Konamigas sigue solo si ha entrado con su código (sin ella, la clave pública).
+    inscripcionesEquipo: ['inscripciones_equipo', ['v'], 'si-hay'],
+    inscripcionesJugadora: ['inscripciones_jugadora', ['v'], 'si-hay'],
     inscripcionesBanco: ['inscripciones_banco', []],
-    inscripcionesSalirBanco: ['inscripciones_salir_banco', ['v']],
+    inscripcionesSalirBanco: ['inscripciones_salir_banco', ['v'], 'si-hay'],
     inscripcionesColor: ['inscripciones_color', ['e', 'k']],
     inscripcionesElegirColor: ['inscripciones_elegir_color', ['v']],
     inscripcionesTutor: ['inscripciones_tutor', ['clave']],
@@ -147,7 +148,8 @@
     // o localhost; si no, la suya): así los de local y DEV llevan a local y DEV.
     if (cuerpo.v && typeof cuerpo.v === 'object' && !cuerpo.v.WEB) cuerpo.v = Object.assign({}, cuerpo.v, { WEB: location.origin + location.pathname });
     if (!SB.url) return Promise.reject(new Error(t('general.sinConexion')));
-    return (f[2] ? tokenCodigo() : Promise.resolve(SB.clave)).then(function (tk) {
+    var token = f[2] === true ? tokenCodigo() : f[2] ? tokenCodigo().catch(function () { return SB.clave; }) : Promise.resolve(SB.clave);
+    return token.then(function (tk) {
       return fetch(SB.url.replace(/\/$/, '') + '/rest/v1/rpc/' + f[0], {
         method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB.clave, Authorization: 'Bearer ' + tk },
         body: JSON.stringify(cuerpo)
@@ -1450,6 +1452,7 @@
   }
 
   function hechoJugadora(r, v) {
+    if (r.pendiente && !r.tutor) return hechoConfirmar(r, v);
     if (r.pendiente) return hechoPendiente(r, v);
     var url = location.origin + location.pathname + '?f=jugadora' + (v.ID_COMPETICION ? '&c=' + encodeURIComponent(v.ID_COMPETICION) : '') + (v.ID_INSCRIPCION_EQUIPO ? '&e=' + encodeURIComponent(v.ID_INSCRIPCION_EQUIPO) : '');
     var x = dorsales[v.ID_INSCRIPCION_EQUIPO];
@@ -1463,6 +1466,16 @@
       (!r.sinEquipo ? '<div class="ins-bloque"><h3>' + esc(t('jugadora.ahora')) + '</h3><ul>' + t('jugadora.ahoraTexto').map(function (y) { return '<li>' + esc(y) + '</li>'; }).join('') + '</ul></div>' +
         '<div class="ins-aviso"><p><b>' + esc(t('jugadora.compartir')) + '</b></p>' + compartir(url, t('jugadora.mensaje', { EQUIPO: r.equipo, URL: url })) + '</div>' : '') +
       '<p class="ins-hecho"><b>' + esc(t('despedida')) + '</b></p>' + boton(url, t('jugadora.otra'), 'secundario') + '</div>';
+    dorsales = {};
+    window.scrollTo(0, 0);
+  }
+
+  /** T0944 · Ya estaba en Konamigas sin correo con que entrar: se guarda pendiente y Konamigas lo confirma por WhatsApp (maqueta, 3). */
+  function hechoConfirmar(r, v) {
+    raiz.innerHTML = '<div class="ins-hecho"><p class="ins-gracias">' + esc(t('confirmar.gracias')) + '</p><h1>' + esc(t('confirmar.titulo')) + '</h1></div>' +
+      '<div class="ins-estrecho"><p>' + (r.sinEquipo ? esc(t('confirmar.textoBanco')) : t('confirmar.texto', { E: '<b>' + esc(r.equipo) + '</b>' })) + '</p>' +
+      (!r.sinEquipo && v.DORSAL ? '<p>' + esc(t('confirmar.dorsal', { D: v.DORSAL })) + '</p>' : '') +
+      (TT.WHATSAPP ? '<a class="ins-boton secundario" href="' + esc(wa(TT.WHATSAPP, '')) + '" target="_blank" rel="noopener">' + esc(t('general.contacto')) + '</a>' : '') + '</div>';
     dorsales = {};
     window.scrollTo(0, 0);
   }
@@ -1596,22 +1609,17 @@
           '<div class="ins-bloque"><h3>' + esc(t(B + 'apuntate')) + '</h3>' + boton('?f=jugadora' + (cf ? '&c=' + encodeURIComponent(cf) : ''), t(B + 'apuntateBoton'), 'secundario', ' data-ir="' + esc('f=jugadora' + (cf ? '&c=' + encodeURIComponent(cf) : '')) + '"') + '</div>') +
       '<p class="ins-aviso-ambar" id="ins-otra-comp"' + (avisoOtraComp ? '' : ' hidden') + '>' + esc(t(B + 'otraComp')) + '</p>' +
       '<details class="ins-salir" id="salir"' + (location.hash === '#salir' ? ' open' : '') + '><summary>' + esc(t(B + 'salir')) + '</summary><p>' + esc(t(B + 'salirTexto')) + '</p>' +
-        '<form id="ins-form-salir" novalidate>' + campoTelefono('TELEFONO', t('jugadora.telefono')) + campo('EMAIL', t('jugadora.email'), texto('EMAIL', 'email', ' autocomplete="email" inputmode="email" autocapitalize="none"')) +
-        '<div id="ins-error"></div><button class="ins-boton secundario" type="submit" id="ins-enviar">' + esc(t(B + 'salirBoton')) + '</button></form></details>' +
+        '<form id="ins-form-salir" novalidate><div id="ins-error"></div><button class="ins-boton secundario" type="submit" id="ins-enviar">' + esc(t(B + 'salirBoton')) + '</button></form></details>' +
       '<div class="ins-barra" id="ins-barra-banco" hidden></div>';
     barraBanco();
     var fm = document.getElementById('ins-filtro-movil');
     if (fm) fm.addEventListener('change', function () { ir(q(tab, fm.value)); });
-    /* Salir del banco (Javi): con el teléfono y el email con que se apuntó, los dos a la vez. */
+    /* Salir del banco: T0944 (F48), entrando con el código de su correo (con el teléfono y el email lo podía hacer cualquiera).
+     * Sin sesión, la base responde «sesion» y enviar() pinta el bloque del código; al entrar, se vuelve a enviar. */
     var fs = document.getElementById('ins-form-salir');
-    fs.addEventListener('input', function (ev) { if (/TELEFONO/.test(ev.target.name)) revisarTelefono(fs, 'TELEFONO'); });
     fs.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var mal = [];
-      if (!revisarTelefono(fs, 'TELEFONO')) mal.push('TELEFONO');
-      if (!EMAIL.test(valor(fs, 'EMAIL'))) mal.push('EMAIL');
-      if (mal.length) return marcarMal(fs, mal, t('general.revisa'));
-      enviar(fs, t('general.enviando'), llamar('inscripcionesSalirBanco', [{ PREFIJO: valor(fs, 'PREFIJO_TELEFONO'), TELEFONO: valor(fs, 'TELEFONO'), EMAIL: valor(fs, 'EMAIL') }]).then(function (r) {
+      enviar(fs, t('general.enviando'), llamar('inscripcionesSalirBanco', [{}]).then(function (r) {
         // Sale ya de la lista (revisión, 10): se vuelve a leer el banco y se pinta, con el aviso de que está hecho.
         var hecho = [r.jugadora ? t(B + 'salidaJugadora') : '', r.equipos ? t(B + 'salidaEquipo') : ''].filter(Boolean).join(' ');
         return llamar('inscripcionesBanco').then(function (x) {
@@ -1741,12 +1749,83 @@
     bt.disabled = true; bt.innerHTML = '<span class="ins-punto"></span> ' + esc(texto); avisar('');
     promesa.catch(function (e) {
       if (b) b.parar(false);
+      if (e && (e.hint === 'entrar' || (e.hint === 'sesion' && f.id === 'ins-form-salir'))) { pintarEntrar(f, e); return; }
       avisar(mensaje(e));
+      if (f.id === 'ins-form-salir' && sesionLeer() && document.getElementById('ins-error')) document.getElementById('ins-error').insertAdjacentHTML('beforeend', '<button type="button" class="ins-enl" data-entrar="otroCorreo">' + esc(t('entrar.otroCorreo')) + '</button>');
       var caja = document.getElementById('ins-error');
       if (e && e.hint === 'cerrada' && TT.WHATSAPP && caja) caja.insertAdjacentHTML('beforeend', '<a class="ins-boton secundario" href="' + esc(wa(TT.WHATSAPP, '')) + '" target="_blank" rel="noopener">' + esc(t('avisos.escribir')) + '</a>');
       if (caja && caja.scrollIntoView) caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }).then(function () { enviando = false; if (document.body.contains(bt)) { bt.disabled = false; bt.textContent = antes; } });
   }
+
+  /* ----- T0944 · la que ya está en Konamigas entra con un código a su correo y el formulario se vuelve a enviar ----- */
+  /*
+   * La base no deja seguir sin su sesión a una jugadora (o capitana) que ya está y tiene correo: responde la pista «entrar» con su
+   * correo tapado (y salir del banco, «sesion»). Aquí, en el sitio del aviso, su correo (el del formulario) y el código de Supabase
+   * Auth (pedirCodigo/entrarCodigo, como la capitana de «Sí, ya jugamos»); al entrar, el mismo formulario se vuelve a enviar, ya
+   * con la sesión (llamar la usa si la hay). Lo rellenado no se toca.
+   */
+  var ENT = { f: null, correo: '', tapado: '', enviado: false };
+  function pintarEntrar(f, e) {
+    var caja = document.getElementById('ins-error');
+    if (!caja) return;
+    var banco = f.id === 'ins-form-salir', cap = !banco && parametros().f === 'equipo';
+    if (ENT.f !== f) { ENT.enviado = false; ENT.correo = banco ? '' : valor(f, 'EMAIL').toLowerCase(); }
+    ENT.f = f; ENT.tapado = (e && e.extra && e.extra.correo) || ENT.tapado;
+    var titulo = banco ? 'entrar.tituloBanco' : cap ? 'entrar.tituloCap' : 'entrar.titulo', txt = cap ? 'entrar.textoCap' : 'entrar.texto';
+    // En el banco, sin el párrafo: lo dice ya el texto de «Salir del banco», justo encima.
+    caja.innerHTML = '<div class="ins-aviso" role="alert"><p><b>' + esc(t(titulo)) + '</b></p>' + (banco ? '' : '<p>' + esc(t(txt, { C: ENT.tapado })) + '</p>') + '</div>' +
+      '<div class="ins-cod">' + campo('ins-ent-email', t(cap ? 'entrar.correoCap' : 'entrar.correo'), '<input id="ins-ent-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" value="' + esc(ENT.correo) + '">') +
+      '<div id="ins-ent-paso1"' + (ENT.enviado ? ' hidden' : '') + '><button type="button" class="ins-boton" data-entrar="pedir">' + esc(t('codigo.pedir')) + '</button></div>' +
+      '<div id="ins-ent-paso2"' + (ENT.enviado ? '' : ' hidden') + '>' +
+        campo('ins-ent-num', t('codigo.codigo'), '<input id="ins-ent-num" class="ins-cod-num" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*">', t('codigo.llega')) +
+        '<button type="button" class="ins-boton" data-entrar="entrar">' + esc(t(banco ? 'entrar.salir' : 'entrar.enviar')) + '</button>' +
+        '<button type="button" class="ins-enl" data-entrar="pedir">' + esc(t('codigo.otro')) + '</button>' +
+        (ENTORNO !== 'prod' ? ' <button type="button" class="ins-enl" data-entrar="buzon">' + esc(t('codigo.buzon')) + '</button><div id="ins-ent-buzon"></div>' : '') +
+        '<p class="ins-ayuda">' + esc(t('entrar.noLlega')) + '</p>' +
+      '</div><div id="ins-ent-aviso"></div>' +
+      (!banco && TT.WHATSAPP ? '<p class="ins-ayuda"><a href="' + esc(wa(TT.WHATSAPP, '')) + '" target="_blank" rel="noopener">' + esc(t('entrar.cambiado')) + '</a></p>' : '') + '</div>';
+    if (caja.scrollIntoView) caja.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function avisoEntrar(m, ok) { var a = document.getElementById('ins-ent-aviso'); if (a) a.innerHTML = m ? '<p class="' + (ok ? 'ins-aviso' : 'ins-error') + '" role="alert">' + esc(m) + '</p>' : ''; }
+  function entrarAccion(que, b) {
+    var f = ENT.f, email = document.getElementById('ins-ent-email'), num = document.getElementById('ins-ent-num');
+    if (que === 'otroCorreo') { sesionGuardar(null); ENT.f = null; var fs = document.getElementById('ins-form-salir'); if (fs) pintarEntrar(fs, null); return; }
+    if (!f || !document.body.contains(f)) return;
+    if (que === 'pedir') {
+      ENT.correo = String((email && email.value) || '').trim().toLowerCase();
+      avisoEntrar(''); ocupado(b, true, t('codigo.enviando'));
+      pedirCodigo(ENT.correo).then(function () {
+        ocupado(b, false); ENT.enviado = true;
+        document.getElementById('ins-ent-paso1').hidden = true; document.getElementById('ins-ent-paso2').hidden = false;
+        avisoEntrar(t('codigo.enviado', { C: ENT.correo }), true);
+        if (num && num.focus) num.focus();
+      }, function (x) { ocupado(b, false); avisoEntrar(mensaje(x)); });
+      return;
+    }
+    if (que === 'buzon') {
+      buzon(ENT.correo).then(function (ms) {
+        var caja = document.getElementById('ins-ent-buzon');
+        if (caja) caja.innerHTML = !ms ? '<p class="ins-ayuda">' + esc(t('codigo.sinBuzon')) + '</p>' : !ms.length ? '<p class="ins-ayuda">' + esc(t('codigo.buzonVacio')) + '</p>' :
+          '<p class="ins-ayuda"><b>' + esc(ms[0].asunto) + '</b><br>' + esc(ms[0].texto).replace(/\n/g, '<br>') + '</p>';
+      });
+      return;
+    }
+    if (que === 'entrar') {
+      avisoEntrar(''); ocupado(b, true, t('codigo.entrando'));
+      entrarCodigo(ENT.correo, num && num.value).then(function () {
+        ENT.f = null; ENT.enviado = false;
+        avisar('');
+        if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true }));
+      }, function (x) { ocupado(b, false); avisoEntrar(mensaje(x)); });
+    }
+  }
+  raiz.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-entrar]');
+    if (!b) return;
+    if (ev.preventDefault) ev.preventDefault();
+    entrarAccion(b.getAttribute('data-entrar'), b);
+  });
 
   /* ---------- arrancar ---------- */
 

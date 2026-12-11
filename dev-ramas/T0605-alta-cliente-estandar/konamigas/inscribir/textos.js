@@ -165,7 +165,7 @@ window.INS_TEXTOS.es = {
     buscan: 'Buscan {N}', buscanAlgunas: 'Buscan jugadoras', inscritas: '{N} inscritas', nivel: 'Nivel {N}', portera: 'Portera', 
     meInteresa: 'Me interesa', sinEquipos: 'Ahora mismo ningún equipo busca jugadoras.', sinJugadoras: 'Ahora mismo no hay jugadoras buscando equipo.',
     mensaje: '¡Hola Konamigas! Somos el equipo ____ y nos interesa la jugadora {REF} del banco (nivel {NIVEL}, {DIAS}).',
-    salir: '¿Ya no buscas? Salir del banco', salirTexto: 'Si ya tienes equipo o has cambiado de idea, escribe el teléfono y el email con que te apuntaste. Si eres capitana, tu equipo deja de salir como que busca jugadoras.',
+    salir: '¿Ya no buscas? Salir del banco', salirTexto: 'Si ya tienes equipo o has cambiado de idea, entra con el correo con que te apuntaste: te mandamos un código. Si eres capitana, tu equipo deja de salir como que busca jugadoras.',
     salirBoton: 'Salir del banco', salidaJugadora: 'Hecho: ya no sales en el banco ni te buscamos equipo. Si cambias de idea, vuelve a apuntarte.', salidaEquipo: 'Hecho: tu equipo ya no sale como que busca jugadoras.',
     siEncuentras: 'Si encuentras equipo por tu cuenta o cambias de idea, puedes salir cuando quieras:',
     marcado: 'Te interesa', teInteresaUno: 'Te interesa 1 equipo', teInteresan: 'Te interesan {N} equipos', apuntarme: 'Apuntarme',
@@ -211,6 +211,21 @@ window.INS_TEXTOS.es = {
     hecho: 'Dentro', hechoEn: '{E}, en {C}', hechoSenal: 'Para confirmar la plaza os escribiremos por WhatsApp para pedir la señal de {S}.', hechoSin: 'Os escribiremos por WhatsApp para confirmar la plaza.',
     hechoCorreo: 'Te lo hemos mandado todo a {C}.', dentroUna: '1 jugadora ya está dentro', dentroVarias: 'Las {N} jugadoras ya están dentro',
     pendientes: '{L}: cuando su madre, padre o tutor lo autorice. Ya le hemos escrito.'
+  },
+  // T0944 · La que ya está en Konamigas entra con un código a su correo antes de seguir (maqueta con el visto bueno de Javi).
+  entrar: {
+    titulo: 'Ya estás en Konamigas', texto: 'Para que nadie se pueda inscribir en tu nombre, entra con un código que te mandamos a tu correo, {C}. Lo que has rellenado no se pierde: se envía en cuanto entras.',
+    tituloCap: 'La capitana ya está en Konamigas', textoCap: 'Para inscribir el equipo con ella de capitana, que entre con un código que le mandamos a su correo, {C}.',
+    tituloBanco: 'Entra con tu correo',
+    correo: 'Tu correo', correoCap: 'Correo de la capitana', enviar: 'Entrar y enviar la inscripción', salir: 'Entrar y salir del banco',
+    noLlega: '¿No te llega? Si ese no es el correo que tenemos, no se manda: prueba con el otro o escríbenos por WhatsApp.',
+    cambiado: '¿Ya no usas ese correo? Escríbenos por WhatsApp y lo cambiamos.', otroCorreo: 'Usar otro correo'
+  },
+  confirmar: {
+    gracias: 'Recibida', titulo: 'Te confirmamos por WhatsApp',
+    texto: 'Ya estabas en Konamigas y no tenemos un correo tuyo para confirmar que eres tú. Antes de activar tu inscripción en {E} te escribimos por WhatsApp.',
+    textoBanco: 'Ya estabas en Konamigas y no tenemos un correo tuyo para confirmar que eres tú. Antes de buscarte equipo te escribimos por WhatsApp.',
+    dorsal: 'Tu dorsal (el {D}) queda guardado mientras tanto.'
   },
   despedida: 'Viva la vida, viva Konami y, sobre todo, viva vosotras.',
   animo: 'Asegura la plaza de tu equipo.'
@@ -365,7 +380,7 @@ window.INS_TEXTOS.ca = {
     buscan: 'En busquen {N}', buscanAlgunas: 'Busquen jugadores', inscritas: '{N} inscrites', nivel: 'Nivell {N}', portera: 'Portera', 
     meInteresa: "M'interessa", sinEquipos: 'Ara mateix cap equip busca jugadores.', sinJugadoras: 'Ara mateix no hi ha jugadores buscant equip.',
     mensaje: 'Hola Konamigas! Som l\'equip ____ i ens interessa la jugadora {REF} de la borsa (nivell {NIVEL}, {DIAS}).',
-    salir: 'Ja no busques? Sortir de la borsa', salirTexto: "Si ja tens equip o has canviat d'idea, escriu el telèfon i l'email amb què et vas apuntar. Si ets capitana, el teu equip deixa de sortir com que busca jugadores.",
+    salir: 'Ja no busques? Sortir de la borsa', salirTexto: "Si ja tens equip o has canviat d'idea, entra amb el correu amb què et vas apuntar: t'enviem un codi. Si ets capitana, el teu equip deixa de sortir com que busca jugadores.",
     salirBoton: 'Sortir de la borsa', salidaJugadora: "Fet: ja no surts a la borsa ni et busquem equip. Si canvies d'idea, torna-t'hi a apuntar.", salidaEquipo: 'Fet: el teu equip ja no surt com que busca jugadores.',
     siEncuentras: "Si trobes equip pel teu compte o canvies d'idea, pots sortir quan vulguis:",
     marcado: "T'interessa", teInteresaUno: "T'interessa 1 equip", teInteresan: "T'interessen {N} equips", apuntarme: "Apuntar-me",
@@ -411,6 +426,20 @@ window.INS_TEXTOS.ca = {
     hecho: 'Dins', hechoEn: '{E}, a {C}', hechoSenal: 'Per confirmar la plaça us escriurem per WhatsApp per demanar-vos la paga i senyal de {S}.', hechoSin: 'Us escriurem per WhatsApp per confirmar la plaça.',
     hechoCorreo: "T'ho hem enviat tot a {C}.", dentroUna: '1 jugadora ja hi és dins', dentroVarias: 'Les {N} jugadores ja hi són dins',
     pendientes: "{L}: quan la seva mare, pare o tutor ho autoritzi. Ja li hem escrit."
+  },
+  entrar: {
+    titulo: 'Ja ets a Konamigas', texto: "Perquè ningú no es pugui inscriure en nom teu, entra amb un codi que t'enviem al teu correu, {C}. El que has omplert no es perd: s'envia quan entres.",
+    tituloCap: 'La capitana ja és a Konamigas', textoCap: "Per inscriure l'equip amb ella de capitana, que entri amb un codi que li enviem al seu correu, {C}.",
+    tituloBanco: 'Entra amb el teu correu',
+    correo: 'El teu correu', correoCap: 'Correu de la capitana', enviar: 'Entrar i enviar la inscripció', salir: 'Entrar i sortir de la borsa',
+    noLlega: "No t'arriba? Si aquest no és el correu que tenim, no s'envia: prova amb l'altre o escriu-nos per WhatsApp.",
+    cambiado: 'Ja no fas servir aquest correu? Escriu-nos per WhatsApp i el canviem.', otroCorreo: 'Fer servir un altre correu'
+  },
+  confirmar: {
+    gracias: 'Rebuda', titulo: 'Et confirmem per WhatsApp',
+    texto: "Ja eres a Konamigas i no tenim cap correu teu per confirmar que ets tu. Abans d'activar la teva inscripció a {E} t'escriurem per WhatsApp.",
+    textoBanco: "Ja eres a Konamigas i no tenim cap correu teu per confirmar que ets tu. Abans de buscar-te equip t'escriurem per WhatsApp.",
+    dorsal: 'El teu dorsal (el {D}) queda guardat mentrestant.'
   },
   despedida: 'Visca la vida, visca Konami i, sobretot, visqueu vosaltres.',
   animo: "Assegura la plaça del teu equip."
@@ -565,7 +594,7 @@ window.INS_TEXTOS.en = {
     buscan: 'Looking for {N}', buscanAlgunas: 'Looking for players', inscritas: '{N} registered', nivel: 'Level {N}', portera: 'Goalkeeper', 
     meInteresa: "I'm interested", sinEquipos: 'No teams are looking for players right now.', sinJugadoras: 'No players are looking for a team right now.',
     mensaje: "Hi Konamigas! We're the team ____ and we're interested in player {REF} from the board (level {NIVEL}, {DIAS}).",
-    salir: 'Not looking any more? Leave the board', salirTexto: "If you already have a team or changed your mind, enter the phone and email you signed up with. If you're a captain, your team stops showing as looking for players.",
+    salir: 'Not looking any more? Leave the board', salirTexto: "If you already have a team or changed your mind, sign in with the email you signed up with: we send you a code. If you're a captain, your team stops showing as looking for players.",
     salirBoton: 'Leave the board', salidaJugadora: "Done: you're no longer on the board and we won't look for a team for you. If you change your mind, sign up again.", salidaEquipo: 'Done: your team no longer shows as looking for players.',
     siEncuentras: 'If you find a team yourself or change your mind, you can leave whenever you want:',
     marcado: 'Interested', teInteresaUno: "You're interested in 1 team", teInteresan: "You're interested in {N} teams", apuntarme: 'Sign me up',
@@ -611,6 +640,20 @@ window.INS_TEXTOS.en = {
     hecho: "You're in", hechoEn: '{E}, in {C}', hechoSenal: "To confirm your place we'll message you on WhatsApp to ask for the {S} deposit.", hechoSin: "We'll message you on WhatsApp to confirm your place.",
     hechoCorreo: "We've sent everything to {C}.", dentroUna: '1 player is already in', dentroVarias: 'All {N} players are already in',
     pendientes: "{L}: once her parent or guardian authorises it. We've already written to them."
+  },
+  entrar: {
+    titulo: "You're already in Konamigas", texto: "So that nobody can register in your name, sign in with a code we send to your email, {C}. What you've filled in isn't lost: it's sent as soon as you sign in.",
+    tituloCap: 'The captain is already in Konamigas', textoCap: 'To register the team with her as captain, she signs in with a code we send to her email, {C}.',
+    tituloBanco: 'Sign in with your email',
+    correo: 'Your email', correoCap: "Captain's email", enviar: 'Sign in and send the registration', salir: 'Sign in and leave the board',
+    noLlega: "Not arriving? If that isn't the email we have, it isn't sent: try the other one or message us on WhatsApp.",
+    cambiado: "Don't use that email any more? Message us on WhatsApp and we'll change it.", otroCorreo: 'Use another email'
+  },
+  confirmar: {
+    gracias: 'Received', titulo: "We'll confirm on WhatsApp",
+    texto: "You were already in Konamigas and we don't have an email of yours to confirm it's you. Before activating your registration with {E} we'll message you on WhatsApp.",
+    textoBanco: "You were already in Konamigas and we don't have an email of yours to confirm it's you. Before looking for a team for you we'll message you on WhatsApp.",
+    dorsal: 'Your number ({D}) is kept for you in the meantime.'
   },
   despedida: 'Long live life, long live Konami and, above all, long live you.',
   animo: "Secure your team's place."
