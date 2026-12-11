@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "4a92e0bc",
-   "ultimo": "Merge pull request #529 from UTILO-DIGITAL/T0943-textos-legales-definitivos",
+   "commit": "647c4710",
+   "ultimo": "Merge pull request #527 from UTILO-DIGITAL/T0946-inscripciones-falsas",
    "quien": "",
-   "fecha": "2026-12-11T17:03:11.765Z",
+   "fecha": "2026-12-11T17:53:03.176Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -322,7 +322,8 @@
      "20261211100200_vistas_sanciones_menores.sql",
      "20261211120000_inscribir_sin_suplantar.sql",
      "20261211160237_capitana_menor.sql",
-     "20261211160300_textos_legales_definitivos.sql"
+     "20261211160300_textos_legales_definitivos.sql",
+     "20261211163000_inscribir_sin_confirmar.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",
