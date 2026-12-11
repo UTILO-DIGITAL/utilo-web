@@ -3308,6 +3308,22 @@ window.NUCLEO_MONTAJE = {
       "tipo": "texto"
      },
      {
+      "nombre": "CAPITANA_MENOR",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CONTACTO_NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONTACTO_TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONTACTO_EMAIL",
+      "tipo": "texto"
+     },
+     {
       "nombre": "SELECCION",
       "tipo": "texto"
      },

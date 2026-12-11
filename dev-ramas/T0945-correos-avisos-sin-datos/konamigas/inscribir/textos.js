@@ -691,7 +691,7 @@ window.INS_TEXTOS.en = {
         boton: 'Autorizar a {NOMBRE}', siNo: 'Si no conoces a {NOMBRE} o no quieres autorizarla, no hagas nada: su inscripción no sigue adelante.',
         hecho: 'Hecho', yaEsta: '{NOMBRE} ya está en {EQUIPO}', leMandamos: 'Le hemos mandado un correo para que lo sepa.',
         conFotos: 'Con fotos: has autorizado que se publiquen.', sinFotos: 'Sin fotos: no has autorizado que se publiquen.',
-        retirar: 'Puedes retirar la autorización cuando quieras escribiendo a privacidad@konamigas.com.',
+        retirar: 'Puedes retirar la autorización cuando quieras escribiendo a konamigasbarcelona@gmail.com.',
         caducadaTitulo: 'Este enlace ya no vale', caducada: 'Han pasado más de 30 días y la inscripción ya no sigue adelante. Si quieres que juegue, que vuelva a inscribirse o escríbenos por WhatsApp.'
       }
     },
@@ -723,7 +723,7 @@ window.INS_TEXTOS.en = {
         boton: 'Autoritzar {NOMBRE}', siNo: "Si no coneixes {NOMBRE} o no la vols autoritzar, no facis res: la seva inscripció no tira endavant.",
         hecho: 'Fet', yaEsta: '{NOMBRE} ja és a {EQUIPO}', leMandamos: "Li hem enviat un correu perquè ho sàpiga.",
         conFotos: "Amb fotos: has autoritzat que es publiquin.", sinFotos: "Sense fotos: no has autoritzat que es publiquin.",
-        retirar: "Pots retirar l'autorització quan vulguis escrivint a privacidad@konamigas.com.",
+        retirar: "Pots retirar l'autorització quan vulguis escrivint a konamigasbarcelona@gmail.com.",
         caducadaTitulo: 'Aquest enllaç ja no val', caducada: "Han passat més de 30 dies i la inscripció ja no tira endavant. Si vols que jugui, que torni a inscriure's o escriu-nos per WhatsApp."
       }
     },
@@ -755,7 +755,7 @@ window.INS_TEXTOS.en = {
         boton: 'Give permission for {NOMBRE}', siNo: "If you don't know {NOMBRE} or don't want to give permission, do nothing: her registration won't go ahead.",
         hecho: 'Done', yaEsta: '{NOMBRE} is now in {EQUIPO}', leMandamos: "We've emailed her to let her know.",
         conFotos: 'With photos: you have allowed them to be published.', sinFotos: "No photos: you haven't allowed them to be published.",
-        retirar: 'You can withdraw your permission at any time by writing to privacidad@konamigas.com.',
+        retirar: 'You can withdraw your permission at any time by writing to konamigasbarcelona@gmail.com.',
         caducadaTitulo: 'This link has expired', caducada: "More than 30 days have passed and the registration won't go ahead. If you want her to play, she can register again or message us on WhatsApp."
       }
     }
@@ -804,6 +804,118 @@ window.INS_TEXTOS.en = {
         niveles: [['1', 'Beginners', "We're just starting"], ['3', 'Intermediate', "We've been playing for a while"], ['5', 'Advanced', 'We compete and do well']],
         dias: 'Which days can you play?', diasAyuda: "Tick all the days you can. You'll play on just one, one match a week: we'll tell you which when we make the groups.",
         conSeleccion: 'As {S}', resumen: 'National team', horas: 'Matches start between {A} and {B}.', errores: { seleccion: 'Choose your national team.' }
+      }
+    }
+  };
+  function mezclar(a, b) {
+    Object.keys(b).forEach(function (k) {
+      if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) { a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}; mezclar(a[k], b[k]); }
+      else a[k] = b[k];
+    });
+  }
+  Object.keys(NUEVO).forEach(function (l) { if (window.INS_TEXTOS[l]) mezclar(window.INS_TEXTOS[l], NUEVO[l]); });
+})();
+
+/* T0943 · Los textos legales definitivos (T0411): la capitana menor con su persona de contacto mayor de edad, el aviso legal
+   en el pie y el padre, la madre o el tutor legal. Los legales salen de la base; estos, por si faltan. Se mezcla con lo de arriba. */
+(function () {
+  var NUEVO = {
+    es: {
+      general: { avisoLegal: 'Aviso legal' },
+      equipo: {
+        mayor: '¿Tienes 18 años o más?', mayorSi: 'Sí', mayorNo: 'No, soy menor',
+        menorAviso: 'Como eres menor, tu equipo necesita una persona de contacto mayor de edad. Konamigas hablará con ella para organizar los partidos y le pedirá los datos de factura.',
+        contactoNombre: 'Persona de contacto (nombre y apellidos)', contactoTelefono: 'Su teléfono', contactoEmail: 'Su correo', contactoEmailAyuda: 'El suyo, no el tuyo.',
+        errores: { mayor: 'Dinos si tienes 18 años o más.', contactoNombre: 'Escribe su nombre y su apellido.', contactoEmail: 'Tiene que ser el correo de la persona de contacto, no el tuyo.' },
+        resumen: { contacto: 'Contacto' }
+      },
+      tutor: { titulo: 'Autorización de tu padre, madre o tutor legal' }
+    },
+    ca: {
+      general: { avisoLegal: 'Avís legal' },
+      equipo: {
+        mayor: 'Tens 18 anys o més?', mayorSi: 'Sí', mayorNo: 'No, sóc menor',
+        menorAviso: "Com que ets menor, el teu equip necessita una persona de contacte major d'edat. Konamigas hi parlarà per organitzar els partits i li demanarà les dades de facturació.",
+        contactoNombre: 'Persona de contacte (nom i cognoms)', contactoTelefono: 'El seu telèfon', contactoEmail: 'El seu correu', contactoEmailAyuda: 'El seu, no el teu.',
+        errores: { mayor: "Digues-nos si tens 18 anys o més.", contactoNombre: 'Escriu el seu nom i el seu cognom.', contactoEmail: 'Ha de ser el correu de la persona de contacte, no el teu.' },
+        resumen: { contacto: 'Contacte' }
+      },
+      tutor: { titulo: 'Autorització del teu pare, mare o tutor legal' }
+    },
+    en: {
+      general: { avisoLegal: 'Legal notice' },
+      equipo: {
+        mayor: 'Are you 18 or over?', mayorSi: 'Yes', mayorNo: "No, I'm under 18",
+        menorAviso: 'As you are under 18, your team needs an adult contact person. Konamigas will deal with them to organise matches and will ask them for the billing details.',
+        contactoNombre: 'Contact person (full name)', contactoTelefono: 'Their phone', contactoEmail: 'Their email', contactoEmailAyuda: 'Theirs, not yours.',
+        errores: { mayor: 'Tell us whether you are 18 or over.', contactoNombre: 'Write their first name and surname.', contactoEmail: "It must be the contact person's email, not yours." },
+        resumen: { contacto: 'Contact' }
+      },
+      tutor: { titulo: "Your parent's or legal guardian's permission" }
+    }
+  };
+  function mezclar(a, b) {
+    Object.keys(b).forEach(function (k) {
+      if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) { a[k] = a[k] && typeof a[k] === 'object' ? a[k] : {}; mezclar(a[k], b[k]); }
+      else a[k] = b[k];
+    });
+  }
+  Object.keys(NUEVO).forEach(function (l) { if (window.INS_TEXTOS[l]) mezclar(window.INS_TEXTOS[l], NUEVO[l]); });
+})();
+
+/* T0946 · Sin entrar, el equipo se confirma con un enlace al correo de la capitana: hasta entonces no ocupa plaza ni
+   selección (inscripciones_confirmar). Lo que ve al enviarla y al abrir el enlace. Se mezcla con lo de arriba. */
+(function () {
+  var NUEVO = {
+    es: {
+      avisos: {
+        sinConfirmar: 'Ahora mismo hay muchas inscripciones de {C} sin confirmar. Escríbenos por WhatsApp y te apuntamos.',
+        confirmarNoVale: 'Este enlace ya no vale. Si ya has confirmado la inscripción, te lo hemos dicho en otro correo; si no, vuelve a inscribir al equipo.',
+        caducada: 'Este enlace ha caducado: vuelve a inscribir al equipo.'
+      },
+      confirmarEquipo: {
+        casi: 'Casi', titulo: 'Confírmalo en tu correo',
+        mandado: 'Te hemos mandado un enlace a {EMAIL}. Ábrelo y pulsa «Confirmar» para que {EQUIPO} quede inscrito en {C}.',
+        hasta: 'Hasta que no lo confirmes no os guardamos la plaza{SEL}. El enlace vale {H} horas.', sel: ' ni la selección',
+        noLlega: '¿No te llega? Mira en Promociones o Spam, o escríbenos por WhatsApp.',
+        abrirTitulo: 'Confirma la inscripción', equipo: 'Equipo', competicion: 'Competición', seleccion: 'Selección', capitana: 'Capitana',
+        boton: 'Confirmar la inscripción', siNo: 'Si no has sido tú, no hagas nada: la inscripción no sigue adelante.',
+        seleccionCogida: '{S} se la ha quedado otro equipo que confirmó antes. Vuelve a inscribir al equipo con otra selección.',
+        caducadaTitulo: 'Este enlace ya no vale', caducada: 'Han pasado más de 48 horas sin confirmarla. Vuelve a inscribir al equipo y confírmalo al momento.'
+      }
+    },
+    ca: {
+      avisos: {
+        sinConfirmar: "Ara mateix hi ha moltes inscripcions de {C} sense confirmar. Escriu-nos per WhatsApp i t'apuntem.",
+        confirmarNoVale: "Aquest enllaç ja no val. Si ja has confirmat la inscripció, t'ho hem dit en un altre correu; si no, torna a inscriure l'equip.",
+        caducada: "Aquest enllaç ha caducat: torna a inscriure l'equip."
+      },
+      confirmarEquipo: {
+        casi: 'Gairebé', titulo: 'Confirma-ho al teu correu',
+        mandado: "T'hem enviat un enllaç a {EMAIL}. Obre'l i prem «Confirmar» perquè {EQUIPO} quedi inscrit a {C}.",
+        hasta: "Fins que no ho confirmis no us guardem la plaça{SEL}. L'enllaç val {H} hores.", sel: ' ni la selecció',
+        noLlega: "No t'arriba? Mira a Promocions o Correu brossa, o escriu-nos per WhatsApp.",
+        abrirTitulo: 'Confirma la inscripció', equipo: 'Equip', competicion: 'Competició', seleccion: 'Selecció', capitana: 'Capitana',
+        boton: 'Confirmar la inscripció', siNo: 'Si no has estat tu, no facis res: la inscripció no tira endavant.',
+        seleccionCogida: "{S} se l'ha quedat un altre equip que ha confirmat abans. Torna a inscriure l'equip amb una altra selecció.",
+        caducadaTitulo: 'Aquest enllaç ja no val', caducada: "Han passat més de 48 hores sense confirmar-la. Torna a inscriure l'equip i confirma-ho de seguida."
+      }
+    },
+    en: {
+      avisos: {
+        sinConfirmar: "There are a lot of unconfirmed registrations for {C} right now. Message us on WhatsApp and we'll sign you up.",
+        confirmarNoVale: "This link is no longer valid. If you've already confirmed the registration, we told you in another email; if not, register the team again.",
+        caducada: 'This link has expired: register the team again.'
+      },
+      confirmarEquipo: {
+        casi: 'Almost there', titulo: 'Confirm it in your email',
+        mandado: "We've sent a link to {EMAIL}. Open it and press \"Confirm\" so {EQUIPO} is registered for {C}.",
+        hasta: "Until you confirm it, we don't hold your place{SEL}. The link is valid for {H} hours.", sel: ' or your national team',
+        noLlega: "Not there? Check Promotions or Spam, or message us on WhatsApp.",
+        abrirTitulo: 'Confirm the registration', equipo: 'Team', competicion: 'Competition', seleccion: 'National team', capitana: 'Captain',
+        boton: 'Confirm the registration', siNo: "If it wasn't you, do nothing: the registration won't go ahead.",
+        seleccionCogida: '{S} has been taken by another team that confirmed first. Register the team again with another national team.',
+        caducadaTitulo: 'This link is no longer valid', caducada: "More than 48 hours have passed without confirming it. Register the team again and confirm it straight away."
       }
     }
   };
