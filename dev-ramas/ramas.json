@@ -1710,9 +1710,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0943-textos-legales-definitivos",
-   "commit": "5bebaaeb",
-   "fecha": "2026-12-11T16:46:49.254Z",
+   "rama": "T0945-correos-avisos-sin-datos",
+   "commit": "2c2defeb",
+   "fecha": "2026-12-11T17:09:10.708Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
