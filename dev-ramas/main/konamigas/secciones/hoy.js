@@ -252,7 +252,22 @@
     return 'https://wa.me/' + t + '?text=' + encodeURIComponent(msg);
   }
 
-  var CALC = { grupos: grupos, fila: fila, cuando: cuando, juntar: juntar, filaSemana: filaSemana, cobroMes: cobroMes, nivel: nivel, porQue: porQue,
+  /**
+   * T0950 · El compromiso de confidencialidad del staff (LOPIVI), arriba de Hoy hasta que lo acepta: el texto de la base
+   * (párrafos, una línea por punto, **negrita**) con la casilla y «Aceptar». Viendo lo que ve otra persona, solo el texto.
+   */
+  function htmlCompromiso(c, como) {
+    if (!c || !c.texto) return '';
+    var linea = function (x) { return texto(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); };
+    var cuerpo = String(c.texto).split(/\n\s*\n/).map(function (p) { return '<p>' + linea(p.trim()).replace(/\n/g, '<br>') + '</p>'; }).join('');
+    return '<section class="hy-grupo hy-compromiso" aria-labelledby="hy-comp-t"><h2 class="hy-grupo-t" id="hy-comp-t"><span>' + (como ? 'Le falta aceptar el compromiso' : 'Antes de seguir: tu compromiso') + '</span></h2>' +
+      '<p class="hy-comp-intro">' + (como ? 'Sale en su Hoy hasta que lo acepte.' : 'Como parte del staff de Konamigas ves datos de jugadoras, algunas menores. Léelo y acéptalo una vez.') + '</p>' +
+      '<div class="hy-comp-texto">' + cuerpo + '</div>' +
+      (como ? '' : '<label class="hy-comp-si"><input type="checkbox" data-hy-comp-si> <span>Lo he leído y lo acepto</span></label>' +
+        '<p class="hy-error" role="alert"></p><button type="button" class="u-btn u-btn-accion" data-hy-aceptar="' + texto(c.version) + '" disabled>Aceptar</button>') + '</section>';
+  }
+
+  var CALC = { htmlCompromiso: htmlCompromiso, grupos: grupos, fila: fila, cuando: cuando, juntar: juntar, filaSemana: filaSemana, cobroMes: cobroMes, nivel: nivel, porQue: porQue,
     papeles: papeles, mensajeCobro: mensajeCobro, enlaceWhatsApp: enlaceWhatsApp, euros: euros, diaCorto: diaCorto, nombreMes: nombreMes, JUNTAR: JUNTAR };
   if (typeof window === 'undefined' || !window.UN) { if (typeof module !== 'undefined') module.exports = CALC; return; }
 
@@ -472,7 +487,7 @@
         S.d = d;
         $('hy-franja').innerHTML = S.como ? '<div class="hy-franja" role="status"><span>Estás viendo lo que ve <b>' + texto((d.persona || {}).nombre) + '</b>. No puedes cambiar nada.</span>' +
           '<button type="button" class="u-btn" data-hy-volver>' + (S.desde ? 'Volver a ' + texto(S.desde.titulo) : 'Volver a lo tuyo') + '</button></div>' : '';
-        $('hy-cuerpo').innerHTML = htmlHoy(d, ves, ctx) +
+        $('hy-cuerpo').innerHTML = htmlCompromiso(d.compromiso, !!S.como) + htmlHoy(d, ves, ctx) +
           (S.como && (d.persona || {}).staff ? '<section class="hy-grupo hy-suyo"><h2 class="hy-grupo-t"><span>Su perfil</span></h2><div class="hy-perfil">' + htmlPerfil(d, { como: true }) + '</div></section>' : '');
       }
       function cargar() {
@@ -492,6 +507,24 @@
         if (!t) return;
         if (t.hasAttribute('data-hy-volver') && S.desde) { ctx.volver(); return; }
         if (t.hasAttribute('data-hy-volver')) { S.como = ''; S.d = null; $('hy-cuerpo').innerHTML = esqueleto(); cargar(); return; }
+        // T0950 · Aceptar el compromiso de confidencialidad (con la versión que ha leído).
+        if (t.hasAttribute('data-hy-aceptar') && !S.como) {
+          var caja = t.closest('.hy-compromiso'), err = caja.querySelector('.hy-error');
+          t.disabled = true; t.textContent = 'Guardando…'; err.textContent = '';
+          ctx.llamar('proteccion_aceptar', [{ version: t.getAttribute('data-hy-aceptar') }]).then(function () {
+            ctx.aviso('Compromiso aceptado. Gracias.');
+            Object.keys(ULTIMO).forEach(function (k) { delete ULTIMO[k]; });
+            cargar();
+          }, function (x) {
+            t.disabled = false; t.textContent = 'Aceptar';
+            err.textContent = String(x && x.message || 'No se ha podido guardar.').replace(/^[A-Z_]+:\s*/, '');
+          });
+        }
+      });
+      el.addEventListener('change', function (e) {
+        if (!e.target.hasAttribute || !e.target.hasAttribute('data-hy-comp-si')) return;
+        var b = el.querySelector('[data-hy-aceptar]');
+        if (b) b.disabled = !e.target.checked;
       });
       cargar();
       // Lo que cambia en la base mientras está abierta (un acta, un cobro, una tarea): se vuelve a pedir, sin moverse.

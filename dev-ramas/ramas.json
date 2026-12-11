@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "3800ec03",
-   "ultimo": "Merge pull request #531 from UTILO-DIGITAL/T0773-fotos-telas-supabase",
+   "commit": "642af717",
+   "ultimo": "Merge pull request #533 from UTILO-DIGITAL/T0950-lopivi-menores",
    "quien": "",
-   "fecha": "2026-12-11T19:41:55.672Z",
+   "fecha": "2026-12-11T20:34:42.921Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -324,7 +324,9 @@
      "20261211160237_capitana_menor.sql",
      "20261211160300_textos_legales_definitivos.sql",
      "20261211163000_inscribir_sin_confirmar.sql",
-     "20261211180000_permisos_una_vez.sql"
+     "20261211180000_permisos_una_vez.sql",
+     "20261211180158_proteccion_menores_tabla.sql",
+     "20261211180300_proteccion_menores.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",

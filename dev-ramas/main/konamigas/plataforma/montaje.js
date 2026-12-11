@@ -19,7 +19,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Hoy",
    "icono": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4\"/>",
    "web": "konamigas/secciones/hoy.js",
-   "version": "01f550713f",
+   "version": "64f5e784e3",
    "perfiles": [
     "socio",
     "gestor",
@@ -29,7 +29,8 @@ window.NUCLEO_MONTAJE = {
    "config": {},
    "api": [
     "hoy",
-    "hoy_mis_datos"
+    "hoy_mis_datos",
+    "proteccion_aceptar"
    ],
    "perfil": true
   },
@@ -232,7 +233,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ajustes",
    "icono": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>",
    "web": "konamigas/secciones/configuracion.js",
-   "version": "7dfbf4f533",
+   "version": "90e8dcfdb7",
    "perfiles": [
     "socio"
    ],
@@ -241,6 +242,7 @@ window.NUCLEO_MONTAJE = {
     "ajustes_persona",
     "ajustes_baja",
     "ajustes_arbitro_horario",
+    "proteccion_certificado",
     "ajustes_precio_campo",
     "ajustes_cerrar_campo",
     "ajustes_usos"
@@ -4037,6 +4039,22 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "PROXIMO_PARTIDO",
       "tipo": "fecha"
+     },
+     {
+      "nombre": "CERTIFICADO_FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "COMPROMISO_ACEPTADO",
+      "tipo": "fecha_hora"
+     },
+     {
+      "nombre": "MENORES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MENORES_TEMPORADA",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}
