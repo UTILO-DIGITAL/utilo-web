@@ -2649,9 +2649,9 @@
    ]
   },
   "telas": {
-   "rama": "T0945-correos-avisos-sin-datos",
-   "commit": "2c2defeb",
-   "fecha": "2026-12-11T17:14:11.725Z",
+   "rama": "T0773-fotos-telas-supabase",
+   "commit": "4672c982",
+   "fecha": "2026-12-11T17:43:39.701Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -2663,7 +2663,8 @@
     "20261210110000_roles.sql",
     "20261210111000_reglas.sql",
     "20261211100100_sin_contrasenas.sql",
-    "20261211170000_codigos_con_limite.sql"
+    "20261211170000_codigos_con_limite.sql",
+    "20261211200000_fotos.sql"
    ]
   }
  },
