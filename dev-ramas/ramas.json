@@ -1873,9 +1873,9 @@
    ]
   },
   "telas": {
-   "rama": "T0773-fotos-telas-supabase",
-   "commit": "4672c982",
-   "fecha": "2026-12-11T17:43:39.701Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "3800ec03",
+   "fecha": "2026-12-11T20:05:09.688Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
