@@ -930,10 +930,10 @@
    "tarea": "T0338",
    "titulo": "Las jugadoras y capitanas ven sus partidos, su equipo y el rival en su área",
    "pr": 537,
-   "commit": "640947f5",
-   "ultimo": "Merge remote-tracking branch 'origin/main' into T0338-area-jugadora",
+   "commit": "6b32aa92",
+   "ultimo": "T0338: Las pruebas de pantalla, con Partidos y Equipo en el menú de la capitana",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T22:48:07.795Z",
+   "fecha": "2026-12-11T22:58:42.631Z",
    "toca": [
     "konamigas"
    ],
