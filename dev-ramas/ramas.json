@@ -1310,11 +1310,11 @@
   "T0945-correos-avisos-sin-datos": {
    "tarea": "T0945",
    "titulo": "Correos y avisos que no delatan datos, con límite",
-   "pr": null,
-   "commit": "d63d10e8",
-   "ultimo": "Merge remote-tracking branch 'origin/main' into T0945-correos-avisos-sin-datos",
+   "pr": 528,
+   "commit": "f376e173",
+   "ultimo": "T0945: probar-codigo, con el alta y el correo ajeno que no delatan",
    "quien": "Javi Canela",
-   "fecha": "2026-12-11T16:23:16.252Z",
+   "fecha": "2026-12-11T16:33:21.524Z",
    "toca": [
     "konamigas",
     "telas",
