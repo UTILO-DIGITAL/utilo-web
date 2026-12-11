@@ -1712,9 +1712,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0945-correos-avisos-sin-datos",
-   "commit": "2c2defeb",
-   "fecha": "2026-12-11T17:09:10.708Z",
+   "rama": "main y las ramas abiertas",
+   "commit": "4a92e0bc",
+   "fecha": "2026-12-11T17:27:46.666Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1793,9 +1793,9 @@
     "20261211100100_sin_contrasenas.sql",
     "20261211100200_vistas_sanciones_menores.sql",
     "20261211120000_inscribir_sin_suplantar.sql",
-    "20261211160000_inscribir_sin_confirmar.sql",
     "20261211160237_capitana_menor.sql",
     "20261211160300_textos_legales_definitivos.sql",
+    "20261211163000_inscribir_sin_confirmar.sql",
     "20261211170000_codigos_con_limite.sql",
     "20261211170100_inscribir_correos_limite.sql"
    ]
