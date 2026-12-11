@@ -1176,7 +1176,7 @@
           '<th class="u-solo-ancho" title="Los últimos 5 partidos, del más viejo al más nuevo">Últimos</th></tr></thead><tbody>' +
           cl.map(function (e) {
             var ed = M.ix.eqd[e.id] || {}, ra = htmlRacha(e.racha);
-            return '<tr><td class="num">' + (e.baja ? '–' : e.pos) + '</td><td class="u-tabla-t"><button type="button" class="lg-eqf" data-eqf="' + texto(e.id) + '"><span class="lg-eqt">' + punto(e.id) + texto(equipo(e.id)) + deQuien(e.id) + '</span></button>' +
+            return '<tr><td class="num">' + (e.baja ? '–' : e.pos) + '</td><td class="u-tabla-t"><button type="button" class="lg-eqf" data-eqf="' + texto(e.id) + '"><span class="lg-eqt">' + punto(e.id) + '<span>' + texto(equipo(e.id)) + deQuien(e.id) + '</span></span></button>' +
               (e.baja ? ' <span class="u-chip">Baja</span>' : '') +
               (ra ? '<div class="u-solo-movil">' + ra + '</div>' : '') + (num(ed.DEBE) > 0 ? '<div class="u-nota lg-san-nota">Debe ' + euros(ed.DEBE) + ' de multas</div>' : '') +
               (e.jugar && !e.baja ? '<div class="u-nota u-solo-ancho">' + e.jugar + ' por jugar</div>' : '') + '</td>' +
@@ -1541,7 +1541,7 @@
           '<th class="num" title="Puntos por partido">Pts/PJ</th><th class="num u-solo-ancho" title="Diferencia de goles por partido">DG/PJ</th><th class="num u-solo-ancho" title="Goles a favor por partido">GF/PJ</th><th></th></tr></thead><tbody>' +
           conj.map(function (x) {
             var id = String(x.ID_INSCRIPCION_EQUIPO), baja = siEs(x.BAJA), pasa = s.indexOf(id) >= 0, cons = z.indexOf(id) >= 0 && k.f.consolacion;
-            return '<tr' + (pasa ? ' class="lg-k-pasa"' : '') + '><td class="num">' + (baja ? '–' : num(x.ORDEN)) + '</td><td class="u-tabla-t"><button type="button" class="lg-eqf" data-eqf="' + texto(id) + '"><span class="lg-eqt">' + punto(id) + texto(equipo(id)) + deQuien(id) + '</span></button>' +
+            return '<tr' + (pasa ? ' class="lg-k-pasa"' : '') + '><td class="num">' + (baja ? '–' : num(x.ORDEN)) + '</td><td class="u-tabla-t"><button type="button" class="lg-eqf" data-eqf="' + texto(id) + '"><span class="lg-eqt">' + punto(id) + '<span>' + texto(equipo(id)) + deQuien(id) + '</span></span></button>' +
               (siEs(x.EMPATE) ? ' <span class="u-chip" title="Empatada en todo con otra: decide el sorteo">Sorteo</span>' : '') + '</td>' +
               '<td class="num">' + (baja ? 'Baja' : num(x.PUESTO) + '.º ' + texto(nomG[x.ID_LIGA] || '')) + '</td><td class="num">' + num(x.PJ) + '</td><td class="num"><b>' + dec(x.PTS_PARTIDO) + '</b></td>' +
               '<td class="num u-solo-ancho">' + dec(x.DG_PARTIDO) + '</td><td class="num u-solo-ancho">' + dec(x.GF_PARTIDO) + '</td>' +
