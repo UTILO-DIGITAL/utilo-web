@@ -7,6 +7,8 @@
  *
  * No hace esperar a nadie: los eventos se juntan en memoria y salen de golpe (como mucho 50) a los 30 segundos del primero
  * o al dejar la página (keepalive), sin esperar la respuesta; si no llegan, se vuelven a probar una vez y después se dejan.
+ * T0771 · Un error no espera: sale con lo pendiente a los 2 segundos (los que lleguen juntos, en una llamada), porque cada
+ * error avisa a Javi en el momento (avisos.error_de_app, docs/USO.md).
  * En el ordenador de quien programa (localhost) no sale nada: se queda en NUCLEO_USO.local para verlo y para las pruebas.
  *
  * Qué apunta (tipo · seccion · que · ms):
@@ -14,6 +16,7 @@
  * - seccion: cada sección que abre (no la misma dos veces seguidas) · que: su título.
  * - aviso: lo que una sección dice en rojo (un .u-error que se enseña: «Falta el CIF del cliente»), una vez por texto en 10 s.
  * - error: una llamada al motor que falla (que: el mensaje y la función) y los fallos de la página (como mucho 5 por visita).
+ *   T0771 · Lo que el motor le dice a la persona («VALIDAR: Elige una marca») no es un error: va como aviso.
  * - espera: una llamada al motor de más de 3 segundos · que: la función · ms: lo que tardó.
  * - salir: al dejar la página o pasarla a segundo plano · ms: lo que lleva la visita (la última de cada visita, lo que duró).
  * Cada evento lleva la visita (sesion), quién (correo, persona, perfil), el aparato (movil u ordenador) y la sección en la
@@ -23,6 +26,7 @@
   'use strict';
 
   var CADA = 30000;          // a los 30 s del primer evento pendiente, salen
+  var PRONTO = 2000;         // T0771: con un error, a los 2 s
   var LOTE = 50;             // los que acepta apuntar_uso de una vez
   var COLA_MAX = 200;        // si no hay conexión, como mucho estos en memoria (los más antiguos se dejan)
   var LENTO = 3000;          // una llamada más lenta que esto es una «espera»
@@ -48,7 +52,7 @@
     var programar = o.programar || function (f, ms) { return setTimeout(f, ms); };
     var cancelar = o.cancelar || function (id) { clearTimeout(id); };
     var traer = o.fetch || (typeof fetch === 'function' ? function (u, x) { return fetch(u, x); } : null);
-    var cola = [], reintento = [], temporizador = null, actual = '', ultimaSeccion = { id: '', t: 0 };
+    var cola = [], reintento = [], temporizador = null, pronto = false, actual = '', ultimaSeccion = { id: '', t: 0 };
     var sesion = azar(), inicio = ahora(), fuera = 0, salido = false, fallosPagina = 0, parado = false;
     var avisos = {};
     var local = o.local ? (raiz.NUCLEO_USO && raiz.NUCLEO_USO.local) || [] : null;
@@ -62,12 +66,18 @@
         que: x.que ? String(x.que).slice(0, 300) : '', ms: typeof x.ms === 'number' && x.ms >= 0 ? Math.round(x.ms) : null
       });
       if (cola.length > COLA_MAX) cola.splice(0, cola.length - COLA_MAX);
+      if (tipo === 'error' && !pronto) {
+        if (temporizador) cancelar(temporizador);
+        pronto = true;
+        temporizador = programar(function () { temporizador = null; enviar(false); }, PRONTO);
+      }
       if (!temporizador) temporizador = programar(function () { temporizador = null; enviar(false); }, CADA);
     }
 
     /** Manda lo pendiente (de 50 en 50). final: al dejar la página (keepalive, sin esperar nada). */
     function enviar(final) {
       if (temporizador) { cancelar(temporizador); temporizador = null; }
+      pronto = false;
       while (cola.length) {
         var lote = cola.splice(0, LOTE);
         if (local) { Array.prototype.push.apply(local, lote); continue; }
@@ -111,7 +121,8 @@
     }
     /** Una llamada al motor: lo que tardó y, si falló, el error. */
     function medido(fn, ms, error) {
-      if (error) evento('error', { que: limpio(error) + (fn ? ' (' + fn + ')' : '') });
+      if (error && /^VALIDAR:/.test(String((error && error.message) || error))) aviso(error);
+      else if (error) evento('error', { que: limpio(error) + (fn ? ' (' + fn + ')' : '') });
       if (ms > LENTO) evento('espera', { que: fn || '', ms: ms });
     }
     function falloPagina(m) {
@@ -184,5 +195,5 @@
   }
 
   raiz.NUCLEO_USO = { crear: crear, envolver: envolver, vigilarAvisos: vigilarAvisos, aparato: aparato, local: (raiz.NUCLEO_USO && raiz.NUCLEO_USO.local) || [],
-    LENTO: LENTO, CADA: CADA, OTRA_VISITA: OTRA_VISITA };
+    LENTO: LENTO, CADA: CADA, PRONTO: PRONTO, OTRA_VISITA: OTRA_VISITA };
 })(typeof window !== 'undefined' ? window : globalThis);

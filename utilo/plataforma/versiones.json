@@ -1,6 +1,13 @@
 {
-  "version": "5.34-1.24.2",
+  "version": "5.38-1.25",
   "versiones": [
+    {
+      "v": "5.38-1.25",
+      "fecha": "11/12/2026",
+      "novedades": [
+        "En Para mí, «Lo siguiente» te dice con qué tareas ponerte ahora y por qué, cuáles puedes llevar a la vez y cuáles esperan a otra; al aprobar una tarea ves cuáles pasan a la cola."
+      ]
+    },
     {
       "v": "5.34-1.24.2",
       "fecha": "04/12/2026",

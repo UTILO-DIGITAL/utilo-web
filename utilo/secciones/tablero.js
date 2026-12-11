@@ -352,26 +352,6 @@
     var v = m && s.trim() ? { ruta: m[1].replace(/^\/+/, '') + '/', como: (m[2] || '').toLowerCase() } : null;
     return APP_DEV + '?probar&tarea=' + encodeURIComponent(id) + (v ? '&web=' + encodeURIComponent(v.ruta) + (v.como ? '&como=' + encodeURIComponent(v.como) : '') : '');
   }
-  /**
-   * T0457 · Lo que copia «Copiar» del plan de pruebas, para pegárselo a Claude en Chrome: qué abrir (el enlace de «Verlo en
-   * DEV»), cómo probar, qué contar y el plan. Igual que textoParaChrome de herramientas/revision.js (probar-plataforma.js
-   * comprueba que dan lo mismo).
-   */
-  function textoParaChrome(t) {
-    t = t || {};
-    var id = String(t.ID || t.id || ''), tit = t.TITULO || t.titulo || '';
-    return [
-      'Prueba en Chrome la tarea ' + id + (tit ? ' · ' + tit : '') + ', que está para revisar en DEV.',
-      'Ábrela con este enlace: la app «Utilo DEV» ya en su rama, sus datos de ejemplo y su persona: ' + enlaceDev(id, t.VER_EN_DEV || t.ver_en_dev),
-      'Haz cada caso del plan, tal cual y en orden, primero con la ventana de ordenador (1280 px de ancho) y después de móvil (390 px).',
-      'Para entrar como otra persona: toca abajo la línea «DEV · rama · persona», y en «Entrar como» elige la de prueba (@ejemplo.com) y «Abrir». Nunca con una cuenta de verdad, y no toques nada que el plan no diga.',
-      'Al acabar, una lista: cada caso con ✅ o ❌, en ordenador y en móvil, y lo que has visto; de lo que falle, una captura y qué esperabas.',
-      '',
-      'Plan de pruebas',
-      String(t.PLAN_PRUEBAS || t.plan_pruebas || '').trim()
-    ].join('\n');
-  }
-
   /* ---------- T0466 · Qué falta por publicar ---------- */
   var PR_GITHUB = /https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/pull\/\d+/;
   /**
@@ -463,8 +443,53 @@
     return orden.sort(function (a, b) { return a.peso - b.peso || a.clave.localeCompare(b.clave); });
   }
 
-  var CALC = { frases: frases, numerada: numerada, partesTexto: partesTexto, htmlTexto: htmlTexto, conEnlaces: conEnlaces, motivoClaude: motivoClaude, ANTES_DE_EMPEZAR: ANTES_DE_EMPEZAR,
-    enlaceDev: enlaceDev, textoParaChrome: textoParaChrome, COMPROBAR: COMPROBAR, EN_REVISION: EN_REVISION, VER_EN_DEV: VER_EN_DEV, SIN_CODIGO: SIN_CODIGO,
+  /**
+   * T0890 · Lo que desbloquea aprobar una tarea: las que la esperan (DEPENDENCIAS: TAREA espera a DE), están en Esperando y
+   * no esperan a nada más (sus otras dependencias, cumplidas como en la base: Entregada o Descartada, o Aprobada y en main
+   * sin esperar a producción, T0664; y sin DISPONIBLE_DESDE futuro). Las que esperan a esta en producción (ESPERA_PRODUCCION)
+   * no se desbloquean al aprobarla, sino al entregarla: van aparte. tarea(id) da la fila del tablero.
+   * { pasan: [filas], alEntregar: [filas] }, por ID.
+   */
+  function enMainDe(pp) { try { return !!pp && (typeof pp === 'string' ? JSON.parse(pp) : pp).en_main === true; } catch (e) { return false; } }
+  function cumplidaDe(f, produccion) { return !!f && (CERRADOS.indexOf(f.ESTADO) >= 0 || (!produccion && f.ESTADO === 'Aprobada' && enMainDe(f.POR_PUBLICAR))); }
+  function desbloquea(id, deps, tarea, hoy) {
+    var pasan = [], alEntregar = [];
+    (deps || []).filter(function (d) { return d.DE === id; }).forEach(function (d) {
+      var x = tarea(d.TAREA);
+      if (!x || x.ESTADO !== 'Esperando') return;
+      var desde = String(x.DISPONIBLE_DESDE || '').slice(0, 10);
+      if (desde && hoy && desde > hoy) return;
+      var otras = (deps || []).filter(function (o) { return o.TAREA === d.TAREA && o.DE !== id; });
+      if (!otras.every(function (o) { return cumplidaDe(tarea(o.DE), !!o.ESPERA_PRODUCCION); })) return;
+      (d.ESPERA_PRODUCCION ? alEntregar : pasan).push(x);
+    });
+    var porId = function (a, b) { return String(a.ID).localeCompare(String(b.ID)); };
+    return { pasan: pasan.sort(porId), alEntregar: alEntregar.sort(porId) };
+  }
+  /** T0890 · Lo mismo en una frase, para la ficha y el aviso al aprobar; '' si no desbloquea nada. */
+  function fraseDesbloquea(d) {
+    var ids = function (l) { return l.map(function (x) { return x.ID; }).join(', ').replace(/, (?=[^,]*$)/, ' y '); };
+    var f = [];
+    if (d.pasan.length) f.push((d.pasan.length === 1 ? 'Pasa a la cola ' : 'Pasan a la cola ') + ids(d.pasan) + ', en cuanto su PR llegue a main');
+    if (d.alEntregar.length) f.push((d.alEntregar.length === 1 ? 'espera a que se publique ' : 'esperan a que se publique: ') + ids(d.alEntregar));
+    if (!f.length) return '';
+    var s = f.join('; ');
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+  }
+
+  /**
+   * T0917 · «Está bien hecho cuando…» al crear: el campo opcional va al final de la DESCRIPCION, en su línea. Sin nada en el
+   * campo, o si la DESCRIPCION ya lo dice, queda igual; si quien lo escribe repite «Está bien hecho cuando», no se duplica.
+   */
+  function descripcionConCriterio(descripcion, criterio) {
+    var d = String(descripcion == null ? '' : descripcion).trim();
+    var c = String(criterio == null ? '' : criterio).trim().replace(HECHO, '').trim();
+    if (!c || /\bbien hech[oa] (cuando|si)\b/i.test(d.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return d;
+    return (d ? d + '\n' : '') + 'Está bien hecho cuando ' + c.charAt(0).toLowerCase() + c.slice(1);
+  }
+
+  var CALC = { descripcionConCriterio: descripcionConCriterio, desbloquea: desbloquea, fraseDesbloquea: fraseDesbloquea, frases: frases, numerada: numerada, partesTexto: partesTexto, htmlTexto: htmlTexto, conEnlaces: conEnlaces, motivoClaude: motivoClaude, ANTES_DE_EMPEZAR: ANTES_DE_EMPEZAR,
+    enlaceDev: enlaceDev, COMPROBAR: COMPROBAR, EN_REVISION: EN_REVISION, VER_EN_DEV: VER_EN_DEV, SIN_CODIGO: SIN_CODIGO,
     porPublicar: porPublicar, gruposPorPublicar: gruposPorPublicar, enlaceBoton: enlaceBoton, botonesQuePulsar: botonesQuePulsar, sitioTexto: sitioTexto };
   // En las pruebas (node, sin navegador), solo las cuentas.
   if (typeof window === 'undefined' || !window.UN) { if (typeof module !== 'undefined') module.exports = CALC; return; }
@@ -536,6 +561,8 @@
       }
       /** Las tareas que esperan a esta y a las que espera esta (DEPENDENCIAS: TAREA espera a DE). */
       function esperaA(id) { return ctx.tablas.filas(TD).filter(function (d) { return d.TAREA === id; }).map(function (d) { return d.DE; }); }
+      /** T0890 · Lo que desbloquea aprobarla, en una frase (desbloquea()). */
+      function lasDesbloquea(id) { return fraseDesbloquea(desbloquea(String(id), ctx.tablas.filas(TD), tarea, hoyISO())); }
       function laEsperan(id) { return ctx.tablas.filas(TD).filter(function (d) { return d.DE === id; }).map(function (d) { return d.TAREA; }); }
 
       /* ---------- filtros ---------- */
@@ -1002,6 +1029,8 @@
         return campo('TITULO', 'Título', '<input type="text" id="tb-f-TITULO" value="' + texto(val('TITULO')) + '" required autocomplete="off" data-limite="60">', false,
             '<span class="contador" data-cuenta="tb-f-TITULO">' + val('TITULO').length + ' / 60</span> · Empieza por un verbo y di qué se entrega.') +
           campo('DESCRIPCION', 'Qué hay que hacer', '<textarea id="tb-f-DESCRIPCION" rows="4" required>' + texto(val('DESCRIPCION')) + '</textarea>', false, 'Tal cual lo pide quien lo pide.') +
+          (nueva ? campo('CRITERIO', 'Está bien hecho cuando…', '<textarea id="tb-f-CRITERIO" rows="2" placeholder="Qué tiene que pasar, con un caso."></textarea>', true,
+            'Si lo sabes, di cuándo daremos la tarea por buena. Si lo dejas vacío, la tarea se crea igual y Claude lo escribe al empezarla.') : '') +
           campo('INICIATIVA', 'Iniciativa', '<select id="tb-f-INICIATIVA" required>' + opciones(ctx.tablas.filas(TI).map(function (i) { return [i.ID, i.NOMBRE || i.ID]; }), ini) + '</select>') +
           campo('ENTREGA', 'Entrega', '<select id="tb-f-ENTREGA">' + opciones(entregasDe(ini), val('ENTREGA'), 'Sin entrega') + '</select>', true) +
           campo('EPICA', 'Épica', '<select id="tb-f-EPICA">' + opciones(epicasCon(val('EPICA')), val('EPICA'), 'Sin épica') + '<option value="' + OTRA + '">Otra épica…</option></select>' +
@@ -1060,7 +1089,7 @@
           q.closest('[data-dep]').remove();
         });
       }
-      var COLS = ['TITULO', 'DESCRIPCION', 'INICIATIVA', 'ENTREGA', 'EPICA', 'ASIGNADO', 'REVISA', 'P', 'T', 'DEADLINE', 'DISPONIBLE_DESDE', 'HERRAMIENTA', 'DOCUMENTOS_RELEVANTES', 'CONCLUSIONES'];
+      var COLS = ['TITULO', 'DESCRIPCION', 'INICIATIVA', 'ENTREGA', 'EPICA', 'ASIGNADO', 'REVISA', 'P', 'T', 'DEADLINE', 'DISPONIBLE_DESDE', 'HERRAMIENTA', 'DOCUMENTOS_RELEVANTES', 'CONCLUSIONES', 'CRITERIO'];
       /** Lo que hay en el formulario: { valores: { COLUMNA: valor }, deps: [IDs] , mal: [avisos] }. */
       function leerForm(f) {
         var o = {}, mal = [];
@@ -1101,7 +1130,8 @@
           var r = leerForm(altaForm), er = altaForm.querySelector('#alta-error');
           if (r.mal.length) { er.textContent = r.mal.join(' '); er.style.display = 'block'; return; }
           var v = {};
-          Object.keys(r.valores).forEach(function (k) { if (r.valores[k] !== '' && k !== 'CONCLUSIONES') v[k] = r.valores[k]; });
+          r.valores.DESCRIPCION = descripcionConCriterio(r.valores.DESCRIPCION, r.valores.CRITERIO); // T0917
+          Object.keys(r.valores).forEach(function (k) { if (r.valores[k] !== '' && k !== 'CONCLUSIONES' && k !== 'CRITERIO') v[k] = r.valores[k]; });
           cerrarVelo();
           var local = Object.assign({}, v, { ESTADO: r.deps.length || (v.DISPONIBLE_DESDE && v.DISPONIBLE_DESDE > hoyISO()) ? 'Esperando' : 'En cola' });
           ctx.tablas.crear(T, local, { fn: 'tablasCrear', args: ['TAREAS', v] }).then(function (x) {
@@ -1148,7 +1178,7 @@
 
       /* ---------- cambiar un dato pulsándolo en la ficha (T0386) ---------- */
 
-      var LARGO = { DESCRIPCION: 6, DOCUMENTOS_RELEVANTES: 4, CONCLUSIONES: 4, QUE_MIRAR: 3, PLAN_PRUEBAS: 10 }; // textos de varias líneas: se guardan con «Guardar»
+      var LARGO = { DESCRIPCION: 6, DOCUMENTOS_RELEVANTES: 4, CONCLUSIONES: 4, QUE_MIRAR: 3 }; // textos de varias líneas: se guardan con «Guardar»
       var epicaNueva = false; // T0420: en la ficha, se está escribiendo una épica que aún no existe
       function ocupado() { return editando || !!cambiando; }
       function puedeCambiar(t) { return !SOLO_LEE && !t._nueva && CERRADOS.indexOf(t.ESTADO) < 0; }
@@ -1277,7 +1307,6 @@
        * momento y, si la base dice que no, vuelve.
        */
       var cambiosTxt = {};   // lo escrito en «Pedir cambios» de cada tarea, para que repintar la ficha no lo borre
-      var planAbierto = {};  // T0457: el plan de pruebas desplegado, para que repintar la ficha no lo pliegue
       function puedePedirCambios(t) {
         return (t.ESTADO === 'Para revisar' || t.ESTADO === 'Aprobada') && !SOLO_LEE && !t._nueva && !t._pendiente &&
           (ctx.admin || (ctx.personaId && t.REVISA === ctx.personaId) || /^responsable/.test(ctx.perfil || ''));
@@ -1327,6 +1356,7 @@
           var entrega = r.publicar === false || (r.publicar == null && !t.PUBLICAR);
           h = lista + '<p>' + (abiertas ? (abiertas === 1 ? 'Se fusiona la PR' : 'Se fusionan las ' + abiertas + ' PR') + ' y ' + id : (prs.length ? '' : 'No tiene PR: ') + id) +
             (entrega ? ' pasa a Entregada: no lleva nada que publicar.' : ' pasa a Por publicar.') + '</p>' +
+            (lasDesbloquea(id) ? '<p class="fap-des">' + texto(lasDesbloquea(id)) + '</p>' : '') +
             '<div class="fcl-b">' + bot(a.paso === 'aprobando' ? (abiertas ? 'Fusionando…' : 'Aprobando…') : (abiertas ? 'Aprobar y fusionar' : 'Aprobar'),
               'data-aprobar-si' + (a.paso === 'aprobando' ? ' disabled' : ''), 'u-btn-accion') +
             (a.paso === 'aprobando' ? '' : bot('Ahora no', 'data-aprobar-no', 'u-btn-texto')) + '</div>';
@@ -1334,22 +1364,6 @@
           h = '<div class="fcl-b">' + bot(a.paso === 'mirando' ? 'Mirando la PR…' : 'Aprobar', 'data-aprobar' + (a.paso === 'mirando' ? ' disabled' : ''), 'u-btn-accion') + '</div>';
         }
         return '<div class="bloque fcl fap' + (a.paso === 'no' ? ' fcl-off' : '') + '">' + h + '</div>';
-      }
-      /** T0457 · Copia el plan de pruebas, listo para Claude en Chrome. Sin permiso del portapapeles, con el truco de siempre. */
-      function copiarPlan(t, boton) {
-        if (!t) return;
-        var txt = textoParaChrome(t);
-        var bien = function () { boton.textContent = 'Copiado'; setTimeout(function () { boton.textContent = 'Copiar'; }, 2000); ctx.aviso('Copiado: pégaselo a Claude en Chrome.'); };
-        var aMano = function () {
-          var a = document.createElement('textarea');
-          a.value = txt; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
-          document.body.appendChild(a); a.select();
-          var ok = false;
-          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-          document.body.removeChild(a);
-          if (ok) bien(); else ctx.aviso('No se ha podido copiar: abre «Plan de pruebas» y cópialo a mano.');
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(bien, aMano); else aMano();
       }
       /** T0617 · Si, al quedar Por publicar, la función ha lanzado «Por publicar» para ver si ya está publicada. */
       function porPublicarYa(r) {
@@ -1363,9 +1377,9 @@
           r = r || {};
           if (probar) { aprob[id] = { paso: r.puede ? 'confirmar' : 'no', r: r }; return; }
           delete aprob[id];
-          var n = r.fusionadas || 0;
+          var n = r.fusionadas || 0, des = lasDesbloquea(id); // T0890: lo que desbloquea, leído antes de que cambie
           if (ctx.abierta()) ctx.aviso(id + ' aprobada' + (n ? ' y ' + (n === 1 ? 'su PR, fusionada' : 'sus ' + n + ' PR, fusionadas') : '') +
-            (r.estado === 'Entregada' ? ': no lleva nada que publicar, queda Entregada.' : ': queda Por publicar.') + porPublicarYa(r) + (r.simulada ? ' (En local no sale nada hacia GitHub.)' : ''));
+            (r.estado === 'Entregada' ? ': no lleva nada que publicar, queda Entregada.' : ': queda Por publicar.') + porPublicarYa(r) + (r.simulada ? ' (En local no sale nada hacia GitHub.)' : '') + (des ? ' ' + des : ''));
           return alDia(id);
         }, function (e) {
           if (aprob[id] !== a) return;
@@ -1504,8 +1518,6 @@
         if (e.target.closest('[data-aprobar]')) { pedirAprobar(abiertaId, true); return; }
         if (e.target.closest('[data-aprobar-si]')) { pedirAprobar(abiertaId, false); return; }
         if (e.target.closest('[data-aprobar-no]')) { delete aprob[abiertaId]; pintarFicha(); return; }
-        var cp = e.target.closest('[data-copiar-plan]');
-        if (cp) { copiarPlan(tarea(abiertaId), cp); return; }
         var pc0 = e.target.closest('[data-pedir-cambios]');
         if (pc0) { var pa = caja.querySelector('#tb-cambios'), pt = pa ? pa.value.trim() : ''; if (pt) pedirCambios(abiertaId, pt, pc0); else if (pa) { pa.focus(); ctx.aviso('Di qué hay que cambiar.'); } return; }
         var rb = e.target.closest('[data-responder]');
@@ -1513,9 +1525,6 @@
         var b = e.target.closest('[data-anotar]');
         if (b) { var a = caja.querySelector('#tb-nota'), txt = a ? a.value.trim() : ''; if (txt) anotar(abiertaId, txt, b); else if (a) a.focus(); }
       });
-      fv.addEventListener('toggle', function (e) { // T0457: no sube como los demás: se coge al bajar
-        if (abiertaId && e.target.matches && e.target.matches('.fplan details')) planAbierto[abiertaId] = e.target.open;
-      }, true);
       fv.addEventListener('input', function (e) {
         if (e.target.id === 'tb-resp' && abiertaId) respuestas[abiertaId] = e.target.value;
         if (e.target.id === 'tb-cambios' && abiertaId) cambiosTxt[abiertaId] = e.target.value;
@@ -1684,12 +1693,9 @@
           // Ya dentro de la app DEV (una rama en dev-ramas/), el botón volvería a abrirla: no sale (Javi).
           var ver = t.COMPROBAR === 'DEV' && VER_EN_DEV.indexOf(t.ESTADO) >= 0 && !/\/dev-ramas\//.test(location.pathname)
             ? '<div class="pie"><a class="u-btn fver-dev" href="' + texto(enlaceDev(id, t.VER_EN_DEV)) + '" target="_blank" rel="noopener">Verlo en DEV</a></div>' : '';
-          // T0457 · El plan de pruebas, plegado (es para Claude en Chrome, no para leerlo): «Copiar» lo deja listo para pegárselo.
-          // Solo Para revisar, como «Verlo en DEV»: al aprobar se fusiona, la rama sale de DEV y su enlace ya no lleva a nada.
-          var plan = ab('PLAN_PRUEBAS') ? '<div class="fplan"><h4>Plan de pruebas</h4><div class="fed-abierto"><div class="edit">' + control(t, 'PLAN_PRUEBAS') + '</div></div></div>'
-            : t.PLAN_PRUEBAS && VER_EN_DEV.indexOf(t.ESTADO) >= 0 ? '<div class="fplan"><details' + (planAbierto[id] ? ' open' : '') + '><summary>Plan de pruebas, para Claude en Chrome</summary><div class="fx"' + pulsa(t, 'PLAN_PRUEBAS') + '>' + htmlTexto(t.PLAN_PRUEBAS) + '</div></details>' +
-              '<div class="pie"><button type="button" class="sec" data-copiar-plan>Copiar</button></div></div>' : '';
-          if (cmp || qm || plan || ver) revision = '<div class="bloque frevision"><h3>Qué mirar</h3>' + cmp + qm + plan + ver + '</div>';
+          // T0916 · Sin el plan de pruebas plegado ni su «Copiar» (T0457): desde T0888 el plan son las pruebas de pantalla de la
+          // PR y desde T0892 no se pega nada en otra sesión. Las tareas viejas con PLAN_PRUEBAS no lo enseñan: era para Chrome.
+          if (cmp || qm || ver) revision = '<div class="bloque frevision"><h3>Qué mirar</h3>' + cmp + qm + ver + '</div>';
         }
         if (t.MOTIVO) motivo.push('<p><b>Motivo:</b> ' + texto(t.MOTIVO) + '</p>');
         // T0466: qué le falta para llegar a producción y con qué botón (lo calcula entregar.js al fusionar y al publicar).
