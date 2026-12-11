@@ -1,6 +1,13 @@
 {
-  "version": "5.37-2.1",
+  "version": "5.38-2.2",
   "versiones": [
+    {
+      "v": "5.38-2.2",
+      "fecha": "11/12/2026",
+      "novedades": [
+        "Cualquiera puede ver sin entrar el calendario, los resultados y la clasificación de las ligas y de la Kopa en app.konamigas.com/competiciones."
+      ]
+    },
     {
       "v": "5.37-2.1",
       "fecha": "06/12/2026",
