@@ -905,10 +905,10 @@
    "tarea": "T0772",
    "titulo": "Diseñar la base de Telas en Supabase",
    "pr": 512,
-   "commit": "e70947f1",
-   "ultimo": "T0772: Al día con main",
+   "commit": "61e086f4",
+   "ultimo": "T0772: Refs y claves públicas de telas y telas-dev",
    "quien": "Javi Canela",
-   "fecha": "2026-12-10T14:03:17.394Z",
+   "fecha": "2026-12-11T11:15:13.753Z",
    "toca": [
     "telas"
    ],
