@@ -1446,8 +1446,8 @@
   },
   "utilo": {
    "rama": "T0957-maquetas-para-ver",
-   "commit": "25cefc7e",
-   "fecha": "2026-12-12T20:42:28.738Z",
+   "commit": "620fc6fd",
+   "fecha": "2026-12-12T20:47:43.500Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
