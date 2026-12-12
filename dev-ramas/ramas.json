@@ -1441,9 +1441,9 @@
    ]
   },
   "utilo": {
-   "rama": "T0958-disco-utilo-dev",
-   "commit": "11334457",
-   "fecha": "2026-12-12T20:12:24.417Z",
+   "rama": "T0957-maquetas-para-ver",
+   "commit": "25cefc7e",
+   "fecha": "2026-12-12T20:42:28.738Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1497,6 +1497,8 @@
     "20261210120000_errores_apps.sql",
     "20261211100100_sin_contrasenas.sql",
     "20261211170000_codigos_con_limite.sql",
+    "20261212184029_maqueta_tablas.sql",
+    "20261212184030_maqueta.sql",
     "20261212210000_cron_limpiar.sql"
    ]
   },
