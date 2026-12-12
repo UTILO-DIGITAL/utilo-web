@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "20fec1db",
-   "ultimo": "Merge pull request #540 from UTILO-DIGITAL/T0955-recarga-asistencia",
+   "commit": "4e3642aa",
+   "ultimo": "Merge pull request #539 from UTILO-DIGITAL/T0955-asistencia-jugadora",
    "quien": "",
-   "fecha": "2026-12-12T19:22:46.902Z",
+   "fecha": "2026-12-12T19:49:54.712Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -332,7 +332,8 @@
      "20261211180000_permisos_una_vez.sql",
      "20261211180158_proteccion_menores_tabla.sql",
      "20261211180300_proteccion_menores.sql",
-     "20261211200000_mi_area.sql"
+     "20261211200000_mi_area.sql",
+     "20261212120000_asistencia.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",

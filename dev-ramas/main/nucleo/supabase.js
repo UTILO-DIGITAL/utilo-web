@@ -552,7 +552,8 @@
    * publicación supabase_realtime (su migración).
    *
    *   var d = US.directo({ url, clave (la publishable), token: function () { return promesa del access_token },
-   *                        tablas: ['tareas', …] (nombres de la base), alCambiar: function (tabla) {}, WebSocket (opcional) });
+   *                        tablas: ['tareas', 'asistencia.respuestas', …] (nombres de la base; sin esquema, de public),
+ *                        alCambiar: function (tabla) {}, WebSocket (opcional) });
    *   d.cerrar();
    *
    * alCambiar(tabla) va por cada cambio (insert, update o delete), con el nombre de la tabla de la base; y alCambiar('*') al volver
@@ -579,7 +580,8 @@
           ultimo = tok || '';
           enviar(TEMA, 'phx_join', {
             config: { broadcast: { self: false }, presence: { key: '' }, private: false,
-              postgres_changes: o.tablas.map(function (t) { return { event: '*', schema: 'public', table: t }; }) },
+              // «tabla» es de public; «esquema.tabla», de otro esquema (T0955: asistencia.respuestas, que no sale por la API).
+              postgres_changes: o.tablas.map(function (t) { var x = String(t).split('.'); return { event: '*', schema: x.length > 1 ? x[0] : 'public', table: x[x.length - 1] }; }) },
             access_token: tok || o.clave
           });
           vivo = cada(function () {
