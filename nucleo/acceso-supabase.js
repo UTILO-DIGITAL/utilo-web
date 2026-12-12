@@ -357,7 +357,7 @@
       }).filter(function (s) { return s.menu !== false; });
       if (avisos) avisos.refrescar(); // T0432: sin esperar
       return {
-        persona: yo.nombre, correo: bajo(yo.correo || correo), perfil: alto.nombre + (alto.ambito !== 'todo' && alto.ambito_id && !/^[A-Z]{2,4}\d{3,}$/.test(alto.ambito_id) ? ' en ' + alto.ambito_id : ''), // T0823: sin códigos («Árbitro», no «Árbitro en PAR000001»)
+        persona: yo.nombre, correo: bajo(yo.correo || correo), perfil: alto.nombre + (alto.ambito !== 'todo' && alto.ambito_id && !/^[A-Z]{1,4}\d{3,}$/.test(alto.ambito_id) ? ' en ' + alto.ambito_id : ''), // T0823: sin códigos («Árbitro», no «Árbitro en PAR000001»)
         admin: admin, negocio: M.negocio || '', dev: ENTORNO === 'prod' ? '' : (ENTORNO === 'dev' ? 'DEV' : 'Local') + (RAMA ? ' · ' + decodeURIComponent(RAMA) : '') + ' · Supabase ' + (P.nombre || 'de pruebas') + (M.commit ? ' · ' + M.commit : ''),
         secciones: secciones, version: (ver && ver.version) || M.version || '', versiones: (ver && ver.versiones) || [], persona_id: yo.persona, roles: roles,
         perfilEnMenu: M.perfilEnMenu !== false   // T0415: false, Perfil fuera del menú (con el nombre de la cabecera)

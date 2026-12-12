@@ -68,11 +68,14 @@
     return d < 0 ? 'hace ' + (-d) + ' días' : 'en ' + d + ' días';
   }
   /** T0602 · La imagen de un campo foto: un enlace de Drive a un archivo («…/file/d/ID/view», «open?id=ID») se ve con su
-   *  miniatura; otra dirección o una imagen «data:», tal cual; lo demás, '' (no es una imagen). */
-  function imagen(v) {
+   *  miniatura; otra dirección o una imagen «data:», tal cual; lo demás, '' (no es una imagen).
+   *  T0773 · Una foto del almacén de Supabase guardada en dos tamaños («…/storage/v1/object/public/<cubo>/…-g.jpg», la
+   *  grande, y la misma con «-m», la miniatura de 640 px): con mini (listas, tarjetas y muestrario), la miniatura. */
+  function imagen(v, mini) {
     v = String(v === undefined || v === null ? '' : v).trim();
     var d = /^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/i.exec(v);
     if (d) return 'https://drive.google.com/thumbnail?id=' + d[1] + '&sz=w800';
+    if (mini && /\/storage\/v1\/object\/public\/[\w-]+\/[\w\/-]+-g\.(?:jpe?g|png|webp)$/i.test(v)) return v.replace(/-g\.(\w+)$/, '-m.$1');
     return /^(https?:|data:image\/)/i.test(v) ? v : '';
   }
 

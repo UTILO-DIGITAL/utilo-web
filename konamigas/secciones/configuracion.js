@@ -24,6 +24,7 @@
   /** Lo que cambia en la base con cada función: se vuelve a leer al acabar. */
   var CAMBIA = {
     ajustes_persona: ['PERSONAS_AJUSTES', 'STAFF'], ajustes_baja: ['PERSONAS_AJUSTES', 'STAFF'], ajustes_arbitro_horario: ['HUECOS', 'PERSONAS_AJUSTES'],
+    proteccion_certificado: ['PERSONAS_AJUSTES'],
     ajustes_precio_campo: ['CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS'], ajustes_cerrar_campo: ['DISPONIBILIDAD_CAMPOS']
   };
   var PESTANAS = { personas: 'Personas', instalaciones: 'Instalaciones', dinero: 'Dinero', tareas: 'Tareas' };
@@ -80,6 +81,7 @@
   function pide(p, h) {
     if (!si(p.ACTIVO)) return false;
     if (p.ENTRAR === 'Invitado') return true;
+    if (p.MENORES && p.MENORES !== 'Al día') return true; // T0950 · protección de menores (LOPIVI)
     return num(p.SALDO) > 0 && diasEntre(p.SALDO_DESDE, h || hoy()) >= PIDE_DIAS;
   }
   /** Las personas en sus grupos: [{ titulo, filas }], los que piden algo arriba; los de baja, al final. */
@@ -97,8 +99,31 @@
       return { t: (p.PROXIMO_PARTIDO ? 'Pita el ' + fecha(p.PROXIMO_PARTIDO, true) + ' y aún no ha entrado' : 'Aún no ha entrado'),
         d: 'Entra con su Google (' + (p.CORREO || 'su correo') + '). Si no encuentra la invitación, mándale el enlace.', copiar: true };
     }
+    var m = avisoMenores(p);
+    if (m) return m;
     if (num(p.SALDO) > 0) return { t: 'Guarda ' + euros(p.SALDO) + ' desde ' + hace(p.SALDO_DESDE, h), d: 'Cuando lo entregue, se apunta en Economía.' };
     return null;
+  }
+  /**
+   * T0950 · Lo que le falta de protección de menores (LOPIVI), o null: el certificado negativo de delitos sexuales de la
+   * temporada (lo apunta un socio al verlo, sin copia) y el compromiso de confidencialidad (lo acepta él desde su Hoy).
+   */
+  function avisoMenores(p) {
+    var m = p.MENORES;
+    if (!si(p.ACTIVO) || !m || m === 'Al día') return null;
+    var temp = p.MENORES_TEMPORADA ? ' de ' + p.MENORES_TEMPORADA : '';
+    var cert = 'Pídele el certificado negativo de delitos sexuales' + temp + ' antes de que trate con menores.';
+    var comp = 'El compromiso de confidencialidad lo acepta al abrir su Hoy.';
+    if (m === 'Falta el certificado') return { t: 'Falta el certificado' + temp, d: cert };
+    if (m === 'Falta el compromiso') return { t: 'Falta que acepte el compromiso', d: comp };
+    return { t: 'Falta el certificado' + temp + ' y el compromiso', d: cert + ' ' + comp };
+  }
+  /** T0950 · La columna Menores de la lista: { t, mas } ('Al día', o lo que falta en corto). */
+  function menoresCorto(p) {
+    var m = p.MENORES;
+    if (!si(p.ACTIVO) || !m) return { t: '', mas: '' };
+    if (m === 'Falta el certificado y el compromiso') return { t: 'Falta el certificado', mas: 'y el compromiso' };
+    return { t: m, mas: '' };
   }
   /** Si quien mira es socia (o administra): «Ver lo que ve» es solo para ellas (T0863; la base tampoco deja a nadie más). */
   function esSocia(ctx) {
@@ -275,7 +300,7 @@
     return '';
   }
 
-  var CALC = { gruposEpicas: gruposEpicas, codigoEpica: codigoEpica, AREAS: AREAS, hace: hace, invitado: invitado, queHace: queHace, pide: pide, gruposPersonas: gruposPersonas, avisoPersona: avisoPersona, esSocia: esSocia, enlaceVerComo: enlaceVerComo, preciosCampo: preciosCampo,
+  var CALC = { gruposEpicas: gruposEpicas, codigoEpica: codigoEpica, AREAS: AREAS, hace: hace, invitado: invitado, queHace: queHace, pide: pide, gruposPersonas: gruposPersonas, avisoPersona: avisoPersona, avisoMenores: avisoMenores, menoresCorto: menoresCorto, esSocia: esSocia, enlaceVerComo: enlaceVerComo, preciosCampo: preciosCampo,
     precioDia: precioDia, dias: dias, horarioCampo: horarioCampo, tarifasDe: tarifasDe, tramo: tramo, temporadaDe: temporadaDe, limpio: limpio,
     euros: euros, fecha: fecha, TABLAS: TABLAS, CAMBIA: CAMBIA };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
@@ -373,14 +398,16 @@
         var h = hoy();
         var grupos = gruposPersonas(M.personas, h, S.busca);
         var busca = '<label class="aj5-busca"><span class="u-oculto">Buscar</span><input type="search" id="aj-busca" placeholder="Buscar a alguien" autocomplete="off" value="' + texto(S.busca) + '"></label>';
-        var l = lista([{ t: 'Persona' }, { t: 'Hace' }, { t: 'Entrar' }, { t: 'Su caja', r: 1 }], grupos, function (p) {
+        var l = lista([{ t: 'Persona' }, { t: 'Hace' }, { t: 'Entrar' }, { t: 'Menores' }, { t: 'Su caja', r: 1 }], grupos, function (p) {
+          var mn = menoresCorto(p);
           var baja = !si(p.ACTIVO);
           var caja = p.CAJA ? (num(p.SALDO) > 0 ? '<b class="' + (pide(p, h) ? 'aj5-debe' : '') + '">' + euros(p.SALDO) + '</b>' + (pide(p, h) ? '<small>' + texto(hace(p.SALDO_DESDE, h)) + '</small>' : '') : euros(0)) : '—';
           return '<tr tabindex="0" data-sel="' + texto(p.ID) + '"' + (S.sel === p.ID ? ' aria-current="true"' : '') + (baja ? ' class="aj5-baja"' : '') + '>' +
-            '<td class="u-tabla-t">' + texto(p.NOMBRE) + '<small class="aj5-movil">' + texto(queHace(p)) + '</small></td><td>' + texto(queHace(p)) + '</td>' +
+            '<td class="u-tabla-t">' + texto(p.NOMBRE) + '<small class="aj5-movil">' + texto(queHace(p)) + (mn.t && mn.t !== 'Al día' ? ' · ' + texto(mn.t + (mn.mas ? ' ' + mn.mas : '')) : '') + '</small></td><td>' + texto(queHace(p)) + '</td>' +
             '<td>' + (p.ENTRAR === 'Invitado' ? pill(invitado(p, h), 'pr') : '<span class="aj5-suave">' + texto(p.ENTRAR) + '</span>') + '</td>' +
+            '<td>' + (!mn.t ? '—' : mn.t === 'Al día' ? '<span class="aj5-suave">Al día</span>' : pill(mn.t, 'pr') + (mn.mas ? '<small>' + texto(mn.mas) + '</small>' : '')) + '</td>' +
             '<td class="num">' + caja + '</td></tr>';
-        }, vacio(S.busca ? 'Nadie con ese nombre' : 'Aún no hay nadie', S.busca ? '' : 'Añade a los socios, los gestores y los árbitros: cada uno entrará con su Google.'), 'aj5-ocultar2');
+        }, vacio(S.busca ? 'Nadie con ese nombre' : 'Aún no hay nadie', S.busca ? '' : 'Añade a los socios, los gestores y los árbitros: cada uno entrará con su Google.'), 'aj5-ocultar2 aj5-ocultar4');
         var p = M.personas.filter(function (x) { return x.ID === S.sel; })[0];
         return busca + marco(l, p ? fichaPersona(p, h) : '');
       }
@@ -400,6 +427,7 @@
           (av ? '<div class="aj5-toca"><span><b>' + texto(av.t) + '</b>' + texto(av.d) + '</span>' + (av.copiar ? '<button type="button" class="u-btn" data-copiar>Copiar enlace</button>' : '') + '</div>' : '') +
           ap('Qué hace', '', fila('Hace', texto(queHace(p)) || '—') + (si(p.ES_ARBITRO) && si(p.ACTIVO) ? fila('Partidos pitados', texto(p.PITADOS || 0)) : '') +
             (p.CAJA ? fila('Su caja', euros(p.SALDO || 0) + (num(p.SALDO) > 0 ? ' <small>desde el ' + fecha(p.SALDO_DESDE, true) + '</small>' : '')) : '')) +
+          (si(p.ACTIVO) && p.MENORES ? ap('Protección de menores', '', fichaMenores(p)) : '') +
           (si(p.ES_ARBITRO) ? ap('Horarios habituales', horarios.length ? '' : 'ninguno', horarios.map(function (o) {
             return '<div class="aj5-per"><span>' + texto(o.x.DIA_SEMANA + ' ' + hora(o.x.HORA) + ', ' + (o.c ? o.c.NOMBRE : '')) + '</span><span class="aj5-fin"><small>' + texto(o.l ? o.l.NOMBRE : '') +
               '</small> <button type="button" class="u-btn u-btn-texto" data-arbitro="' + texto(o.x.ID) + '">Cambiar</button></span></div>';
@@ -409,6 +437,17 @@
             .map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + texto(x[1]) + '</dd></div>'; }).join('') + '</dl>') +
           '<div class="n-botones aj5-pie">' + (si(p.ACTIVO) ? '<button type="button" class="u-btn" data-baja>' + (s ? 'Dar de baja' : 'Quitarle el papel de socio') + '</button>'
             : '<button type="button" class="u-btn" data-alta>Volver a darle de alta</button>') + '</div>';
+      }
+
+      /** T0950 · El certificado (fecha y si vale para la temporada) y el compromiso, con «Apuntar que lo he visto». */
+      function fichaMenores(p) {
+        var falta = /certificado/.test(p.MENORES), temp = p.MENORES_TEMPORADA || '';
+        var cert = p.CERTIFICADO_FECHA ? (falta ? '<b class="aj5-debe">Falta ' + texto(temp) + '</b> <small>el último, del ' + fecha(p.CERTIFICADO_FECHA) + '</small>' :
+          'Visto, del ' + fecha(p.CERTIFICADO_FECHA, true) + (temp ? ' <small>vale para ' + texto(temp) + '</small>' : '')) : '<b class="aj5-debe">Falta</b>';
+        var comp = /compromiso/.test(p.MENORES) ? (p.COMPROMISO_ACEPTADO ? '<b class="aj5-debe">Falta aceptar el de ahora</b> <small>el texto ha cambiado</small>' : '<b class="aj5-debe">Falta</b> <small>lo acepta en su Hoy</small>') :
+          'Aceptado el ' + fecha(String(p.COMPROMISO_ACEPTADO).slice(0, 10), true);
+        return fila('Certificado', cert) + fila('Compromiso', comp) +
+          fila('', '<button type="button" class="u-btn u-btn-texto" data-certificado>' + (falta ? 'Apuntar que lo he visto' : 'Apuntar uno nuevo') + '</button>');
       }
 
       /* ---------- Instalaciones ---------- */
@@ -632,6 +671,17 @@
             });
           });
       }
+      /** T0950 · Un socio apunta que ha visto el certificado negativo de delitos sexuales: la fecha, sin copia. */
+      function formCertificado(p) {
+        formulario('Apuntar que has visto el certificado', (p.NOMBRE_COMPLETO || p.NOMBRE) + ' · certificado negativo del Registro Central de Delincuentes Sexuales. Solo se apunta la fecha y quién lo vio: no guardes ni subas ninguna copia.',
+          campo('Fecha del certificado', inp('f-cert', hoy(), 'date', ' max="' + hoy() + '"'), 'La que pone el certificado. Tiene que ser de la temporada ' + texto(p.MENORES_TEMPORADA || '') + ' o de los 3 meses antes de que empiece.'),
+          'Apuntar', function () {
+            if (!val('f-cert')) throw new Error('Di la fecha del certificado.');
+            return llamar('proteccion_certificado', { persona: p.ID, fecha: val('f-cert') }).then(function (r) {
+              return r === 'Al día' ? 'Apuntado: ' + p.NOMBRE + ' está al día' : 'Apuntado. ' + r + '.';
+            });
+          });
+      }
       function formArbitro(huecoId) {
         var x = M.huecos.filter(function (h) { return h.ID === huecoId; })[0], c = x && M.ixCampos[x.ID_CAMPO];
         var arbs = M.personas.filter(function (p) { return si(p.ES_ARBITRO) && si(p.ACTIVO) && M.staff[p.ID]; }).map(function (p) { return [p.ID, p.NOMBRE]; });
@@ -799,6 +849,7 @@
         var p = M.personas.filter(function (x) { return x.ID === S.sel; })[0];
         if (t.closest('[data-editar]') && p) { formPersona(p); return; }
         if (t.closest('[data-baja]') && p) { formBaja(p); return; }
+        if (t.closest('[data-certificado]') && p) { formCertificado(p); return; }
         if (t.closest('[data-alta]') && p) { llamar('ajustes_persona', { staff: p.ID, datos: { activo: true }, enlace: enlace() }).then(function () { ctx.aviso('De alta otra vez'); pintar(); }, function (er) { ctx.aviso(limpio(er)); }); return; }
         if (t.closest('[data-copiar]')) {
           var u = enlace();

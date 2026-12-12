@@ -19,7 +19,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Hoy",
    "icono": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4\"/>",
    "web": "konamigas/secciones/hoy.js",
-   "version": "01f550713f",
+   "version": "64f5e784e3",
    "perfiles": [
     "socio",
     "gestor",
@@ -29,7 +29,8 @@ window.NUCLEO_MONTAJE = {
    "config": {},
    "api": [
     "hoy",
-    "hoy_mis_datos"
+    "hoy_mis_datos",
+    "proteccion_aceptar"
    ],
    "perfil": true
   },
@@ -59,6 +60,40 @@ window.NUCLEO_MONTAJE = {
     "titulo_tarea"
    ],
    "menuSi": "tareas_en_menu"
+  },
+  {
+   "id": "MIAREA",
+   "modulo": "miarea",
+   "titulo": "Partidos",
+   "icono": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"15\" r=\"2.6\"/>",
+   "web": "konamigas/secciones/miarea.js",
+   "version": "c502e6b085",
+   "perfiles": [
+    "capitana",
+    "jugadora"
+   ],
+   "config": {},
+   "api": [
+    "mi_area",
+    "asistencia_decir"
+   ],
+   "perfil": true
+  },
+  {
+   "id": "MIEQUIPO",
+   "modulo": "miequipo",
+   "titulo": "Equipo",
+   "icono": "<circle cx=\"9\" cy=\"9\" r=\"3\"/><circle cx=\"16.5\" cy=\"10\" r=\"2.5\"/><path d=\"M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M14.5 15c2.6-.4 4.8.9 5.6 3.5\"/>",
+   "web": "konamigas/secciones/miequipo.js",
+   "version": "be02a30348",
+   "perfiles": [
+    "capitana",
+    "jugadora"
+   ],
+   "config": {},
+   "api": [
+    "mi_area"
+   ]
   },
   {
    "id": "EQUIPOS",
@@ -232,7 +267,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ajustes",
    "icono": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>",
    "web": "konamigas/secciones/configuracion.js",
-   "version": "7dfbf4f533",
+   "version": "90e8dcfdb7",
    "perfiles": [
     "socio"
    ],
@@ -241,6 +276,7 @@ window.NUCLEO_MONTAJE = {
     "ajustes_persona",
     "ajustes_baja",
     "ajustes_arbitro_horario",
+    "proteccion_certificado",
     "ajustes_precio_campo",
     "ajustes_cerrar_campo",
     "ajustes_usos"
@@ -3308,6 +3344,22 @@ window.NUCLEO_MONTAJE = {
       "tipo": "texto"
      },
      {
+      "nombre": "CAPITANA_MENOR",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "CONTACTO_NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONTACTO_TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CONTACTO_EMAIL",
+      "tipo": "texto"
+     },
+     {
       "nombre": "SELECCION",
       "tipo": "texto"
      },
@@ -4021,6 +4073,22 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "PROXIMO_PARTIDO",
       "tipo": "fecha"
+     },
+     {
+      "nombre": "CERTIFICADO_FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "COMPROMISO_ACEPTADO",
+      "tipo": "fecha_hora"
+     },
+     {
+      "nombre": "MENORES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MENORES_TEMPORADA",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}

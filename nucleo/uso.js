@@ -159,11 +159,17 @@
 
   /** Mide las llamadas al motor de UG (kanban4/google.js: seccion y llamar), una vez, para el uso que diga u(). */
   function envolver(UG, u) {
+    // T0765: UG.seccion llama dentro a UG.llamar, que también está envuelta: cada espera y cada error salían dos veces. La de
+    // dentro (la que empieza mientras se mide otra) no se mide.
+    var midiendo = false;
     ['seccion', 'llamar'].forEach(function (k) {
       var f = UG && UG[k];
       if (typeof f !== 'function' || f.usoMedida) return;
       var g = function (api, c) {
-        var x = u(), t0 = Date.now(), p = f.apply(this, arguments), fn = (c && c.fn) || k;
+        if (midiendo) return f.apply(this, arguments);
+        var x = u(), t0 = Date.now(), p, fn = (c && c.fn) || k;
+        midiendo = true;
+        try { p = f.apply(this, arguments); } finally { midiendo = false; }
         if (!x || !p || typeof p.then !== 'function') return p;
         return p.then(function (r) { x.medido(fn, Date.now() - t0); return r; },
           function (e) { x.medido(fn, Date.now() - t0, e); throw e; });
