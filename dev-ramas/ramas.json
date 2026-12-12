@@ -933,10 +933,10 @@
    "tarea": "T0955",
    "titulo": "Confirmar asistencia en el área de jugadora",
    "pr": 539,
-   "commit": "45611658",
-   "ultimo": "T0955: Montaje al día",
+   "commit": "84dcbdda",
+   "ultimo": "T0955: Al día con main (T0955)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-12T12:37:47.002Z",
+   "fecha": "2026-12-12T19:36:25.859Z",
    "toca": [
     "konamigas"
    ],
