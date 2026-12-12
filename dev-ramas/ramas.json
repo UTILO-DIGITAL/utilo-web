@@ -933,10 +933,10 @@
    "tarea": "T0955",
    "titulo": "Confirmar asistencia en el área de jugadora",
    "pr": 539,
-   "commit": "4beb036e",
-   "ultimo": "T0955: Dos toques seguidos en «¿Vas?»: cuenta el último",
+   "commit": "45611658",
+   "ultimo": "T0955: Montaje al día",
    "quien": "Javi Canela",
-   "fecha": "2026-12-12T12:33:02.396Z",
+   "fecha": "2026-12-12T12:37:47.002Z",
    "toca": [
     "konamigas"
    ],
