@@ -1911,9 +1911,9 @@
    ]
   },
   "telas": {
-   "rama": "main y las ramas abiertas",
-   "commit": "3312a493",
-   "fecha": "2026-12-12T18:55:26.478Z",
+   "rama": "T0958-disco-utilo-dev",
+   "commit": "11334457",
+   "fecha": "2026-12-12T20:28:31.589Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1926,7 +1926,8 @@
     "20261210111000_reglas.sql",
     "20261211100100_sin_contrasenas.sql",
     "20261211170000_codigos_con_limite.sql",
-    "20261211200000_fotos.sql"
+    "20261211200000_fotos.sql",
+    "20261212210000_cron_limpiar.sql"
    ]
   }
  },
