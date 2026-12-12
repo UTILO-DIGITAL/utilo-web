@@ -2014,6 +2014,15 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .hy-franja { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e3);
   margin: 0 0 var(--e4); padding: var(--e2) var(--e3); border-radius: var(--radio); background: var(--color-principal-oscuro); color: #fff; font-size: 14px; }
 .u .hy-franja .u-btn { min-height: 36px; }
+/* T0959 · «Ver su área» (verarea.js): la franja amarilla que no se pasa por alto, su menú en vez del tuyo y, en Equipos,
+   solo su área mientras tanto. */
+.u .va-franja { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e3);
+  margin: 0 0 var(--e4); padding: 10px 12px 10px 14px; border: 2px solid var(--color-principal-oscuro); border-radius: 12px; background: #FFE14D; color: var(--color-principal-oscuro);
+  font-size: 14px; line-height: 1.35; }
+.u .va-franja .u-btn { min-height: 36px; background: #fff; border-color: var(--color-principal-oscuro); color: var(--color-principal-oscuro); font-weight: 700; }
+body.va-mirando .sx:not(.va-sx) { display: none; }
+.u .eq5.eq5-mirando > :not(#eq-area) { display: none; }
+.u .ma-r-nada { color: var(--color-suave); }
 .u .hy-error { color: var(--color-error); font-size: 12px; font-weight: 600; min-height: 1em; margin: var(--e1) 0 0; }
 /* Cargando: bloques con la forma de lo que va a salir (sin rueda), con un pulso suave si el móvil no pide menos movimiento. */
 .u .hy-esq { display: grid; gap: var(--e2); }

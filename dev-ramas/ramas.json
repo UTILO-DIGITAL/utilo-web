@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "5fb82533",
-   "ultimo": "Merge pull request #547 from UTILO-DIGITAL/T0960-historico-sin-apellido",
+   "commit": "3c3ed24b",
+   "ultimo": "Merge pull request #546 from UTILO-DIGITAL/T0959-ver-area-jugadora",
    "quien": "",
-   "fecha": "2026-12-12T22:14:28.060Z",
+   "fecha": "2026-12-12T22:15:29.140Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -334,7 +334,8 @@
      "20261211180300_proteccion_menores.sql",
      "20261211200000_mi_area.sql",
      "20261212120000_asistencia.sql",
-     "20261212210000_cron_limpiar.sql"
+     "20261212210000_cron_limpiar.sql",
+     "20261212220000_mi_area_de.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",
