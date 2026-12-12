@@ -6,9 +6,13 @@
  * - Partidos: «Próximos» (el siguiente, grande, con el puesto del rival; debajo, los demás de todos sus equipos por fecha)
  *   y «Jugados» (esta temporada, con el resultado y sus goles). Al tocar uno, su ficha: cuándo, dónde (con «Cómo llegar»),
  *   la liga y cómo viene el rival (puesto, puntos, últimos resultados, goles por partido, su goleadora y la última vez).
+ * - «¿Vas?» (T0955): en el próximo, Voy / No puedo a un toque y cuántas van; en la lista, su respuesta en cada partido; en la
+ *   ficha, quién va, quién no puede y quién no ha dicho nada (solo las de su equipo: lo decide la base). Se cambia hasta la
+ *   hora del partido; lo de sus compañeras llega en directo. La capitana, en Equipo, copia un recordatorio para el grupo.
  * - Sin calendario todavía (inscrita, con la liga sin cerrar) o sin equipo esta temporada: lo dice, con qué hacer.
  * - «Tú», en el Perfil del marco (bajo su nombre): sus goles y los partidos de su equipo esta temporada, el puesto de cada
- *   equipo, todas sus temporadas y su ficha (solo leer; los correos, en «Tus correos» del marco).
+ *   equipo, todas sus temporadas y su ficha (solo leer; los correos, en «Tus correos» del marco). Con la asistencia, sus
+ *   partidos son a los que dijo que iba («de los 12 de tu equipo»).
  * Todo lo calcula la base (public.mi_area, 20261211200000_mi_area.sql); aquí solo se ordena y se pinta. Se pinta al momento
  * con lo guardado en este dispositivo y se pone al día por detrás. El equipo, en miequipo.js. Prueba: herramientas/probar-miarea.js.
  */
@@ -82,8 +86,57 @@
   /** Sus números de esta temporada: goles, partidos de su equipo y puestos. */
   function numeros(d) {
     var t = (d.temporadas || []).filter(function (x) { return d.temporada && x.id === d.temporada.id; })[0] || { goles: 0, partidos: 0 };
-    return { goles: t.goles || 0, partidos: t.partidos || 0,
+    return { goles: t.goles || 0, partidos: t.partidos || 0, partidos_equipo: t.partidos_equipo == null ? null : t.partidos_equipo,
       puestos: (d.equipos || []).filter(function (e) { return e.puesto; }).map(function (e) { return { equipo: e.nombre, puesto: e.puesto, liga: e.liga_nombre }; }) };
+  }
+
+  /* ---------- «¿Vas?» (T0955) ---------- */
+
+  /** «A, B y C». */
+  function lista(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1]; }
+  /** Su respuesta en un partido: 'voy', 'no', 'sin' (puede decirlo y no lo ha dicho) o '' (no es de las que dicen si van). */
+  function respuesta(p) {
+    var a = p && p.asistencia;
+    if (!a) return '';
+    if (a.yo === true) return 'voy';
+    if (a.yo === false) return 'no';
+    return a.puedo ? 'sin' : '';
+  }
+  /** «Vais 7, 1 no puede y 3 sin decir» (sin las partes a cero); '' si el equipo no tiene a nadie. */
+  function cuantas(a) {
+    if (!a) return '';
+    var v = (a.van || []).length, n = (a.no || []).length, s = (a.sin || []).length, partes = [];
+    if (v) partes.push(v === 1 ? 'Va 1' : 'Vais ' + v);
+    if (n) partes.push(n + (n === 1 ? ' no puede' : ' no pueden'));
+    if (s) partes.push(s + ' sin decir');
+    var t = lista(partes);
+    return t && !v ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  }
+  /** La asistencia después de decir ella que va (voy true) o que no puede: se pinta al momento, antes de que conteste la base. */
+  function marcar(a, voy) {
+    var b = { yo: voy, puedo: a.puedo, van: (a.van || []).slice(), no: (a.no || []).slice(), sin: (a.sin || []).slice() };
+    var yo = null;
+    ['van', 'no', 'sin'].forEach(function (k) { b[k] = b[k].filter(function (x) { if (x.yo) yo = x; return !x.yo; }); });
+    (voy ? b.van : b.no).unshift(yo || { nombre: 'Tú', yo: true });
+    return b;
+  }
+  /** El texto para el grupo de WhatsApp de la capitana: cuándo, contra quién, dónde y quién no ha dicho si va. */
+  function recordatorio(p, enlaceApp) {
+    var a = p.asistencia || {}, sin = (a.sin || []).filter(function (x) { return !x.yo; }).map(function (x) { return x.nombre; });
+    var donde = [p.campo, p.instalacion_nombre || p.instalacion].filter(Boolean).join(', ');
+    return '¡Hola! El ' + larga(p.fecha) + (p.hora ? ' a las ' + p.hora : '') +
+      ' jugamos contra ' + p.rival_nombre + (donde ? ', en ' + donde : '') + '. ' +
+      (sin.length ? 'Aún no ' + (sin.length === 1 ? 'ha dicho si viene ' : 'han dicho si vienen ') + lista(sin) + ': decidlo en «¿Vas?» de la app' + (enlaceApp ? ', ' + enlaceApp : '') + '.' : '¡Ya habéis dicho todas si venís!');
+  }
+  /** Para la capitana (Equipo): el próximo partido del equipo, cuántas van y quién no lo ha dicho, con el recordatorio para copiar. */
+  function htmlRecordar(e, d) {
+    var p = proximos(d).filter(function (x) { return x.equipo === e.id && x.asistencia; })[0];
+    if (!p) return '';
+    var a = p.asistencia, sin = (a.sin || []).length, l = larga(p.fecha);
+    return '<div class="ma-sin ma-recordar"><b>' + texto(l.charAt(0).toUpperCase() + l.slice(1) + ', contra ' + p.rival_nombre) + '</b><span>' +
+      texto((a.van || []).length ? ((a.van.length === 1 ? 'Va 1.' : 'Vais ' + a.van.length + '.')) : 'Aún no ha dicho nadie que vaya.') + ' ' +
+      texto(sin ? (sin === 1 ? 'Falta 1 por decir si va.' : 'Faltan ' + sin + ' por decir si van.') : 'Todas han dicho si van.') + '</span>' +
+      (sin ? '<button type="button" class="u-btn" data-ma-recordar="' + texto(p.id) + '">Copiar recordatorio para el grupo</button>' : '') + '</div>';
   }
 
   /* ======================= pantalla ======================= */
@@ -101,15 +154,40 @@
     return '<span class="ma-chip' + (e.kopa ? ' ma-chip-k' : '') + '">' + texto(e.kopa ? 'Kopa' : (p.liga || e.liga_nombre || '')) + '</span>';
   }
 
+  /** Voy / No puedo (si aún puede decirlo) o lo que dijo (si ya no). claro: el de la ficha, sobre blanco. */
+  function htmlVas(p, claro) {
+    var a = p.asistencia, r = respuesta(p);
+    if (!a || !r) return '';
+    if (!a.puedo) return '<p class="ma-vas-dicho">' + (r === 'voy' ? 'Dijiste que ibas.' : 'Dijiste que no podías.') + '</p>';
+    var b = function (voy, t) {
+      var on = (voy && r === 'voy') || (!voy && r === 'no');
+      return '<button type="button" aria-pressed="' + on + '" data-ma-vas="' + texto(p.id) + '" data-ma-voy="' + (voy ? '1' : '0') + '">' + t + '</button>';
+    };
+    return '<div class="ma-vas' + (claro ? ' ma-vas-claro' : '') + '" role="group" aria-label="¿Vas a este partido?"><b>¿Vas?</b>' + b(true, 'Voy') + b(false, 'No puedo') + '</div>';
+  }
+
+  /** Quién va, quién no puede y quién no ha dicho nada (la ficha del partido): nombres cortos, sin contar nada más. */
+  function htmlQuien(p) {
+    var a = p.asistencia;
+    if (!a) return '';
+    var g = [['van', 'Van'], ['no', 'No pueden'], ['sin', 'Sin decir']].filter(function (x) { return (a[x[0]] || []).length; });
+    return g.map(function (x) {
+      var l = a[x[0]];
+      return '<h3 class="ma-grupo">' + x[1] + ' <span class="ma-c">' + l.length + '</span></h3><div class="ma-noms' + (x[0] === 'sin' ? ' ma-noms-sin' : '') + '">' +
+        l.map(function (n) { return '<span class="ma-nom">' + texto(n.nombre) + (n.yo ? ' (tú)' : '') + '</span>'; }).join('') + '</div>';
+    }).join('');
+  }
+
   function htmlProximo(p, d) {
-    var cv = p.como_viene || {};
-    return '<button type="button" class="ma-prox" data-ma-ficha="' + texto(p.id) + '">' +
+    var cv = p.como_viene || {}, c = cuantas(p.asistencia);
+    return '<div class="ma-prox"><button type="button" class="ma-prox-btn" data-ma-ficha="' + texto(p.id) + '">' +
       '<span class="ma-prox-cuando">' + texto(cuando(p.fecha, d.hoy)) + '</span>' +
       '<span class="ma-prox-hora">' + texto(p.hora || '--:--') + '</span>' +
       '<span class="ma-prox-vs">contra ' + texto(p.rival_nombre) + '</span>' +
       (cv.puesto ? '<span class="ma-prox-l">' + texto(puesto(cv.puesto) + ' de ' + (p.liga || 'la liga')) + '</span>' : '') +
       '<span class="ma-prox-l">' + texto([p.campo, p.instalacion_nombre || p.instalacion].filter(Boolean).join(', ')) + '</span>' +
-      ((d.equipos || []).length > 1 ? '<span class="ma-prox-eq">' + texto(p.equipo_nombre) + '</span>' : '') + '</button>';
+      ((d.equipos || []).length > 1 ? '<span class="ma-prox-eq">' + texto(p.equipo_nombre) + '</span>' : '') + '</button>' +
+      htmlVas(p, false) + (c ? '<p class="ma-cuantas">' + texto(c) + '</p>' : '') + '</div>';
   }
 
   function fila(p, d, jugado) {
@@ -118,9 +196,12 @@
       ? '<span class="ma-f-d">' + texto(corta(p.fecha)) + '<b class="' + (r ? 'ma-r-' + r : '') + '">' + (r ? texto(p.mios + '–' + p.suyos) : '—') + '</b></span>'
       : '<span class="ma-f-d">' + texto(corta(p.fecha)) + '<b>' + texto(p.hora || '--:--') + '</b></span>';
     var abajo = jugado && !r ? sinResultado(p) : [p.campo, p.instalacion].filter(Boolean).join(', ');
-    var der = jugado && p.mis_goles ? '<span class="ma-gol">' + texto(plural(p.mis_goles, 'gol', 'goles')) + '</span>' : chip(p, d);
+    // T0955: en los próximos, a la derecha su respuesta (Vas, No vas, ¿Vas?), y el equipo abajo.
+    var r = jugado ? '' : respuesta(p);
+    var der = jugado && p.mis_goles ? '<span class="ma-gol">' + texto(plural(p.mis_goles, 'gol', 'goles')) + '</span>'
+      : r ? '<span class="ma-r ma-r-' + r + '">' + { voy: 'Vas', no: 'No vas', sin: '¿Vas?' }[r] + '</span>' : chip(p, d);
     return '<li><button type="button" class="ma-f" data-ma-ficha="' + texto(p.id) + '">' + izq +
-      '<span class="ma-f-q">contra ' + texto(p.rival_nombre) + '<small>' + texto(abajo) + '</small></span>' + der + '</button></li>';
+      '<span class="ma-f-q">contra ' + texto(p.rival_nombre) + '<small>' + texto(abajo) + (r ? ' ' + chip(p, d) : '') + '</small></span>' + der + '</button></li>';
   }
 
   function htmlPartidos(d, S) {
@@ -184,11 +265,13 @@
       '<p class="ma-vs-l">' + texto([p.liga, p.jornada ? 'jornada ' + p.jornada : '', p.ronda || ''].filter(Boolean).join(', ')) + '</p>' +
       (jugado && !r ? '<p class="ma-estado">' + texto(sinResultado(p) + (p.motivo ? ': ' + p.motivo : '')) + '</p>' : '') +
       (r && p.mis_goles ? '<p class="ma-estado ma-estado-gol">Marcaste ' + texto(plural(p.mis_goles, 'gol', 'goles')) + '</p>' : '') +
+      (jugado ? '' : htmlVas(p, true)) +
       '<div class="ma-caja"><dl class="ma-dl">' +
         '<div><dt>Cuándo</dt><dd>' + texto(cuando(p.fecha, d.hoy) === 'Hoy' || cuando(p.fecha, d.hoy) === 'Mañana' ? cuando(p.fecha, d.hoy) + ', ' + larga(p.fecha) : larga(p.fecha).replace(/^./, function (c) { return c.toUpperCase(); })) + (p.hora ? '<small>a las ' + texto(p.hora) + '</small>' : '') + '</dd></div>' +
         (donde ? '<div><dt>Dónde</dt><dd>' + texto(donde) + (p.direccion ? '<small>' + texto(p.direccion) + '</small>' : '') + '</dd></div>' : '') +
       '</dl></div>' +
       (!jugado || !r ? htmlRival(p) : '') +
+      (jugado ? '' : htmlQuien(p)) +
       '<div class="n-botones ma-botones">' + (p.mapa && !jugado ? '<a class="u-btn" href="' + texto(p.mapa) + '" target="_blank" rel="noopener">' + ICO.mapa + 'Cómo llegar</a>' : '') +
       '<a class="u-btn" href="?s=ligas">Ver ' + texto(p.liga || 'la liga') + '</a></div>';
   }
@@ -201,7 +284,8 @@
     if (!d.ficha && !(d.equipos || []).length && !(d.temporadas || []).length) return '';
     var n = numeros(d), h = '';
     // Cada cifra con su palabra y su ayuda: [cifra, palabra, ayuda].
-    var cifras = [[n.goles, n.goles === 1 ? 'gol' : 'goles', 'esta temporada'], [n.partidos, n.partidos === 1 ? 'partido' : 'partidos', 'de tu equipo']];
+    var cifras = [[n.goles, n.goles === 1 ? 'gol' : 'goles', 'esta temporada'], [n.partidos, n.partidos === 1 ? 'partido' : 'partidos',
+      n.partidos_equipo > n.partidos ? 'de los ' + n.partidos_equipo + ' de tu equipo' : 'de tu equipo']];
     if (n.puestos.length === 1) cifras.push([puesto(n.puestos[0].puesto), n.puestos[0].equipo, 'en ' + (n.puestos[0].liga || 'su liga')]);
     if ((d.equipos || []).length || (d.temporadas || []).length) {
       h += '<div class="ma-cifras">' + cifras.map(function (c) {
@@ -232,23 +316,75 @@
   function leerLocal(k) { try { return JSON.parse(localStorage.getItem(CLAVE + k) || 'null'); } catch (e) { return null; } }
   function guardarLocal(k, v) { try { localStorage.setItem(CLAVE + k, JSON.stringify(v)); } catch (e) {} }
   /** Lo de mi_area(): al momento lo guardado (si hay) y después lo de la base. Lo comparten Partidos, Equipo y el Perfil. */
-  function pedir(ctx, cada) {
-    var k = String(ctx.personaId || ctx.correo || ctx.persona || '');
+  function clave(ctx) { return String(ctx.personaId || ctx.correo || ctx.persona || ''); }
+  /** Guarda lo que ha dado la base (mi_area o asistencia_decir) para Partidos, Equipo y el Perfil. */
+  function poner(ctx, d) { var k = clave(ctx); ULTIMO[k] = { t: Date.now(), d: d }; guardarLocal(k, { d: d }); return d; }
+  /** Lo de mi_area(): al momento lo guardado (si hay) y después lo de la base. Lo comparten Partidos, Equipo y el Perfil.
+   *  forzar: a la base aunque lo de hace un momento valga (un cambio en directo). */
+  function pedir(ctx, cada, forzar) {
+    var k = clave(ctx);
     var g = ULTIMO[k] || leerLocal(k);
-    if (g && cada) cada(g.d, true);
-    if (ULTIMO[k] && Date.now() - ULTIMO[k].t < 20000) return Promise.resolve(ULTIMO[k].d);
+    if (g && cada && !forzar) cada(g.d, true);
+    if (!forzar && ULTIMO[k] && Date.now() - ULTIMO[k].t < 20000) return Promise.resolve(ULTIMO[k].d);
     return ctx.llamar('mi_area', [{}]).then(function (d) {
-      ULTIMO[k] = { t: Date.now(), d: d };
-      guardarLocal(k, { d: d });
+      poner(ctx, d);
       if (cada) cada(d, false);
       return d;
     });
+  }
+  /** «¿Vas?»: lo pinta al momento (pintar) y lo guarda en la base; si la base no puede, vuelve a como estaba y lo dice. */
+  function decir(ctx, S, id, voy, pintar) {
+    var p = (S.d && S.d.partidos || []).filter(function (x) { return x.id === id; })[0];
+    if (!p || !p.asistencia || !p.asistencia.puedo || p.asistencia.yo === voy) return Promise.resolve(null);
+    var antes = p.asistencia;
+    p.asistencia = marcar(antes, voy);
+    pintar(S.d);
+    // Si aún se guarda otro toque, este espera y se guarda después: siempre cuenta el último (T0955, A-08).
+    if (S.enviando) { S.siguiente = { id: id, voy: voy }; return Promise.resolve(null); }
+    return enviar(ctx, S, id, voy, pintar, antes);
+  }
+  function enviar(ctx, S, id, voy, pintar, antes) {
+    S.enviando = true;
+    S.siguiente = null;
+    return ctx.llamar('asistencia_decir', [{ partido: id, voy: voy }]).then(function (d) {
+      S.enviando = false;
+      var sig = S.siguiente;
+      S.siguiente = null;
+      var q = sig && (d && d.partidos || []).filter(function (x) { return x.id === sig.id; })[0];
+      if (q && q.asistencia && q.asistencia.puedo && q.asistencia.yo !== sig.voy) {
+        poner(ctx, d);
+        return enviar(ctx, S, sig.id, sig.voy, pintar, q.asistencia);
+      }
+      poner(ctx, d);
+      pintar(d);
+      return d;
+    }, function (e) {
+      S.enviando = false;
+      S.siguiente = null;
+      var p = (S.d && S.d.partidos || []).filter(function (x) { return x.id === id; })[0];
+      if (p) p.asistencia = antes;
+      pintar(S.d);
+      ctx.aviso('No se ha podido guardar si vas: ' + e.message);
+      return null;
+    });
+  }
+  /** Lo de sus compañeras, en directo: vuelve a pedir el área cuando cambia una respuesta de su equipo (la base solo avisa de esas). */
+  function enDirecto(ctx, cada) {
+    if (!ctx.enDirecto) return null;
+    var t = null;
+    var d = ctx.enDirecto(['asistencia.respuestas'], function () {
+      if (t) return;
+      t = setTimeout(function () { t = null; if (ctx.abierta()) pedir(ctx, cada, true).catch(function () {}); }, 800);
+    });
+    return { cerrar: function () { if (t) clearTimeout(t); if (d) d.cerrar(); } };
   }
 
   var API = {
     proximos: proximos, jugados: jugados, resultado: resultado, sinResultado: sinResultado, frase: frase, cuando: cuando, corta: corta,
     larga: larga, media: media, sinCalendario: sinCalendario, numeros: numeros, htmlPartidos: htmlPartidos, htmlFicha: htmlFicha,
-    htmlRival: htmlRival, htmlTu: htmlTu, pedir: pedir, texto: texto
+    htmlRival: htmlRival, htmlTu: htmlTu, pedir: pedir, texto: texto,
+    respuesta: respuesta, cuantas: cuantas, marcar: marcar, recordatorio: recordatorio, htmlRecordar: htmlRecordar, htmlVas: htmlVas,
+    htmlQuien: htmlQuien, lista: lista, poner: poner, decir: decir, enDirecto: enDirecto
   };
   if (typeof module !== 'undefined') module.exports = API;
   if (typeof window === 'undefined') return;
@@ -257,7 +393,7 @@
 
   window.UN.registrar('MIAREA', {
     abrir: function (el, ctx) {
-      var S = { vista: 'prox', ficha: '', d: null };
+      var S = { vista: 'prox', ficha: '', d: null, enviando: false };
       el.classList.add('ma');
       el.innerHTML = esqueleto();
       function pintar(d) {
@@ -271,14 +407,18 @@
         if (S.d) { ctx.aviso('No se ha podido poner al día: ' + e.message); return; }
         el.innerHTML = '<div class="ma-vacio"><h2>No se han podido cargar tus partidos</h2><p>' + texto(e.message) + ' Comprueba la conexión y vuelve a abrir Partidos.</p></div>';
       });
+      var directo = enDirecto(ctx, function (d) { if (!S.enviando) pintar(d); });
+      this._cerrar = function () { if (directo) { directo.cerrar(); directo = null; } };
       el.addEventListener('click', function (e) {
-        var t = e.target.closest ? e.target.closest('[data-ma-vista], [data-ma-ficha], [data-ma-volver]') : null;
+        var t = e.target.closest ? e.target.closest('[data-ma-vista], [data-ma-ficha], [data-ma-volver], [data-ma-vas]') : null;
         if (!t || !S.d) return;
+        if (t.hasAttribute('data-ma-vas')) { decir(ctx, S, t.getAttribute('data-ma-vas'), t.getAttribute('data-ma-voy') === '1', pintar); return; }
         if (t.hasAttribute('data-ma-vista')) { S.vista = t.getAttribute('data-ma-vista'); pintar(S.d); return; }
         if (t.hasAttribute('data-ma-ficha')) { S.ficha = t.getAttribute('data-ma-ficha'); pintar(S.d); window.scrollTo(0, 0); return; }
         if (t.hasAttribute('data-ma-volver')) { S.ficha = ''; pintar(S.d); }
       });
     },
+    cerrar: function () { if (this._cerrar) this._cerrar(); },
     perfil: function (el, ctx) {
       el.classList.add('ma', 'ma-perfil');
       el.innerHTML = '<div class="ma-esq" aria-hidden="true"><i></i><i></i></div>';
