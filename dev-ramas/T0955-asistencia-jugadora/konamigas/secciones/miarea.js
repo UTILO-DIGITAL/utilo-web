@@ -335,19 +335,34 @@
   /** «¿Vas?»: lo pinta al momento (pintar) y lo guarda en la base; si la base no puede, vuelve a como estaba y lo dice. */
   function decir(ctx, S, id, voy, pintar) {
     var p = (S.d && S.d.partidos || []).filter(function (x) { return x.id === id; })[0];
-    if (!p || !p.asistencia || !p.asistencia.puedo || S.enviando || p.asistencia.yo === voy) return Promise.resolve(null);
+    if (!p || !p.asistencia || !p.asistencia.puedo || p.asistencia.yo === voy) return Promise.resolve(null);
     var antes = p.asistencia;
     p.asistencia = marcar(antes, voy);
-    S.enviando = true;
     pintar(S.d);
+    // Si aún se guarda otro toque, este espera y se guarda después: siempre cuenta el último (T0955, A-08).
+    if (S.enviando) { S.siguiente = { id: id, voy: voy }; return Promise.resolve(null); }
+    return enviar(ctx, S, id, voy, pintar, antes);
+  }
+  function enviar(ctx, S, id, voy, pintar, antes) {
+    S.enviando = true;
+    S.siguiente = null;
     return ctx.llamar('asistencia_decir', [{ partido: id, voy: voy }]).then(function (d) {
       S.enviando = false;
+      var sig = S.siguiente;
+      S.siguiente = null;
+      var q = sig && (d && d.partidos || []).filter(function (x) { return x.id === sig.id; })[0];
+      if (q && q.asistencia && q.asistencia.puedo && q.asistencia.yo !== sig.voy) {
+        poner(ctx, d);
+        return enviar(ctx, S, sig.id, sig.voy, pintar, q.asistencia);
+      }
       poner(ctx, d);
       pintar(d);
       return d;
     }, function (e) {
       S.enviando = false;
-      p.asistencia = antes;
+      S.siguiente = null;
+      var p = (S.d && S.d.partidos || []).filter(function (x) { return x.id === id; })[0];
+      if (p) p.asistencia = antes;
       pintar(S.d);
       ctx.aviso('No se ha podido guardar si vas: ' + e.message);
       return null;

@@ -933,10 +933,10 @@
    "tarea": "T0955",
    "titulo": "Confirmar asistencia en el área de jugadora",
    "pr": 539,
-   "commit": "440da870",
-   "ultimo": "Merge remote-tracking branch 'origin/main' into T0955-asistencia-jugadora",
+   "commit": "4beb036e",
+   "ultimo": "T0955: Dos toques seguidos en «¿Vas?»: cuenta el último",
    "quien": "Javi Canela",
-   "fecha": "2026-12-12T12:15:59.803Z",
+   "fecha": "2026-12-12T12:33:02.396Z",
    "toca": [
     "konamigas"
    ],
