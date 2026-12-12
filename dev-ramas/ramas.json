@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "170fbdaa",
-   "ultimo": "Merge pull request #536 from UTILO-DIGITAL/T0956-telas-copias-sin-base",
+   "commit": "3709aa4a",
+   "ultimo": "Merge pull request #537 from UTILO-DIGITAL/T0338-area-jugadora",
    "quien": "",
-   "fecha": "2026-12-11T22:56:51.829Z",
+   "fecha": "2026-12-12T04:17:54.780Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -27,6 +27,8 @@
       "web/konamigas/secciones/equipos.js",
       "web/konamigas/secciones/finanzas.js",
       "web/konamigas/secciones/hoy.js",
+      "web/konamigas/secciones/miarea.js",
+      "web/konamigas/secciones/miequipo.js",
       "web/konamigas/secciones/tablero.js",
       "web/konamigas/secciones/temporada.js",
       "web/nucleo/acceso-supabase.js",
@@ -329,7 +331,8 @@
      "20261211170200_inscribir_tras_t0946.sql",
      "20261211180000_permisos_una_vez.sql",
      "20261211180158_proteccion_menores_tabla.sql",
-     "20261211180300_proteccion_menores.sql"
+     "20261211180300_proteccion_menores.sql",
+     "20261211200000_mi_area.sql"
     ],
     "telas": [
      "20261105150000_latido.sql",
