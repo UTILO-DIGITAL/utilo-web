@@ -938,11 +938,11 @@
   "T0959-ver-area-jugadora": {
    "tarea": "T0959",
    "titulo": "Enseñar al socio el área de una jugadora",
-   "pr": null,
-   "commit": "301ef007",
-   "ultimo": "T0959: Enseñar al socio el área de una jugadora",
+   "pr": 546,
+   "commit": "f971f186",
+   "ultimo": "T0959: El registro sin enlace a jugadoras y A-08 espera a que se guarde",
    "quien": "Javi Canela",
-   "fecha": "2026-12-12T21:16:21.954Z",
+   "fecha": "2026-12-12T21:30:27.702Z",
    "toca": [
     "konamigas"
    ],
