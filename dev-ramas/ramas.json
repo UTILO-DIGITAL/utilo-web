@@ -1755,9 +1755,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0955-asistencia-jugadora",
-   "commit": "45611658",
-   "fecha": "2026-12-12T19:31:35.367Z",
+   "rama": "T0958-disco-utilo-dev",
+   "commit": "11334457",
+   "fecha": "2026-12-12T20:25:42.108Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1846,7 +1846,8 @@
     "20261211180158_proteccion_menores_tabla.sql",
     "20261211180300_proteccion_menores.sql",
     "20261211200000_mi_area.sql",
-    "20261212120000_asistencia.sql"
+    "20261212120000_asistencia.sql",
+    "20261212210000_cron_limpiar.sql"
    ]
   },
   "utilo": {
