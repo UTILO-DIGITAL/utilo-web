@@ -937,10 +937,10 @@
    "tarea": "T0957",
    "titulo": "Tener siempre maquetas listas para ver",
    "pr": 541,
-   "commit": "620fc6fd",
-   "ultimo": "T0957: Al día con main (T0958, T0955)",
+   "commit": "ac45a3b6",
+   "ultimo": "T0957: Al día con main",
    "quien": "Javi Canela",
-   "fecha": "2026-12-12T20:45:00.572Z",
+   "fecha": "2026-12-12T20:56:43.591Z",
    "toca": [
     "utilo"
    ],
