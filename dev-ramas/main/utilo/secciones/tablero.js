@@ -50,8 +50,8 @@
     '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5M3 12v3M21 12v3"/></svg>';
 
   /** Los estados, en el orden del flujo, con su color de estilos/base.css y quién mueve ficha. */
-  var ESTADOS = ['Esperando', 'En cola', 'En curso', 'Necesita tu respuesta', 'Bloqueada', 'Para revisar', 'Aprobada', 'Entregada', 'Aplazada', 'Descartada'];
-  var COLOR = { 'Esperando': 'x', 'En cola': 'ni', 'En curso': 'ec', 'Necesita tu respuesta': 'pr', 'Bloqueada': 'bl', 'Para revisar': 'pr', 'Aprobada': 'co',
+  var ESTADOS = ['Esperando', 'En cola', 'En curso', 'Maqueta para ver', 'Necesita tu respuesta', 'Bloqueada', 'Para revisar', 'Aprobada', 'Entregada', 'Aplazada', 'Descartada'];
+  var COLOR = { 'Esperando': 'x', 'En cola': 'ni', 'En curso': 'ec', 'Maqueta para ver': 'pr', 'Necesita tu respuesta': 'pr', 'Bloqueada': 'bl', 'Para revisar': 'pr', 'Aprobada': 'co',
     'Entregada': 'co', 'Aplazada': 'x', 'Descartada': 'x' };
   var CERRADOS = ['Entregada', 'Descartada'];
   /** T0440 · Cómo se llama cada estado en la pantalla: Aprobada es «Por publicar» (fusionada, falta llevarla a producción). */
@@ -61,7 +61,8 @@
   var PASOS = {
     'Esperando': ['En cola', 'Aplazada', 'Descartada'],
     'En cola': ['En curso', 'Esperando', 'Aplazada', 'Descartada'],
-    'En curso': ['Para revisar', 'Necesita tu respuesta', 'Bloqueada', 'En cola', 'Aplazada', 'Descartada'],
+    'En curso': ['Para revisar', 'Maqueta para ver', 'Necesita tu respuesta', 'Bloqueada', 'En cola', 'Aplazada', 'Descartada'],
+    'Maqueta para ver': ['En curso', 'En cola', 'Aplazada', 'Descartada'],   // T0957: con el sí, la misma sesión la programa
     'Necesita tu respuesta': ['En cola', 'Aplazada', 'Descartada'],
     'Bloqueada': ['En cola', 'Aplazada', 'Descartada'],
     'Para revisar': ['Aprobada', 'En cola', 'Descartada'],   // T0449: a En cola, pidiendo cambios (rechazar a En curso, ya no)
@@ -73,6 +74,7 @@
     'Esperando': 'Espera a otra tarea de la que depende: todavía no se puede empezar.',
     'En cola': 'No espera nada: lista para empezar cuando alguien la coja.',
     'En curso': 'Alguien está trabajando en ella ahora.',
+    'Maqueta para ver': 'Su maqueta espera a quien la pidió. Se contesta en la sesión de la tarea y, con el sí, esa sesión la programa.',
     'Necesita tu respuesta': 'Parada hasta que quien la pidió conteste una pregunta concreta.',
     'Bloqueada': 'Parada por algo de fuera: material del cliente, un acceso, un problema técnico o un tercero.',
     'Para revisar': 'Hecha: falta que quien la revisa la mire y la apruebe (Aprobar fusiona su PR) o pida cambios.',
@@ -91,12 +93,13 @@
   var HERRAMIENTAS = ['Chat', 'Cowork', 'Claude Code'];
   /** Las columnas de cada vista: [{ id, titulo, estados }]. */
   var VISTAS = {
-    ocho: { titulo: '8 columnas', cols: ESTADOS.filter(function (e) { return e !== 'Aplazada' && e !== 'Descartada'; }).map(function (e) { return { id: e, titulo: nom(e), estados: [e] }; }) },
+    ocho: { titulo: (ESTADOS.length - 2) + ' columnas', cols: ESTADOS.filter(function (e) { return e !== 'Aplazada' && e !== 'Descartada'; }).map(function (e) { return { id: e, titulo: nom(e), estados: [e] }; }) },
     todas: { titulo: 'Todas', cols: ESTADOS.map(function (e) { return { id: e, titulo: nom(e), estados: [e] }; }) },
     agrupadas: { titulo: 'Agrupadas', cols: [
       { id: 'Esperando', titulo: 'Esperando', estados: ['Esperando'] },
       { id: 'En cola', titulo: 'En cola', estados: ['En cola'] },
       { id: 'En curso', titulo: 'En curso', estados: ['En curso'] },
+      { id: 'Maqueta para ver', titulo: 'Maquetas', estados: ['Maqueta para ver'] },   // T0957
       { id: 'Atascadas', titulo: 'Atascadas', estados: ['Necesita tu respuesta', 'Bloqueada'], color: 'bl' },
       { id: 'Para revisar', titulo: 'Para revisar', estados: ['Para revisar'] },
       { id: 'Aprobada', titulo: 'Por publicar', estados: ['Aprobada'] },   // T0440: en su propia columna
@@ -107,7 +110,7 @@
     ENTREGA: 'Entrega', DEADLINE: 'Fecha límite', DISPONIBLE_DESDE: 'No empezar antes del', FECHA_CIERRE: 'Cerrada el', REVISAR_EL: 'Se vuelve a mirar el',
     DESCRIPCION: 'Qué hay que hacer', DOCUMENTOS_RELEVANTES: 'Documentos', CONCLUSIONES: 'Conclusiones', PREGUNTA: 'Pregunta', MOTIVO: 'Motivo',
     MOTIVO_BLOQUEO: 'Motivo del bloqueo', HERRAMIENTA: 'Herramienta', EMPLEADO: 'Empleado IA', TITULO: 'Título', DEPENDE: 'Espera a',
-    AUTONOMA: 'Autónoma', QUE_MIRAR: 'Qué mirar', PLAN_PRUEBAS: 'Plan de pruebas' };
+    AUTONOMA: 'Autónoma', QUE_MIRAR: 'Qué mirar', MAQUETA: 'Maqueta', PLAN_PRUEBAS: 'Plan de pruebas' };
   var OBLIGA = { TITULO: 'Título', DESCRIPCION: 'Qué hay que hacer', INICIATIVA: 'Iniciativa', ASIGNADO: 'Asignada a', P: 'Prioridad', T: 'Tamaño' };
   /** T0074: la épica que se sugiere a una tarea nueva de la entrega e: la que más llevan sus tareas (sin las descartadas); a
    *  igualdad, la de la tarea más reciente. '' sin entrega o si ninguna de sus tareas tiene épica. */
@@ -901,6 +904,7 @@
       /** Lo que pide la base para pasar a ese estado: '' si nada. */
       function pide(de, a) {
         return a === 'Bloqueada' ? 'bloqueo' : a === 'Necesita tu respuesta' ? 'pregunta' : a === 'Aplazada' ? 'aplazar' : a === 'Descartada' ? 'descartar' :
+          a === 'Maqueta para ver' ? 'maqueta' :   // T0957: el enlace y qué decidir (con lo que ya tenga)
           (de === 'Para revisar' || de === 'Aprobada') && a === 'En cola' ? 'cambios' : '';
       }
       function mover(id, nuevo) {
@@ -945,10 +949,11 @@
       /** La ventanita con lo que pide el estado: motivo del bloqueo, pregunta, fecha, motivo. */
       function pedirDatos(t, nuevo, q) {
         var id = String(t.ID), h = '';
-        var tit = { bloqueo: 'Bloquear ' + id, pregunta: 'Preguntar a quien la pidió', aplazar: 'Aplazar ' + id, descartar: 'Descartar ' + id, cambios: 'Pedir cambios en ' + id, quemirar: 'Qué mirar en ' + id }[q];
+        var tit = { bloqueo: 'Bloquear ' + id, pregunta: 'Preguntar a quien la pidió', aplazar: 'Aplazar ' + id, descartar: 'Descartar ' + id, cambios: 'Pedir cambios en ' + id, quemirar: 'Qué mirar en ' + id, maqueta: 'Maqueta de ' + id }[q];
         var ayuda = { bloqueo: 'Pasa a Bloqueada: la mueve alguien de fuera o algo técnico.', pregunta: 'Pasa a Necesita tu respuesta, en manos de ' + (nombre(t.PIDE) || 'quien la pidió') + '.',
           aplazar: 'Nadie la mueve hasta esa fecha; entonces se decide.', descartar: 'Se cierra y no se reabre. Las que la esperan dejan de esperarla.',
-          cambios: AYUDA_CAMBIOS, quemirar: 'Pasa a Para revisar. Di qué tiene que mirar quien la revisa: qué partes son nuevas, qué decisión espera.' }[q];
+          cambios: AYUDA_CAMBIOS, quemirar: 'Pasa a Para revisar. Di qué tiene que mirar quien la revisa: qué partes son nuevas, qué decisión espera.',
+          maqueta: 'Pasa a Maqueta para ver, en manos de ' + (nombre(t.PIDE) || 'quien la pidió') + ', que contesta en la sesión de la tarea.' }[q];
         if (q === 'bloqueo') h = '<div class="campo"><label class="lab" for="tb-d-mb">Por qué</label><select id="tb-d-mb" required><option value="">Elige…</option>' +
           MOTIVOS_BLOQUEO.map(function (m) { return '<option>' + texto(m) + '</option>'; }).join('') + '</select></div>' +
           '<div class="campo"><label class="lab" for="tb-d-mo">Qué pasa <span class="opc">(opcional)</span></label><textarea id="tb-d-mo" rows="2"></textarea></div>';
@@ -958,6 +963,9 @@
         if (q === 'descartar') h = '<div class="campo"><label class="lab" for="tb-d-mo">Por qué se descarta</label><textarea id="tb-d-mo" rows="3" required></textarea></div>';
         if (q === 'quemirar') h = '<div class="campo"><label class="lab" for="tb-d-qm">Qué mirar</label><textarea id="tb-d-qm" rows="4" required ' +
           'placeholder="1) El apartado 3 es nuevo.&#10;2) Decide si va el precio."></textarea></div>';
+        if (q === 'maqueta') h = '<div class="campo"><label class="lab" for="tb-d-mq">El enlace a la maqueta</label><input type="url" id="tb-d-mq" required ' +
+          'placeholder="https://claude.ai/artifact/…" value="' + texto(t.MAQUETA || '') + '"></div><div class="campo"><label class="lab" for="tb-d-qm">Qué hay que decidir</label>' +
+          '<textarea id="tb-d-qm" rows="3" required placeholder="Decides: arriba o abajo (la mía, abajo).">' + texto(t.QUE_MIRAR || '') + '</textarea></div>';
         if (q === 'cambios') h = '<div class="campo"><label class="lab" for="tb-d-ca">Qué hay que cambiar</label><textarea id="tb-d-ca" rows="4" required></textarea></div>';
         altaForm.innerHTML = '<h2>' + texto(tit) + '</h2><p class="u-nota">' + texto(ayuda) + '</p><div class="edit">' + h + '</div><div id="alta-error" role="alert"></div>' +
           '<div class="botones"><button type="button" class="sec" data-cancelar-alta>Cancelar</button><button type="submit" class="pri">' + texto(q === 'cambios' ? 'Pedir cambios' : 'Pasar a ' + nuevo) + '</button></div>';
@@ -968,11 +976,13 @@
           var x = { motivo_bloqueo: v('tb-d-mb'), pregunta: v('tb-d-pr'), revisar_el: v('tb-d-re'), motivo: v('tb-d-mo') };
           var mal = q === 'bloqueo' && !x.motivo_bloqueo ? 'Elige por qué está bloqueada.' : q === 'pregunta' && !x.pregunta ? 'Escribe la pregunta.' :
             q === 'aplazar' && !x.revisar_el ? 'Pon la fecha en que se vuelve a mirar.' : q === 'aplazar' && x.revisar_el < hoyISO() ? 'La fecha ya ha pasado.' :
-            q === 'descartar' && !x.motivo ? 'Di por qué se descarta.' : q === 'cambios' && !v('tb-d-ca') ? 'Di qué hay que cambiar.' : q === 'quemirar' && !v('tb-d-qm') ? 'Di qué tiene que mirar quien la revisa.' : '';
+            q === 'descartar' && !x.motivo ? 'Di por qué se descarta.' : q === 'cambios' && !v('tb-d-ca') ? 'Di qué hay que cambiar.' : q === 'quemirar' && !v('tb-d-qm') ? 'Di qué tiene que mirar quien la revisa.' :
+            q === 'maqueta' && !/^https?:\/\/\S+$/.test(v('tb-d-mq')) ? 'Pega el enlace a la maqueta.' : q === 'maqueta' && !v('tb-d-qm') ? 'Di qué hay que decidir.' : '';
           if (mal) { var er = altaForm.querySelector('#alta-error'); er.textContent = mal; er.style.display = 'block'; return; }
           cerrarVelo();
           if (q === 'cambios') pedirCambios(String(t.ID), v('tb-d-ca'));
           else if (q === 'quemirar') guardarYEnviar(t, nuevo, { QUE_MIRAR: v('tb-d-qm') });
+          else if (q === 'maqueta') guardarYEnviar(t, nuevo, { MAQUETA: v('tb-d-mq'), QUE_MIRAR: v('tb-d-qm') });
           else enviar(t, nuevo, x);
         };
       }
@@ -1697,6 +1707,11 @@
           // PR y desde T0892 no se pega nada en otra sesión. Las tareas viejas con PLAN_PRUEBAS no lo enseñan: era para Chrome.
           if (cmp || qm || ver) revision = '<div class="bloque frevision"><h3>Qué mirar</h3>' + cmp + qm + ver + '</div>';
         }
+        // T0957 · La maqueta que espera: el enlace, qué decidir y dónde se contesta (en su sesión, no aquí).
+        if (t.ESTADO === 'Maqueta para ver') revision = '<div class="bloque frevision fmaqueta"><h3>La maqueta</h3>' +
+          (t.QUE_MIRAR ? '<div class="fx">' + htmlTexto(t.QUE_MIRAR) + '</div>' : '') +
+          '<p class="u-nota">Contesta en su sesión de Claude (la que lleva ' + texto(id) + ' en el nombre), por audio o por texto: ahí se retoca y, con tu sí, se programa.</p>' +
+          (/^https?:\/\//.test(String(t.MAQUETA || '')) ? '<div class="pie"><a class="u-btn" href="' + texto(t.MAQUETA) + '" target="_blank" rel="noopener">Abrir la maqueta</a></div>' : '') + '</div>';
         if (t.MOTIVO) motivo.push('<p><b>Motivo:</b> ' + texto(t.MOTIVO) + '</p>');
         // T0466: qué le falta para llegar a producción y con qué botón (lo calcula entregar.js al fusionar y al publicar).
         var publicar = t.ESTADO === 'Aprobada' ? htmlPorPublicar(t) : '';

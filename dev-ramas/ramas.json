@@ -4,10 +4,10 @@
    "tarea": "",
    "titulo": "Lo fusionado (aún no publicado)",
    "pr": null,
-   "commit": "fa4dddf9",
-   "ultimo": "Registro de instalaciones y CHANGELOG · utilo-plataforma-v1.25.1 (acción Publicar)",
+   "commit": "34b06fbd",
+   "ultimo": "Merge pull request #541 from UTILO-DIGITAL/T0957-maquetas-para-ver",
    "quien": "",
-   "fecha": "2026-12-12T20:45:58.438Z",
+   "fecha": "2026-12-12T21:09:29.670Z",
    "toca": [],
    "comun": false,
    "paginas": [
@@ -404,6 +404,8 @@
      "20261210120000_errores_apps.sql",
      "20261211100100_sin_contrasenas.sql",
      "20261211170000_codigos_con_limite.sql",
+     "20261212184029_maqueta_tablas.sql",
+     "20261212184030_maqueta.sql",
      "20261212210000_cron_limpiar.sql"
     ]
    },

@@ -54,6 +54,14 @@
     }).sort(function (a, b) { return (ms(a.ESTADO_DESDE) - ms(b.ESTADO_DESDE)) || String(a.ID).localeCompare(String(b.ID)); });
   }
 
+  /** T0957 · Las maquetas que esperan a esa persona (las pidió): lo que lleva más tiempo esperando, arriba. Se contestan en la
+   *  sesión de cada tarea (no aquí) y no cuentan para el hueco de Lo siguiente: mirarlas no frena empezar otras. */
+  function maquetas(filas, yo) {
+    if (!yo) return [];
+    return (filas || []).filter(function (t) { return t.ESTADO === 'Maqueta para ver' && t.EN_MANOS_TIPO === 'persona' && t.EN_MANOS_DE === yo; })
+      .sort(function (a, b) { return (ms(a.ESTADO_DESDE) - ms(b.ESTADO_DESDE)) || String(a.ID).localeCompare(String(b.ID)); });
+  }
+
   /** T0449 · Sus tareas con cambios pedidos sin coger (En cola con la marca), las pedidas hace más arriba. */
   function cambios(filas, yo) {
     if (!yo) return [];
@@ -87,7 +95,8 @@
    * Devuelve { paralelo (todas las propuestas tienen ZONA: se puede decir que no chocan), enMarcha, porRevisar, hueco, sinHueco, ahora: [{ t, porque }], despues: [{ t, tras, zona }], cuandoHaya }.
    */
   var LIMITES = { marcha: 4, revisar: 4, propuestas: 3 };
-  var ACTIVAS = ['En curso', 'Necesita tu respuesta', 'Bloqueada', 'Para revisar'];
+  // T0957: una en Maqueta para ver tiene su sesión abierta (la programará con el sí): su zona cuenta, como en solapes.js.
+  var ACTIVAS = ['En curso', 'Maqueta para ver', 'Necesita tu respuesta', 'Bloqueada', 'Para revisar'];
   var PALABRA_P = { '!!!!': 'urgente', '!!!': 'alta', '!!': 'media', '!': 'baja' };
   var DIAS_APRIETA = 3;
   function limpiaZona(z) {
@@ -260,7 +269,7 @@
   }
 
   var CALC = { siguiente: siguiente, porque: porque, zonaComun: zonaComun, LIMITES: LIMITES,
-    solicitudes: solicitudes, lanzar: lanzar, esperan: esperan, cambios: cambios, siguientes: siguientes, avisos: avisos, enCurso: enCurso, resumen: resumen, prDe: prDe, pedidoDe: pedidoDe, hace: hace, diasEntre: diasEntre, hoyIso: hoyIso,
+    solicitudes: solicitudes, lanzar: lanzar, esperan: esperan, maquetas: maquetas, cambios: cambios, siguientes: siguientes, avisos: avisos, enCurso: enCurso, resumen: resumen, prDe: prDe, pedidoDe: pedidoDe, hace: hace, diasEntre: diasEntre, hoyIso: hoyIso,
     incidencias: incidencias, veces: veces, enlaceDe: enlaceDe };
   if (typeof window === 'undefined' || !window.UN) { if (typeof module !== 'undefined') module.exports = CALC; return; }
 
@@ -413,6 +422,17 @@
               '<a class="u-btn' + (pr ? ' u-btn-texto' : '') + '" href="' + ficha(t) + '" data-sx="TABLERO">Abrir la ficha para revisarla</a></div>';
           return tarjeta(t, 's-pr', dentro, despues, varias);
         }).join('') + '</ul>' : '<div class="pm-libre">' + ICO_BIEN + '<p><b>Nada te espera.</b> Ninguna pregunta' + (BANDEJA ? ', revisión ni solicitud pendiente.' : ' ni revisión pendiente.') + '</p></div>');
+
+        // T0957 · Las maquetas que esperan su visto bueno: el enlace y qué decidir; se contesta en la sesión de la tarea.
+        var mq = maquetas(fs, yo);
+        if (mq.length) izq += bloque('pm-maquetas', 'Maquetas para ver', mq.length, '<ul class="pm-l">' + mq.map(function (t) {
+          var cuanto = hace(t.ESTADO_DESDE, ahora), vieja = diasEntre(hoyIso(new Date(Date.parse(t.ESTADO_DESDE) || ahora)), hoy) >= DIAS_ANTIGUA;
+          var dentro = '<span class="pm-meta"><span class="n-estado n-e-pr">Mirar</span>' +
+            (cuanto ? '<span class="pm-hace' + (vieja ? ' vieja' : '') + '">' + texto(cuanto) + '</span>' : '') + '</span>' +
+            (t.QUE_MIRAR ? '<span class="pm-q">' + texto(String(t.QUE_MIRAR).length > 160 ? String(t.QUE_MIRAR).slice(0, 159).replace(/\s+\S*$/, '') + '…' : t.QUE_MIRAR) + '</span>' : '');
+          var enlace = /^https?:\/\//.test(String(t.MAQUETA || '')) ? '<a class="u-btn" href="' + texto(t.MAQUETA) + '" target="_blank" rel="noopener">' + ICO_FUERA + 'Abrir la maqueta</a>' : '';
+          return tarjeta(t, 's-pr', dentro, '<div class="pm-acc">' + enlace + '<span class="pm-orden">Contesta en su sesión: la de ' + texto(t.ID) + '</span></div>', varias);
+        }).join('') + '</ul>');
 
         // T0433 · Las incidencias de Utilo, junto a Te espera: solo quien administra Utilo (la base no se las da a nadie más).
         var inc = incidencias(INC);
