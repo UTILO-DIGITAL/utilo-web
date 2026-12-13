@@ -352,7 +352,8 @@
     (fijos || []).forEach(function (n) { puesto[n] = true; });
     try { leido = JSON.parse(guardado(K) || 'null'); } catch (e) { leido = null; }
     function algoEscrito(o) { return Object.keys(o).some(function (n) { var x = f.querySelector('[name="' + n + '"]'); return x && (/^(text|tel|email|number)$/.test(x.type) || x.tagName === 'TEXTAREA'); }); }
-    function apuntar() { if (parado) return; var o = foto(); if (algoEscrito(o)) guardado(K, JSON.stringify(o)); }
+    // T0869 · Lo vaciado se queda vacío: sin nada escrito se borra el borrador (antes no se guardaba y volvía el de antes).
+    function apuntar() { if (parado) return; var o = foto(); if (algoEscrito(o)) guardado(K, JSON.stringify(o)); else guardado(K, null); }
     function foto() {
       var o = {};
       Array.prototype.forEach.call(f.elements, function (x) {
@@ -364,6 +365,10 @@
     }
     f.addEventListener('input', function () { clearTimeout(espera); espera = setTimeout(apuntar, 400); });
     f.addEventListener('change', apuntar);
+    // T0869 · Al salir o recargar antes de los 0,4 s, se guarda ya (si no, volvía lo de antes, «arina Ruiz»).
+    function ya() { if (espera) { clearTimeout(espera); espera = null; apuntar(); } }
+    if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', ya);
+    if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') ya(); });
     return {
       hay: !!(leido && Object.keys(leido).some(function (n) { return n !== 'ID_COMPETICION' && n !== 'TIENE' && n !== 'IDIOMA' && !/^PREFIJO_/.test(n); })),
       /** Pone lo guardado en los campos que hay ahora (se vuelve a llamar al pintar las partes que dependen de otras). */
@@ -499,6 +504,8 @@
     // La cabecera, solo con la marca (Javi: sin dibujos): la temporada en lima, el título y el logo grande y suave detrás.
     raiz.innerHTML = '<header class="ins-portada">' + (tem ? '<p class="ins-temp">' + esc(t('general.temporada', { T: tem })) + '</p>' : '') +
       '<h1>' + esc(t('portada.titulo')) + '</h1><p class="ins-sup">' + esc(t('portada.sup')) + '</p><p>' + esc(t('portada.para')) + '</p>' +
+      // T0951 · Quien ya juega llega con un toque al calendario y la clasificación (la consulta pública, hermana de esta página).
+      '<p class="ins-ligas"><a href="../competiciones/">' + esc(t('portada.ligas')) + ' ›</a></p>' +
       '<img class="ins-logo-fondo" src="' + esc(AQUI) + '../icono-512.png" alt="" aria-hidden="true"></header>' +
       (cs.length ? '<div class="ins-comps">' + cs.map(tarjetaCompeticion).join('') + proximas() + '</div><p class="ins-ayuda">' + esc(horario(null)) + '</p>'
         : '<p class="ins-aviso">' + esc(t('general.sinCompeticiones')) + '</p>' + (proximas() ? '<div class="ins-comps">' + proximas() + '</div>' : '')) +
@@ -735,6 +742,8 @@
           : [[t(R + 'nivel'), marcadas(f, 'NIVEL')[0] || '', true, 'NIVEL'], [t(R + 'dias'), marcadas(f, 'DISPONIBILIDAD').map(opcionTxt).join(', '), true, 'DISPONIBILIDAD']])
         .concat(marcadas(f, 'BUSCA_JUGADORAS')[0] === 'si' ? [[t(R + 'buscan'), valor(f, 'CUANTAS_BUSCA'), false, 'CUANTAS_BUSCA']] : [])
         .concat(marcadas(f, 'FACTURA')[0] === 'si' ? [[t(R + 'factura'), valor(f, 'FACTURA_NOMBRE') && valor(f, 'FACTURA_NIF') && valor(f, 'FACTURA_DIRECCION') && EMAIL.test(valor(f, 'FACTURA_EMAIL')) ? valor(f, 'FACTURA_NOMBRE') : '', true, 'FACTURA_NOMBRE']] : [])
+        // T0869 · La casilla de la capitana, como un dato más: hasta marcarla, la barra del móvil no dice «Todo listo».
+        .concat([[t(R + 'confirmacion'), marcadas(f, 'ACEPTA_CAPITANA').length ? t(R + 'confirmada') : '', true, 'ACEPTA_CAPITANA']])
         .concat([[t(R + 'precio'), c && c.precio ? precio(c.precio) : '', false]]));
     }
     f.addEventListener('change', function (ev) {
@@ -1951,6 +1960,8 @@
   llamar('inscripcionesDatos').then(function (d) { datos = d; if (Number(d && d.edad_minima) > 0) EDAD_MIN = Number(d.edad_minima); pintar(); }).catch(function (e) {
     var m = String((e && e.message) || '');
     raiz.innerHTML = '<p class="ins-aviso">' + esc(/^PUBLICO: esta página todavía no está abierta/.test(m) ? t('general.noAbierta') : mensaje(e)) + '</p>' +
-      '<button class="ins-boton secundario" type="button" onclick="location.reload()">' + esc(t('general.reintentar')) + '</button>';
+      '<button class="ins-boton secundario" type="button" data-recargar>' + esc(t('general.reintentar')) + '</button>';
+    var r = raiz.querySelector('[data-recargar]'); // T0948: sin onclick en línea (la CSP de la página no lo deja)
+    if (r) r.addEventListener('click', function () { location.reload(); });
   });
 })();

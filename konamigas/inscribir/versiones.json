@@ -1,6 +1,17 @@
 {
-  "version": "5.38.2-1.0.1",
+  "version": "5.39-1.1",
   "versiones": [
+    {
+      "v": "5.39-1.1",
+      "fecha": "13/12/2026",
+      "novedades": [
+        "Desde la página de inscripciones llegas con un toque al calendario y la clasificación de las ligas.",
+        "En la clasificación, los equipos empatados a puntos se ordenan por los partidos entre ellos, como en LaLiga, y se dice por qué va cada uno delante.",
+        "Hoy avisa a las socias de los premios que faltan por entregar, en rojo si la competición ya ha acabado, y Temporada enseña en cada competición qué premios faltan.",
+        "En tu Perfil, «Pedir a Utilo»: pídenos un cambio, cuéntanos un fallo o pregúntanos una duda, y mira cómo va.",
+        "Las facturas emitidas tienen su PDF, que se ve y se manda al equipo con un botón, y los PDF de cada trimestre se bajan juntos para la gestoría."
+      ]
+    },
     {
       "v": "5.38.2-1.0.1",
       "fecha": "12/12/2026",
