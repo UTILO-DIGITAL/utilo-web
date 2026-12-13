@@ -940,10 +940,10 @@
    "tarea": "T0913",
    "titulo": "La clasificación desempata por el enfrentamiento directo",
    "pr": 549,
-   "commit": "e3e14df9",
-   "ultimo": "T0913: K-05 elige la liga del viernes por su chip en Filtros",
+   "commit": "53bbf68e",
+   "ultimo": "T0913: Al día con main (T0961)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-12T22:57:40.535Z",
+   "fecha": "2026-12-13T07:19:51.879Z",
    "toca": [
     "konamigas"
    ],
