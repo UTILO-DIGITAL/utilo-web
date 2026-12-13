@@ -41,7 +41,7 @@
     cobros_anular: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
     cobros_de_mas: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'EQUIPOS_LISTA'], cobros_senal_baja: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES'],
     cobros_devolver: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS'], cobros_confirmar_sin_senal: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA'],
-    cobros_mensaje: [], cobros_enviar: ['COBROS_EQUIPOS'], cobros_facturar: ['COBROS_EQUIPOS', 'COBROS_LISTA'],
+    cobros_mensaje: [], cobros_enviar: ['COBROS_EQUIPOS'], cobros_facturar: ['COBROS_EQUIPOS', 'COBROS_LISTA'], factura: [],
     cobros_descuento: ['COBROS_DESCUENTOS', 'COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
     cobros_descuento_quitar: ['COBROS_DESCUENTOS', 'COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS']
   };
@@ -531,7 +531,7 @@
             '<button type="button" class="u-btn u-btn-accion eq5-mas" id="eq-cobro" data-apuntar="" hidden>' + ICO.mas + '<span>Apuntar cobro</span></button>' : '') +
         '</div><div class="eq5-chips" id="eq-chips"></div>' +
         '<div class="aj5-cuerpo" id="eq-cuerpo"><div class="kz-centro" role="status"><div class="u-carga"></div></div></div>' +
-        '<input type="file" id="eq-subir" accept="image/*" multiple hidden>' +
+        '<input type="file" id="eq-subir" accept="image/*" multiple hidden><div id="eq-area" hidden></div>' +
         '<div class="u-velo" id="eq-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="eq-vt"><div class="n-ventana" id="eq-vent"></div></div></div>';
       var $ = function (id) { return el.querySelector('#' + id); };
       var cuerpo = $('eq-cuerpo'), velo = $('eq-velo'), vent = $('eq-vent');
@@ -838,7 +838,9 @@
           ? '<a class="aj5-per eq5-ir" href="?s=camisetas&ficha=' + encodeURIComponent(j.ID_CAMISETA) + '" data-sx="CAMISETAS"><span>' + texto(camisetaTxt(j)) + '</span><span class="aj5-fin eq5-pr">' + texto(j.CAMISETA_ESTADO) + ' ' + ICO.flecha + '</span></a>'
           : '<div class="aj5-per"><span>' + texto(camisetaTxt(j)) + '</span><span class="aj5-fin eq5-pr">' + texto(j.CAMISETA_ESTADO) + '</span></div>' : '';
         return '<div class="aj5-fcab"><div><span class="aj5-cod">' + texto(j.ID_JUGADORA || j.ID) + '</span><h2>' + texto(j.NOMBRE) + '</h2>' + (si(j.BUSCA_EQUIPO) ? pill('Busca equipo', 'ni') : '') + '</div>' +
-            '<span class="n-botones eq5-fbot">' + (j.ID_JUGADORA ? '<button type="button" class="u-btn" data-historial="jugadoras:' + texto(j.ID_JUGADORA) + '" aria-label="Quién cambió qué">' + ICO.historial + '</button>' : '') +
+            // T0959 · «Ver su área»: lo que ve ella, para mirar (solo socias; la base tampoco deja a nadie más).
+            '<span class="n-botones eq5-fbot">' + (j.ID_JUGADORA && SOCIO ? '<button type="button" class="u-btn" data-ver-area="' + texto(j.ID_JUGADORA) + '" data-nombre="' + texto(j.NOMBRE) + '">Ver su área</button>' : '') +
+            (j.ID_JUGADORA ? '<button type="button" class="u-btn" data-historial="jugadoras:' + texto(j.ID_JUGADORA) + '" aria-label="Quién cambió qué">' + ICO.historial + '</button>' : '') +
             (j.ID_JUGADORA ? '<button type="button" class="u-btn" data-editar-j="' + texto(j.ID_JUGADORA) + '">' + ICO.lapiz + 'Editar</button>' : '') + '</span></div>' +
           avs.map(function (a, i) { return avisoHtml(a, i === 0); }).join('') +
           (suyas.length ? ap('Equipos', '', suyas.map(function (x) {
@@ -1005,6 +1007,12 @@
           return '<div class="aj5-per"><span>' + texto(d.MOTIVO || 'Descuento') + '<small>' + texto(euros(d.IMPORTE) + ' sin IVA' + (quien ? '. ' + quien : '')) + '</small></span>' +
             '<span class="aj5-fin eq5-nw">' + texto(menos(num(d.IMPORTE_IVA) || d.IMPORTE)) + (baja ? '' : ' <button type="button" class="u-btn u-btn-texto" data-quitar-descuento="' + texto(d.ID) + '">Quitar</button>') + '</span></div>';
         }).join(''));
+        // T0904 · Sus facturas emitidas: el PDF y mandarlo (lo demás de cada una, en Economía › Facturas).
+        var facs = String(e.FACTURAS || '').split(/,\s*/).filter(Boolean), correoFac = eq.FACTURA_EMAIL || '';
+        if (facs.length) html += ap(facs.length > 1 ? 'Sus facturas' : 'Su factura', correoFac ? 'Correo de factura: ' + correoFac : 'Sin correo de factura', facs.map(function (n) {
+          return '<div class="aj5-per"><span><b>' + texto(n) + '</b>' + (/^FR/.test(n) ? '<small>Rectificativa</small>' : '') + '</span><span class="aj5-fin eq5-nw">' +
+            '<button type="button" class="u-btn u-btn-texto" data-ver-fac="' + texto(n) + '">Ver el PDF</button><button type="button" class="u-btn u-btn-texto" data-mandar-fac="' + texto(n) + '">Mandar</button></span></div>';
+        }).join('') + (correoFac ? '' : '<p class="aj5-nota">No dio correo para la factura. Ponlo en Editar › Datos de la factura, o ábrela y mándala tú por WhatsApp.</p>'));
         html += ap('Cobros de ' + nombre, '', cobs.length ? cobs.map(function (c) {
           var x = cobroTxt(c);
           return '<div class="aj5-per' + (x.anulado ? ' aj5-baja' : '') + '"><span>' + texto(x.titulo) + '<small>' + texto(x.detalle) + (x.anulado ? '. Anulado: ' + texto(c.MOTIVO_ANULADO || '') : '') + (c.NOTAS && !x.anulado ? '. ' + texto(c.NOTAS) : '') + '</small></span>' +
@@ -1416,11 +1424,53 @@
       }
       function formFacturar(ie) {
         var e = M.cobEq[ie]; if (!e) return;
+        var correoFac = (M.ixEq[ie] || {}).FACTURA_EMAIL || '';
         formulario('Emitir la factura', e.NOMBRE, dl([['A nombre de', texto(e.FACTURA_NOMBRE || '')], ['NIF', texto(e.FACTURA_NIF || '')],
           ['Importe', texto(euros(e.INSCRIPCION_PAGADA)) + ' <small>con IVA (' + texto(e.TIPO_IVA || '') + ')</small>']]) +
-          '<p class="aj5-nota">Con el siguiente número de la serie. La señal y las camisetas, sin IVA, no van en ella. Una factura no se borra: se anula en Economía.</p>', 'Emitir', function () {
-            return llamar('cobros_facturar', { ie: ie }).then(function (r) { return 'Factura ' + ((r && r.numero) || '') + ' emitida'; });
+          (correoFac ? '<label class="aj5-check ec5-mandar"><input type="checkbox" id="f-mandar" checked><span><b>Mandarla ahora al equipo</b><small>A ' + texto(correoFac) + ', el correo de factura que dieron al inscribirse.</small></span></label>'
+            : '<p class="aj5-nota">No dieron correo para la factura: después de emitirla, ábrela y mándala tú.</p>') +
+          '<p class="aj5-nota">Con el siguiente número de la serie. La señal y las camisetas, sin IVA, no van en ella. Una factura no se borra: se anula en Economía.</p>',
+          correoFac ? 'Emitir y mandar' : 'Emitir la factura', function () {
+            var mandar = val('f-mandar') === true;
+            return llamar('cobros_facturar', { ie: ie }).then(function (r) {
+              var hecho = 'Factura ' + ((r && r.numero) || '') + ' emitida';
+              if (!r || !r.id) return hecho;
+              // T0904 · Su PDF y, si se ha pedido, mandarlo. La factura ya está emitida: si esto falla, se dice y se sigue.
+              return llamar('factura', mandar ? { factura: r.id, mandar: {} } : { factura: r.id }).then(function (x) {
+                return mandar ? hecho + (x && x.buzon ? ' y dejada en el buzón de pruebas' : ' y mandada a ' + (x && x.para || 'su correo')) : hecho;
+              }, function (er) { return hecho + (mandar ? ', pero no se ha mandado: ' : ', pero su PDF no se ha hecho: ') + limpio(er); });
+            });
+          }, function () {
+            vent.onchange = function (ev) { if (ev.target.id === 'f-mandar') vent.querySelector('[type=submit]').textContent = ev.target.checked ? 'Emitir y mandar' : 'Emitir la factura'; };
           });
+      }
+      /** T0904 · Abre el PDF de una factura emitida (por su número): la pestaña, al pulsar; el enlace firmado, cuando llega. */
+      function verFactura(numero) {
+        var w = window.open('', '_blank');
+        if (w) w.document.title = 'Preparando…';
+        llamar('factura', { factura: numero }).then(function (r) {
+          return ctx.llamar('archivo_firmar', [{ cubo: 'facturas', rutas: [r.ruta] }]).then(function (m) {
+            var u = m && m[r.ruta];
+            if (!u) throw new Error('No se ha podido abrir: vuelve a intentarlo.');
+            if (w) w.location.href = u; else window.location.href = u;
+          });
+        }).catch(function (er) { if (w) w.close(); ctx.aviso(limpio(er)); });
+      }
+      /** T0904 · Mandar una factura emitida adjunta: el correo y el texto, los de la base; se pueden cambiar. */
+      function formMandarFactura(numero) {
+        ctx.llamar('economia_papel', [{ factura: numero }]).then(function (d) {
+          d = d || {};
+          if (d.estado === 'Anulada') { ctx.aviso(numero + ' está anulada: ya no se manda.'); return; }
+          formulario('Mandar la ' + numero, (d.cliente && d.cliente.nombre || '') + ' · ' + euros(d.total),
+            campo('Para', inp('f-para', d.correo || '', 'email', ' autocomplete="off" inputmode="email"'), d.correo ? 'El correo de factura del equipo. Puedes poner otro.' : 'No dieron correo para la factura: escribe uno.') +
+            campo('Mensaje', '<textarea id="f-texto" rows="6">' + texto(d.texto || '') + '</textarea>') +
+            '<p class="aj5-nota">Va adjunto: ' + texto(d.archivo || numero + '.pdf') + '.</p>',
+            'Mandar la factura', function () {
+              return llamar('factura', { factura: numero, mandar: { para: val('f-para'), texto: val('f-texto'), asunto: d.asunto } }).then(function (r) {
+                return r && r.buzon ? 'Dejada en el buzón de pruebas: aquí no salen correos' : 'Mandada a ' + (r && r.para || val('f-para'));
+              });
+            });
+        }, function (er) { ctx.aviso(limpio(er)); });
       }
       /** El mensaje a la capitana, escrito por la base: por WhatsApp, por correo o copiado. */
       function verMensaje(ie, tipo) {
@@ -1490,8 +1540,38 @@
 
       /* ---------- eventos ---------- */
 
+      /* ---------- T0959 · «Ver su área» (verarea.js) ---------- */
+
+      var AREA = null;
+      this._cerrarArea = function () { if (AREA) { AREA.cerrar(); AREA = null; } };
+      /** Abre el área de una jugadora tal como la ve ella, en lugar de Equipos; «Volver a Equipos» deja la ficha como estaba. */
+      function verArea(id, nombre) {
+        var y = window.scrollY;
+        var abrir = function () {
+          var caja = $('eq-area');
+          el.classList.add('eq5-mirando');
+          caja.hidden = false;
+          window.scrollTo(0, 0);
+          AREA = window.VERAREA.abrir(caja, ctx, { jugadora: id, nombre: nombre, textoVolver: 'Volver a Equipos', volver: function () {
+            if (AREA) AREA.cerrar();
+            AREA = null;
+            caja.hidden = true;
+            el.classList.remove('eq5-mirando');
+            window.scrollTo(0, y);
+          } });
+        };
+        if (window.VERAREA) { abrir(); return; }
+        var sc = document.createElement('script');
+        sc.src = ((document.querySelector('script[src*="konamigas/secciones/equipos.js"]') || {}).src || '').replace(/equipos\.js/, 'verarea.js');
+        sc.onload = abrir;
+        sc.onerror = function () { ctx.aviso('No se ha podido abrir su área. Comprueba la conexión.'); };
+        document.head.appendChild(sc);
+      }
+
       el.addEventListener('click', function (ev) {
         var t = ev.target, b;
+        if (AREA && $('eq-area').contains(t)) return; // T0959: lo de «Ver su área» lo lleva verarea.js
+        if ((b = t.closest('[data-ver-area]'))) { verArea(b.getAttribute('data-ver-area'), b.getAttribute('data-nombre')); return; }
         if (t.closest('[data-cerrar]') && velo.contains(t)) { cerrar(); return; }
         if (t === velo) { cerrar(); return; }
         if (t.closest('[data-quitar-todo]')) { S.F = { que: 'todos', liga: '', sinGrupo: false, sinXporty: false }; S.FJ = { que: 'todas', equipo: '' }; S.FC = { que: 'todo' }; S.busca = ''; cerrar(); pintar(); return; }
@@ -1537,6 +1617,8 @@
         if ((b = t.closest('[data-senal-baja]'))) { formSenalBaja(b.getAttribute('data-senal-baja'), b.getAttribute('data-valor')); return; }
         if ((b = t.closest('[data-sin-senal]'))) { formSinSenal(b.getAttribute('data-sin-senal')); return; }
         if ((b = t.closest('[data-facturar]'))) { formFacturar(b.getAttribute('data-facturar')); return; }
+        if ((b = t.closest('[data-ver-fac]'))) { verFactura(b.getAttribute('data-ver-fac')); return; }
+        if ((b = t.closest('[data-mandar-fac]'))) { formMandarFactura(b.getAttribute('data-mandar-fac')); return; }
         if ((b = t.closest('[data-anular-cobro]'))) { formAnular(b.getAttribute('data-anular-cobro')); return; }
         if ((b = t.closest('[data-descuento]'))) { formDescuento(b.getAttribute('data-descuento')); return; }
         if ((b = t.closest('[data-quitar-descuento]'))) { formQuitarDescuento(b.getAttribute('data-quitar-descuento')); return; }
@@ -1607,6 +1689,6 @@
       ctx.alCambiar(function (t) { if ((TABLAS.indexOf(t) >= 0 || DE_COBROS.indexOf(t) >= 0) && !velo.classList.contains('abierto')) pintar(); });
       T.leer(TABLAS).then(pintar, function (er) { cuerpo.innerHTML = vacio('No se ha podido leer', limpio(er)); });
     },
-    cerrar: function () {}
+    cerrar: function () { if (this._cerrarArea) this._cerrarArea(); } // T0959: si se sale mirando un área, se cierra y vuelve el menú
   });
 })();

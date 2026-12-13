@@ -35,15 +35,16 @@
   /** «611 00 00 01»: el teléfono para leerlo (sin el +34). */
   function telefono(tel) { var n = String(tel || '').replace(/[^\d+]/g, '').replace(/^\+34/, ''); return /^\d{9}$/.test(n) ? n.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4') : String(tel || ''); }
 
-  function htmlPersona(x, cap) {
+  function htmlPersona(x, cap, ella) {
     var falta = cap && x.falta;
-    return '<li><span class="ma-n">' + texto(x.dorsal || '—') + '</span><span class="ma-f-q">' + texto(x.nombre) + (x.yo ? ' (tú)' : '') +
+    return '<li><span class="ma-n">' + texto(x.dorsal || '—') + '</span><span class="ma-f-q">' + texto(x.nombre) + (x.yo && !ella ? ' (tú)' : '') +
       (falta ? '<small>falta: ' + texto(x.falta) + '</small>' : '') + '</span>' +
       (cap ? (falta ? '<span class="ma-falta">Falta</span>' : '<span class="ma-ok">Inscrita</span>') : '<span></span>') + '</li>';
   }
 
   function htmlEquipo(e, d) {
-    var cap = !!e.soy_capitana, pl = e.plantilla || [];
+    // T0959: d.viendo, lo mira un socio («Ver su área»): en tercera persona y sin botones para copiar.
+    var cap = !!e.soy_capitana, pl = e.plantilla || [], ella = !!(d && d.viendo);
     var h = '<section class="ma-eq"><h2>' + texto(e.nombre) + '</h2><p class="ma-sub">' +
       texto([e.liga_nombre || e.competicion, e.dia && String(e.liga_nombre || '').toLowerCase().indexOf(String(e.dia).toLowerCase()) < 0 ? DIAS_PL[e.dia] || e.dia : ''].filter(Boolean).join(', ') + (cap ? ', ' + plural(pl.length, 'jugadora', 'jugadoras') : '')) + '</p>';
     if (!e.liga) h += '<p class="ma-sin"><b>Aún sin liga</b><span>' + texto(e.estado === 'Solicitada' ? 'Konamigas está revisando la inscripción del equipo. Os dirá la liga, el día y la hora.' : 'Konamigas os dirá la liga, el día y la hora cuando cierre las ligas.') + '</span></p>';
@@ -52,26 +53,27 @@
       var wa = whatsapp(e.capitana.telefono);
       datos.push(['Capitana', texto(e.capitana.nombre) + (e.capitana.telefono ? '<small>' + (wa ? '<a href="' + texto(wa) + '" target="_blank" rel="noopener">' + texto(telefono(e.capitana.telefono)) + ' (WhatsApp)</a>' : texto(e.capitana.telefono)) + '</small>' : '')]);
     }
-    if (e.dorsal) datos.push(['Tu dorsal', texto(e.dorsal)]);
+    if (e.dorsal) datos.push([ella ? 'Su dorsal' : 'Tu dorsal', texto(e.dorsal)]);
     if (e.puesto) datos.push(['Va', texto(e.puesto + '.ª, ' + plural(e.pts || 0, 'punto', 'puntos'))]);
     if (datos.length) h += '<div class="ma-caja"><dl class="ma-dl">' + datos.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl></div>';
     if (cap && d && MA()) h += MA().htmlRecordar(e, d);
     if (cap) {
       var faltan = pl.filter(function (x) { return x.falta; }), bien = pl.filter(function (x) { return !x.falta; });
-      if (faltan.length) h += '<h3 class="ma-grupo">Les falta algo <span class="ma-c">' + faltan.length + '</span></h3><ul class="ma-lista ma-pers">' + faltan.map(function (x) { return htmlPersona(x, true); }).join('') + '</ul>';
+      if (faltan.length) h += '<h3 class="ma-grupo">Les falta algo <span class="ma-c">' + faltan.length + '</span></h3><ul class="ma-lista ma-pers">' + faltan.map(function (x) { return htmlPersona(x, true, ella); }).join('') + '</ul>';
       h += '<h3 class="ma-grupo">' + (faltan.length ? 'Inscritas' : 'Todas inscritas') + ' <span class="ma-c">' + bien.length + '</span></h3>' +
-        (bien.length ? '<ul class="ma-lista ma-pers">' + bien.map(function (x) { return htmlPersona(x, true); }).join('') + '</ul>' : '<p class="u-vacio">Aún no se ha inscrito nadie.</p>') +
-        '<div class="n-botones ma-botones"><button type="button" class="u-btn u-btn-accion" data-ma-copiar="' + texto(e.id) + '">Copiar el enlace para inscribirse</button></div>';
+        (bien.length ? '<ul class="ma-lista ma-pers">' + bien.map(function (x) { return htmlPersona(x, true, ella); }).join('') + '</ul>' : '<p class="u-vacio">Aún no se ha inscrito nadie.</p>') +
+        (ella ? '' : '<div class="n-botones ma-botones"><button type="button" class="u-btn u-btn-accion" data-ma-copiar="' + texto(e.id) + '">Copiar el enlace para inscribirse</button></div>');
     } else {
       var otras = pl.filter(function (x) { return !x.yo; });
       h += '<h3 class="ma-grupo">Compañeras <span class="ma-c">' + otras.length + '</span></h3>' +
-        (otras.length ? '<ul class="ma-lista ma-pers">' + otras.map(function (x) { return htmlPersona(x, false); }).join('') + '</ul>' : '<p class="u-vacio">Aún no se ha inscrito nadie más.</p>');
+        (otras.length ? '<ul class="ma-lista ma-pers">' + otras.map(function (x) { return htmlPersona(x, false, ella); }).join('') + '</ul>' : '<p class="u-vacio">Aún no se ha inscrito nadie más.</p>');
     }
     return h + '</section>';
   }
 
   function htmlEquipos(d) {
     var eqs = (d && d.equipos) || [];
+    if (!eqs.length && d && d.viendo) return '<div class="ma-vacio"><h2>Esta temporada no está en ningún equipo</h2><p>Cuando se inscriba en uno, aquí saldrán su capitana y sus compañeras.</p></div>';
     if (!eqs.length) return '<div class="ma-vacio"><h2>Esta temporada no estás en ningún equipo</h2><p>Cuando te inscribas en uno, aquí verás a tu capitana y a tus compañeras.</p>' +
       '<div class="n-botones"><a class="u-btn u-btn-accion" href="../inscribir/?f=jugadora">Inscribirme en un equipo</a></div></div>';
     return eqs.map(function (e) { return htmlEquipo(e, d); }).join('');
@@ -79,7 +81,9 @@
 
   var API = { htmlEquipos: htmlEquipos, htmlEquipo: htmlEquipo, enlace: enlace, whatsapp: whatsapp, telefono: telefono };
   if (typeof module !== 'undefined') module.exports = API;
-  if (typeof window === 'undefined' || !window.UN) return;
+  if (typeof window === 'undefined') return;
+  window.MIEQUIPO = API; // T0959: «Ver su área» (verarea.js) lo pinta igual
+  if (!window.UN) return;
 
   window.UN.registrar('MIEQUIPO', {
     abrir: function (el, ctx) {

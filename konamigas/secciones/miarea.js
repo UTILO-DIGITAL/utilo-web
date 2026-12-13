@@ -75,7 +75,8 @@
   }
   /** «Ganasteis 3–1», «Empatasteis 2–2», «Perdisteis 1–4» (con la fecha, para «la última vez»). */
   function frase(mios, suyos) {
-    return (mios > suyos ? 'Ganasteis ' : mios < suyos ? 'Perdisteis ' : 'Empatasteis ') + mios + '–' + suyos;
+    // T0959: mirando un socio, «Ganaron», «Empataron», «Perdieron».
+    return (mios > suyos ? (ELLA ? 'Ganaron ' : 'Ganasteis ') : mios < suyos ? (ELLA ? 'Perdieron ' : 'Perdisteis ') : (ELLA ? 'Empataron ' : 'Empatasteis ')) + mios + '–' + suyos;
   }
   /** Sus equipos de ahora que aún no tienen partidos (sin liga o sin calendario): «sin calendario». */
   function sinCalendario(d) {
@@ -92,6 +93,13 @@
 
   /* ---------- «¿Vas?» (T0955) ---------- */
 
+  /** T0959 · Si lo está mirando un socio («Ver su área», d.viendo): en tercera persona y sin botones. Lo ponen las funciones
+   *  que pintan una pantalla entera (htmlPartidos, htmlFicha, htmlTu) antes de pintar. */
+  var ELLA = false;
+  function voz(d) { ELLA = !!(d && d.viendo); }
+  /** El texto en segunda persona o, si mira un socio, en tercera. */
+  function tu(t, ella) { return ELLA ? ella : t; }
+
   /** «A, B y C». */
   function lista(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1]; }
   /** Su respuesta en un partido: 'voy', 'no', 'sin' (puede decirlo y no lo ha dicho) o '' (no es de las que dicen si van). */
@@ -100,13 +108,14 @@
     if (!a) return '';
     if (a.yo === true) return 'voy';
     if (a.yo === false) return 'no';
+    if (ELLA) return (a.sin || []).some(function (x) { return x.yo; }) ? 'sin' : ''; // T0959: el socio no puede, ella sí
     return a.puedo ? 'sin' : '';
   }
   /** «Vais 7, 1 no puede y 3 sin decir» (sin las partes a cero); '' si el equipo no tiene a nadie. */
   function cuantas(a) {
     if (!a) return '';
     var v = (a.van || []).length, n = (a.no || []).length, s = (a.sin || []).length, partes = [];
-    if (v) partes.push(v === 1 ? 'Va 1' : 'Vais ' + v);
+    if (v) partes.push(v === 1 ? 'Va 1' : tu('Vais ', 'Van ') + v);
     if (n) partes.push(n + (n === 1 ? ' no puede' : ' no pueden'));
     if (s) partes.push(s + ' sin decir');
     var t = lista(partes);
@@ -132,11 +141,11 @@
   function htmlRecordar(e, d) {
     var p = proximos(d).filter(function (x) { return x.equipo === e.id && x.asistencia; })[0];
     if (!p) return '';
-    var a = p.asistencia, sin = (a.sin || []).length, l = larga(p.fecha);
+    var a = p.asistencia, sin = (a.sin || []).length, l = larga(p.fecha), ella = !!d.viendo; // T0959: lo mira un socio, sin copiar
     return '<div class="ma-sin ma-recordar"><b>' + texto(l.charAt(0).toUpperCase() + l.slice(1) + ', contra ' + p.rival_nombre) + '</b><span>' +
-      texto((a.van || []).length ? ((a.van.length === 1 ? 'Va 1.' : 'Vais ' + a.van.length + '.')) : 'Aún no ha dicho nadie que vaya.') + ' ' +
+      texto((a.van || []).length ? ((a.van.length === 1 ? 'Va 1.' : (ella ? 'Van ' : 'Vais ') + a.van.length + '.')) : 'Aún no ha dicho nadie que vaya.') + ' ' +
       texto(sin ? (sin === 1 ? 'Falta 1 por decir si va.' : 'Faltan ' + sin + ' por decir si van.') : 'Todas han dicho si van.') + '</span>' +
-      (sin ? '<button type="button" class="u-btn" data-ma-recordar="' + texto(p.id) + '">Copiar recordatorio para el grupo</button>' : '') + '</div>';
+      (sin && !ella ? '<button type="button" class="u-btn" data-ma-recordar="' + texto(p.id) + '">Copiar recordatorio para el grupo</button>' : '') + '</div>';
   }
 
   /* ======================= pantalla ======================= */
@@ -158,6 +167,7 @@
   function htmlVas(p, claro) {
     var a = p.asistencia, r = respuesta(p);
     if (!a || !r) return '';
+    if (ELLA) return '<p class="ma-vas-dicho">' + { voy: 'Ha dicho que va.', no: 'Ha dicho que no puede.', sin: 'Aún no ha dicho si va.' }[r] + '</p>'; // T0959
     if (!a.puedo) return '<p class="ma-vas-dicho">' + (r === 'voy' ? 'Dijiste que ibas.' : 'Dijiste que no podías.') + '</p>';
     var b = function (voy, t) {
       var on = (voy && r === 'voy') || (!voy && r === 'no');
@@ -174,7 +184,7 @@
     return g.map(function (x) {
       var l = a[x[0]];
       return '<h3 class="ma-grupo">' + x[1] + ' <span class="ma-c">' + l.length + '</span></h3><div class="ma-noms' + (x[0] === 'sin' ? ' ma-noms-sin' : '') + '">' +
-        l.map(function (n) { return '<span class="ma-nom">' + texto(n.nombre) + (n.yo ? ' (tú)' : '') + '</span>'; }).join('') + '</div>';
+        l.map(function (n) { return '<span class="ma-nom">' + texto(n.nombre) + (n.yo && !ELLA ? ' (tú)' : '') + '</span>'; }).join('') + '</div>';
     }).join('');
   }
 
@@ -199,14 +209,17 @@
     // T0955: en los próximos, a la derecha su respuesta (Vas, No vas, ¿Vas?), y el equipo abajo.
     var r = jugado ? '' : respuesta(p);
     var der = jugado && p.mis_goles ? '<span class="ma-gol">' + texto(plural(p.mis_goles, 'gol', 'goles')) + '</span>'
-      : r ? '<span class="ma-r ma-r-' + r + '">' + { voy: 'Vas', no: 'No vas', sin: '¿Vas?' }[r] + '</span>' : chip(p, d);
+      : r ? '<span class="ma-r ma-r-' + (ELLA && r === 'sin' ? 'nada' : r) + '">' + (ELLA ? { voy: 'Va', no: 'No va', sin: 'Sin decir' } : { voy: 'Vas', no: 'No vas', sin: '¿Vas?' })[r] + '</span>' : chip(p, d);
     return '<li><button type="button" class="ma-f" data-ma-ficha="' + texto(p.id) + '">' + izq +
       '<span class="ma-f-q">contra ' + texto(p.rival_nombre) + '<small>' + texto(abajo) + (r ? ' ' + chip(p, d) : '') + '</small></span>' + der + '</button></li>';
   }
 
   function htmlPartidos(d, S) {
+    voz(d);
     var eqs = d.equipos || [];
     if (!eqs.length) {
+      if (ELLA) return '<div class="ma-vacio"><h2>Esta temporada no está en ningún equipo</h2><p>Ella ve cómo inscribirse en un equipo o pedir que le busquen uno.</p>' +
+        ((d.temporadas || []).length ? '<p class="u-nota">Sus temporadas pasadas, en Su perfil.</p>' : '') + '</div>';
       return '<div class="ma-vacio"><h2>Esta temporada no estás en ningún equipo</h2>' +
         '<p>Si tu equipo ya está inscrito, inscríbete en él con el enlace que te pase tu capitana. Si no tienes equipo, apúntate y Konamigas te ayuda a encontrar uno.</p>' +
         '<div class="n-botones"><a class="u-btn u-btn-accion" href="../inscribir/?f=jugadora">Inscribirme en un equipo</a><a class="u-btn" href="../inscribir/?f=banco">Busco equipo</a></div>' +
@@ -219,21 +232,21 @@
     var avisoSin = sin.map(function (e) {
       return '<div class="ma-sin"><b>' + texto(e.nombre) + ': aún sin calendario</b><span>' +
         texto((e.liga ? 'Konamigas está preparando los partidos de ' + (e.liga_nombre || 'vuestra liga') : 'Konamigas está haciendo las ligas de ' + (e.competicion || 'la competición')) +
-          '. Cuando estén, los verás aquí con el día, la hora y el campo.' + (e.empieza && e.empieza >= d.hoy ? ' Empieza el ' + larga(e.empieza) + '.' : '')) + '</span></div>';
+          '. Cuando estén, ' + tu('los verás', 'saldrán') + ' aquí con el día, la hora y el campo.' + (e.empieza && e.empieza >= d.hoy ? ' Empieza el ' + larga(e.empieza) + '.' : '')) + '</span></div>';
     }).join('');
     if (S.vista === 'jug') {
       h += jug.length ? '<ul class="ma-lista">' + jug.map(function (p) { return fila(p, d, true); }).join('') + '</ul>'
-        : '<p class="u-vacio">Aún no has jugado ningún partido esta temporada.</p>';
+        : '<p class="u-vacio">' + tu('Aún no has jugado', 'Aún no ha jugado') + ' ningún partido esta temporada.</p>';
       return h;
     }
     if (!prox.length) {
-      h += avisoSin || '<p class="u-vacio">No tienes partidos programados. Cuando Konamigas ponga los siguientes, saldrán aquí.</p>';
+      h += avisoSin || '<p class="u-vacio">' + tu('No tienes', 'No tiene') + ' partidos programados. Cuando Konamigas ponga los siguientes, saldrán aquí.</p>';
       return h;
     }
     h += htmlProximo(prox[0], d);
     if (prox.length > 1) h += '<h3 class="ma-grupo">Después</h3><ul class="ma-lista">' + prox.slice(1).map(function (p) { return fila(p, d, false); }).join('') + '</ul>';
     h += avisoSin;
-    h += '<a class="ma-enl" href="?s=ligas">Clasificación y resultados ' + ICO.flecha + '</a>';
+    if (!ELLA) h += '<a class="ma-enl" href="?s=ligas">Clasificación y resultados ' + ICO.flecha + '</a>';
     return h;
   }
 
@@ -255,16 +268,17 @@
   }
 
   function htmlFicha(p, d) {
+    voz(d);
     var r = resultado(p), jugado = p.estado !== 'Programado' || String(p.fecha) < d.hoy;
     var mio = p.equipo_nombre, suyo = p.rival_nombre;
     var centro = r ? p.mios + '–' + p.suyos : (jugado ? '—' : (p.hora || '--:--'));
     var vs = p.local ? [mio, centro, suyo] : [suyo, r ? p.suyos + '–' + p.mios : centro, mio];
     var donde = [p.campo, p.instalacion_nombre || p.instalacion].filter(Boolean).join(', ');
-    return '<button type="button" class="ma-atras" data-ma-volver>' + ICO.atras + 'Tus partidos</button>' +
+    return '<button type="button" class="ma-atras" data-ma-volver>' + ICO.atras + tu('Tus partidos', 'Sus partidos') + '</button>' +
       '<div class="ma-vs"><span>' + texto(vs[0]) + '</span><b>' + texto(vs[1]) + '</b><span>' + texto(vs[2]) + '</span></div>' +
       '<p class="ma-vs-l">' + texto([p.liga, p.jornada ? 'jornada ' + p.jornada : '', p.ronda || ''].filter(Boolean).join(', ')) + '</p>' +
       (jugado && !r ? '<p class="ma-estado">' + texto(sinResultado(p) + (p.motivo ? ': ' + p.motivo : '')) + '</p>' : '') +
-      (r && p.mis_goles ? '<p class="ma-estado ma-estado-gol">Marcaste ' + texto(plural(p.mis_goles, 'gol', 'goles')) + '</p>' : '') +
+      (r && p.mis_goles ? '<p class="ma-estado ma-estado-gol">' + tu('Marcaste ', 'Marcó ') + texto(plural(p.mis_goles, 'gol', 'goles')) + '</p>' : '') +
       (jugado ? '' : htmlVas(p, true)) +
       '<div class="ma-caja"><dl class="ma-dl">' +
         '<div><dt>Cuándo</dt><dd>' + texto(cuando(p.fecha, d.hoy) === 'Hoy' || cuando(p.fecha, d.hoy) === 'Mañana' ? cuando(p.fecha, d.hoy) + ', ' + larga(p.fecha) : larga(p.fecha).replace(/^./, function (c) { return c.toUpperCase(); })) + (p.hora ? '<small>a las ' + texto(p.hora) + '</small>' : '') + '</dd></div>' +
@@ -273,7 +287,7 @@
       (!jugado || !r ? htmlRival(p) : '') +
       (jugado ? '' : htmlQuien(p)) +
       '<div class="n-botones ma-botones">' + (p.mapa && !jugado ? '<a class="u-btn" href="' + texto(p.mapa) + '" target="_blank" rel="noopener">' + ICO.mapa + 'Cómo llegar</a>' : '') +
-      '<a class="u-btn" href="?s=ligas">Ver ' + texto(p.liga || 'la liga') + '</a></div>';
+      (ELLA ? '' : '<a class="u-btn" href="?s=ligas">Ver ' + texto(p.liga || 'la liga') + '</a>') + '</div>';
   }
 
   function esqueleto() { return '<div class="ma-esq" aria-hidden="true"><i class="ma-esq-seg"></i><i class="ma-esq-prox"></i><i></i><i></i><i></i></div>'; }
@@ -281,11 +295,12 @@
   /* ======================= «Tú», en el Perfil ======================= */
 
   function htmlTu(d) {
+    voz(d);
     if (!d.ficha && !(d.equipos || []).length && !(d.temporadas || []).length) return '';
     var n = numeros(d), h = '';
     // Cada cifra con su palabra y su ayuda: [cifra, palabra, ayuda].
     var cifras = [[n.goles, n.goles === 1 ? 'gol' : 'goles', 'esta temporada'], [n.partidos, n.partidos === 1 ? 'partido' : 'partidos',
-      n.partidos_equipo > n.partidos ? 'de los ' + n.partidos_equipo + ' de tu equipo' : 'de tu equipo']];
+      n.partidos_equipo > n.partidos ? 'de los ' + n.partidos_equipo + ' de ' + tu('tu', 'su') + ' equipo' : 'de ' + tu('tu', 'su') + ' equipo']];
     if (n.puestos.length === 1) cifras.push([puesto(n.puestos[0].puesto), n.puestos[0].equipo, 'en ' + (n.puestos[0].liga || 'su liga')]);
     if ((d.equipos || []).length || (d.temporadas || []).length) {
       h += '<div class="ma-cifras">' + cifras.map(function (c) {
@@ -294,17 +309,17 @@
       if (n.puestos.length > 1) h += '<ul class="ma-puestos">' + n.puestos.map(function (x) { return '<li><b>' + texto(puesto(x.puesto)) + '</b> ' + texto(x.equipo) + '<small>' + texto(x.liga || '') + '</small></li>'; }).join('') + '</ul>';
     }
     var ts = d.temporadas || [];
-    h += '<h3 class="ma-grupo">Todas tus temporadas</h3>' + (ts.length ? '<ul class="ma-lista ma-temps">' + ts.map(function (t) {
+    h += '<h3 class="ma-grupo">' + tu('Todas tus temporadas', 'Todas sus temporadas') + '</h3>' + (ts.length ? '<ul class="ma-lista ma-temps">' + ts.map(function (t) {
       return '<li><span class="ma-f-q">' + texto(t.nombre) + '<small>' + texto((t.equipos || []).map(function (e) { return e.nombre + (e.liga ? ', ' + e.liga : ''); }).join(' y ')) + '</small></span>' +
         '<span class="ma-t-n"><b>' + texto(t.goles || 0) + '</b> ' + ((t.goles || 0) === 1 ? 'gol' : 'goles') + '<small>' + texto(plural(t.partidos || 0, 'partido', 'partidos')) + '</small></span></li>';
-    }).join('') + '</ul>' : '<p class="u-vacio">Aún no tienes ninguna temporada.</p>') +
+    }).join('') + '</ul>' : '<p class="u-vacio">' + tu('Aún no tienes', 'Aún no tiene') + ' ninguna temporada.</p>') +
       '<p class="u-nota">Las temporadas de antes salen cuando Konamigas cargue el histórico.</p>';
     var f = d.ficha;
     if (f) {
       var datos = [['Teléfono', telefono(f.telefono)], ['Correo', f.email], ['Instagram', f.instagram ? '@' + String(f.instagram).replace(/^@/, '') : ''], ['Idioma', f.idioma],
         ['Documento', f.documento ? (f.tipo_documento || 'Documento') + ' •••••' + f.documento : ''], ['En lo público', f.publico]].filter(function (x) { return x[1]; });
-      h += '<h3 class="ma-grupo">Tus datos</h3><div class="ma-caja"><dl class="ma-dl">' + datos.map(function (x) { return '<div><dt>' + texto(x[0]) + '</dt><dd>' + texto(x[1]) + '</dd></div>'; }).join('') + '</dl></div>' +
-        '<p class="u-nota">¿Algo está mal? Díselo a tu capitana o escribe a Konamigas: aquí no se cambia.</p>';
+      h += '<h3 class="ma-grupo">' + tu('Tus datos', 'Sus datos') + '</h3><div class="ma-caja"><dl class="ma-dl">' + datos.map(function (x) { return '<div><dt>' + texto(x[0]) + '</dt><dd>' + texto(x[1]) + '</dd></div>'; }).join('') + '</dl></div>' +
+        '<p class="u-nota">' + tu('¿Algo está mal? Díselo a tu capitana o escribe a Konamigas: aquí no se cambia.', 'Sus datos se cambian en su ficha de Equipos.') + '</p>';
     }
     return h;
   }
@@ -384,7 +399,8 @@
     larga: larga, media: media, sinCalendario: sinCalendario, numeros: numeros, htmlPartidos: htmlPartidos, htmlFicha: htmlFicha,
     htmlRival: htmlRival, htmlTu: htmlTu, pedir: pedir, texto: texto,
     respuesta: respuesta, cuantas: cuantas, marcar: marcar, recordatorio: recordatorio, htmlRecordar: htmlRecordar, htmlVas: htmlVas,
-    htmlQuien: htmlQuien, lista: lista, poner: poner, decir: decir, enDirecto: enDirecto
+    htmlQuien: htmlQuien, lista: lista, poner: poner, decir: decir, enDirecto: enDirecto,
+    voz: voz, ella: function () { return ELLA; }
   };
   if (typeof module !== 'undefined') module.exports = API;
   if (typeof window === 'undefined') return;
