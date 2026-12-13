@@ -1770,9 +1770,9 @@
  },
  "bases": {
   "konamigas": {
-   "rama": "T0913-desempate-directo",
-   "commit": "5ce7882f",
-   "fecha": "2026-12-12T22:55:36.804Z",
+   "rama": "T0908-staff-ajustes",
+   "commit": "efbf83c7",
+   "fecha": "2026-12-13T09:24:24.166Z",
    "migraciones": [
     "20261105150000_latido.sql",
     "20261105170000_acceso.sql",
@@ -1864,6 +1864,7 @@
     "20261212120000_asistencia.sql",
     "20261212210000_cron_limpiar.sql",
     "20261212220000_mi_area_de.sql",
+    "20261213090000_ajustes_staff.sql",
     "20261213100000_desempate_directo.sql"
    ]
   },
