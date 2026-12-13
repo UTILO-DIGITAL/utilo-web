@@ -1355,10 +1355,10 @@
    "tarea": "T0951",
    "titulo": "Calendario y clasificación de las ligas, desde la portada de la inscripción",
    "pr": 550,
-   "commit": "6c7b7b45",
-   "ultimo": "T0951: Calendario y clasificación desde la portada de la inscripción",
+   "commit": "892f5ca9",
+   "ultimo": "T0951: Al día con main (T0961)",
    "quien": "Javi Canela",
-   "fecha": "2026-12-12T22:51:46.674Z",
+   "fecha": "2026-12-13T06:18:49.871Z",
    "toca": [
     "konamigas"
    ],
