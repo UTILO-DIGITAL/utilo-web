@@ -16,7 +16,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Para mí",
    "icono": "<path d=\"M4 13h4l2 3h4l2-3h4\"/><path d=\"M6.5 5h11L20 13v6H4v-6z\"/>",
    "web": "utilo/secciones/parami.js",
-   "version": "2942aa9997",
+   "version": "23a7a78b94",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -32,7 +32,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Tareas",
    "icono": "<rect x=\"3\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/><rect x=\"10\" y=\"4\" width=\"5\" height=\"11\" rx=\"1\"/><rect x=\"17\" y=\"4\" width=\"4\" height=\"7\" rx=\"1\"/>",
    "web": "utilo/secciones/tablero.js",
-   "version": "cdb0d0a20a",
+   "version": "12fcad0584",
    "perfiles": "todos",
    "config": {
     "VISTA": "ocho",
@@ -414,6 +414,7 @@ window.NUCLEO_MONTAJE = {
        "Esperando",
        "En cola",
        "En curso",
+       "Maqueta para ver",
        "Necesita tu respuesta",
        "Bloqueada",
        "Para revisar",
@@ -504,6 +505,10 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "QUE_MIRAR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MAQUETA",
       "tipo": "texto"
      },
      {
@@ -896,6 +901,7 @@ window.NUCLEO_MONTAJE = {
        "Esperando",
        "En cola",
        "En curso",
+       "Maqueta para ver",
        "Necesita tu respuesta",
        "Bloqueada",
        "Para revisar",
@@ -986,6 +992,10 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "QUE_MIRAR",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MAQUETA",
       "tipo": "texto"
      },
      {
