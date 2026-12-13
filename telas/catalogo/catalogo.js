@@ -59,7 +59,14 @@
     return [t.composicion, t.ancho ? String(t.ancho).replace(/\s*cm$/i, '') + ' cm' : ''].filter(Boolean).join(' · ');
   }
 
-  var CAT = { filtrar: filtrar, grupos: grupos, filasFicha: filasFicha, lineaTarjeta: lineaTarjeta };
+  /** T0773 · La miniatura (640 px) de una foto del almacén de Supabase («…-g.jpg» → «…-m.jpg»), para la rejilla y los
+   *  colores del diseño; la grande, en la ficha. Una foto de Drive o «data:», tal cual. */
+  function mini(url) {
+    var u = String(url || '');
+    return /\/storage\/v1\/object\/public\/[\w-]+\/[\w\/-]+-g\.(?:jpe?g|png|webp)$/i.test(u) ? u.replace(/-g\.(\w+)$/, '-m.$1') : u;
+  }
+
+  var CAT = { filtrar: filtrar, grupos: grupos, filasFicha: filasFicha, lineaTarjeta: lineaTarjeta, mini: mini };
   if (typeof window === 'undefined' || typeof document === 'undefined') { if (typeof module !== 'undefined') module.exports = CAT; return; }
 
   /* ======================= la página ======================= */
@@ -68,9 +75,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var datos = null, tecnica = 'Todas', buscado = '';
 
-  function foto(t, alt) {
+  function foto(t, alt, pequena) {
     // Si la foto no carga (borrada en Drive, sin permiso, sin conexión), «Sin foto» en lugar del hueco.
-    return t.foto ? '<img src="' + texto(t.foto) + '" alt="' + texto(alt || '') + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;ca-sin&quot;>Sin foto</span>\'">' : '<span class="ca-sin">Sin foto</span>';
+    return t.foto ? '<img src="' + texto(pequena ? mini(t.foto) : t.foto) + '" alt="' + texto(alt || '') + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;ca-sin&quot;>Sin foto</span>\'">' : '<span class="ca-sin">Sin foto</span>';
   }
 
   function pintarFiltros() {
@@ -81,7 +88,7 @@
 
   function tarjeta(t) {
     return '<button class="ca-tarjeta" type="button" data-id="' + texto(t.id) + '" aria-label="' + texto(t.color + ', ' + t.id) + '">' +
-      '<div class="ca-foto">' + foto(t, '') + '</div><div>' +
+      '<div class="ca-foto">' + foto(t, '', true) + '</div><div>' +
       '<p class="ca-color">' + texto(t.color || t.id) + '</p>' +
       (lineaTarjeta(t) ? '<p class="ca-datos">' + texto(lineaTarjeta(t)) + '</p>' : '') +
       '<p class="ca-datos ca-codigo">' + texto(t.id) + '</p></div></button>';
@@ -110,7 +117,7 @@
       '<h3 id="ca-ficha-titulo">' + texto(t.color || t.id) + '</h3><div class="ca-codigo">' + texto(t.id) + '</div>' +
       (hermanas.length > 1 ? '<div class="ca-colores"><p>' + hermanas.length + ' colores de este diseño</p><div class="ca-muestras">' + hermanas.map(function (h) {
         return '<button class="ca-muestra" type="button" data-id="' + texto(h.id) + '" aria-label="' + texto(h.color || h.id) + '" aria-current="' + (h.id === t.id) + '">' +
-          (h.foto ? '<img src="' + texto(h.foto) + '" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=\'' + texto(h.id.slice(-2)) + '\'">' : texto(h.id.slice(-2))) + '</button>';
+          (h.foto ? '<img src="' + texto(mini(h.foto)) + '" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML=\'' + texto(h.id.slice(-2)) + '\'">' : texto(h.id.slice(-2))) + '</button>';
       }).join('') + '</div></div>' : '') +
       '<dl class="ca-tecnico">' + filasFicha(t).map(function (x) { return '<dt>' + texto(x[0]) + '</dt><dd>' + texto(x[1]) + '</dd>'; }).join('') + '</dl>';
     f.hidden = false; $('ca-velo').hidden = false;
