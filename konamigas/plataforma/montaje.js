@@ -19,7 +19,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Hoy",
    "icono": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4\"/>",
    "web": "konamigas/secciones/hoy.js",
-   "version": "b6ce4ca2d8",
+   "version": "c0acf8693c",
    "perfiles": [
     "socio",
     "gestor",
@@ -40,7 +40,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Tareas",
    "icono": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"2\"/><path d=\"M8 8.5l1.5 1.5 2.5-2.5M8 14.5l1.5 1.5 2.5-2.5M14.5 9h2.5M14.5 15h2.5\"/>",
    "web": "konamigas/secciones/tablero.js",
-   "version": "38f907e615",
+   "version": "92fbe9ebbf",
    "perfiles": [
     "socio",
     "gestor",
@@ -67,7 +67,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Partidos",
    "icono": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"15\" r=\"2.6\"/>",
    "web": "konamigas/secciones/miarea.js",
-   "version": "45cea32f9b",
+   "version": "05eddb6f3d",
    "perfiles": [
     "capitana",
     "jugadora"
@@ -85,7 +85,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Equipo",
    "icono": "<circle cx=\"9\" cy=\"9\" r=\"3\"/><circle cx=\"16.5\" cy=\"10\" r=\"2.5\"/><path d=\"M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M14.5 15c2.6-.4 4.8.9 5.6 3.5\"/>",
    "web": "konamigas/secciones/miequipo.js",
-   "version": "2a56c1dba8",
+   "version": "6139b6fd21",
    "perfiles": [
     "capitana",
     "jugadora"
@@ -101,13 +101,15 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Equipos",
    "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16.5 14.3c2.4.1 4 1.7 4.5 4.6\"/>",
    "web": "konamigas/secciones/equipos.js",
-   "version": "cf03aed354",
+   "version": "2e3a70853a",
    "perfiles": [
     "socio",
     "gestor"
    ],
    "config": {},
    "api": [
+    "ligas_cambiar_liga",
+    "ligas_deshacer_cambio",
     "equipos_aviso",
     "equipos_aviso_deshacer",
     "equipos_casilla",
@@ -115,6 +117,9 @@ window.NUCLEO_MONTAJE = {
     "equipos_jugadora",
     "equipos_dorsal",
     "equipos_cambiar",
+    "equipos_cambiar_previo",
+    "equipos_baja_jugadora",
+    "equipos_baja_deshacer",
     "equipos_unir",
     "equipos_revision",
     "equipos_colocar",
@@ -150,7 +155,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Camisetas",
    "icono": "<path d=\"M9 3.5L4 6l-1.5 4.5 3 1V20.5h13V11.5l3-1L20 6l-5-2.5c-.4 1.5-1.6 2.5-3 2.5s-2.6-1-3-2.5z\"/>",
    "web": "konamigas/secciones/equipaciones.js",
-   "version": "dedfc69d93",
+   "version": "b676c2b244",
    "perfiles": [
     "socio",
     "arbitro",
@@ -171,6 +176,7 @@ window.NUCLEO_MONTAJE = {
     "camisetas_recuento",
     "camisetas_sacar",
     "camisetas_competicion",
+    "camisetas_quitar_cambio",
     "historial_fila"
    ]
   },
@@ -180,7 +186,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ligas",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "b0852d06ad",
+   "version": "b5bfa5dffd",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -220,7 +226,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Economía",
    "icono": "<path d=\"M17.5 6.2A7 7 0 1 0 17.5 17.8\"/><path d=\"M4.5 10.5h9M4.5 13.5h9\"/>",
    "web": "konamigas/secciones/finanzas.js",
-   "version": "8d02749b44",
+   "version": "51e75299c7",
    "perfiles": [
     "socio"
    ],
@@ -254,7 +260,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "d28384bce3",
+   "version": "f4e6ab7baf",
    "perfiles": [
     "socio"
    ],
@@ -280,7 +286,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ajustes",
    "icono": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>",
    "web": "konamigas/secciones/configuracion.js",
-   "version": "90e8dcfdb7",
+   "version": "954fd67fa2",
    "perfiles": [
     "socio"
    ],
@@ -301,7 +307,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Pedir a Utilo",
    "icono": "<path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/>",
    "web": "nucleo/secciones/pedir.js",
-   "version": "ced808caf9",
+   "version": "b9faa0c780",
    "perfiles": [
     "socio"
    ],
@@ -475,6 +481,24 @@ window.NUCLEO_MONTAJE = {
       "obligatoria": true
      },
      {
+      "nombre": "DESDE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ID_MODELO_ANTES",
+      "tipo": "ref",
+      "ref": "MODELOS"
+     },
+     {
+      "nombre": "ID_MODELO_SIGUIENTE",
+      "tipo": "ref",
+      "ref": "MODELOS"
+     },
+     {
+      "nombre": "DESDE_SIGUIENTE",
+      "tipo": "fecha"
+     },
+     {
       "nombre": "LOG",
       "tipo": "log"
      }
@@ -491,6 +515,12 @@ window.NUCLEO_MONTAJE = {
      ],
      "modelos_competicion_id_modelo_fkey": [
       "ID_MODELO"
+     ],
+     "modelos_competicion_id_modelo_antes_fkey": [
+      "ID_MODELO_ANTES"
+     ],
+     "modelos_competicion_id_modelo_siguiente_fkey": [
+      "ID_MODELO_SIGUIENTE"
      ],
      "modelos_competicion_id_competicion_id_modelo_key": [
       "ID_COMPETICION",
@@ -5344,6 +5374,22 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "BUSCA_EQUIPO",
       "tipo": "booleano"
+     },
+     {
+      "nombre": "NOMBRE_PILA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "APELLIDO_1",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "APELLIDO_2",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "INSTAGRAM",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}
@@ -6632,6 +6678,58 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "COBRO",
       "tipo": "importe"
+     },
+     {
+      "nombre": "DESDE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ID_MODELO_ANTES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MODELO_ANTES",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CAMISETAS_ANTES",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ID_MODELO_SIGUIENTE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MODELO_SIGUIENTE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DESDE_SIGUIENTE",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "FIJAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "POR_PEDIR",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PEDIDAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "POR_PREPARAR",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PREPARADAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ENTREGADAS",
+      "tipo": "numero"
      }
     ],
     "restricciones": {}
@@ -7011,6 +7109,38 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "GASTADO",
+      "tipo": "importe"
+     }
+    ],
+    "restricciones": {}
+   },
+   "CATEGORIAS_USO": {
+    "db": "categorias_uso",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_CATEGORIA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_TEMPORADA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "MOVIMIENTOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "TODOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "BASE",
       "tipo": "importe"
      }
     ],

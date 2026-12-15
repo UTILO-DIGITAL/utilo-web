@@ -1,6 +1,18 @@
 {
-  "version": "5.39-2.3",
+  "version": "5.40-2.4",
   "versiones": [
+    {
+      "v": "5.40-2.4",
+      "fecha": "15/12/2026",
+      "novedades": [
+        "Puedes dar de baja a una jugadora de un equipo desde su ficha, y al cambiarla de equipo ves antes su camiseta nueva y lo que se cobra.",
+        "Puedes cambiar el modelo de camiseta de una competición a mitad de temporada, desde una fecha: lo que falta por pedir sale con el modelo nuevo y lo ya pedido o entregado no cambia.",
+        "Puedes cambiar de liga a un equipo a mitad de temporada desde su ficha, viendo antes qué pasará con sus partidos y su clasificación.",
+        "Las facturas pendientes llevan la cuenta de Konamigas para pagarlas por transferencia.",
+        "Al corregir a una jugadora, el nombre y los apellidos van por separado, y se puede poner su Instagram y un teléfono de otro país.",
+        "Las categorías de ingresos y gastos se crean y se cambian en Ajustes, y un movimiento puede pasar de gasto a ingreso o entre cuentas."
+      ]
+    },
     {
       "v": "5.39-2.3",
       "fecha": "13/12/2026",

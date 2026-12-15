@@ -13,7 +13,9 @@
  *   fotos y notas. «Editar» aparte; el reloj abre quién cambió qué (T0814). Dar de baja dice antes lo que pasará (T0340).
  * - Jugadoras: lista con «Piden algo» arriba y sus filtros (equipo, sin Xporty, sin guardar en Contactos, personalizada); la
  *   ficha con sus equipos y dorsales, su camiseta, datos (tapado el documento), lo que aceptó, casillas, fotos («No es
- *   ella») y notas internas. Cambiar el dorsal o de equipo (caso 31), unir dos fichas (caso 12) y corregir sus datos (53).
+ *   ella») y notas internas. Cambiar el dorsal o de equipo (caso 31, con «Lo que pasará»: su camiseta nueva, si entra en el
+ *   pack o cuánto se cobra, T0906), darla de baja de un equipo (T0906, con «Deshacer»), unir dos fichas (caso 12) y
+ *   corregir sus datos (53).
  * - Fotos sin vincular (una a una; subir en tanda: se vinculan solas por el nombre del archivo), Buscan equipo (colocar, con
  *   los mensajes de WhatsApp ya escritos) y Por revisar (casos 11, 51 y 52).
  * El gestor ve solo los equipos de sus ligas, en lectura, sin casillas, fotos, notas, datos personales ni el desglose del
@@ -33,7 +35,9 @@
     equipos_aviso: ['EQUIPOS_AVISOS', 'EQUIPOS_LISTA'], equipos_aviso_deshacer: ['EQUIPOS_AVISOS', 'EQUIPOS_LISTA'],
     equipos_casilla: ['EQUIPOS_LISTA', 'JUGADORAS_LISTA'], equipos_editar: ['EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS', 'JUGADORAS_LISTA'],
     equipos_jugadora: ['JUGADORAS_LISTA', 'EQUIPOS_AVISOS', 'EQUIPOS_LISTA'], equipos_dorsal: ['JUGADORAS_LISTA', 'EQUIPOS_AVISOS'],
-    equipos_cambiar: ['JUGADORAS_LISTA', 'EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS'],
+    equipos_cambiar: ['JUGADORAS_LISTA', 'EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS'], equipos_cambiar_previo: [],
+    equipos_baja_jugadora: ['JUGADORAS_LISTA', 'EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS'],
+    equipos_baja_deshacer: ['JUGADORAS_LISTA', 'EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS'],
     equipos_unir: ['JUGADORAS_LISTA', 'EQUIPOS_AVISOS', 'FOTOS', 'EQUIPOS_LISTA'], equipos_revision: ['POR_REVISAR', 'EQUIPOS_LISTA', 'JUGADORAS_LISTA', 'EQUIPOS_AVISOS'],
     equipos_colocar: ['BUSCAN_EQUIPO'], equipos_ya_no_busca: ['BUSCAN_EQUIPO', 'JUGADORAS_LISTA'],
     equipos_fotos_subidas: ['FOTOS', 'FOTOS_SIN_VINCULAR', 'EQUIPOS_LISTA', 'JUGADORAS_LISTA'], equipos_foto: ['FOTOS', 'FOTOS_SIN_VINCULAR', 'EQUIPOS_LISTA', 'JUGADORAS_LISTA'],
@@ -41,6 +45,8 @@
     cobros_anular: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
     cobros_de_mas: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'EQUIPOS_LISTA'], cobros_senal_baja: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES'],
     cobros_devolver: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS'], cobros_confirmar_sin_senal: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA'],
+    ligas_cambiar_liga: ['EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS', 'JUGADORAS_LISTA'],
+    ligas_deshacer_cambio: ['EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS', 'JUGADORAS_LISTA'],
     cobros_mensaje: [], cobros_enviar: ['COBROS_EQUIPOS'], cobros_facturar: ['COBROS_EQUIPOS', 'COBROS_LISTA'], factura: [],
     cobros_descuento: ['COBROS_DESCUENTOS', 'COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
     cobros_descuento_quitar: ['COBROS_DESCUENTOS', 'COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS']
@@ -350,6 +356,22 @@
     else return (s.charAt(0) === '+' ? '+' : '') + d;
     return d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6);
   }
+  /** Los prefijos del desplegable del teléfono, los mismos que en la inscripción (web/konamigas/inscribir/inscripciones.js). */
+  var PREFIJOS = [['34', 'España +34'], ['33', 'France +33'], ['351', 'Portugal +351'], ['39', 'Italia +39'], ['49', 'Deutschland +49'], ['44', 'UK +44'],
+    ['31', 'Nederland +31'], ['32', 'Belgique +32'], ['353', 'Ireland +353'], ['41', 'Schweiz +41'], ['1', 'USA / Canada +1'], ['52', 'México +52'], ['54', 'Argentina +54'],
+    ['57', 'Colombia +57'], ['56', 'Chile +56'], ['58', 'Venezuela +58'], ['55', 'Brasil +55']];
+  /**
+   * T0982 · Un teléfono guardado, para el formulario: [prefijo, número]. «+34612345678» → ['34', '612345678']; «+5492214817696»
+   * → ['54', '92214817696']; uno de un país que no está en la lista → ['', '+51953769723'] («Otro», con su +); vacío o sin
+   * prefijo (de antes, de España) → ['34', …].
+   */
+  function partirTelefono(t) {
+    var s = String(t || '').replace(/[\s().-]/g, '');
+    if (!/^(\+|00)/.test(s)) return ['34', s];
+    var d = s.replace(/^\+|^00/, '').replace(/\D/g, '');
+    var p = PREFIJOS.map(function (x) { return x[0]; }).filter(function (x) { return d.indexOf(x) === 0; }).sort(function (a, b) { return b.length - a.length; })[0];
+    return p ? [p, d.slice(p.length)] : ['', '+' + d];
+  }
   /** El enlace de WhatsApp a ese teléfono con el mensaje escrito. */
   function whatsapp(t, msg) {
     var d = digitos(t);
@@ -472,10 +494,79 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  var CALC = { menos: menos, euros: euros, motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
+  /* ---------- T0830 · cambiar de liga ---------- */
+
+  /** «Lunes: Oro» → «Oro»; sin dos puntos, tal cual. */
+  function ligaCorta(n) { var m = /:\s*(.+)$/.exec(String(n || '')); return m ? m[1] : String(n || ''); }
+  function puestoTxt(c, n) {
+    var ord = ['', 'Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta', 'Sexta', 'Séptima', 'Octava', 'Novena', 'Décima'];
+    var p = Number(c.puesto), pts = plural(Number(c.pts) || 0, 'punto', 'puntos');
+    return (p === n ? 'Última' : ord[p] || p + 'ª') + ': ' + pts + ' en ' + plural(Number(c.pj) || 0, 'partido', 'partidos');
+  }
+  /** Lo de dentro de la ventana: la liga, con quién (si es par) y qué va a pasar (v: lo que dice la base; null si aún no). */
+  function cambioHtml(b, liga, v, tx) {
+    if (!b) return '<div class="kz-centro" role="status"><div class="u-carga"></div></div>';
+    var html = '';
+    if (b.cambio) {
+      html += '<div class="aj5-toca"><span><b>Viene de ' + tx(b.cambio.de) + '</b>Desde el ' + tx(b.cambio.desde) + (b.cambio.por ? ', por ' + tx(b.cambio.por) : '') +
+        '. Lo jugado allí no cuenta.' + (b.cambio.deshacer ? ' Se puede deshacer hasta ese partido.' : '') + '</span>' +
+        (b.cambio.deshacer ? '<div class="n-botones eq5-arreglo"><button type="button" class="u-btn" data-cl-deshacer>Deshacer el cambio</button></div>' : '') + '</div>';
+    }
+    var ligas = b.ligas || [];
+    if (!ligas.length) return html + '<p class="aj5-nota">No hay otra liga de su competición con jornadas por jugar.</p>';
+    html += '<label class="u-campo"><span class="u-etiqueta">Liga nueva</span><select id="cl-liga"><option value="">Elige la liga</option>' + ligas.map(function (l) {
+      return '<option value="' + tx(l.id) + '"' + (l.id === liga ? ' selected' : '') + '>' + tx(l.nombre) + ' (' + plural(l.equipos, 'equipo', 'equipos') + ')</option>';
+    }).join('') + '</select><small class="aj5-ayuda">Las ligas en juego de su competición. Las de su día, primero.</small></label>';
+    if (!v) return html + '<div id="cl-pasa"></div>';
+    if (v.desde) html += '<p class="aj5-nota">Desde el ' + tx(v.desde) + ': la próxima jornada sin jugar.</p>';
+    var cand = v.candidatos || [], n = Math.max.apply(null, cand.map(function (c) { return Number(c.puesto) || 0; }).concat(0)), con = v.con ? v.con.id : '';
+    if (v.modo === 'cambio') {
+      var dos = cand.slice(0, 2), otro = dos.every(function (c) { return c.id !== con; });
+      html += '<fieldset class="u-campo"><legend class="u-etiqueta">Se cambia con</legend><div class="eq5-radios" role="radiogroup">' + dos.map(function (c) {
+        return '<label class="eq5-radio"><input type="radio" name="cl-con" value="' + tx(c.id) + '"' + (c.id === con ? ' checked' : '') + '><span>' + tx(c.nombre) + '<small>' + tx(puestoTxt(c, n)) + '</small></span></label>';
+      }).join('') + (cand.length > 2 ? '<label class="eq5-radio"><input type="radio" name="cl-con" value=""' + (otro ? ' checked' : '') + '><span>Otro equipo de ' + tx(ligaCorta(v.destino)) +
+        '<select id="cl-otro"><option value="">Elige</option>' + cand.slice(2).map(function (c) {
+          return '<option value="' + tx(c.id) + '"' + (c.id === con ? ' selected' : '') + '>' + tx(c.nombre) + ' (' + tx(puestoTxt(c, n).toLowerCase()) + ')</option>';
+        }).join('') + '</select></span></label>' : '') + '</div><small class="aj5-ayuda">' + tx(v.destino) + ' tiene ' + plural(v.equipos_destino, 'equipo', 'equipos') +
+        ': para no rehacer su calendario, una baja a ' + tx(ligaCorta(v.origen)) + '.</small></fieldset>';
+    }
+    return html + '<div id="cl-pasa">' + quePasaHtml(v, tx) + '</div>';
+  }
+  /** «Qué va a pasar» en filas: lo que hará la base, dicho antes de confirmar. */
+  function quePasaHtml(v, tx) {
+    var eq = v.equipo, d = ligaCorta(v.destino), o = ligaCorta(v.origen), filas = [];
+    var horas = function (l) { return (l || []).join(' y '); };
+    var difHoras = (v.horas_antes || []).join() !== (v.horas_nuevas || []).join() && (v.horas_antes || []).length;
+    if (v.modo === 'cambio') {
+      filas.push([eq + ' juega en ' + d + ' los ' + plural(v.partidos, 'partido', 'partidos') + ' de ' + v.con.nombre,
+        (v.proximo ? 'El primero, el ' + v.proximo + '.' : '') + (difHoras ? ' A otra hora que en ' + o + ' (' + horas(v.horas_antes) + ').' : '')]);
+      filas.push([v.con.nombre + ' juega en ' + o + ' los ' + plural(v.partidos_con, 'partido', 'partidos') + ' de ' + eq, v.proximo_con ? 'El primero, el ' + v.proximo_con + '.' : '']);
+      filas.push(['Sus partidos jugados dejan de contar', (v.dejan ? 'Los ' + v.dejan + ' de ' + eq + ' en ' + o : 'Ninguno de ' + eq) + ' y ' +
+        (v.dejan_con ? 'los ' + v.dejan_con + ' de ' + v.con.nombre + ' en ' + d : 'ninguno de ' + v.con.nombre) + '. Los goles siguen en Goleadoras.']);
+    } else {
+      filas.push([eq + ' juega en ' + d + ' contra el equipo que descansa', plural(v.partidos, 'partido', 'partidos') + ', uno por jornada, en un hueco libre de la liga.' +
+        (v.proximo ? ' El primero, el ' + v.proximo + '.' : '')]);
+      if (v.quitados) filas.push(['En ' + o + ', sus ' + plural(v.quitados, 'partido por jugar sale', 'partidos por jugar salen') + ' del calendario', 'Sus rivales descansan esas jornadas, como en una baja.']);
+      filas.push(['Sus partidos jugados dejan de contar', (v.dejan ? 'Los ' + v.dejan + ' de ' + eq + ' en ' + o + ', también para sus rivales' : 'No había jugado ninguno') + '. Los goles siguen en Goleadoras.']);
+    }
+    (v.aplazados || []).forEach(function (a) {
+      filas.push(['El aplazado ' + (a.equipo !== eq ? 'de ' + a.equipo + ' ' : '') + 'con ' + a.rival + ' no se recupera', 'Era del ' + fechaCorta(a.fecha) + (a.recupera ? ' y se iba a jugar el ' + fechaCorta(a.recupera) : '') + ': se anula, sin culpable.']);
+    });
+    (v.colores || []).forEach(function (c) {
+      filas.push(['En ' + (c.equipo === eq ? d : o) + ', ' + c.rival + ' viste del mismo color que ' + c.equipo, 'Cuando se enfrenten (' + fechaCorta(c.fecha) + '), una juega con petos. Díselo al árbitro.']);
+    });
+    filas.push(['Se avisa por correo', 'A las capitanas ' + (v.modo === 'cambio' ? 'de los dos equipos' : 'del equipo') + ' y a los gestores de las dos ligas.']);
+    filas.push(['El dinero no cambia', 'Es la misma competición y la misma inscripción.']);
+    return '<section class="aj5-ap"><h3>Qué va a pasar</h3>' + filas.map(function (f) {
+      return '<div class="aj5-per"><span><b>' + tx(f[0]) + '</b>' + (f[1] ? '<small>' + tx(f[1]) + '</small>' : '') + '</span></div>';
+    }).join('') + '</section>';
+  }
+  function fechaCorta(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? Number(m[3]) + '/' + m[2] : String(iso || ''); }
+
+  var CALC = { ligaCorta: ligaCorta, cambioHtml: cambioHtml, quePasaHtml: quePasaHtml, menos: menos, euros: euros, motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
     motivos: motivos, motivoTexto: motivoTexto, opcionesPosponer: opcionesPosponer, proximoPartido: proximoPartido, partidosPorJugar: partidosPorJugar,
     jugadorasTxt: jugadorasTxt, debeTxt: debeTxt, pideEquipo: pideEquipo, lineaEquipo: lineaEquipo, filtrarEquipos: filtrarEquipos, gruposEquipos: gruposEquipos,
-    ligasPorDia: ligasPorDia, edad: edad, tapar: tapar, telefono: telefono, whatsapp: whatsapp, casaJugadora: casaJugadora, filtrarJugadoras: filtrarJugadoras,
+    ligasPorDia: ligasPorDia, edad: edad, tapar: tapar, telefono: telefono, partirTelefono: partirTelefono, PREFIJOS: PREFIJOS, whatsapp: whatsapp, casaJugadora: casaJugadora, filtrarJugadoras: filtrarJugadoras,
     gruposJugadoras: gruposJugadoras, acepto: acepto, publicable: publicable, veterania: veterania, cuando: cuando, cambioTxt: cambioTxt,
     equiposParaColocar: equiposParaColocar, fotosDe: fotosDe, candidatasFoto: candidatasFoto, subidasTxt: subidasTxt, rutaFoto: rutaFoto, limpio: limpio,
     euros: euros, fecha: fecha, diaCorto: diaCorto, faltan: faltan, OTRO: OTRO, CAMBIA: CAMBIA, COMUNES: COMUNES, DE_SOCIO: DE_SOCIO, DE_GESTOR: DE_GESTOR,
@@ -806,6 +897,7 @@
           pospuestosHtml(posp) +
           (SOCIO ? '' : '<p class="aj5-nota">Sin datos personales ni pagos: eso lo llevan las socias.</p>') +
           (SOCIO ? '<div class="n-botones aj5-pie">' + (num(e.DEBE) > 0 ? '' : '<button type="button" class="u-btn u-btn-texto" data-ir-cobros="' + texto(e.ID) + '">Sus cobros</button>') +
+            (!baja && e.ID_LIGA ? '<button type="button" class="u-btn u-btn-texto" data-cambiar-liga="' + texto(e.ID) + '">Cambiar de liga</button>' : '') +
             (!baja ? '<button type="button" class="u-btn u-btn-texto" data-baja="' + texto(e.ID) + '">Dar de baja</button>' : '') + '</div>' : '');
       }
 
@@ -834,20 +926,23 @@
         var avs = avisosJugadora(M.act, j), posp = avisosJugadora(pospuestos(M.avisos, h), j);
         var ed = edad(j.FECHA_NACIMIENTO, h);
         var fotos = fotosDe(M.fotos, { jugadora: j.ID_JUGADORA });
-        var cami = SOCIO && j.CAMISETA_ESTADO ? (ctx.secciones || []).some(function (s) { return s.id === 'CAMISETAS'; }) && j.ID_CAMISETA
-          ? '<a class="aj5-per eq5-ir" href="?s=camisetas&ficha=' + encodeURIComponent(j.ID_CAMISETA) + '" data-sx="CAMISETAS"><span>' + texto(camisetaTxt(j)) + '</span><span class="aj5-fin eq5-pr">' + texto(j.CAMISETA_ESTADO) + ' ' + ICO.flecha + '</span></a>'
-          : '<div class="aj5-per"><span>' + texto(camisetaTxt(j)) + '</span><span class="aj5-fin eq5-pr">' + texto(j.CAMISETA_ESTADO) + '</span></div>' : '';
+        // T0906 · Las camisetas ya en su mano de los equipos que ha dejado: a recuperar (Camisetas).
+        // Su camiseta de ahora: la del equipo en que está (si se abre la fila de un equipo que dejó, la del de ahora).
+        var viejas = SOCIO ? suyas.filter(function (x) { return esBajaJ(x) && /^(Preparada|Entregada|No aparece)$/.test(String(x.CAMISETA_ESTADO || '')); }) : [];
+        var jc = esBajaJ(j) ? suyas.filter(function (x) { return !esBajaJ(x); })[0] || null : j;
+        var cami = SOCIO && jc && jc.CAMISETA_ESTADO ? (ctx.secciones || []).some(function (s) { return s.id === 'CAMISETAS'; }) && jc.ID_CAMISETA
+          ? '<a class="aj5-per eq5-ir" href="?s=camisetas&ficha=' + encodeURIComponent(jc.ID_CAMISETA) + '" data-sx="CAMISETAS"><span>' + texto(camisetaTxt(jc)) + '</span><span class="aj5-fin eq5-pr">' + texto(jc.CAMISETA_ESTADO) + ' ' + ICO.flecha + '</span></a>'
+          : '<div class="aj5-per"><span>' + texto(camisetaTxt(jc)) + '</span><span class="aj5-fin eq5-pr">' + texto(jc.CAMISETA_ESTADO) + '</span></div>' : '';
         return '<div class="aj5-fcab"><div><span class="aj5-cod">' + texto(j.ID_JUGADORA || j.ID) + '</span><h2>' + texto(j.NOMBRE) + '</h2>' + (si(j.BUSCA_EQUIPO) ? pill('Busca equipo', 'ni') : '') + '</div>' +
             // T0959 · «Ver su área»: lo que ve ella, para mirar (solo socias; la base tampoco deja a nadie más).
             '<span class="n-botones eq5-fbot">' + (j.ID_JUGADORA && SOCIO ? '<button type="button" class="u-btn" data-ver-area="' + texto(j.ID_JUGADORA) + '" data-nombre="' + texto(j.NOMBRE) + '">Ver su área</button>' : '') +
             (j.ID_JUGADORA ? '<button type="button" class="u-btn" data-historial="jugadoras:' + texto(j.ID_JUGADORA) + '" aria-label="Quién cambió qué">' + ICO.historial + '</button>' : '') +
             (j.ID_JUGADORA ? '<button type="button" class="u-btn" data-editar-j="' + texto(j.ID_JUGADORA) + '">' + ICO.lapiz + 'Editar</button>' : '') + '</span></div>' +
           avs.map(function (a, i) { return avisoHtml(a, i === 0); }).join('') +
-          (suyas.length ? ap('Equipos', '', suyas.map(function (x) {
-            return '<div class="aj5-per"><span>' + texto((x.EQUIPO || '') + (x.DORSAL ? ', dorsal ' + x.DORSAL : '')) + '<small>' + texto([x.LIGA, x.DESDE ? 'desde ' + fecha(x.DESDE, true) : ''].filter(String).join(', ')) + '</small></span>' +
-              '<span class="aj5-fin"><button type="button" class="u-btn u-btn-texto" data-dorsal="' + texto(x.ID) + '">Dorsal</button><button type="button" class="u-btn u-btn-texto" data-cambiar="' + texto(x.ID) + '">Cambiar de equipo</button></span></div>';
+          (suyas.length ? ap('Equipos', '', equiposDe(suyas)) : '') +
+          (cami || viejas.length ? ap('Camiseta', '', (cami || '') + viejas.map(function (x) {
+            return '<div class="aj5-per aj5-baja"><span>' + texto(camisetaTxt(x)) + '<small>' + texto('De ' + (x.EQUIPO || 'su equipo de antes')) + '</small></span><span class="aj5-fin">' + pill('A recuperar', 'pr') + '</span></div>';
           }).join('')) : '') +
-          (cami ? ap('Camiseta', '', cami) : '') +
           ap('Datos', 'solo socias', dl([
             ['Nacimiento', j.FECHA_NACIMIENTO ? texto(fecha(j.FECHA_NACIMIENTO) + (ed != null ? ', ' + ed + ' años' : '')) : ''],
             [texto(j.TIPO_DOCUMENTO || 'Documento'), j.NUM_DOCUMENTO ? '<button type="button" class="eq5-doc" data-doc>' + texto(S.verDoc ? j.NUM_DOCUMENTO : tapar(j.NUM_DOCUMENTO)) + '</button>' : ''],
@@ -863,6 +958,18 @@
             (j.ID_JUGADORA ? '<button type="button" class="eq5-foto eq5-foto-mas" data-subir-j="' + texto(j.ID_JUGADORA) + '" aria-label="Subir una foto">' + ICO.camara + '</button>' : '') + '</div>') +
           (j.NOTAS ? ap('Notas internas', '', '<p class="eq5-nota">' + texto(j.NOTAS) + '</p>') : '') +
           pospuestosHtml(posp);
+      }
+      function esBajaJ(x) { return String(x && x.ESTADO || '') === 'Baja'; }
+      /** T0906 · Sus equipos: los de ahora con Dorsal, Cambiar de equipo y Dar de baja (en rojo, la última); los que ha dejado, en gris. */
+      function equiposDe(suyas) {
+        return suyas.slice().sort(function (a, b) { return esBajaJ(a) - esBajaJ(b) || String(b.DESDE || '').localeCompare(String(a.DESDE || '')); }).map(function (x) {
+          if (esBajaJ(x)) return '<div class="aj5-per aj5-baja"><span>' + texto(x.EQUIPO || '') + ' ' + pill('Baja', 'x') + '<small>' + texto([x.LIGA, 'lo jugado allí se queda'].filter(Boolean).join(', ')) + '</small></span></div>';
+          var e = M.ixEq[x.ID_INSCRIPCION_EQUIPO] || {};
+          return '<div class="aj5-per eq5-jeq"><span>' + texto((x.EQUIPO || '') + (x.DORSAL ? ', dorsal ' + x.DORSAL : '')) + (e.ID_CAPITANA && e.ID_CAPITANA === x.ID_JUGADORA ? ' <small class="eq5-peq">capitana</small>' : '') +
+            '<small>' + texto([x.LIGA, x.DESDE ? 'desde ' + fecha(x.DESDE, true) : ''].filter(String).join(', ')) + '</small></span>' +
+            '<span class="aj5-fin"><button type="button" class="u-btn u-btn-texto" data-dorsal="' + texto(x.ID) + '">Dorsal</button><button type="button" class="u-btn u-btn-texto" data-cambiar="' + texto(x.ID) + '">Cambiar de equipo</button>' +
+            '<span class="eq5-sep" aria-hidden="true"></span><button type="button" class="u-btn u-btn-texto eq5-rojo" data-baja-j="' + texto(x.ID) + '">Dar de baja</button></span></div>';
+        }).join('');
       }
       function camisetaTxt(j) { var e = M.ixEq[j.ID_INSCRIPCION_EQUIPO]; return [e && e.COLOR, j.DORSAL, j.TALLA ? 'talla ' + j.TALLA : ''].filter(function (x) { return x !== '' && x != null; }).join(', ') || 'Su camiseta'; }
 
@@ -1075,6 +1182,10 @@
       /** Lo que sale bien, abajo unos segundos con «Deshacer» (la maqueta, piezas): vuelve a avisar ya. */
       var tDeshacer = 0;
       function deshacerAviso(t, clave) {
+        deshacer(t, function () { return llamar('equipos_aviso_deshacer', { clave: clave }).then(function () { return 'Deshecho: vuelve a avisar'; }); });
+      }
+      /** Abajo unos segundos con «Deshacer»: al pulsarlo, hace(), que devuelve lo que se dice al acabar. */
+      function deshacer(t, hace) {
         var d = el.querySelector('.cm-deshacer');
         if (!d) { d = document.createElement('div'); d.className = 'cm-deshacer'; d.setAttribute('role', 'status'); el.appendChild(d); }
         d.innerHTML = '<span>' + texto(t) + '</span><button type="button" class="u-btn u-btn-texto" data-deshacer-aviso>Deshacer</button>';
@@ -1083,7 +1194,7 @@
         tDeshacer = setTimeout(function () { d.hidden = true; }, 15000);
         d.querySelector('button').onclick = function (ev) {
           ev.stopPropagation(); clearTimeout(tDeshacer); d.hidden = true;
-          llamar('equipos_aviso_deshacer', { clave: clave }).then(function () { ctx.aviso('Deshecho: vuelve a avisar'); pintar(); }, function (er) { ctx.aviso(limpio(er)); });
+          Promise.resolve().then(hace).then(function (msg) { ctx.aviso(msg || 'Deshecho'); pintar(); }, function (er) { ctx.aviso(limpio(er)); });
         };
       }
       function formPosponer(a) {
@@ -1128,16 +1239,44 @@
           return llamar('equipos_editar', { ie: e.ID, datos: { id_capitana: c } }).then(function () { return 'Capitana cambiada'; });
         });
       }
+      /** Corregir los datos de una jugadora. Nombre y apellidos van por separado (antes, el nombre entero en NOMBRE duplicaba
+       *  los apellidos al guardar, T0982); el teléfono, con su prefijo (otro país, escrito con su +); el Instagram, sin @. */
       function formJugadora(id) {
         var j = M.jug.filter(function (x) { return x.ID_JUGADORA === id; })[0];
         if (!j) return;
-        formulario('Corregir a ' + j.NOMBRE, 'Lo que se cambia aquí vale para todos sus equipos.', campo('Nombre y apellidos', inp('f-nombre', j.NOMBRE, 'text', ' autocomplete="off"')) +
+        var partes = 'NOMBRE_PILA' in j, tel = partirTelefono(j.TELEFONO);
+        formulario('Corregir a ' + j.NOMBRE, 'Lo que se cambia aquí vale para todos sus equipos.',
+          (partes ? campo('Nombre', inp('f-nombre', j.NOMBRE_PILA, 'text', ' autocomplete="off"')) +
+            '<div class="aj5-dos">' + campo('Primer apellido', inp('f-ape1', j.APELLIDO_1, 'text', ' autocomplete="off"')) +
+            campo('Segundo apellido', inp('f-ape2', j.APELLIDO_2, 'text', ' autocomplete="off" placeholder="Si tiene"')) + '</div>'
+            : '<p class="aj5-nota">El nombre se corrige cuando esté puesta la actualización de la base.</p>') +
           '<div class="aj5-dos">' + campo('Nacimiento', inp('f-nac', j.FECHA_NACIMIENTO, 'date')) + campo('Escribirle en', sel('f-idioma', ['Castellano', 'Català', 'English'], j.IDIOMA || 'Castellano')) + '</div>' +
           '<div class="aj5-dos">' + campo('Documento', sel('f-tdoc', ['DNI', 'NIE', 'Pasaporte', 'Otro'], j.TIPO_DOCUMENTO, '—')) + campo('Número', inp('f-ndoc', j.NUM_DOCUMENTO, 'text', ' autocomplete="off"')) + '</div>' +
-          '<div class="aj5-dos">' + campo('Teléfono', inp('f-tel', telefono(j.TELEFONO), 'tel'), 'De España, sin prefijo.') + campo('Correo', inp('f-mail', j.EMAIL, 'email')) + '</div>' +
+          '<div class="u-campo"><label class="u-etiqueta" for="f-tel">Teléfono</label><div class="eq5-tel">' +
+            '<select id="f-pre" aria-label="Prefijo">' + opciones(PREFIJOS.concat([['', 'Otro país']]), tel[0]) + '</select>' +
+            inp('f-tel', tel[0] === '34' ? telefono(j.TELEFONO) : tel[1], 'tel', ' inputmode="tel" autocomplete="off"') + '</div>' +
+            '<small class="aj5-ayuda">Si lo pegas con su +, el país se pone solo. Uno de un país que no está, escrito con el + delante.</small></div>' +
+          '<div class="aj5-dos">' + campo('Correo', inp('f-mail', j.EMAIL, 'email')) +
+            ('INSTAGRAM' in j ? campo('Instagram', '<span class="eq5-arroba"><span aria-hidden="true">@</span>' + inp('f-ig', j.INSTAGRAM, 'text', ' autocomplete="off" autocapitalize="none" spellcheck="false"') + '</span>',
+              'El usuario, o pega el enlace de su perfil. Vacío, si no tiene.') : '') + '</div>' +
           campo('Notas internas', '<textarea id="f-notas" rows="3">' + texto(j.NOTAS || '') + '</textarea>', 'Solo las ven las socias.'), 'Guardar', function () {
-            return llamar('equipos_jugadora', { id_jugadora: id, datos: { nombre: val('f-nombre'), fecha_nacimiento: val('f-nac') || null, idioma: val('f-idioma'), tipo_documento: val('f-tdoc') || null,
-              num_documento: val('f-ndoc'), telefono: val('f-tel'), email: val('f-mail'), notas: val('f-notas') } }).then(function () { return 'Guardado'; });
+            var d = { fecha_nacimiento: val('f-nac') || null, idioma: val('f-idioma'), tipo_documento: val('f-tdoc') || null,
+              num_documento: val('f-ndoc'), email: val('f-mail'), notas: val('f-notas') };
+            if (partes) {
+              d.nombre = val('f-nombre'); d.apellido_1 = val('f-ape1'); d.apellido_2 = val('f-ape2');
+              if (!d.nombre) throw new Error('Falta el nombre.');
+            }
+            var pre = val('f-pre'), t = val('f-tel');
+            if (t && !pre && !/^(\+|00)/.test(t.replace(/[\s().-]/g, ''))) throw new Error('De otro país, escribe el teléfono con su + delante (+51 953 769 723).');
+            d.prefijo = pre || null; d.telefono = t;
+            if ('INSTAGRAM' in j) d.instagram = val('f-ig');
+            return llamar('equipos_jugadora', { id_jugadora: id, datos: d }).then(function () { return 'Guardado'; });
+          }, function () {
+            // Si pega el número con su prefijo (+54 …, 0034 …), el desplegable se pone en ese país (como en la inscripción).
+            vent.querySelector('#f-tel').oninput = function () {
+              var p = partirTelefono(this.value);
+              if (/^(\+|00)/.test(this.value.replace(/[\s().-]/g, ''))) vent.querySelector('#f-pre').value = p[0];
+            };
           });
       }
       function formDorsal(ij) {
@@ -1154,14 +1293,95 @@
       function formCambiar(ij) {
         var j = M.jug.filter(function (x) { return x.ID === ij; })[0];
         if (!j) return;
+        var e0 = M.ixEq[j.ID_INSCRIPCION_EQUIPO] || {};
+        if (e0.ID_CAPITANA && e0.ID_CAPITANA === j.ID_JUGADORA) { esCapitana(j, 'cambiarla de equipo'); return; }
         var otros = M.equipos.filter(function (e) { return !esBaja(e) && e.ID !== j.ID_INSCRIPCION_EQUIPO; }).sort(ordenLiga);
-        formulario('Cambiar a ' + j.NOMBRE + ' de equipo', 'Ahora en ' + (j.EQUIPO || 'su equipo') + '. Lo jugado se queda allí; la camiseta del equipo nuevo, en Camisetas.',
+        formulario('Cambiar a ' + j.NOMBRE + ' de equipo', 'Ahora en ' + (j.EQUIPO || 'su equipo') + (j.DORSAL ? ', con el ' + j.DORSAL : '') + '. Lo jugado allí se queda.',
           campo('Equipo nuevo', sel('f-eq', otros.map(function (e) { return [e.ID, e.NOMBRE + (e.LIGA ? ' (' + e.LIGA + ')' : '')]; }), '', 'Elige')) +
-          '<div class="aj5-dos">' + campo('Desde', inp('f-desde', hoy(), 'date')) + campo('Dorsal', inp('f-dorsal', j.DORSAL, 'text', ' inputmode="numeric" maxlength="3"'), 'Si está libre en el equipo nuevo.') + '</div>',
+          '<div class="aj5-dos">' + campo('Desde', inp('f-desde', hoy(), 'date')) + campo('Dorsal', inp('f-dorsal', j.DORSAL, 'text', ' inputmode="numeric" maxlength="2" autocomplete="off"'), '<span id="eq-dor-ayuda">Elige antes el equipo.</span>') + '</div>' +
+          '<section class="eq5-pasara" id="eq-pasara" aria-live="polite" hidden></section>',
           'Cambiar de equipo', function () {
             if (!val('f-eq')) throw new Error('Elige el equipo nuevo.');
-            return llamar('equipos_cambiar', { ij: ij, ie_nuevo: val('f-eq'), desde: val('f-desde') || hoy(), dorsal: val('f-dorsal') || null }).then(function () { S.sel = ''; return 'Cambiada de equipo'; });
+            return llamar('equipos_cambiar', { ij: ij, ie_nuevo: val('f-eq'), desde: val('f-desde') || hoy(), dorsal: val('f-dorsal') || null }).then(function () {
+              S.sel = ''; return j.NOMBRE + ', en ' + ((M.ixEq[val('f-eq')] || {}).NOMBRE || 'su equipo nuevo');
+            });
+          }, function () {
+            var t = 0, n = 0;
+            function mirar() {
+              clearTimeout(t);
+              t = setTimeout(function () {
+                var ie = val('f-eq'), yo = ++n;
+                if (!ie) { pasara(null); return; }
+                ctx.llamar('equipos_cambiar_previo', [{ ij: ij, ie_nuevo: ie, dorsal: val('f-dorsal') || null }]).then(function (r) { if (yo === n) pasara(r || {}); }, function (er) { if (yo === n) verError(limpio(er)); });
+              }, 250);
+            }
+            function pasara(r) {
+              var caja = vent.querySelector('#eq-pasara'), ay = vent.querySelector('#eq-dor-ayuda'), b = vent.querySelector('[type=submit]');
+              if (!caja) return;
+              if (!r) { caja.hidden = true; ay.textContent = 'Elige antes el equipo.'; return; }
+              var libres = (r.libres || []).join(', ');
+              ay.innerHTML = r.ocupado ? '<span class="eq5-mal">El ' + texto(r.dorsal) + ' ya lo lleva ' + texto(r.ocupado) + '.</span> Libres: ' + texto(libres || 'ninguno del pack')
+                : libres ? 'Libres: ' + texto(libres) + '…' : '';
+              b.disabled = !!r.ocupado;
+              if (r.ocupado) { caja.hidden = true; return; }
+              var eq = M.ixEq[val('f-eq')] || {}, l = [];
+              l.push(['Sale de ' + (j.EQUIPO || 'su equipo') + (j.DORSAL ? ' y queda libre el ' + j.DORSAL : ''), '']);
+              if (r.camiseta_vieja === 'recuperar') l.push(['Su camiseta de ahora, que ya tiene, pasa a «A recuperar» en Camisetas', 'Si la devuelve, se da a otra.']);
+              else if (r.camiseta_vieja === 'pedida') l.push(['Su camiseta de ahora va en un pedido: queda para otra de ' + (j.EQUIPO || 'su equipo') + ' que encaje', '']);
+              else if (r.camiseta_vieja === 'quitada') l.push(['Su camiseta de ahora, aún sin pedir, se quita', '']);
+              var nueva = [r.color ? String(r.color).toLowerCase() : '', r.dorsal, r.talla ? 'talla ' + r.talla : ''].filter(Boolean).join(', ');
+              if (r.falta === 'color') l.push(['En ' + (eq.NOMBRE || 'el equipo nuevo') + ' aún no han elegido color', 'Su camiseta se crea sola cuando lo elijan.']);
+              else if (r.falta === 'modelo') l.push(['Su competición aún no tiene modelo de camiseta', 'Su camiseta se crea cuando lo tenga (Camisetas).']);
+              else if (r.falta === 'talla') l.push(['No sabemos su talla', 'Su camiseta se crea cuando se sepa.']);
+              else if (!r.dorsal) l.push(['Sin dorsal, su camiseta ' + (r.color ? String(r.color).toLowerCase() : '') + ' será personalizada', 'Ponle un dorsal del pack para que entre.']);
+              else if (r.incluida) l.push(['Se crea su camiseta <b>' + texto(nueva) + '</b>, por pedir', 'Entra en el pack: no se cobra.', true]);
+              else l.push(['Se crea su camiseta <b>' + texto(nueva) + '</b>, por pedir', 'En su pack, el ' + r.dorsal + ' no va con la talla ' + (r.talla || '') + ': es personalizada.', true]);
+              if (r.precio != null) l.push(['<span class="eq5-mal">' + texto(eq.NOMBRE || 'El equipo') + ' debe <b>' + texto(euros(r.precio)) + '</b> más</span>', 'Con IVA. Sube lo que le queda por pagar.', true]);
+              caja.innerHTML = '<h3>Lo que pasará</h3>' + l.map(function (x) { return '<div class="aj5-per"><span>' + (x[2] ? x[0] : texto(x[0])) + (x[1] ? '<small>' + texto(x[1]) + '</small>' : '') + '</span></div>'; }).join('') +
+                (r.sugerido ? '<p class="aj5-nota">Con el ' + texto(r.sugerido) + ' entraría en el pack. <button type="button" class="u-btn u-btn-texto" data-poner-dorsal="' + texto(r.sugerido) + '">Ponerle el ' + texto(r.sugerido) + '</button></p>' : '');
+              caja.hidden = false;
+            }
+            vent.onchange = function (ev) { if (ev.target.id === 'f-eq') mirar(); };
+            vent.oninput = function (ev) { if (ev.target.id === 'f-dorsal') mirar(); };
+            vent.onclick = function (ev) {
+              var p = ev.target.closest('[data-poner-dorsal]');
+              if (p) { ev.preventDefault(); vent.querySelector('#f-dorsal').value = p.getAttribute('data-poner-dorsal'); mirar(); }
+            };
           });
+      }
+      /** T0906 · La capitana no se cambia ni se da de baja: antes, otra capitana (es quien recibe los avisos del equipo). */
+      function esCapitana(j, que) {
+        var e = M.ixEq[j.ID_INSCRIPCION_EQUIPO] || {};
+        ventana('<h2 id="eq-vt">' + texto(j.NOMBRE + ' es la capitana de ' + (e.NOMBRE || 'su equipo')) + '</h2><p class="u-nota">' + texto('Para ' + que + ', pon antes otra capitana: es quien recibe los avisos del equipo.') + '</p>' +
+          '<div class="n-botones"><button type="button" class="u-btn u-btn-accion" data-capitana="' + texto(e.ID || '') + '">Poner otra capitana</button><button type="button" class="u-btn" data-cerrar>Cancelar</button></div>');
+      }
+      /** T0906 · Dar de baja a una jugadora de un equipo: dice antes qué pasa con su dorsal y su camiseta; después, «Deshacer». */
+      function formBajaJugadora(ij) {
+        var j = M.jug.filter(function (x) { return x.ID === ij; })[0];
+        if (!j) return;
+        var e = M.ixEq[j.ID_INSCRIPCION_EQUIPO] || {};
+        if (e.ID_CAPITANA && e.ID_CAPITANA === j.ID_JUGADORA) { esCapitana(j, 'darla de baja'); return; }
+        var c = String(j.CAMISETA_ESTADO || ''), equipo = j.EQUIPO || e.NOMBRE || 'su equipo';
+        var cami = /^(Preparada|Entregada|No aparece)$/.test(c) ? 'Su camiseta, que ya tiene, pasa a «A recuperar» en Camisetas' + (si(j.PERSONALIZADA) ? ' y se le sigue cobrando al equipo (ya está hecha).' : '.')
+          : c === 'Por pedir' ? 'Su camiseta, aún sin pedir, se quita.'
+          : c && c !== 'Sin camiseta' ? 'Su camiseta va en un pedido: queda para otra de ' + equipo + ' que encaje.' : '';
+        ventana('<form novalidate><h2 id="eq-vt">' + texto('¿Dar de baja a ' + j.NOMBRE + ' de ' + equipo + '?') + '</h2>' +
+          '<p class="eq5-texto">' + texto((j.DORSAL ? 'Deja libre el ' + j.DORSAL + '. ' : '') + (cami ? cami + ' ' : '') + 'Lo jugado se queda y su ficha sigue en Jugadoras.') + '</p>' +
+          '<p class="u-error" role="alert" hidden></p><div class="n-botones"><button type="button" class="u-btn" data-cerrar>Cancelar</button><button type="submit" class="u-btn eq5-btn-baja">Dar de baja</button></div></form>', function () {
+          var f = vent.querySelector('form');
+          f.onsubmit = function (ev) {
+            ev.preventDefault();
+            var b = f.querySelector('[type=submit]'); b.disabled = true; verError('');
+            llamar('equipos_baja_jugadora', { ij: ij }).then(function (r) {
+              cerrar(); pintar();
+              deshacer(j.NOMBRE + ', de baja de ' + equipo, function () {
+                return llamar('equipos_baja_deshacer', { ij: ij, dorsal: (r && r.dorsal) || null, estado: (r && r.estado) || 'Activa' }).then(function (x) {
+                  return 'Deshecho: ' + j.NOMBRE + ' vuelve a ' + equipo + (j.DORSAL && !(x && x.dorsal) ? ', sin dorsal (el ' + j.DORSAL + ' ya lo lleva otra)' : '');
+                });
+              });
+            }, function (err) { b.disabled = false; verError(limpio(err)); });
+          };
+        });
       }
       function formUnir(id) {
         var j = M.jug.filter(function (x) { return x.ID_JUGADORA === id; })[0];
@@ -1192,6 +1412,85 @@
                 .then(function () { return e.NOMBRE + ', de baja'; });
             });
         });
+      }
+      /**
+       * T0830 · Cambiar de liga a mitad de temporada (caso 23; maqueta https://claude.ai/artifact/9CEuTsxqbmvBCY9vm2wGTm). Se
+       * elige la liga y, si es par, con quién se cambia (la última, de entrada); la base dice qué va a pasar
+       * (ligas_cambiar_liga sin «hacer») y, con el botón, lo hace. Al acabar, «Deshacer» unos segundos; después, desde aquí
+       * mismo hasta el primer partido movido. Solo las socias.
+       */
+      function formCambiarLiga(e) {
+        var V = { liga: '', con: '', vista: null, pide: 0 };
+        ventana('<form novalidate><h2 id="eq-vt">Cambiar de liga a ' + texto(e.NOMBRE) + '</h2><p class="u-nota" id="cl-ahora">Ahora en ' + texto(e.LIGA || '') + '</p>' +
+          '<div class="aj5-form" id="cl-cuerpo"><div class="kz-centro" role="status"><div class="u-carga"></div></div></div>' + pie('Cambiar de liga') + '</form>', function () {
+          var f = vent.querySelector('form'), btn = f.querySelector('[type=submit]'), cuerpo = vent.querySelector('#cl-cuerpo');
+          btn.disabled = true;
+          function pedir(hacer) {
+            return ctx.llamar('ligas_cambiar_liga', [{ equipo: e.ID, liga: V.liga || null, con: V.con || null, hacer: !!hacer }]);
+          }
+          function previa() {
+            var n = ++V.pide, zona = vent.querySelector('#cl-pasa');
+            btn.disabled = true; verError('');
+            if (zona) zona.innerHTML = '<div class="kz-centro" role="status"><div class="u-carga"></div></div>';
+            pedir(false).then(function (v) {
+              if (n !== V.pide) return;
+              V.vista = v; V.con = v.con ? v.con.id : '';
+              pintarCuerpo();
+              btn.textContent = 'Cambiar ' + e.NOMBRE + ' a ' + CALC.ligaCorta(v.destino);
+              btn.disabled = false;
+            }, function (er) {
+              if (n !== V.pide) return;
+              V.vista = null; pintarCuerpo(); verError(limpio(er));
+            });
+          }
+          function pintarCuerpo() {
+            var b = V.base, v = V.vista;
+            cuerpo.innerHTML = CALC.cambioHtml(b, V.liga, v, texto);
+          }
+          cuerpo.onchange = function (ev) {
+            var t = ev.target;
+            if (t.id === 'cl-liga') { V.liga = t.value; V.con = ''; V.vista = null; if (V.liga) previa(); else { pintarCuerpo(); btn.disabled = true; } }
+            else if (t.name === 'cl-con' || t.id === 'cl-otro') { V.con = t.value; if (V.con) previa(); else btn.disabled = true; }
+          };
+          cuerpo.onclick = function (ev) {
+            if (!ev.target.closest('[data-cl-deshacer]')) return;
+            ev.preventDefault();
+            deshacerCambio(e, true);
+          };
+          f.onsubmit = function (ev) {
+            ev.preventDefault();
+            if (!V.vista) return;
+            btn.disabled = true; verError('');
+            pedir(true).then(function (r) {
+              cerrar();
+              T.refrescar(CAMBIA.ligas_cambiar_liga, true).catch(nada).then(pintar);
+              PARTIDOS = null;
+              avisoDeshacerCambio(e, e.NOMBRE + ', a ' + r.destino);
+            }, function (er) { btn.disabled = false; verError(limpio(er)); });
+          };
+          pedir(false).then(function (b) {
+            V.base = b;
+            var ahora = vent.querySelector('#cl-ahora'); if (ahora && b.origen) ahora.textContent = 'Ahora en ' + b.origen;
+            pintarCuerpo();
+          }, function (er) { cuerpo.innerHTML = ''; verError(limpio(er)); });
+        });
+      }
+      function deshacerCambio(e, enVentana) {
+        return ctx.llamar('ligas_deshacer_cambio', [{ equipo: e.ID }]).then(function (r) {
+          if (enVentana) cerrar();
+          PARTIDOS = null;
+          T.refrescar(CAMBIA.ligas_deshacer_cambio, true).catch(nada).then(pintar);
+          ctx.aviso('Deshecho: ' + e.NOMBRE + ' sigue en ' + r.liga);
+        }, function (er) { if (enVentana) verError(limpio(er)); else ctx.aviso(limpio(er)); });
+      }
+      function avisoDeshacerCambio(e, t) {
+        var d = el.querySelector('.cm-deshacer');
+        if (!d) { d = document.createElement('div'); d.className = 'cm-deshacer'; d.setAttribute('role', 'status'); el.appendChild(d); }
+        d.innerHTML = '<span>' + texto(t) + '</span><button type="button" class="u-btn u-btn-texto">Deshacer</button>';
+        d.hidden = false;
+        clearTimeout(tDeshacer);
+        tDeshacer = setTimeout(function () { d.hidden = true; }, 15000);
+        d.querySelector('button').onclick = function (ev) { ev.stopPropagation(); clearTimeout(tDeshacer); d.hidden = true; deshacerCambio(e, false); };
       }
       function formColocar(id) {
         var b = M.buscan.filter(function (x) { return x.ID === id; })[0];
@@ -1634,9 +1933,11 @@
         if ((b = t.closest('[data-editar]'))) { var e1 = M.ixEq[b.getAttribute('data-editar')]; if (e1) formEditar(e1); return; }
         if ((b = t.closest('[data-capitana]'))) { var e2 = M.ixEq[b.getAttribute('data-capitana')]; if (e2) formCapitana(e2); return; }
         if ((b = t.closest('[data-baja]'))) { var e3 = M.ixEq[b.getAttribute('data-baja')]; if (e3) formBaja(e3); return; }
+        if ((b = t.closest('[data-cambiar-liga]'))) { var e4 = M.ixEq[b.getAttribute('data-cambiar-liga')]; if (e4) formCambiarLiga(e4); return; }
         if ((b = t.closest('[data-editar-j]'))) { formJugadora(b.getAttribute('data-editar-j')); return; }
         if ((b = t.closest('[data-dorsal]'))) { formDorsal(b.getAttribute('data-dorsal')); return; }
         if ((b = t.closest('[data-cambiar]'))) { formCambiar(b.getAttribute('data-cambiar')); return; }
+        if ((b = t.closest('[data-baja-j]'))) { formBajaJugadora(b.getAttribute('data-baja-j')); return; }
         if ((b = t.closest('[data-unir]'))) { formUnir(b.getAttribute('data-unir')); return; }
         if ((b = t.closest('[data-historial]'))) { verHistorial(b.getAttribute('data-historial')); return; }
         if ((b = t.closest('[data-colocar]'))) { formColocar(b.getAttribute('data-colocar')); return; }
