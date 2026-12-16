@@ -1,6 +1,14 @@
 {
-  "version": "5.38.3-1.25.2",
+  "version": "5.41-1.26",
   "versiones": [
+    {
+      "v": "5.41-1.26",
+      "fecha": "16/12/2026",
+      "novedades": [
+        "Al abrir una sección por primera vez ves la forma de lo que va a salir mientras carga; al volver, lo último que viste sale al momento y se pone al día solo.",
+        "En Avance ves cada día si la pila de tareas baja o sube, en total y por iniciativa, y qué entró y qué se cerró."
+      ]
+    },
     {
       "v": "5.38.3-1.25.2",
       "fecha": "13/12/2026",
