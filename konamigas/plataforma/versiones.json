@@ -1,6 +1,13 @@
 {
-  "version": "5.41-2.5",
+  "version": "5.41-2.6",
   "versiones": [
+    {
+      "v": "5.41-2.6",
+      "fecha": "16/12/2026",
+      "novedades": [
+        "Cada competición dice si tiene carta de aplazamiento; en las que no, aplazar un partido se paga siempre y la inscripción lo explica."
+      ]
+    },
     {
       "v": "5.41-2.5",
       "fecha": "16/12/2026",

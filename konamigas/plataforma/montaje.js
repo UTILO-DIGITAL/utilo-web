@@ -101,7 +101,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Equipos",
    "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16.5 14.3c2.4.1 4 1.7 4.5 4.6\"/>",
    "web": "konamigas/secciones/equipos.js",
-   "version": "17a27916ae",
+   "version": "b25083d049",
    "perfiles": [
     "socio",
     "gestor"
@@ -155,7 +155,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Camisetas",
    "icono": "<path d=\"M9 3.5L4 6l-1.5 4.5 3 1V20.5h13V11.5l3-1L20 6l-5-2.5c-.4 1.5-1.6 2.5-3 2.5s-2.6-1-3-2.5z\"/>",
    "web": "konamigas/secciones/equipaciones.js",
-   "version": "b676c2b244",
+   "version": "07b72ae932",
    "perfiles": [
     "socio",
     "arbitro",
@@ -186,7 +186,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ligas",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "923b1c6630",
+   "version": "6b01963666",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -266,7 +266,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "f4e6ab7baf",
+   "version": "05fc301082",
    "perfiles": [
     "socio"
    ],
@@ -900,6 +900,10 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "OCULTA_WEB",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "SIN_CARTA",
       "tipo": "booleano"
      }
     ],
