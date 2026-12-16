@@ -1,6 +1,15 @@
 {
-  "version": "5.40-2.4",
+  "version": "5.41-2.5",
   "versiones": [
+    {
+      "v": "5.41-2.5",
+      "fecha": "16/12/2026",
+      "novedades": [
+        "Cuando un equipo no puede a la hora de su partido, Ligas propone con qué partido intercambiarla, repartiendo por turno las horas que nadie quiere, y te deja avisar a las capitanas por WhatsApp; las que te falten, en Hoy.",
+        "Al abrir una sección por primera vez ves la forma de lo que va a salir mientras carga; al volver, lo último que viste sale al momento y se pone al día solo.",
+        "En la ficha de cada jugadora se ve si no aceptó el tratamiento de datos o el derecho de imagen, y en Jugadoras puedes ver solo las que no dieron permiso para sus datos."
+      ]
+    },
     {
       "v": "5.40-2.4",
       "fecha": "15/12/2026",
