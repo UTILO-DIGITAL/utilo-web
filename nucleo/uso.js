@@ -14,10 +14,17 @@
  * Qué apunta (tipo · seccion · que · ms):
  * - entrar: al abrir la app, y al volver a ella tras más de 30 minutos fuera (otra visita) · que: la versión que se ve.
  * - seccion: cada sección que abre (no la misma dos veces seguidas) · que: su título.
+ *   T0988 · Si llega sin título (al volver tras 30 minutos se apunta otra vez la que estaba), el último que se le vio, para
+ *   que «Qué usa» no la parta en dos («ECONOMIA» y «Economía»).
  * - aviso: lo que una sección dice en rojo (un .u-error que se enseña: «Falta el CIF del cliente»), una vez por texto en 10 s.
  * - error: una llamada al motor que falla (que: el mensaje y la función) y los fallos de la página (como mucho 5 por visita).
  *   T0771 · Lo que el motor le dice a la persona («VALIDAR: Elige una marca») no es un error: va como aviso.
  * - espera: una llamada al motor de más de 3 segundos · que: la función · ms: lo que tardó.
+ *   T0988 · Solo cuenta el rato con la página a la vista: lo que ha estado en segundo plano (el móvil bloqueado, otra app)
+ *   no es esperar. Antes, una lectura que empezó, se bloqueó el móvil y volvió 43 minutos después salía como espera de 2563 s.
+ * - tiempo (T0780): lo que tarda cada lectura del motor (que: la función; las que guardan, no) y las primeras fotos de cada
+ *   sección (que: «foto») · ms: lo que tardó a la vista. Para medir «inmediato»: listas en menos de 1 s y fotos en menos de
+ *   medio. Como mucho 6 fotos por sección abierta (las que se ven primero) y 60 tiempos por visita, para no llenar la base.
  * - salir: al dejar la página o pasarla a segundo plano · ms: lo que lleva la visita (la última de cada visita, lo que duró).
  * Cada evento lleva la visita (sesion), quién (correo, persona, perfil), el aparato (movil u ordenador) y la sección en la
  * que estaba. Nada de lo que hay en las tablas: ni lo que escribe ni lo que lee.
@@ -33,6 +40,13 @@
   var OTRA_VISITA = 30 * 60000;
   var REPETIDO = 10000;      // el mismo aviso dentro de 10 s cuenta una vez
   var FALLOS_PAGINA = 5;
+  var FOTOS_SECCION = 6;     // T0780: las fotos que se miden por sección abierta (las primeras, las que se ven)
+  var TIEMPOS_VISITA = 60;   // T0780: los «tiempo» de una visita, como mucho
+  // T0780: las llamadas que guardan, crean o mandan algo no son una lista: su tiempo no se apunta (su espera, sí).
+  var GUARDA = /crear|editar|borrar|actualizar|apuntar|subir|emitir|adjuntar|aplicar|firmar|guardar|mover|enviar|correo|pdf|ticket|cambiar|quitar|anadir|añadir|pagar|cobrar|conectar/i;
+
+  /** T0780 · ¿Es una lectura (una lista, una ficha, opciones)? Lo que guarda algo, no. */
+  function lectura(fn) { return !!fn && !GUARDA.test(String(fn)); }
 
   function aparato(nav, ancho) {
     var ua = String((nav && nav.userAgent) || '');
@@ -54,7 +68,7 @@
     var traer = o.fetch || (typeof fetch === 'function' ? function (u, x) { return fetch(u, x); } : null);
     var cola = [], reintento = [], temporizador = null, pronto = false, actual = '', ultimaSeccion = { id: '', t: 0 };
     var sesion = azar(), inicio = ahora(), fuera = 0, salido = false, fallosPagina = 0, parado = false;
-    var avisos = {};
+    var avisos = {}, titulos = {}, ocultoAntes = 0, tiempos = 0, fotos = 0;
     var local = o.local ? (raiz.NUCLEO_USO && raiz.NUCLEO_USO.local) || [] : null;
 
     function evento(tipo, x) {
@@ -109,9 +123,11 @@
     function seccion(id, titulo) {
       var t = ahora();
       actual = id || '';
+      if (titulo && titulo !== actual) titulos[actual] = titulo;
       if (ultimaSeccion.id === actual && t - ultimaSeccion.t < 5000) return; // el marco se repinta: la misma, una vez
       ultimaSeccion = { id: actual, t: t };
-      evento('seccion', { seccion: actual, que: titulo || id });
+      fotos = 0;
+      evento('seccion', { seccion: actual, que: titulos[actual] || titulo || id });
     }
     function aviso(texto) {
       var q = limpio(texto), t = ahora();
@@ -119,12 +135,31 @@
       avisos[q] = t;
       evento('aviso', { que: q });
     }
-    /** Una llamada al motor: lo que tardó y, si falló, el error. */
-    function medido(fn, ms, error) {
+    /**
+     * Una llamada al motor: lo que tardó y, si falló, el error. oculto (T0988): de ese rato, lo que la página estuvo en
+     * segundo plano (lo da oculto() al empezar y al acabar), que no cuenta como espera.
+     */
+    function medido(fn, ms, error, oculto) {
       if (error && /^VALIDAR:/.test(String((error && error.message) || error))) aviso(error);
       else if (error) evento('error', { que: limpio(error) + (fn ? ' (' + fn + ')' : '') });
-      if (ms > LENTO) evento('espera', { que: fn || '', ms: ms });
+      var vista = ms - (oculto > 0 ? oculto : 0);
+      if (vista > LENTO) evento('espera', { que: fn || '', ms: vista });
+      if (!error && vista >= 0 && lectura(fn)) tiempo(fn, vista);
     }
+    /** T0780 · Un tiempo (una lectura o una foto), si quedan en esta visita. */
+    function tiempo(que, ms) {
+      if (parado || salido || typeof ms !== 'number' || isNaN(ms) || ms < 0 || tiempos >= TIEMPOS_VISITA) return;
+      tiempos++;
+      evento('tiempo', { que: que, ms: ms });
+    }
+    /** T0780 · Lo que tardó una foto en llegar: solo las primeras de cada sección abierta y con la página a la vista. */
+    function foto(ms) {
+      if (salido || fotos >= FOTOS_SECCION || typeof ms !== 'number' || isNaN(ms) || ms < 0) return;
+      fotos++;
+      tiempo('foto', ms);
+    }
+    /** T0988 · Lo que la página lleva en segundo plano desde que se creó el uso (también el rato de ahora, si sigue fuera). */
+    function oculto() { return ocultoAntes + (salido ? ahora() - fuera : 0); }
     function falloPagina(m) {
       if (++fallosPagina > FALLOS_PAGINA) return;
       evento('error', { que: 'Fallo de la página: ' + limpio(m) });
@@ -140,8 +175,9 @@
     function volver() {
       if (!salido) return;
       salido = false;
+      ocultoAntes += ahora() - fuera;
       if (ahora() - fuera > OTRA_VISITA) {
-        sesion = azar(); inicio = ahora(); ultimaSeccion = { id: '', t: 0 };
+        sesion = azar(); inicio = ahora(); ultimaSeccion = { id: '', t: 0 }; tiempos = 0;
         evento('entrar', { que: o.version || '' });
         if (actual) seccion(actual, '');
       }
@@ -151,7 +187,7 @@
 
     evento('entrar', { que: o.version || '', seccion: '' });
     return {
-      correo: o.correo || '', evento: evento, seccion: seccion, aviso: aviso, medido: medido, falloPagina: falloPagina,
+      correo: o.correo || '', evento: evento, seccion: seccion, aviso: aviso, medido: medido, oculto: oculto, falloPagina: falloPagina, foto: foto,
       salir: salir, volver: volver, parar: parar, enviar: enviar,
       pendientes: function () { return cola.slice(); }, sesion: function () { return sesion; }
     };
@@ -167,12 +203,14 @@
       if (typeof f !== 'function' || f.usoMedida) return;
       var g = function (api, c) {
         if (midiendo) return f.apply(this, arguments);
-        var x = u(), t0 = Date.now(), p, fn = (c && c.fn) || k;
+        // T0988: con lo que la página lleva en segundo plano al empezar, para no contar como espera el rato oculta.
+        var x = u(), t0 = Date.now(), h0 = x && x.oculto ? x.oculto() : 0, p, fn = (c && c.fn) || k;
         midiendo = true;
         try { p = f.apply(this, arguments); } finally { midiendo = false; }
         if (!x || !p || typeof p.then !== 'function') return p;
-        return p.then(function (r) { x.medido(fn, Date.now() - t0); return r; },
-          function (e) { x.medido(fn, Date.now() - t0, e); throw e; });
+        var fuera = function () { return x.oculto ? x.oculto() - h0 : 0; };
+        return p.then(function (r) { x.medido(fn, Date.now() - t0, null, fuera()); return r; },
+          function (e) { x.medido(fn, Date.now() - t0, e, fuera()); throw e; });
       };
       g.usoMedida = true;
       UG[k] = g;
@@ -200,6 +238,33 @@
     return ob;
   }
 
-  raiz.NUCLEO_USO = { crear: crear, envolver: envolver, vigilarAvisos: vigilarAvisos, aparato: aparato, local: (raiz.NUCLEO_USO && raiz.NUCLEO_USO.local) || [],
-    LENTO: LENTO, CADA: CADA, PRONTO: PRONTO, OTRA_VISITA: OTRA_VISITA };
+  /** T0780 · ¿Esta entrada de PerformanceObserver es una foto? Las imágenes (img), sin los iconos (svg) ni lo de memoria. */
+  function esFoto(e) {
+    return !!e && e.initiatorType === 'img' && typeof e.duration === 'number' && !/^(data|blob):/i.test(String(e.name || '')) &&
+      !/\.svg(?:[?#]|$)/i.test(String(e.name || ''));
+  }
+  /**
+   * T0780 · Lo que tardan las fotos en llegar (PerformanceObserver de «resource»): cada imagen que carga va a u().foto(ms).
+   * Con buffered, también las que llegaron antes de cargar uso.js (las de la primera sección). Las que empezaron antes de
+   * volver a la vista o llegan con la página oculta no cuentan: ese rato no es esperar.
+   */
+  function vigilarFotos(w, u) {
+    if (!w || typeof w.PerformanceObserver !== 'function') return null;
+    var doc = w.document, desde = 0;
+    var ahoraPerf = function () { return w.performance && typeof w.performance.now === 'function' ? w.performance.now() : 0; };
+    if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'visible') desde = ahoraPerf(); });
+    var ob;
+    try {
+      ob = new w.PerformanceObserver(function (lista) {
+        var x = u();
+        if (!x || (doc && doc.visibilityState === 'hidden')) return;
+        lista.getEntries().forEach(function (e) { if (esFoto(e) && e.startTime >= desde) x.foto(e.duration); });
+      });
+      ob.observe({ type: 'resource', buffered: true });
+    } catch (e) { return null; }
+    return ob;
+  }
+
+  raiz.NUCLEO_USO = { crear: crear, envolver: envolver, vigilarAvisos: vigilarAvisos, vigilarFotos: vigilarFotos, esFoto: esFoto, lectura: lectura, aparato: aparato, local: (raiz.NUCLEO_USO && raiz.NUCLEO_USO.local) || [],
+    LENTO: LENTO, CADA: CADA, FOTOS_SECCION: FOTOS_SECCION, TIEMPOS_VISITA: TIEMPOS_VISITA, PRONTO: PRONTO, OTRA_VISITA: OTRA_VISITA };
 })(typeof window !== 'undefined' ? window : globalThis);

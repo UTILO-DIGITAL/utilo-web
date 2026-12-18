@@ -44,9 +44,12 @@
     cobros_apuntar: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
     cobros_anular: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
     cobros_de_mas: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'EQUIPOS_LISTA'], cobros_senal_baja: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES'],
+    cobros_baja: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'EQUIPOS_AVISOS'],
     cobros_devolver: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'COBROS_LISTA', 'ECONOMIA_SALDOS'], cobros_confirmar_sin_senal: ['COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA'],
     ligas_cambiar_liga: ['EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS', 'JUGADORAS_LISTA'],
     ligas_deshacer_cambio: ['EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS', 'JUGADORAS_LISTA'],
+    // T0832 · los días que no puede un equipo: se leen y se guardan en la ficha (NOPUEDEN); mover cambia sus partidos (PARTIDOS, al pedirlos)
+    ligas_dias_no_pueden: [], ligas_dia_no_pueden: [], ligas_dia_no_pueden_quitar: [], ligas_dia_no_pueden_opciones: [], ligas_dia_no_pueden_mover: [],
     cobros_mensaje: [], cobros_enviar: ['COBROS_EQUIPOS'], cobros_facturar: ['COBROS_EQUIPOS', 'COBROS_LISTA'], factura: [],
     cobros_descuento: ['COBROS_DESCUENTOS', 'COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS'],
     cobros_descuento_quitar: ['COBROS_DESCUENTOS', 'COBROS_EQUIPOS', 'COBROS_PENDIENTES', 'EQUIPOS_LISTA', 'LIGAS_RESUMEN_EQUIPOS']
@@ -157,6 +160,32 @@
   }
   function partidosPorJugar(partidos, ie, h) {
     return (partidos || []).filter(function (p) { return (p.ID_INSCRIPCION_LOCAL === ie || p.ID_INSCRIPCION_VISITANTE === ie) && (!p.FECHA || p.FECHA >= h) && !/^(Jugado|Anulado)/.test(String(p.ESTADO || '')); }).length;
+  }
+
+  /**
+   * T0905 · Los partidos de su calendario y los jugados, como los cuenta la base al darlo de baja (cobros.partidos_jugados):
+   * cada partido de la liga una vez (su recuperación, con él), sin la fase final ni los libres; jugado si está jugado o
+   * anulado, o si su hora ya pasó aunque falte el resultado. ahora: «AAAA-MM-DD HH:MM».
+   */
+  function jugadosBaja(partidos, ie, ahora) {
+    var ps = partidos || [], cuando = function (p) { return String(p.FECHA || '').slice(0, 10) + ' ' + String(p.HORA || '').slice(0, 5); };
+    var hecho = function (p) { return /^(Jugado|Anulado)$/.test(String(p.ESTADO || '')) || (p.ESTADO === 'Programado' && p.FECHA && cuando(p) <= ahora); };
+    var suyos = ps.filter(function (p) { return (p.ID_INSCRIPCION_LOCAL === ie || p.ID_INSCRIPCION_VISITANTE === ie) && !p.ID_PARTIDO_ORIGEN && !p.FASE && p.ESTADO !== 'Libre'; });
+    var jugados = suyos.filter(function (p) { return hecho(p) || ps.some(function (r) { return r.ID_PARTIDO_ORIGEN === p.ID && hecho(r); }); }).length;
+    return { jugados: jugados, partidos: suyos.length };
+  }
+  /**
+   * T0905 · Lo que se le cobraría con cada opción (como cobros.estado): e, su fila de COBROS_EQUIPOS. La inscripción (con su
+   * descuento; la señal, dentro), lo jugado = eso × jugados ÷ partidos y, si ya pagaron más, lo pagado. { pagado, todo, jugado,
+   * lo: lo que se cobra de la inscripción con «Lo jugado», perdona, faltaTodo, faltaJugado, camisetas: lo que falta de ellas }.
+   */
+  function cuentaBaja(e, jugados, partidos) {
+    var n = function (v) { return num(v) || 0; }, r2 = function (x) { return Math.round(x * 100) / 100; };
+    var todo = Math.max(n(e.INSCRIPCION) - n(e.DESCUENTO), n(e.SENAL)), pagado = n(e.SENAL_PAGADA) + n(e.INSCRIPCION_PAGADA);
+    var jugado = partidos > 0 ? r2(todo * jugados / partidos) : todo, lo = Math.min(todo, Math.max(jugado, pagado));
+    var cam = Math.max(0, n(e.CAMISETAS) - n(e.CAMISETAS_PAGADAS));
+    return { pagado: r2(pagado), todo: r2(todo), jugado: jugado, lo: r2(lo), perdona: r2(todo - lo), camisetas: r2(cam),
+      faltaTodo: r2(Math.max(0, todo - pagado) + cam), faltaJugado: r2(Math.max(0, lo - pagado) + cam) };
   }
 
   /* ---------- cobros (T0821) ---------- */
@@ -583,14 +612,46 @@
   }
   function fechaCorta(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? Number(m[3]) + '/' + m[2] : String(iso || ''); }
 
-  var CALC = { ligaCorta: ligaCorta, cambioHtml: cambioHtml, quePasaHtml: quePasaHtml, menos: menos, euros: euros, motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
+  /* ---------- T0832 · los días que no puede un equipo ---------- */
+
+  var DIAS_CORTOS = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
+  /** «ma 9/02»: el día de la semana con dos letras y el día. */
+  function diaCortoNp(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    if (!m) return String(iso || '');
+    return DIAS_CORTOS[(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() + 6) % 7] + ' ' + Number(m[3]) + '/' + m[2];
+  }
+  /** Qué pasa con un día que no puede un equipo (de ligas_dias_no_pueden): { titulo, detalle, tono ('pr' si hay que moverlo), mover }. */
+  function diaNoPuede(d, h) {
+    var motivo = d.motivo ? String(d.motivo) : '';
+    if (d.fecha < h) return { titulo: 'Ya pasó', detalle: motivo, tono: 'suave', mover: false };
+    if (d.partido) return { titulo: 'Juegan con ' + d.partido.rival, detalle: [motivo, d.partido.hora ? 'a las ' + d.partido.hora + (d.partido.campo ? ' en ' + d.partido.campo : '') : ''].filter(Boolean).join(', '), tono: 'pr', mover: true };
+    if (d.movido) return { titulo: 'Movido al ' + diaCortoNp(d.movido.fecha), detalle: motivo, tono: '', mover: false };
+    if (d.aplazado) return { titulo: 'Aplazado, sin día aún', detalle: motivo || 'Ponle día en Ligas.', tono: '', mover: false };
+    return { titulo: 'Sin partido ese día', detalle: motivo, tono: '', mover: false };
+  }
+  /** Lo que cuesta mover el partido: la carta de aplazamiento de ligas_dia_no_pueden_opciones. */
+  function cartaNoPuede(c) {
+    c = c || {};
+    if (c.tipo === 'Aplazamiento sin carta') return { texto: 'Ya han gastado su carta de aplazamiento: se apunta su multa, como un aplazamiento sin carta.', tono: 'pr' };
+    if (c.tipo) return { texto: 'Avisaron con ' + c.dias + (Number(c.dias) === 1 ? ' día' : ' días') + ' (el mínimo son ' + c.min + '): se apunta su multa, como un aplazamiento fuera de plazo.', tono: 'pr' };
+    return { texto: 'Es su aplazamiento de la temporada: avisaron con ' + c.dias + (Number(c.dias) === 1 ? ' día' : ' días') + ', gastan su carta, sin multa.', tono: '' };
+  }
+  /** El mensaje para la capitana cuando su partido se mueve. */
+  function mensajeMovido(eq, p, o) {
+    return 'Hola, somos Konamigas. Vuestro partido ' + p.local + ' – ' + p.visitante + ' del ' + diaCortoNp(p.fecha) + ' pasa al ' + diaCortoNp(o.fecha) +
+      ' a las ' + o.hora + (o.campo ? ' en ' + o.campo : '') + ', porque ' + eq + ' no puede ese día. ¡Gracias!';
+  }
+
+  var CALC = { diaCortoNp: diaCortoNp, diaNoPuede: diaNoPuede, cartaNoPuede: cartaNoPuede, mensajeMovido: mensajeMovido, ligaCorta: ligaCorta, cambioHtml: cambioHtml, quePasaHtml: quePasaHtml, menos: menos, euros: euros, motivoEquipo: motivoEquipo, detalleRevision: detalleRevision, temporadaDe: temporadaDe, esBaja: esBaja, activos: activos, pospuestos: pospuestos, avisosEquipo: avisosEquipo, avisosJugadora: avisosJugadora,
     motivos: motivos, motivoTexto: motivoTexto, opcionesPosponer: opcionesPosponer, proximoPartido: proximoPartido, partidosPorJugar: partidosPorJugar,
     jugadorasTxt: jugadorasTxt, debeTxt: debeTxt, pideEquipo: pideEquipo, lineaEquipo: lineaEquipo, filtrarEquipos: filtrarEquipos, gruposEquipos: gruposEquipos,
     ligasPorDia: ligasPorDia, edad: edad, tapar: tapar, telefono: telefono, partirTelefono: partirTelefono, PREFIJOS: PREFIJOS, whatsapp: whatsapp, casaJugadora: casaJugadora, filtrarJugadoras: filtrarJugadoras,
     gruposJugadoras: gruposJugadoras, acepto: acepto, publicable: publicable, veterania: veterania, cuando: cuando, cambioTxt: cambioTxt,
     equiposParaColocar: equiposParaColocar, fotosDe: fotosDe, candidatasFoto: candidatasFoto, subidasTxt: subidasTxt, rutaFoto: rutaFoto, limpio: limpio,
     euros: euros, fecha: fecha, diaCorto: diaCorto, faltan: faltan, OTRO: OTRO, CAMBIA: CAMBIA, COMUNES: COMUNES, DE_SOCIO: DE_SOCIO, DE_GESTOR: DE_GESTOR,
-    grupoCobro: grupoCobro, cuandoCobro: cuandoCobro, gruposCobros: gruposCobros, resumenCobros: resumenCobros, cubre: cubre, cuentaDe: cuentaDe, cobroTxt: cobroTxt, DE_COBROS: DE_COBROS, trasDescuento: trasDescuento };
+    grupoCobro: grupoCobro, cuandoCobro: cuandoCobro, gruposCobros: gruposCobros, resumenCobros: resumenCobros, cubre: cubre, cuentaDe: cuentaDe, cobroTxt: cobroTxt, DE_COBROS: DE_COBROS, trasDescuento: trasDescuento,
+    jugadosBaja: jugadosBaja, cuentaBaja: cuentaBaja };
   if (typeof module !== 'undefined' && module.exports) { module.exports = CALC; return; }
 
   /* ======================= pantalla ======================= */
@@ -649,7 +710,7 @@
 
       /* ---------- datos ---------- */
 
-      var M = {}, URLS = {}, PARTIDOS = null;
+      var M = {}, URLS = {}, PARTIDOS = null, NOPUEDEN = {}; // NOPUEDEN: T0832, los días de cada equipo, al abrir su ficha
       function filas(t) { try { return T.filas(t) || []; } catch (e) { return []; } }
       function preparar() {
         var h = hoy();
@@ -905,6 +966,7 @@
               ['Busca', si(e.BUSCA_JUGADORAS) ? texto(num(e.CUANTAS_BUSCA) ? plural(num(e.CUANTAS_BUSCA), 'jugadora', 'jugadoras') : 'Jugadoras') : '']
             ]) + (e.COMENTARIOS ? '<blockquote class="eq5-cita">«' + texto(e.COMENTARIOS) + '»<small>' + texto(e.CAPITANA || 'La capitana') + ', al inscribirse</small></blockquote>' : ''))
             : ap('Capitana', '', e.CAPITANA ? '<div class="aj5-per"><span>' + texto(e.CAPITANA) + '</span><span class="aj5-fin">' + wa(e.CAPITANA_TELEFONO, '', 'WhatsApp') + '</span></div>' : '<p class="aj5-nota">Sin capitana</p>')) +
+          (!baja && e.ID_LIGA ? diasNoPuedenHtml(e, h) : '') +
           (SOCIO && !baja ? ap('Fuera de la app', [si(e.GRUPO_CREADO), si(e.EN_XPORTY)].filter(Boolean).length + ' de 2',
             casilla(e.ID, '', 'GRUPO_CREADO', e.GRUPO_CREADO, 'En el grupo de capitanas de WhatsApp') + casilla(e.ID, '', 'EN_XPORTY', e.EN_XPORTY, 'Dado de alta en Xporty', 'Hasta sep. 2027')) : '') +
           ap('Jugadoras', pl.length + (SOCIO && pl.length ? '; ' + conCami + ' con camiseta' : ''), (pl.length ? verJ.map(function (j) {
@@ -922,6 +984,83 @@
           (SOCIO ? '<div class="n-botones aj5-pie">' + (num(e.DEBE) > 0 ? '' : '<button type="button" class="u-btn u-btn-texto" data-ir-cobros="' + texto(e.ID) + '">Sus cobros</button>') +
             (!baja && e.ID_LIGA ? '<button type="button" class="u-btn u-btn-texto" data-cambiar-liga="' + texto(e.ID) + '">Cambiar de liga</button>' : '') +
             (!baja ? '<button type="button" class="u-btn u-btn-texto" data-baja="' + texto(e.ID) + '">Dar de baja</button>' : '') + '</div>' : '');
+      }
+
+      /**
+       * T0832 · Los días que no puede un equipo (caso 49; maqueta https://claude.ai/artifact/85dtmCdzVWLR1dub1gX13P): se leen de
+       * la base al abrir su ficha (ligas_dias_no_pueden). El que tiene partido, en ocre y con «Mover».
+       */
+      function diasNoPuedenHtml(e, h) {
+        var l = NOPUEDEN[e.ID];
+        if (l === undefined) {
+          NOPUEDEN[e.ID] = null;
+          ctx.llamar('ligas_dias_no_pueden', [{ equipo: e.ID }]).then(function (r) { NOPUEDEN[e.ID] = r || []; }, function (er) { NOPUEDEN[e.ID] = { error: limpio(er) }; }).then(pintar);
+        }
+        if (!l) return ap('Días que no pueden', '', '<div class="u-esq" role="status" aria-label="Cargando"><i class="u-esq-t"></i><i class="u-esq-t"></i></div>');
+        if (l.error) return ap('Días que no pueden', '', '<p class="aj5-nota">' + texto(l.error) + '</p>');
+        return ap('Días que no pueden', l.length ? String(l.length) : '', (l.length ? l.map(function (d) {
+          var x = CALC.diaNoPuede(d, h);
+          return '<div class="aj5-per eq5-np' + (x.tono === 'suave' ? ' aj5-suave' : '') + '"><span class="eq5-np-f">' + texto(CALC.diaCortoNp(d.fecha)) + '</span>' +
+            '<span><b' + (x.tono === 'pr' ? ' class="eq5-pr"' : '') + '>' + texto(x.titulo) + '</b>' + (x.detalle ? '<small>' + texto(x.detalle) + '</small>' : '') + '</span>' +
+            '<span class="aj5-fin">' + (x.mover ? '<button type="button" class="u-btn" data-np-mover="' + texto(e.ID + '|' + d.fecha) + '">Mover</button>' : '') +
+            (d.fecha >= h && !x.mover ? '<button type="button" class="u-btn u-btn-texto" data-np-quitar="' + texto(e.ID + '|' + d.fecha) + '" aria-label="Quitar el ' + texto(CALC.diaCortoNp(d.fecha)) + '">Quitar</button>' : '') + '</span></div>';
+        }).join('') : '<p class="aj5-nota">Sin días apuntados. Si la capitana avisa de que un día no pueden, apúntalo aquí y el calendario lo tendrá en cuenta.</p>') +
+          '<div class="n-botones"><button type="button" class="u-btn" data-np-anadir="' + texto(e.ID) + '">' + ICO.mas + 'Añadir día</button></div>');
+      }
+      function releerNoPueden(ie) {
+        return ctx.llamar('ligas_dias_no_pueden', [{ equipo: ie }]).then(function (r) { NOPUEDEN[ie] = r || []; }, function () { delete NOPUEDEN[ie]; });
+      }
+      function formDiaNoPuede(e) {
+        formulario('Añadir día', e.NOMBRE + ' no pueden', campo('Día', inp('f-np-dia', '', 'date', ' min="' + hoy() + '" required'), 'Solo los ' + texto(String(e.DIA || 'días de su liga').toLowerCase()) + ', mientras dure su liga.') +
+          campo('Motivo (opcional)', inp('f-np-motivo', '', 'text', ' maxlength="140" autocomplete="off"'), 'Lo ven la socia y el gestor, no las rivales.') +
+          '<p class="aj5-nota">Antes de que salga el calendario, los 2 primeros no gastan la carta: el calendario no les pone partido. Después, es un aplazamiento.</p>', 'Guardar el día', function () {
+            var f = val('f-np-dia');
+            if (!f) throw new Error('Elige el día.');
+            return ctx.llamar('ligas_dia_no_pueden', [{ equipo: e.ID, fecha: f, motivo: val('f-np-motivo') || null }]).then(function (r) {
+              NOPUEDEN[e.ID] = r || [];
+              var d = (r || []).filter(function (x) { return x.fecha === f; })[0];
+              return d && d.partido ? 'Apuntado: ese día juegan con ' + d.partido.rival + '. Muévelo desde aquí.' : 'Apuntado el ' + CALC.diaCortoNp(f);
+            });
+          });
+      }
+      function quitarDiaNoPuede(ie, f) {
+        ctx.llamar('ligas_dia_no_pueden_quitar', [{ equipo: ie, fecha: f }]).then(function (r) { NOPUEDEN[ie] = r || []; ctx.aviso('Quitado el ' + CALC.diaCortoNp(f)); pintar(); }, function (er) { ctx.aviso(limpio(er)); });
+      }
+      /** «Mover»: los días libres en que pueden los dos (ligas_dia_no_pueden_opciones), lo que cuesta y, al acabar, el mensaje a las capitanas. */
+      function formMoverNoPuede(e, f) {
+        ventana('<form novalidate><h2 id="eq-vt">Mover el partido</h2><div class="aj5-form" id="np-cuerpo"><div class="kz-centro" role="status"><div class="u-carga"></div></div></div>' + pie('Mover') + '</form>', function () {
+          var fo = vent.querySelector('form'), btn = fo.querySelector('[type=submit]'), cuerpo = vent.querySelector('#np-cuerpo'), O = null;
+          btn.disabled = true;
+          ctx.llamar('ligas_dia_no_pueden_opciones', [{ equipo: e.ID, fecha: f }]).then(function (r) {
+            O = r; var p = r.partido, ops = r.opciones || [], c = CALC.cartaNoPuede(r.carta);
+            cuerpo.innerHTML = '<p class="u-nota"><b>' + texto(p.local + ' – ' + p.visitante) + '</b><br>Jornada ' + texto(p.jornada) + ', ' + texto(CALC.diaCortoNp(p.fecha)) + (p.hora ? ' a las ' + texto(p.hora) : '') + '. ' + texto(e.NOMBRE) + ' no pueden.</p>' +
+              (ops.length ? '<fieldset class="u-campo"><legend class="u-etiqueta">Se juega</legend>' + radios('f-np-op', ops.map(function (o, i) {
+                return [i, CALC.diaCortoNp(o.fecha) + ', ' + o.hora + (o.campo ? ', ' + o.campo : ''), o.arbitro ? 'Pita ' + o.arbitro : 'Sin árbitro: ponlo luego en Ligas'];
+              }), 0) + '<small class="aj5-ayuda">Solo los días en que pueden los dos equipos y hay campo libre.</small></fieldset>' +
+                '<div class="aj5-toca"><span><b' + (c.tono === 'pr' ? ' class="eq5-pr"' : '') + '>' + texto(c.texto) + '</b></span></div>'
+                : '<div class="aj5-vacio"><b>No hay ningún día libre</b><span>Hasta el final de la competición no hay un día en que puedan los dos y haya campo. Aplázalo en Ligas.</span></div>');
+            if (ops.length) { btn.textContent = 'Mover al ' + CALC.diaCortoNp(ops[0].fecha); btn.disabled = false; }
+          }, function (er) { cuerpo.innerHTML = ''; verError(limpio(er)); });
+          fo.onchange = function () { var o = O && O.opciones[Number(marcado('f-np-op'))]; if (o) btn.textContent = 'Mover al ' + CALC.diaCortoNp(o.fecha); };
+          fo.onsubmit = function (ev) {
+            ev.preventDefault();
+            var o = O && O.opciones[Number(marcado('f-np-op'))];
+            if (!o) return;
+            btn.disabled = true; btn.textContent = 'Moviendo…'; verError('');
+            ctx.llamar('ligas_dia_no_pueden_mover', [{ equipo: e.ID, fecha: f, dia: o.fecha, hueco: o.hueco }]).then(function () {
+              PARTIDOS = null;
+              return releerNoPueden(e.ID).then(function () {
+                var p = O.partido, msg = CALC.mensajeMovido(e.NOMBRE, p, o);
+                var caps = [p.id_local, p.id_visitante].map(function (id) { return M.ixEq[id]; }).filter(function (x) { return x && x.CAPITANA_TELEFONO; });
+                ventana('<div><h2 id="eq-vt">Movido al ' + texto(CALC.diaCortoNp(o.fecha)) + '</h2><p class="u-nota">' + texto(p.local + ' – ' + p.visitante + ', a las ' + o.hora + (o.campo ? ' en ' + o.campo : '')) + '.</p>' +
+                  (caps.length ? '<p class="eq5-msg">' + texto(msg) + '</p><div class="n-botones">' + caps.map(function (x) { return wa(x.CAPITANA_TELEFONO, msg, 'Avisar a ' + x.NOMBRE).replace('class="eq5-wa"', 'class="u-btn eq5-wa-b"'); }).join('') + '</div>'
+                    : '<p class="aj5-nota">Avisa a las dos capitanas y al árbitro.</p>') +
+                  '<div class="n-botones"><button type="button" class="u-btn" data-cerrar>Hecho</button></div></div>');
+                pintar();
+              });
+            }, function (er) { btn.disabled = false; btn.textContent = 'Mover al ' + CALC.diaCortoNp(o.fecha); verError(limpio(er)); });
+          };
+        });
       }
 
       /* ---------- Jugadoras ---------- */
@@ -1085,6 +1224,16 @@
         var deMas = pend.filter(function (p) { return p.TIPO === 'de_mas'; });
         var senalP = pend.filter(function (p) { return p.TIPO === 'senal'; })[0];
         var baja = /^Baja/.test(String(e.ESTADO || ''));
+        // T0905 · De baja a mitad: qué se le cobra y cambiarlo (sin confirmar: el importe nuevo se ve al momento y se puede volver).
+        var cb = baja ? e.COBRO_BAJA : '', lj = cb === 'Lo jugado';
+        var deMasJ = lj ? Math.round((num(e.SENAL_PAGADA) + num(e.INSCRIPCION_PAGADA) - num(e.JUGADO)) * 100) / 100 : 0;
+        if (cb) {
+          html += '<div class="aj5-toca"><span><b>De baja: cobráis ' + (lj ? 'lo jugado' : 'todo') + '</b>' +
+            texto(lj ? (num(e.PERDONADO) > 0 ? 'Se perdonan ' + euros(e.PERDONADO) + ' de inscripción.' : 'Ya habían pagado ' + euros(num(e.SENAL_PAGADA) + num(e.INSCRIPCION_PAGADA)) + ' y lo jugado son ' + euros(e.JUGADO) + (e.SENAL_BAJA === 'Devolver' ? ': se devuelve la diferencia.' : ': lo pagado se queda.'))
+              : 'La inscripción entera, aunque no juegue más.') + '</span>' +
+            '<div class="n-botones eq5-arreglo"><button type="button" class="u-btn u-btn-texto" data-cobro-baja="' + texto(id) + '" data-valor="' + (lj ? 'Todo' : 'Lo jugado') + '">' + (lj ? 'Cobrar todo' : 'Cobrar lo jugado') + '</button>' +
+            (deMasJ > 0 && e.SENAL_BAJA !== 'Devolver' ? '<button type="button" class="u-btn u-btn-texto" data-senal-baja="' + texto(id) + '" data-valor="Devolver">Devolver ' + texto(euros(deMasJ)) + '</button>' : '') + '</div></div>';
+        }
         // Lo que pide algo, arriba.
         if (deMas.length) {
           var t = deMas.reduce(function (x, p) { return x + num(p.IMPORTE); }, 0), dos = deMas.some(function (p) { return p.QUE === 'Señal pagada dos veces'; });
@@ -1099,10 +1248,10 @@
         }
         if (num(e.POR_DEVOLVER) > 0) {
           html += '<div class="aj5-toca eq5-aviso"><span><b>Por devolver ' + euros(e.POR_DEVOLVER) + '</b>' +
-            texto(baja && e.SENAL_BAJA === 'Devolver' ? 'Se dio de baja y su señal se devuelve.' : 'Lo que pagaron de más.') + (e.FACTURAS ? ' Con la rectificativa de su factura ' + texto(e.FACTURAS) + '.' : '') + '</span>' +
+            texto(baja && e.SENAL_BAJA === 'Devolver' ? (lj ? 'Se dio de baja y pagaron más que lo jugado: se devuelve la diferencia.' : 'Se dio de baja y su señal se devuelve.') : 'Lo que pagaron de más.') + (e.FACTURAS ? ' Con la rectificativa de su factura ' + texto(e.FACTURAS) + '.' : '') + '</span>' +
             '<div class="n-botones eq5-arreglo"><button type="button" class="u-btn u-btn-accion" data-devolver="' + texto(id) + '">Apuntar la devolución</button>' +
             (baja && e.SENAL_BAJA === 'Devolver' && !num(e.DEVUELTO) ? '<button type="button" class="u-btn u-btn-texto" data-senal-baja="' + texto(id) + '" data-valor="Se queda">Que se quede</button>' : '') + '</div></div>';
-        } else if (baja && num(e.SENAL_PAGADA) > 0) {
+        } else if (baja && !cb && num(e.SENAL_PAGADA) > 0) {
           html += '<div class="aj5-toca"><span><b>Su señal (' + euros(e.SENAL_PAGADA) + ') se queda</b>Se dio de baja: la señal no se devuelve salvo que lo digáis. En Economía va aparte.</span>' +
             '<div class="n-botones eq5-arreglo"><button type="button" class="u-btn u-btn-texto" data-senal-baja="' + texto(id) + '" data-valor="Devolver">Devolverla</button></div></div>';
         }
@@ -1120,16 +1269,23 @@
         }
         // Lo que debe, por partes.
         var lineas = '';
+        // T0901 · Solo en lista de espera: no se le pide nada hasta que le den liga.
+        var esp = si(e.ESPERA);
         if (num(e.SENAL) > 0) lineas += partePer('Señal', 'Sin IVA' + (e.SIN_SENAL ? '. Confirmado sin ella: ' + texto(e.SIN_SENAL) : ''),
-          num(e.SENAL_PAGADA) >= num(e.SENAL) ? 'Pagada, ' + texto(euros(e.SENAL)) : 'Faltan ' + texto(euros(num(e.SENAL) - num(e.SENAL_PAGADA))) + ' de ' + texto(euros(e.SENAL)), num(e.SENAL_PAGADA) >= num(e.SENAL) ? 'aj5-suave' : 'aj5-debe');
+          num(e.SENAL_PAGADA) >= num(e.SENAL) ? 'Pagada, ' + texto(euros(e.SENAL)) : esp ? 'Se pide al darle liga' : 'Faltan ' + texto(euros(num(e.SENAL) - num(e.SENAL_PAGADA))) + ' de ' + texto(euros(e.SENAL)),
+          num(e.SENAL_PAGADA) >= num(e.SENAL) || esp ? 'aj5-suave' : 'aj5-debe');
         if (si(e.SIN_TARIFA) || si(e.FALTA_IVA)) lineas += partePer('Inscripción', '', si(e.SIN_TARIFA) ? 'Sin tarifa: dila en Ajustes › Dinero' : 'Falta el IVA de su tarifa (Ajustes › Dinero)', 'eq5-pr');
-        else if (num(e.INSCRIPCION) > 0) lineas += partePer('Inscripción', texto(euros(e.INSCRIPCION) + ' con IVA' + (num(e.DESCUENTO) ? ', menos ' + euros(e.DESCUENTO) + ' de descuento' : '') + (num(e.SENAL) ? '; la señal, aparte' : '')),
+        else if (num(e.INSCRIPCION) > 0 && lj) lineas += partePer('Inscripción, lo jugado',
+          texto(euros(e.JUGADO) + ' de ' + euros(num(e.INSCRIPCION) - num(e.DESCUENTO)) + ': ' + num(e.BAJA_JUGADOS) + ' de ' + num(e.BAJA_PARTIDOS) + ' partidos' + (num(e.DESCUENTO) ? ', con su descuento' : '') + (num(e.SENAL) ? '; la señal, dentro' : '')) +
+            '<span class="eq5-jugado" aria-hidden="true"><i style="width:' + Math.round(100 * num(e.BAJA_JUGADOS) / Math.max(1, num(e.BAJA_PARTIDOS))) + '%"></i></span>',
           num(e.INSCRIPCION_PAGADA) >= num(e.RESTO) ? 'Pagada' : 'Faltan ' + texto(euros(num(e.RESTO) - num(e.INSCRIPCION_PAGADA))) + ' de ' + texto(euros(e.RESTO)), num(e.INSCRIPCION_PAGADA) >= num(e.RESTO) ? 'aj5-suave' : '');
-        if (num(e.N_CAMISETAS) > 0) lineas += partePer(texto(plural(num(e.N_CAMISETAS), 'camiseta personalizada', 'camisetas personalizadas')), 'Sin IVA',
-          num(e.CAMISETAS_PAGADAS) >= num(e.CAMISETAS) ? 'Pagadas, ' + texto(euros(e.CAMISETAS)) : 'Faltan ' + texto(euros(num(e.CAMISETAS) - num(e.CAMISETAS_PAGADAS))), num(e.CAMISETAS_PAGADAS) >= num(e.CAMISETAS) ? 'aj5-suave' : '');
+        else if (num(e.INSCRIPCION) > 0) lineas += partePer('Inscripción', texto(euros(e.INSCRIPCION) + ' con IVA' + (num(e.DESCUENTO) ? ', menos ' + euros(e.DESCUENTO) + ' de descuento' : '') + (num(e.SENAL) ? '; la señal, aparte' : '')),
+          num(e.INSCRIPCION_PAGADA) >= num(e.RESTO) ? 'Pagada' : esp ? 'Se pide al darle liga' : 'Faltan ' + texto(euros(num(e.RESTO) - num(e.INSCRIPCION_PAGADA))) + ' de ' + texto(euros(e.RESTO)), num(e.INSCRIPCION_PAGADA) >= num(e.RESTO) ? 'aj5-suave' : '');
+        if (num(e.N_CAMISETAS) > 0) lineas += partePer(texto(plural(num(e.N_CAMISETAS), 'camiseta personalizada', 'camisetas personalizadas')), cb ? 'Sin IVA. Se cobran siempre' : 'Sin IVA',
+          num(e.CAMISETAS_PAGADAS) >= num(e.CAMISETAS) ? 'Pagadas, ' + texto(euros(e.CAMISETAS)) : esp ? 'Se piden al darle liga' : 'Faltan ' + texto(euros(num(e.CAMISETAS) - num(e.CAMISETAS_PAGADAS))), num(e.CAMISETAS_PAGADAS) >= num(e.CAMISETAS) ? 'aj5-suave' : '');
         if (num(e.A_CUENTA) > 0) lineas += partePer('A cuenta', 'Pagado de más: cubre lo siguiente que deba', texto(euros(e.A_CUENTA)), 'aj5-suave');
         pend.filter(function (p) { return p.TIPO === 'sancion'; }).forEach(function (p) { lineas += partePer(texto(p.QUE), 'Se cobra en Ligas', texto(euros(p.IMPORTE)), 'aj5-debe'); });
-        html += ap('Lo que debe', baja ? 'De baja: nada más' : num(e.DEBE) > 0 ? 'Debe ' + euros(e.DEBE) : 'Al día', lineas || '<p class="aj5-nota">Nada.</p>');
+        html += ap('Lo que debe', baja && !cb ? 'De baja: nada más' : esp && !(num(e.DEBE) > 0) ? 'En lista de espera: nada por ahora' : num(e.DEBE) > 0 ? 'Debe ' + euros(e.DEBE) : 'Al día', lineas || '<p class="aj5-nota">Nada.</p>');
         // T0299 · Sus descuentos, cada uno con su motivo; se quitan aquí.
         var descs = descuentosDe(id), puedeDesc = !baja && num(e.INSCRIPCION) > 0 && !si(e.SIN_TARIFA) && !si(e.FALTA_IVA);
         if (descs.length) html += ap('Descuentos', '', descs.map(function (d) {
@@ -1181,9 +1337,15 @@
           if (alAbrir) alAbrir();
         });
       }
+      /** T1009 · Lo que no tiene vuelta atrás, en la ventana común del núcleo (UN.confirmar): al acabar, cierra la de aquí si
+       *  estaba abierta, dice lo hecho y vuelve a pintar. o: { titulo, texto, accion, cuerpo, alAbrir, hacer(f) }. */
+      function confirmar(o) {
+        UN.confirmar(Object.assign({ hecho: function (msg) { cerrar(); if (msg) ctx.aviso(msg); pintar(); } }, o));
+      }
+      function valDe(f, id) { var e = f.querySelector('#' + id); return e ? String(e.value).trim() : ''; }
       function radios(nombre, ops, v) {
         return '<div class="eq5-radios" role="radiogroup">' + ops.map(function (o) {
-          return '<label class="eq5-radio"><input type="radio" name="' + nombre + '" value="' + texto(o[0]) + '"' + (String(o[0]) === String(v) ? ' checked' : '') + '><span>' + texto(o[1]) + (o[2] ? '<small>' + texto(o[2]) + '</small>' : '') + '</span></label>';
+          return '<label class="eq5-radio"><input type="radio" name="' + nombre + '" value="' + texto(o[0]) + '"' + (String(o[0]) === String(v) ? ' checked' : '') + '><span>' + texto(o[1]) + (o[2] ? '<small>' + texto(o[2]) + '</small>' : '') + '</span>' + (o[3] ? '<b class="eq5-imp">' + texto(o[3]) + '</b>' : '') + '</label>';
         }).join('') + '</div>';
       }
       function aviso(id) { return M.avisos.filter(function (a) { return a.ID === id; })[0]; }
@@ -1388,23 +1550,18 @@
         var cami = /^(Preparada|Entregada|No aparece)$/.test(c) ? 'Su camiseta, que ya tiene, pasa a «A recuperar» en Camisetas' + (si(j.PERSONALIZADA) ? ' y se le sigue cobrando al equipo (ya está hecha).' : '.')
           : c === 'Por pedir' ? 'Su camiseta, aún sin pedir, se quita.'
           : c && c !== 'Sin camiseta' ? 'Su camiseta va en un pedido: queda para otra de ' + equipo + ' que encaje.' : '';
-        ventana('<form novalidate><h2 id="eq-vt">' + texto('¿Dar de baja a ' + j.NOMBRE + ' de ' + equipo + '?') + '</h2>' +
-          '<p class="eq5-texto">' + texto((j.DORSAL ? 'Deja libre el ' + j.DORSAL + '. ' : '') + (cami ? cami + ' ' : '') + 'Lo jugado se queda y su ficha sigue en Jugadoras.') + '</p>' +
-          '<p class="u-error" role="alert" hidden></p><div class="n-botones"><button type="button" class="u-btn" data-cerrar>Cancelar</button><button type="submit" class="u-btn eq5-btn-baja">Dar de baja</button></div></form>', function () {
-          var f = vent.querySelector('form');
-          f.onsubmit = function (ev) {
-            ev.preventDefault();
-            var b = f.querySelector('[type=submit]'); b.disabled = true; verError('');
-            llamar('equipos_baja_jugadora', { ij: ij }).then(function (r) {
-              cerrar(); pintar();
-              deshacer(j.NOMBRE + ', de baja de ' + equipo, function () {
-                return llamar('equipos_baja_deshacer', { ij: ij, dorsal: (r && r.dorsal) || null, estado: (r && r.estado) || 'Activa' }).then(function (x) {
-                  return 'Deshecho: ' + j.NOMBRE + ' vuelve a ' + equipo + (j.DORSAL && !(x && x.dorsal) ? ', sin dorsal (el ' + j.DORSAL + ' ya lo lleva otra)' : '');
-                });
+        confirmar({ titulo: '¿Dar de baja a ' + j.NOMBRE + ' de ' + equipo + '?', accion: 'Dar de baja',
+          texto: (j.DORSAL ? 'Deja libre el ' + j.DORSAL + '. ' : '') + (cami ? cami + ' ' : '') + 'Lo jugado se queda y su ficha sigue en Jugadoras.',
+          hacer: function () { return llamar('equipos_baja_jugadora', { ij: ij }); },
+          // Hecha, «Deshacer» unos segundos abajo.
+          hecho: function (r) {
+            cerrar(); pintar();
+            deshacer(j.NOMBRE + ', de baja de ' + equipo, function () {
+              return llamar('equipos_baja_deshacer', { ij: ij, dorsal: (r && r.dorsal) || null, estado: (r && r.estado) || 'Activa' }).then(function (x) {
+                return 'Deshecho: ' + j.NOMBRE + ' vuelve a ' + equipo + (j.DORSAL && !(x && x.dorsal) ? ', sin dorsal (el ' + j.DORSAL + ' ya lo lleva otra)' : '');
               });
-            }, function (err) { b.disabled = false; verError(limpio(err)); });
-          };
-        });
+            });
+          } });
       }
       function formUnir(id) {
         var j = M.jug.filter(function (x) { return x.ID_JUGADORA === id; })[0];
@@ -1419,21 +1576,38 @@
           });
       }
       function formBaja(e) {
-        partidos().then(function (ps) {
-          var h = hoy(), n = partidosPorJugar(ps, e.ID, h), pl = plantilla(e.ID).length;
-          formulario('Dar de baja a ' + e.NOMBRE, e.LIGA || '', '<section class="aj5-ap"><h3>Qué pasa al darlo de baja</h3>' +
+        // T0905 · Con los cobros leídos, el dinero: cobrar todo (sale marcado) o lo jugado, con lo que falta de cada opción.
+        Promise.all([partidos(), SOCIO ? cargarCobros() : null]).then(function (r) {
+          var ps = r[0], h = hoy(), n = partidosPorJugar(ps, e.ID, h), pl = plantilla(e.ID).length;
+          var d = new Date(), ahora = h + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+          var jp = jugadosBaja(ps, e.ID, ahora), ce = M.cobEq[e.ID], cu = ce && jp.jugados ? cuentaBaja(ce, jp.jugados, jp.partidos) : null;
+          var boton = function (v) { return 'Dar de baja' + (cu ? ' y cobrar ' + euros(v === 'Lo jugado' ? cu.faltaJugado : cu.faltaTodo) : ' a ' + e.NOMBRE); };
+          var dinero = cu ? '<section class="aj5-ap"><h3>El dinero</h3>' +
+            radios('f-cobro', [
+              ['Todo', 'Cobrar todo', cu.camisetas ? 'La inscripción entera y las camisetas' : 'La inscripción entera', euros(cu.faltaTodo)],
+              ['Lo jugado', 'Cobrar lo jugado', plural(jp.jugados, 'partido', 'partidos') + ' de ' + jp.partidos + ': ' + euros(cu.lo) + ' de inscripción' +
+                (cu.camisetas ? ', y las camisetas' : '') + (cu.perdona ? '. Se perdonan ' + euros(cu.perdona) : '. Ya lo habían pagado'), euros(cu.faltaJugado)]], 'Todo') +
+            '<p class="aj5-nota">' + texto('Lo que falta por pagar' + (cu.pagado ? ' (ya han pagado ' + euros(cu.pagado) + ' de inscripción)' : '') + '. Se puede cambiar después en su ficha de Cobros.') + '</p></section>' : '';
+          confirmar({ titulo: '¿Dar de baja a ' + e.NOMBRE + '?', texto: e.LIGA || '', cuerpo: '<section class="aj5-ap"><h3>Qué pasa al darlo de baja</h3>' +
             (n ? '<div class="aj5-per"><span><b>' + plural(n, 'partido por jugar se quita', 'partidos por jugar se quitan') + '</b><small>Sus rivales descansan esas jornadas. Lo jugado se queda en la clasificación.</small></span></div>' : '') +
             '<div class="aj5-per"><span><b>' + plural(pl, 'jugadora sale', 'jugadoras salen') + ' del equipo</b><small>Siguen en Konamigas; pueden apuntarse a otro.</small></span></div></section>' +
-            campo('Motivo', inp('f-motivo', '', 'text', ' maxlength="140" autocomplete="off"')), 'Dar de baja a ' + e.NOMBRE, function () {
-              var m = val('f-motivo'); if (!m) throw new Error('Di el motivo: queda en su historial.');
+            dinero + campo('Motivo', inp('f-motivo', '', 'text', ' maxlength="140" autocomplete="off"')), accion: boton('Todo'), hacer: function (f) {
+              var m = valDe(f, 'f-motivo'); if (!m) throw new Error('Di el motivo: queda en su historial.');
+              var mc = f.querySelector('input[name="f-cobro"]:checked'), cobro = cu && mc ? mc.value : '';
               // La baja es la de Ligas (T0340): ESTADO Baja y la base quita sus partidos por jugar. El motivo, en sus notas.
+              // T0905: la base cuenta antes sus partidos y, si jugó alguno, cobra todo; «Lo jugado», después.
               var nota = (e.NOTAS ? e.NOTAS + '\n' : '') + 'Baja el ' + fecha(h) + ': ' + m;
               return ctx.llamar('equipos_editar', [{ ie: e.ID, datos: { notas: nota } }])
                 .then(function () { return T.leer(['INSCRIPCIONES_EQUIPOS'], { partes: { INSCRIPCIONES_EQUIPOS: { clave: 'IE:' + e.ID, col: 'ID', valores: [e.ID] } } }); })
                 .then(function () { return T.actualizar('INSCRIPCIONES_EQUIPOS', e.ID, { ESTADO: 'Baja' }); })
-                .then(function () { return T.refrescar(['EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS', 'JUGADORAS_LISTA'], true).catch(nada); })
-                .then(function () { return e.NOMBRE + ', de baja'; });
-            });
+                .then(function () { return cobro === 'Lo jugado' ? ctx.llamar('cobros_baja', [{ ie: e.ID, decision: cobro }]) : null; })
+                .then(function () { return T.refrescar(['EQUIPOS_LISTA', 'EQUIPOS_AVISOS', 'LIGAS_RESUMEN_EQUIPOS', 'JUGADORAS_LISTA'].concat(SOCIO ? ['COBROS_EQUIPOS', 'COBROS_PENDIENTES'] : []), true).catch(nada); })
+                .then(function () { return e.NOMBRE + ', de baja' + (cu ? (cobro === 'Lo jugado' ? ': se cobra lo jugado' : ': se cobra todo') : ''); });
+            }, alAbrir: function (f) {
+              [].forEach.call(f.querySelectorAll('input[name="f-cobro"]'), function (x) {
+                x.onchange = function () { f.querySelector('[type=submit]').textContent = boton(x.value); };
+              });
+            } });
         });
       }
       /**
@@ -1572,11 +1746,11 @@
       function quitarFoto(id) {
         var f = M.fotos.filter(function (x) { return x.ID === id; })[0] || M.sinVincular.filter(function (x) { return x.ID === id; })[0];
         if (!f) return;
-        formulario('¿Quitar la foto?', 'Se borra para siempre.', '', 'Quitar', function () {
+        confirmar({ titulo: '¿Quitar la foto?', texto: 'Se borra para siempre. No se puede deshacer.', accion: 'Quitar la foto', hacer: function () {
           return fotoAccion(id, 'quitar').then(function () {
             return ctx.llamar('archivo_borrar', [{ cubo: 'fotos', rutas: [f.ARCHIVO_URL] }]).catch(nada);
           }).then(function () { return 'Foto quitada'; });
-        });
+        } });
       }
       /** Subir en tanda: al cubo, y la base vincula las que casan por el nombre del archivo. */
       function subir(archivos, para) {
@@ -1687,10 +1861,13 @@
       }
       function formSenalBaja(ie, valor) {
         var e = M.cobEq[ie]; if (!e) return;
-        var dev = valor === 'Devolver';
-        formulario(dev ? 'Devolver su señal' : 'Que su señal se quede', e.NOMBRE + ', de baja.',
-          '<p class="aj5-nota">' + texto(dev ? 'Su señal (' + euros(e.SENAL_PAGADA) + ') sale en Cobros como dinero por devolver hasta que apuntes la devolución.' : 'La señal se queda como ingreso, aparte en Economía.') + '</p>',
-          dev ? 'Devolverla' : 'Que se quede', function () {
+        var dev = valor === 'Devolver', lj = e.COBRO_BAJA === 'Lo jugado';
+        var dif = Math.round((num(e.SENAL_PAGADA) + num(e.INSCRIPCION_PAGADA) - num(e.JUGADO)) * 100) / 100;
+        // T0905 · Con «Lo jugado», lo que se devuelve es lo pagado de más que lo jugado, no la señal.
+        formulario(lj ? (dev ? 'Devolver ' + euros(dif) : 'Que se quede lo pagado') : dev ? 'Devolver su señal' : 'Que su señal se quede', e.NOMBRE + ', de baja.',
+          '<p class="aj5-nota">' + texto(lj ? (dev ? 'Lo pagado de más que lo jugado (' + euros(dif) + ') sale en Cobros como dinero por devolver hasta que apuntes la devolución.' : 'Lo pagado se queda como inscripción.')
+            : dev ? 'Su señal (' + euros(e.SENAL_PAGADA) + ') sale en Cobros como dinero por devolver hasta que apuntes la devolución.' : 'La señal se queda como ingreso, aparte en Economía.') + '</p>',
+          dev ? (lj ? 'Devolver ' + euros(dif) : 'Devolverla') : 'Que se quede', function () {
             return llamar('cobros_senal_baja', { ie: ie, decision: valor }).then(function () { return dev ? 'Sale por devolver' : 'La señal se queda'; });
           });
       }
@@ -1738,11 +1915,13 @@
       function formAnular(id) {
         var c = M.cobros.filter(function (x) { return x.ID === id; })[0]; if (!c) return;
         var x = cobroTxt(c), e = M.cobEq[c.ID_INSCRIPCION_EQUIPO] || {};
-        formulario('Anular el cobro', x.titulo + ': ' + x.detalle + '.', campo('Por qué', inp('f-motivo', '', 'text', ' maxlength="140" autocomplete="off" placeholder="El banco devolvió el Bizum"')) +
-          '<p class="aj5-nota">Sus partes quedan borradas en Economía, con el motivo. Si ' + texto(e.NOMBRE || 'el equipo') + ' ya estaba confirmado, sigue confirmado.</p>', 'Anular', function () {
-            if (!val('f-motivo')) throw new Error('Di por qué se anula: queda en Economía.');
-            return llamar('cobros_anular', { id: id, motivo: val('f-motivo') }).then(function () { return 'Cobro anulado'; });
-          });
+        confirmar({ titulo: '¿Anular el cobro?', texto: x.titulo + ': ' + x.detalle + '. Sus partes quedan borradas en Economía, con el motivo. Si ' +
+          (e.NOMBRE || 'el equipo') + ' ya estaba confirmado, sigue confirmado.', accion: 'Anular el cobro',
+          cuerpo: campo('Por qué', inp('f-motivo', '', 'text', ' maxlength="140" autocomplete="off" placeholder="El banco devolvió el Bizum"')), hacer: function (f) {
+            var m = valDe(f, 'f-motivo');
+            if (!m) throw new Error('Di por qué se anula: queda en Economía.');
+            return llamar('cobros_anular', { id: id, motivo: m }).then(function () { return 'Cobro anulado'; });
+          } });
       }
       function formFacturar(ie) {
         var e = M.cobEq[ie]; if (!e) return;
@@ -1936,6 +2115,12 @@
           return;
         }
         if ((b = t.closest('[data-devolver]'))) { formDevolver(b.getAttribute('data-devolver')); return; }
+        if ((b = t.closest('[data-cobro-baja]'))) {
+          var cbv = b.getAttribute('data-valor'); b.disabled = true;
+          llamar('cobros_baja', { ie: b.getAttribute('data-cobro-baja'), decision: cbv })
+            .then(function () { ctx.aviso(cbv === 'Todo' ? 'Se cobra todo' : 'Se cobra lo jugado'); pintar(); }, function (er) { b.disabled = false; ctx.aviso(limpio(er)); });
+          return;
+        }
         if ((b = t.closest('[data-senal-baja]'))) { formSenalBaja(b.getAttribute('data-senal-baja'), b.getAttribute('data-valor')); return; }
         if ((b = t.closest('[data-sin-senal]'))) { formSinSenal(b.getAttribute('data-sin-senal')); return; }
         if ((b = t.closest('[data-facturar]'))) { formFacturar(b.getAttribute('data-facturar')); return; }
@@ -1956,6 +2141,9 @@
         if ((b = t.closest('[data-editar]'))) { var e1 = M.ixEq[b.getAttribute('data-editar')]; if (e1) formEditar(e1); return; }
         if ((b = t.closest('[data-capitana]'))) { var e2 = M.ixEq[b.getAttribute('data-capitana')]; if (e2) formCapitana(e2); return; }
         if ((b = t.closest('[data-baja]'))) { var e3 = M.ixEq[b.getAttribute('data-baja')]; if (e3) formBaja(e3); return; }
+        if ((b = t.closest('[data-np-anadir]'))) { var e6 = M.ixEq[b.getAttribute('data-np-anadir')]; if (e6) formDiaNoPuede(e6); return; } // T0832
+        if ((b = t.closest('[data-np-quitar]'))) { var q6 = b.getAttribute('data-np-quitar').split('|'); quitarDiaNoPuede(q6[0], q6[1]); return; }
+        if ((b = t.closest('[data-np-mover]'))) { var m6 = b.getAttribute('data-np-mover').split('|'); if (M.ixEq[m6[0]]) formMoverNoPuede(M.ixEq[m6[0]], m6[1]); return; }
         if ((b = t.closest('[data-cambiar-liga]'))) { var e4 = M.ixEq[b.getAttribute('data-cambiar-liga')]; if (e4) formCambiarLiga(e4); return; }
         if ((b = t.closest('[data-editar-j]'))) { formJugadora(b.getAttribute('data-editar-j')); return; }
         if ((b = t.closest('[data-dorsal]'))) { formDorsal(b.getAttribute('data-dorsal')); return; }

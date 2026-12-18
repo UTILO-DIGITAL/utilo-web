@@ -11,6 +11,10 @@
       ir: d.ir && d.ir.seccion ? { seccion: String(d.ir.seccion), texto: d.ir.texto || '' } : null, // T0651: un «de» que lleva a su fila
       genero: d.genero === 'f' ? 'f' : '', // T0724 (R38): «Todas» en su filtro (Fase, Prioridad)
       siVacio: d.siVacio ? String(d.siVacio) : '', // T0731 (R67, R71): lo que dice en una lista si está vacío («Contacto», «Sin nada pendiente»)
+      // T0775 (revisión T0844): en una lista, una fecha con su fin en otra columna sale como «Del 6 al 9 de enero» y debajo
+      // «En 20 días» (fin); el título de su columna puede ser otro que el de la ficha (columna: «Cuándo»); y un campo vacío
+      // puede no decir nada en vez de «—» (enBlanco: «¿Vas?» hasta que decide).
+      fin: d.fin ? String(d.fin) : '', columna: d.columna ? String(d.columna) : '', enBlanco: !!d.enBlanco,
       mayuscula: !!d.mayuscula, // T0751: lo escrito, con la primera letra en mayúscula al enseñarlo (lo guardado no cambia)
       soloAlta: !!d.soloAlta }; // T0651: se elige al dar de alta y después no se cambia (el diseño de una tela: su código sale de él)
   }
@@ -107,6 +111,7 @@
     lista(ap.filtro).forEach(function (c) { t.push(c.campo); });
     ap.avisos.forEach(function (a) { t = t.concat(camposCond(a.si)); });
     lista(ap.acciones).forEach(function (x) { lista(x.recomendar).forEach(function (r) { t = t.concat(camposCond(r && r.si)); }); }); // T0706
+    lista(ap.acciones).forEach(function (x) { if (x.principal && typeof x.principal === 'object') t = t.concat(camposCond(x.principal.si)); }); // T1017
     Object.keys(ap.campos).forEach(function (c) {
       var d = ap.campos[c]; t.push(c);
       if (d.calculo) t = t.concat(usa(expandir(d.calculo, ap.campos, [c])));

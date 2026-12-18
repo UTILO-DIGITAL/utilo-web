@@ -1,6 +1,18 @@
 {
-  "version": "5.41-2.6",
+  "version": "5.42-2.7",
   "versiones": [
+    {
+      "v": "5.42-2.7",
+      "fecha": "18/12/2026",
+      "novedades": [
+        "En la ficha de un equipo se apuntan los días que no puede jugar: el calendario no le pone partido esos días y, si ya lo tiene, se mueve a otro día en que pueden los dos.",
+        "A los equipos que solo están en lista de espera ya no se les pide la señal: se les pide, con 7 días para pagarla, cuando les dais liga.",
+        "Borrar, anular o quitar algo se confirma siempre en la misma ventana, con «Cancelar» y la acción en rojo; quitar un horario o unos días de la temporada ya pregunta antes.",
+        "Las pantallas se leen mejor: menos tamaños de letra, botones más fáciles de tocar en el móvil y, si una búsqueda no encuentra nada, te dice qué hacer.",
+        "La página pública de las ligas lleva la imagen de Konamigas y enlaza con la inscripción.",
+        "Un partido se puede dar por perdido por alineación indebida, con su multa y sin que salga como no presentado."
+      ]
+    },
     {
       "v": "5.41-2.6",
       "fecha": "16/12/2026",

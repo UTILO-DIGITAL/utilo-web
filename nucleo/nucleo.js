@@ -65,12 +65,22 @@
   /**
    * T0229 · El esqueleto de una vista mientras carga: bloques con la forma de lo que va a salir (estilos u-esq de
    * nucleo-2.css), para la primera carga o cuando no hay nada guardado. tipo: 'lista' (n filas, 6 por defecto), 'tablero'
-   * (n columnas .col de tarjetas, 3; va dentro de un .tablero) o 'ficha' (n datos, 5). Lleva su «Cargando…» para el lector
-   * de pantalla. El anillo (u-carga) se queda para las esperas de una acción.
+   * (n columnas .col de tarjetas, 3; va dentro de un .tablero), 'ficha' (n datos, 5) o 'bloques' (T0990: una columna de
+   * bloques con la forma que diga la sección; n es la lista, de arriba abajo: un número es un bloque de ese alto en px y
+   * 't' una línea de título; sin lista, 't' y tres de 52). Lleva su «Cargando…» para el lector de pantalla (aviso: otro
+   * texto). El anillo (u-carga) se queda para las esperas de una acción.
    */
-  function esqueleto(tipo, n) {
+  function esqueleto(tipo, n, aviso) {
     var i, h = '', fila = '<i class="u-esq-a"></i><i class="u-esq-b"></i><i class="u-esq-c"></i>';
-    var dice = '<p class="u-oculto" role="status">Cargando…</p>';
+    var dice = '<p class="u-oculto" role="status">' + String(aviso || 'Cargando…').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>';
+    if (tipo === 'bloques') {
+      var forma = Array.isArray(n) && n.length ? n : ['t', 52, 52, 52];
+      forma.forEach(function (x) {
+        var alto = Math.round(Number(x));
+        h += x === 't' ? '<i class="u-esq-t"></i>' : '<i style="height:' + (alto > 0 ? Math.min(alto, 600) : 52) + 'px"></i>';
+      });
+      return '<div class="u-esq u-esq-bloques" aria-hidden="true">' + h + '</div>' + dice;
+    }
     if (tipo === 'tablero') {
       n = n > 0 ? n : 3;
       for (i = 0; i < n; i++) h += '<section class="col u-esq" aria-hidden="true"><i class="u-esq-t"></i>' +
@@ -86,7 +96,10 @@
     for (i = 0; i < n; i++) h += '<div class="u-esq-fila">' + fila + '</div>';
     return '<div class="u-esq u-esq-lista" aria-hidden="true">' + h + '</div>' + dice;
   }
-  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { plano: plano, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas }; return; }
+  /** T1011 · El nombre de quien entra, en la cabecera y el menú: sin lo que lleva entre paréntesis al final («Marta Canela
+   *  (cuenta personal)» → «Marta Canela»), que en el móvil se cortaba. En su Perfil sale entero. */
+  function nombreCorto(p) { var s = String(p == null ? '' : p).replace(/\s*\([^()]*\)\s*$/, '').trim(); return s || String(p == null ? '' : p); }
+  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { plano: plano, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas }; return; }
   var C = window.KANBAN || {};
   var CLAVE = 'nucleo_' + (C.clave || 'negocio');
   // Raíz de utilo-web (…/utilo-web/): de aquí cuelgan nucleo/, kanban4/, estilos/ y la carpeta de cada negocio.
@@ -187,12 +200,22 @@
    * Llamada al motor con la llave de Google; pide conectar un Excel si falta (google.js · UG.seccion). T0273: viendo como
    * otra persona, lleva «como»; si el motor no lo deja (COMO:), se vuelve a la cuenta propia.
    */
-  function llamar(fn, args) {
+  function llamar(fn, args, op) {
     var c = { fn: fn, args: args || [] };
     if (cred && cred.como) c.como = cred.correo;
-    return window.UG.seccion(C.api, c, CLAVE).catch(function (e) {
+    // T0767: op.sinConectar (una lectura de fondo) no pide conectar un Excel; el error lleva conectar con su ID.
+    var p = window.UG.seccion(C.api, c, CLAVE, op);
+    // T0780: mientras se carga nucleo/uso.js (la primera sección), lo que tarda se mide aquí y se apunta al cargar; después
+    // lo mide uso.js al envolver UG (las que empiezan antes no van envueltas: no sale dos veces).
+    if (!usoAhora && usoCargando && p && typeof p.then === 'function') {
+      var t0 = Date.now();
+      p.then(function () { var ms = Date.now() - t0; usar(function (u) { u.medido(fn, ms); }); }, function () {});
+    }
+    return p.catch(function (e) {
       if (/^COMO:/.test(e.message) && c.como && cred && cred.como && cred.correo === c.como) volver(e.message.replace(/^COMO:\s*/, ''));
-      throw new Error(String(e.message).replace(/^COMO:\s*/, ''));
+      var x = new Error(String(e.message).replace(/^COMO:\s*/, ''));
+      if (e.conectar) x.conectar = e.conectar;
+      throw x;
     });
   }
   /** «entrar», con los errores tal cual (ACCESO: vuelve a la pantalla de entrada). T0273: como, el correo de otra persona. */
@@ -425,8 +448,10 @@
   window.UN = {
     /** T0736 · Sin tildes ni mayúsculas, con la misma longitud (ver plano, arriba): la forma de buscar de todas las secciones. */
     plano: plano,
-    /** T0229 · El esqueleto de una vista mientras carga (ver esqueleto, arriba): UN.esqueleto('lista' | 'tablero' | 'ficha', n). */
+    /** T0229 · El esqueleto de una vista mientras carga (ver esqueleto, arriba): UN.esqueleto('lista' | 'tablero' | 'ficha' | 'bloques', n, aviso). */
     esqueleto: esqueleto,
+    /** T1009 · La ventana para confirmar lo que no tiene vuelta atrás (ver confirmar, abajo): UN.confirmar({ titulo, texto, accion, hacer, hecho }). */
+    confirmar: function (o) { return confirmar(o); },
     /** Cada sección se registra al cargar su JS: UN.registrar('EJEMPLO', { abrir: function (el, ctx) {}, cerrar: function () {} }). */
     registrar: function (id, def) { DEF[String(id).toUpperCase()] = def; },
     /**
@@ -532,7 +557,7 @@
       // T0749: draggable="false", para que al mantener apretado iOS no lo levante para arrastrarlo (con -webkit-user-drag en nucleo-2.css).
       return '<a href="?s=' + encodeURIComponent(s.id.toLowerCase()) + '" data-sx="' + texto(s.id) + '" title="' + texto(s.titulo) + '" draggable="false">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true">' + (s.icono || ICONO_SECCION) + '</svg><span>' + texto(s.titulo) +
-        (s.id === 'PERFIL' ? '<span class="sx-quien">' + texto(cred.persona) + '</span>' : '') + '</span>' +
+        (s.id === 'PERFIL' ? '<span class="sx-quien">' + texto(nombreCorto(cred.persona)) + '</span>' : '') + '</span>' +
         (s.cifra ? '<span class="bj-n hay" data-cifra="' + texto(s.id) + '" hidden></span>' : '') + '</a>'; // T0412
     }
     return '<nav class="sx u-sx' + (p.resto.length ? ' sx-mucho' : '') + '" aria-label="Secciones"><div class="sx-in"><div class="sx-cab"><span class="sx-marca">' + texto(C.nombreApp || cred.negocio || '') + '</span>' +
@@ -586,7 +611,7 @@
     document.body.innerHTML = bandaDev(cred.dev) + htmlMenu() +
       '<div id="sx-panel">' + htmlComo() + htmlAviso() + '<header class="u-cab n-cab"><h1 id="n-titulo"></h1><span class="n-actualizando" id="n-actualizando" hidden>Actualizando…</span>' + // T0229
       (cred.buscar ? '<button type="button" class="n-lupa" data-n-buscar aria-label="Buscar en toda la app" title="Buscar en toda la app">' + ICONO_LUPA + '</button>' : '') + // T0685
-      '<a class="n-quien" href="?s=perfil" data-sx="PERFIL"><span>' + texto(cred.persona) + '</span>' + (cred.perfil ? '<small>' + texto(cred.perfil) + '</small>' : '') + '</a></header>' +
+      '<a class="n-quien" href="?s=perfil" data-sx="PERFIL"><span>' + texto(nombreCorto(cred.persona)) + '</span>' + (cred.perfil ? '<small>' + texto(cred.perfil) + '</small>' : '') + '</a></header>' +
       '<main class="u-main n-main" id="n-sec"></main></div>' +
       '<div class="u-aviso" id="n-aviso" role="status" hidden></div>';
     $('n-plegar').onclick = plegar;
@@ -783,8 +808,8 @@
       if (velo.parentNode) velo.parentNode.removeChild(velo);
       if (antes && antes.focus && document.body.contains(antes)) antes.focus();
     }
-    // Escape cierra solo esta ventana (si encima está la de las novedades, primero esa).
-    function tecla(e) { if (e.key === 'Escape' && !$('n-ver-velo')) { e.stopPropagation(); e.preventDefault(); cerrar(); } }
+    // Escape cierra solo esta ventana (si encima está la de las novedades o la de confirmar, primero esa).
+    function tecla(e) { if (e.key === 'Escape' && !$('n-ver-velo') && !$('n-conf-velo')) { e.stopPropagation(); e.preventDefault(); cerrar(); } }
     document.addEventListener('keydown', tecla, true);
     velo.addEventListener('click', function (e) {
       if (e.target === velo || (e.target.closest && e.target.closest('#n-perfil-cerrar'))) { cerrar(); return; }
@@ -792,6 +817,62 @@
       if (e.target.closest && e.target.closest('[data-n-como], [data-n-volver], a[data-sx]')) cerrar();
     });
     $('n-perfil-cerrar').focus();
+  }
+
+  /**
+   * T1009 · La ventana para confirmar lo que no tiene vuelta atrás, la misma en todas las secciones (PROTOCOLO_DISENO, «Lo
+   * que no tiene vuelta atrás», punto 23): sin icono, alineada a la izquierda; el título es la acción con verbo y objeto
+   * («¿Quitar la foto?»), el texto dice lo que se pierde, y abajo «Cancelar» a la izquierda y la acción en el color de error
+   * a la derecha, con una ✕ arriba para salir sin decidir. Escape, la ✕, «Cancelar» o pulsar fuera la cierran sin hacer nada.
+   * o: { titulo, texto, accion (el texto del botón, con el verbo del título), cuerpo (html de campos, opcional: un motivo),
+   *      hacer(ventana) → valor o promesa (si falla, su mensaje sale en la ventana y se puede volver a probar),
+   *      hecho(valor) (tras cerrarse, si hacer sale bien), alAbrir(ventana) (para los campos del cuerpo) }.
+   */
+  function confirmar(o) {
+    o = o || {};
+    var previo = $('n-conf-velo'); if (previo && previo.cerrar) previo.cerrar();
+    var antes = document.activeElement, velo = document.createElement('div');
+    velo.className = 'u-velo abierto n-conf-velo'; velo.id = 'n-conf-velo';
+    velo.innerHTML = '<div class="u-ventana n-confirmar" role="alertdialog" aria-modal="true" aria-labelledby="n-conf-t"' +
+      (o.texto ? ' aria-describedby="n-conf-d"' : '') + '><form class="n-ventana" novalidate>' +
+      '<div class="n-perfil-cab"><h2 id="n-conf-t">' + texto(o.titulo) + '</h2><button type="button" class="n-perfil-x" data-n-conf-no aria-label="Cerrar" title="Cerrar">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      (o.texto ? '<p id="n-conf-d" class="n-conf-texto">' + texto(o.texto) + '</p>' : '') + (o.cuerpo || '') +
+      '<p class="u-error" role="alert" hidden></p>' +
+      '<div class="n-botones"><button type="button" class="u-btn" data-n-conf-no>Cancelar</button>' +
+      '<button type="submit" class="u-btn u-btn-peligro">' + texto(o.accion || 'Confirmar') + '</button></div></form></div>';
+    document.body.appendChild(velo);
+    var form = velo.querySelector('form'), si = form.querySelector('[type=submit]'), err = form.querySelector('.u-error'), haciendo = false;
+    function cerrar() {
+      document.removeEventListener('keydown', tecla, true);
+      if (velo.parentNode) velo.parentNode.removeChild(velo);
+      if (antes && antes.focus && document.body.contains(antes)) antes.focus();
+    }
+    velo.cerrar = cerrar;
+    // Escape cierra solo esta ventana, que va encima de la de la sección (no sigue hacia ella).
+    function tecla(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); if (!haciendo) cerrar(); } }
+    document.addEventListener('keydown', tecla, true);
+    velo.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (haciendo) return;
+      if (e.target === velo || (e.target.closest && e.target.closest('[data-n-conf-no]'))) cerrar();
+    });
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      if (haciendo) return;
+      haciendo = true; si.disabled = true; err.hidden = true; err.textContent = '';
+      Promise.resolve().then(function () { return o.hacer ? o.hacer(form) : null; }).then(function (v) {
+        haciendo = false; cerrar();
+        if (o.hecho) o.hecho(v);
+      }, function (x) {
+        haciendo = false; si.disabled = false;
+        err.textContent = String((x && x.message) || x || 'No se ha podido hacer. Vuelve a probar.').replace(/^Error:\s*/, ''); err.hidden = false;
+      });
+    };
+    if (o.alAbrir) o.alAbrir(form);
+    // El foco, en «Cancelar»: lo seguro, y en el móvil no abre el teclado de un campo.
+    form.querySelector('.n-botones [data-n-conf-no]').focus();
+    return cerrar;
   }
 
   /** Al entrar: si hay novedades sin ver, la ventana se abre sola (una vez; viendo como otra persona, no). */
@@ -1055,6 +1136,7 @@
       if (!usoOyentes) {
         usoOyentes = true;
         U.vigilarAvisos(document, function () { return usoAhora; });
+        if (U.vigilarFotos) U.vigilarFotos(window, function () { return usoAhora; }); // T0780: lo que tardan las fotos
         document.addEventListener('visibilitychange', function () { usar(function (u) { if (document.visibilityState === 'hidden') u.salir(); else u.volver(); }); });
         window.addEventListener('pagehide', function () { usar(function (u) { u.salir(); }); });
         window.addEventListener('error', function (e) { usar(function (u) { u.falloPagina(e && (e.message || e.error)); }); });
@@ -1065,7 +1147,7 @@
     setTimeout(function () {
       if (usoCargando !== c.correo) return;
       var sc = document.createElement('script');
-      sc.src = RAIZ + 'nucleo/uso.js?v=2'; // T0765: sin medir dos veces (se arma aquí: la huella no lo cambia)
+      sc.src = RAIZ + 'nucleo/uso.js?v=4'; // T0780: con los tiempos de listas y fotos (se arma aquí: la huella no lo cambia)
       sc.onload = listo;
       sc.onerror = function () { if (usoCargando === c.correo) { usoCargando = false; usoPend = []; } };
       document.head.appendChild(sc);
@@ -1213,10 +1295,10 @@
       Array.prototype.forEach.call(caja.querySelectorAll('[data-n-quitar]'), function (b) {
         b.onclick = function () {
           var c = b.getAttribute('data-n-quitar');
-          if (b.getAttribute('data-seguro') !== '1') { b.setAttribute('data-seguro', '1'); b.textContent = '¿Seguro? Quitar'; return; }
-          b.disabled = true;
-          C2.quitar(c).then(function () { aviso2 = 'Quitado: con ' + c + ' ya no se entra en tu cuenta.'; cargar(); },
-            function (x) { b.disabled = false; aviso2 = String(x.message).replace(/^\w+:\s*/, ''); pintar(lista); });
+          // T1009 · Con la ventana común para lo que no tiene vuelta atrás, no con dos toques.
+          confirmar({ titulo: '¿Quitar ' + c + '?', texto: 'Con este correo ya no se entra en tu cuenta.', accion: 'Quitar el correo',
+            hacer: function () { return C2.quitar(c); },
+            hecho: function () { aviso2 = 'Quitado: con ' + c + ' ya no se entra en tu cuenta.'; cargar(); } });
         };
       });
     }
@@ -1290,7 +1372,12 @@
         b.onclick = function () {
           if (ocupado) return;
           var que = b.getAttribute('data-n-avisos');
-          if (que === 'desactivar' && b.getAttribute('data-seguro') !== '1') { b.setAttribute('data-seguro', '1'); b.textContent = '¿Seguro? Dejar de recibirlos'; return; }
+          // T1009 · Dejar de recibirlos, con la ventana común (antes, dos toques); al confirmar, vuelve aquí con «seguro».
+          if (que === 'desactivar' && b.getAttribute('data-seguro') !== '1') {
+            confirmar({ titulo: '¿Dejar de recibir avisos?', texto: 'Puedes volver a activarlos cuando quieras.', accion: 'Dejar de recibirlos',
+              hecho: function () { b.setAttribute('data-seguro', '1'); b.click(); } });
+            return;
+          }
           ocupado = true; b.disabled = true;
           var p = que === 'activar' ? A.activar().then(function () { aviso2 = 'Listo: los avisos te llegarán aquí. Prueba a mandarte uno.'; })
             : que === 'prueba' ? A.prueba().then(function (r) {

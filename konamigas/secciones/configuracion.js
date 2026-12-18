@@ -442,11 +442,12 @@
           var baja = !si(p.ACTIVO);
           var caja = p.CAJA ? (num(p.SALDO) > 0 ? '<b class="' + (pide(p, h) ? 'aj5-debe' : '') + '">' + euros(p.SALDO) + '</b>' + (pide(p, h) ? '<small>' + texto(hace(p.SALDO_DESDE, h)) + '</small>' : '') : euros(0)) : '—';
           return '<tr tabindex="0" data-sel="' + texto(p.ID) + '"' + (S.sel === p.ID ? ' aria-current="true"' : '') + (baja ? ' class="aj5-baja"' : '') + '>' +
-            '<td class="u-tabla-t">' + texto(p.NOMBRE) + '<small class="aj5-movil">' + texto(queHace(p)) + (mn.t && mn.t !== 'Al día' ? ' · ' + texto(mn.t + (mn.mas ? ' ' + mn.mas : '')) : '') + '</small></td><td>' + texto(queHace(p)) + '</td>' +
+            '<td class="u-tabla-t">' + texto(p.NOMBRE) + '<small class="aj5-movil">' + texto(queHace(p)) + (mn.t && mn.t !== 'Al día' ? ' · ' + texto(mn.t + (mn.mas ? ' ' + mn.mas : '')) : '') +
+              (p.ENTRAR === 'Invitado' ? ' · ' + texto(invitado(p, h)) : '') + '</small></td><td>' + texto(queHace(p)) + '</td>' +
             '<td>' + (p.ENTRAR === 'Invitado' ? pill(invitado(p, h), 'pr') : '<span class="aj5-suave">' + texto(p.ENTRAR) + '</span>') + '</td>' +
             '<td>' + (!mn.t ? '—' : mn.t === 'Al día' ? '<span class="aj5-suave">Al día</span>' : pill(mn.t, 'pr') + (mn.mas ? '<small>' + texto(mn.mas) + '</small>' : '')) + '</td>' +
             '<td class="num">' + caja + '</td></tr>';
-        }, vacio(S.busca ? 'Nadie con ese nombre' : 'Aún no hay nadie', S.busca ? '' : 'Añade a los socios, los gestores y los árbitros: cada uno entrará con su Google.'), 'aj5-ocultar2 aj5-ocultar4');
+        }, vacio(S.busca ? 'Nadie con ese nombre' : 'Aún no hay nadie', S.busca ? '' : 'Añade a los socios, los gestores y los árbitros: cada uno entrará con su Google.'), 'aj5-ocultar2 aj5-ocultar3 aj5-ocultar4');
         var p = M.personas.filter(function (x) { return x.ID === S.sel; })[0];
         return busca + marco(l, p ? fichaPersona(p, h) : '');
       }
@@ -514,10 +515,11 @@
         var l = lista([{ t: 'Instalación y campos' }, { t: M.temp ? 'Temporada ' + M.temp.NOMBRE : 'Temporada' }, { t: 'Precio por hora', r: 1 }], grupos, function (f) {
           var col = { Contratado: 'co', Negociando: 'pr', Candidato: 'ni', Descartado: 'x' }[f.uso];
           return '<tr tabindex="0" data-sel="' + texto(f.i.ID) + '"' + (S.sel === f.i.ID ? ' aria-current="true"' : '') + (f.uso === 'Descartado' || !f.uso ? ' class="aj5-baja"' : '') + '>' +
-            '<td><b>' + texto(f.i.NOMBRE) + '</b><small>' + texto(f.cs.map(function (c) { return c.NOMBRE; }).join(', ') || 'Sin campos') + '</small></td>' +
+            '<td><b>' + texto(f.i.NOMBRE) + '</b><small>' + texto(f.cs.map(function (c) { return c.NOMBRE; }).join(', ') || 'Sin campos') + '</small>' +
+              (f.uso === 'Negociando' || f.uso === 'Candidato' ? '<small class="aj5-movil">' + pill(f.uso, col) + '</small>' : '') + '</td>' +
             '<td>' + (f.uso ? pill(f.uso, col) : '<span class="aj5-suave">No se usa</span>') + '</td>' +
             '<td class="num">' + (isNaN(f.precio) ? '—' : euros(f.precio) + (f.sube ? '<small>' + texto(f.sube) + '</small>' : '')) + '</td></tr>';
-        }, vacio('Aún no hay instalaciones', 'Añade los polideportivos donde se juega, con sus campos.'));
+        }, vacio('Aún no hay instalaciones', 'Añade los polideportivos donde se juega, con sus campos.'), 'aj5-ocultar2'); // T0859 · en el móvil lo dice su grupo
         var i = M.ins.filter(function (x) { return x.ID === S.sel; })[0];
         return marco(l, i ? fichaInstalacion(i, h) : '');
       }
@@ -698,6 +700,12 @@
       function val(id) { var e = vent.querySelector('#' + id); return !e ? '' : e.type === 'checkbox' ? e.checked : String(e.value).trim(); }
       function verError(t) { var e = vent.querySelector('.u-error'); e.textContent = t || ''; e.hidden = !t; }
       function pie(boton) { return '<p class="u-error" role="alert" hidden></p><div class="n-botones"><button type="submit" class="u-btn u-btn-accion">' + texto(boton) + '</button><button type="button" class="u-btn" data-cerrar>Cancelar</button></div>'; }
+      /** T1009 · Borrar, quitar o dar de baja, en la ventana común del núcleo (UN.confirmar): «Cancelar» a la izquierda y la
+       *  acción en el color de error. guardar(f) recibe esa ventana, para leer sus campos. */
+      function confirmar(titulo, sub, cuerpoHtml, boton, guardar) {
+        UN.confirmar({ titulo: titulo, texto: sub, accion: boton, cuerpo: cuerpoHtml ? '<div class="aj5-form">' + cuerpoHtml + '</div>' : '', hacer: guardar,
+          hecho: function (msg) { cerrar(); if (msg) ctx.aviso(msg); pintar(); } });
+      }
       function formulario(titulo, sub, cuerpoHtml, boton, guardar) {
         ventana('<form novalidate><h2 id="aj-vt">' + texto(titulo) + '</h2>' + (sub ? '<p class="u-nota">' + texto(sub) + '</p>' : '') + '<div class="aj5-form">' + cuerpoHtml + '</div>' + pie(boton) + '</form>', function () {
           var f = vent.querySelector('form');
@@ -751,9 +759,10 @@
             '<div class="n-botones"><button type="button" class="u-btn" data-cerrar>Entendido</button></div>');
           return;
         }
-        formulario(s ? 'Dar de baja a ' + p.NOMBRE : 'Quitarle el papel de socio a ' + p.NOMBRE, s ? 'Desde ese día deja de entrar y de salir para elegir en Ligas. Lo que hizo se queda.' : 'Deja de entrar en la plataforma.',
-          s ? campo('Desde', inp('f-desde', hoy(), 'date', ' max="' + hoy() + '"'), 'Hoy o un día que ya pasó.') : '', s ? 'Dar de baja' : 'Quitar', function () {
-            return llamar('ajustes_baja', { staff: p.ID, fecha: s ? val('f-desde') : null }).then(function (r) {
+        confirmar(s ? '¿Dar de baja a ' + p.NOMBRE + '?' : '¿Quitarle el papel de socio a ' + p.NOMBRE + '?', s ? 'Desde ese día deja de entrar y de salir para elegir en Ligas. Lo que hizo se queda.' : 'Deja de entrar en la plataforma.',
+          s ? campo('Desde', inp('f-desde', hoy(), 'date', ' max="' + hoy() + '"'), 'Hoy o un día que ya pasó.') : '', s ? 'Dar de baja' : 'Quitarle el papel', function (f) {
+            var d = f.querySelector('#f-desde');
+            return llamar('ajustes_baja', { staff: p.ID, fecha: s ? (d ? d.value : '') : null }).then(function (r) {
               var q = [];
               if (r && r.horarios) q.push(r.horarios === 1 ? '1 horario' : r.horarios + ' horarios');
               if (r && r.ligas) q.push(r.ligas === 1 ? '1 liga' : r.ligas + ' ligas');
@@ -872,7 +881,7 @@
               '<div class="n-botones"><button type="button" class="u-btn" data-cerrar>Entendido</button></div>');
             return;
           }
-          formulario('¿Borrar ' + nombre + '?', 'No se usa en ningún sitio.', '', 'Borrar', function () { return T.borrar(tabla, id).then(function () { if (alBorrar) alBorrar(); return 'Borrado'; }); });
+          confirmar('¿Borrar ' + nombre + '?', 'No se usa en ningún sitio.', '', 'Borrar', function () { return T.borrar(tabla, id).then(function () { if (alBorrar) alBorrar(); return 'Borrado'; }); });
         }, function (e) { ctx.aviso(limpio(e)); });
       }
       function tarifaSel() { return [].concat.apply([], tarifasDe(M.tarifas, S.temp, M.comps, hoy()).map(function (g) { return g.filas; })).filter(function (x) { return x.clave === S.sel; })[0]; }
@@ -957,7 +966,7 @@
         if ((b = t.closest('[data-borrar-epica]'))) {
           var ep = M.epicas.filter(function (x) { return x.ID === b.getAttribute('data-borrar-epica'); })[0], nt = M.tareas.filter(function (x) { return x.EPICA === ep.EPICA; }).length;
           if (nt) { ventana('<h2 id="aj-vt">No se puede borrar ' + texto(ep.EPICA) + '</h2><p>Tiene ' + (nt === 1 ? '1 tarea' : nt + ' tareas') + ' (también las cerradas). Pásalas a otra épica desde Tareas, o cámbiale el nombre.</p><div class="n-botones"><button type="button" class="u-btn" data-cerrar>Entendido</button></div>'); return; }
-          formulario('¿Borrar ' + ep.EPICA + '?', 'No tiene ninguna tarea.', '', 'Borrar', function () { return T.borrar('EPICAS_EQUIPO', ep.ID).then(function () { S.sel = ''; return 'Borrada'; }); });
+          confirmar('¿Borrar ' + ep.EPICA + '?', 'No tiene ninguna tarea.', '', 'Borrar', function () { return T.borrar('EPICAS_EQUIPO', ep.ID).then(function () { S.sel = ''; return 'Borrada'; }); });
           return;
         }
         if ((b = t.closest('[data-ins]'))) { formInstalacion(M.ins.filter(function (x) { return x.ID === b.getAttribute('data-ins'); })[0]); return; }
@@ -973,7 +982,7 @@
         if (t.closest('[data-tarifa-precio]') && tf) { formTarifaPrecio(tf); return; }
         if (t.closest('[data-tarifa-quitar]') && tf) {
           var ultimas = tf.tramos.map(function (x) { return x.id; });
-          formulario('¿Quitar ' + tf.nombre + '?', 'Se quita la de ahora; los cobros y pagos ya hechos no cambian.', '', 'Quitar', function () {
+          confirmar('¿Quitar ' + tf.nombre + '?', 'Se quita la de ahora; los cobros y pagos ya hechos no cambian.', '', 'Quitar', function () {
             return Promise.all(ultimas.map(function (id) { return T.borrar('TARIFAS', id); })).then(function () { S.sel = ''; return 'Quitada'; });
           });
         }
