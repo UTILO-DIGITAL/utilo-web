@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lmFMCtRnolUlGxhrcoYIcy5f2vg9gqsk+q24i9RSLNw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://kwrbgqozivazacbnipnp.supabase.co wss://kwrbgqozivazacbnipnp.supabase.co https://ytlccsxfyxpgdweakdwm.supabase.co wss://ytlccsxfyxpgdweakdwm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marta Canela · Catálogo</title>
+<!-- T1019: el Catálogo para marcas de la app sobre Supabase (telas/plataforma/), el mismo que el de la app del Excel
+     (telas/catalogo/, T0686): sin menú y sin nada confidencial. Lo escoge la base (catalogo_telas, de
+     clientes/telas/supabase/migrations/20261217140000_catalogo.sql) y lo pide con la sesión de la app (la misma clave,
+     «telas-plataforma»). La página, el catalogo.js y el catalogo.css de telas/catalogo/. -->
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="../../icono-180.png?v=1">
+<link rel="icon" href="../../icono-192.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Catálogo">
+<meta name="theme-color" content="#FAFAF7">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../marca.css?v=887f38c9ea">
+<link rel="stylesheet" href="../../catalogo/catalogo.css?v=97d8b10785">
+<script>
+  window.KANBAN = {
+    clave: 'telas-plataforma',
+    marca: 'telas',
+    nombreApp: 'Telas',
+    supabase: true
+  };
+</script>
+</head>
+<body class="ca">
+<div class="ca-env">
+  <header class="ca-cab"><h1 class="ca-marca">Marta Canela</h1></header>
+</div>
+<div class="ca-barra" id="ca-barra" hidden><div class="ca-env">
+  <div class="ca-filtros" id="ca-filtros" role="group" aria-label="Técnica"></div>
+  <input id="ca-buscar" type="search" placeholder="Buscar color, lino, ikat…" aria-label="Buscar en el catálogo" autocomplete="off">
+</div></div>
+<main class="ca-env ca-principal" id="ca-principal"><p class="ca-nota">Cargando el catálogo…</p></main>
+<div class="ca-velo" id="ca-velo" hidden></div>
+<aside class="ca-ficha" id="ca-ficha" hidden role="dialog" aria-modal="true" aria-labelledby="ca-ficha-titulo"></aside>
+<script src="../montaje.js?v=888df09db5"></script>
+<script src="../../../nucleo/supabase.js?v=29c607483b"></script>
+<script src="../../../nucleo/acceso-supabase.js?v=b51824929e"></script>
+<script src="../../catalogo/catalogo.js?v=ee4211aed3"></script>
+</body>
+</html>
