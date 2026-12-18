@@ -1,6 +1,14 @@
 {
-  "version": "5.41-1.26.1",
+  "version": "5.42-1.27",
   "versiones": [
+    {
+      "v": "5.42-1.27",
+      "fecha": "18/12/2026",
+      "novedades": [
+        "Borrar, anular o quitar algo se confirma siempre en la misma ventana, con «Cancelar» y la acción en rojo; quitar un horario o unos días de la temporada ya pregunta antes.",
+        "Las pantallas se leen mejor: menos tamaños de letra, botones más fáciles de tocar en el móvil y, si una búsqueda no encuentra nada, te dice qué hacer."
+      ]
+    },
     {
       "v": "5.41-1.26.1",
       "fecha": "16/12/2026",
