@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yr82ejG5w2xGqS3KhgcNgkhWg6NLO7xvBdRkDRmJWLo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bizkhbuahaqmxmlrdios.supabase.co wss://bizkhbuahaqmxmlrdios.supabase.co https://kkeiitpfuxvosmiehftd.supabase.co wss://kkeiitpfuxvosmiehftd.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ehdap9nQvz3hTOdgEghSC0zZU223okBKwRrq+D8ETyQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bizkhbuahaqmxmlrdios.supabase.co wss://bizkhbuahaqmxmlrdios.supabase.co https://kkeiitpfuxvosmiehftd.supabase.co wss://kkeiitpfuxvosmiehftd.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Competiciones · Konamigas</title>
 <meta name="description" content="Calendario, resultados, clasificación y goleadoras de las ligas de Konamigas y de la Kopa.">
@@ -18,25 +18,23 @@
 <meta name="theme-color" content="#020252">
 <link rel="stylesheet" href="../marca.css?v=546abc2b07">
 <link rel="stylesheet" href="../../estilos/base.css?v=a0cf08b2c4">
-<style>
-  html, body { overscroll-behavior-x: none; }
-  .pub-dev { position: sticky; top: 0; z-index: 99999; padding: 6px 12px; font: 600 13px/1.35 system-ui, sans-serif; text-align: center;
-    color: #1C1C1C; background: #FFE08A; border-bottom: 2px solid #B88A00; overflow-wrap: anywhere; }
-  .u .pub-cab { align-items: baseline; }
-  .u .pub-marca { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; opacity: .85; }
-  .u .n-main { max-width: 1100px; margin: 0 auto; }
-</style>
+<link rel="stylesheet" href="publica.css?v=5463007df6"><!-- T1010: la marca entera (es pública) -->
 <script>
   window.KANBAN = {
     clave: 'konamigas-competiciones',
     marca: 'konamigas',
-    nombreApp: 'Konamigas'
+    nombreApp: 'Konamigas',
+    logo: '../icono-192.png?v=2',
+    inicio: '../inscribir/',
+    palabra: 'Ligas',
+    pie: [['Inscribe a tu equipo ›', '../inscribir/'], ['Instagram @konamigasbarcelona', 'https://www.instagram.com/konamigasbarcelona/'],
+      ['Privacidad', '../inscribir/?f=privacidad'], ['Aviso legal', '../inscribir/?f=aviso-legal'], ['Protección de menores', '../inscribir/?f=proteccion']]
   };
 </script>
 </head>
-<body class="u">
+<body class="u pub-k">
 <div class="kz"><div class="kz-caja kz-centro" role="status"><div class="u-carga"></div><p>Cargando las competiciones…</p></div></div>
-<script src="montaje.js?v=07a72aecee"></script>
+<script src="montaje.js?v=c2f7e0f9ca"></script>
 <script src="../../kanban4/tablas.js?v=3a84a78f0f"></script>
 <script src="../../nucleo/supabase.js?v=29c607483b"></script>
 <script src="../../nucleo/publica-supabase.js?v=cd09244615"></script>
