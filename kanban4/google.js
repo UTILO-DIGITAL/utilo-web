@@ -14,11 +14,17 @@
  * T0209: sesión larga. Si el motor la tiene («inicio» · sesionLarga, que guarda UG.configurar), al entrar se pide a Google
  * un código y el motor devuelve la llave de una hora y la de renovación cifrada, que se guarda aquí («sesion»). Cuando la
  * llave caduca se renueva sola (fn «renovar»), sin clics. Solo si Google ya no acepta la renovación se pide entrar otra vez.
+ * T0765: una lectura que se corta por la red se repite sola (enviar): el iPhone corta lo que está a medias al pasar a segundo
+ * plano o bloquearse y, al volver, Safari da «Load failed». Lo que escribe no se repite (podría quedar hecho dos veces).
+ * T0987: y una lectura que no contesta en PLAZO se corta y se repite igual: lo que sale justo al volver a la página (el
+ * ordenador que despierta, la pestaña escondida horas) puede ir por una conexión que ya no existe y quedarse minutos colgado.
  */
 (function () {
   'use strict';
   var C = window.KANBAN || {};
   var K = 'kanban_' + (C.clave || 'negocio') + '_google';
+  // T0753: solo permisos no sensibles. La app de Google «Utilo web» está En producción sin verificar: un permiso sensible
+  // (spreadsheets, drive entero, gmail…) obliga a verificarla y, mientras, nadie nuevo puede entrar. No se añade sin su tarea.
   var ALCANCE = 'openid email https://www.googleapis.com/auth/drive.file';
 
   function leer() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
@@ -32,6 +38,58 @@
       .then(function (o) { if (!o.ok) throw new Error(String(o.error || 'Error').replace(/^(ACCESO|SESION):\s*/, '')); return o.r; });
   }
   var renovando = null;
+
+  /* T0765 · Las lecturas que se cortan por la red: se repiten cuando la página se vuelve a ver, hasta 3 veces, sin que la persona
+   * lo note. Todos los «Load failed (tablasLeer)» de Telas venían de eso (el iPhone de Marta en segundo plano con la lectura a
+   * medias). Si aun así no llega, el error en castellano. */
+  var LECTURAS = { tablasLeer: 1, tablasFila: 1 };
+  var ESPERAS = [500, 2000, 5000];
+  var SIN_RED = 'No hay conexión. Comprueba la red y vuelve a intentarlo.';
+  /* T0987 · Una lectura que no contesta. Al volver a una pestaña escondida horas (o al despertar el ordenador), lo que sale en
+   * ese mismo instante puede ir por una conexión que ya no existe, y el navegador tarda minutos en rendirse y pedirlo otra vez:
+   * en Telas, el 01/12, dos lecturas de 345 y 350 s (el 30/11, en el móvil, 65 y 70 s), mientras las de un segundo después
+   * tardaban 4. Si en PLAZO no ha empezado a llegar la respuesta, se corta y se repite como una de red (por otra conexión).
+   * Una lectura normal tarda como mucho unos 30 s (cuando el motor tiene que ir al Excel). Lo que escribe no se corta. */
+  var PLAZO = 45000;
+  var SIN_RESPUESTA = 'El servidor no contesta. Vuelve a intentarlo en un momento.';
+  function pedir(api, c) {
+    var op = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(c) };
+    if (!LECTURAS[c.fn] || typeof AbortController !== 'function') return fetch(api, op);
+    var ac = new AbortController(), cortada = false;
+    op.signal = ac.signal;
+    var t = setTimeout(function () { cortada = true; ac.abort(); }, PLAZO);
+    return fetch(api, op).then(function (r) { clearTimeout(t); return r; }, function (e) {
+      clearTimeout(t);
+      if (!cortada) throw e;
+      var x = new Error(SIN_RESPUESTA);
+      x.plazo = true;
+      throw x;
+    });
+  }
+  /** Lo que da fetch cuando no llega: Safari «Load failed», Chrome «Failed to fetch», Firefox «NetworkError…». */
+  function deRed(e) {
+    return !!e && (e.name === 'TypeError' || /Load failed|Failed to fetch|NetworkError|network connection was lost/i.test(String(e.message)));
+  }
+  /** Espera a que la página se vea (en segundo plano no sirve de nada volver a pedir). */
+  function cuandoSeVea() {
+    return new Promise(function (ok) {
+      if (typeof document === 'undefined' || document.visibilityState !== 'hidden') return ok();
+      var f = function () { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', f); ok(); } };
+      document.addEventListener('visibilitychange', f);
+    });
+  }
+  /** El POST al motor; si es una lectura y se corta por la red (o no contesta, T0987), otra vez cuando se vea la página. */
+  function enviar(api, c, intento) {
+    intento = intento || 0;
+    return pedir(api, c).catch(function (e) {
+      if (!deRed(e) && !e.plazo) throw e;
+      if (!LECTURAS[c.fn] || intento >= ESPERAS.length) throw new Error(e.plazo ? SIN_RESPUESTA : SIN_RED);
+      return cuandoSeVea()
+        .then(function () { return new Promise(function (ok) { setTimeout(ok, ESPERAS[intento]); }); })
+        .then(cuandoSeVea)
+        .then(function () { return enviar(api, c, intento + 1); });
+    });
+  }
 
   /** Carga la librería de Google la primera vez que hace falta. */
   function cargarGoogle() {
@@ -121,11 +179,14 @@
      * T0207: llamada de un módulo de sección (economia.js, gestion.js). Si falta conectar un Excel o una carpeta
      * («CONECTAR:id: …»), lo pide con un aviso dentro de la página, lo conecta y vuelve a llamar. Si se acaba la sesión,
      * borra la de este dispositivo (clave) y recarga para volver a entrar.
+     * T0767 · op.sinConectar: una lectura de fondo que no es de la sección abierta (las ventas de Pedidos en Marcas) no pide
+     * conectar: falla al momento con e.conectar = id. Antes abría la ventana y la lectura esperaba al clic (1497 s en Telas).
      */
-    seccion: function (api, cuerpo, clave) {
+    seccion: function (api, cuerpo, clave, op) {
       return UG.llamar(api, cuerpo).catch(function (e) {
         var m = /^CONECTAR:([^:]+):\s*(.*)$/.exec(e.message);
-        if (m) return avisoConectar(m[1], m[2]).then(function () { return UG.seccion(api, cuerpo, clave); });
+        if (m && op && op.sinConectar) { var x = new Error(m[2]); x.conectar = m[1]; throw x; }
+        if (m) return avisoConectar(m[1], m[2]).then(function () { return UG.seccion(api, cuerpo, clave, op); });
         if (e.acceso) { try { localStorage.removeItem(clave); } catch (x) {} location.reload(); }
         throw new Error(String(e.message || 'Error').replace(/^(SECCION|ACCESO):\s*/, ''));
       });
@@ -170,7 +231,7 @@
         var c = {};
         for (var k in cuerpo) if (Object.prototype.hasOwnProperty.call(cuerpo, k)) c[k] = cuerpo[k];
         c.token = tok;
-        return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(c) });
+        return enviar(api, c); // T0765: las lecturas que corta la red, otra vez
       }).then(function (r) {
         if (!r.ok) throw new Error('No hay conexión con el DAILY (' + r.status + ').');
         return r.json();
@@ -199,14 +260,25 @@
       'div.picker-dialog-bg{background:#000!important;opacity:.45!important}' +
       '.picker-dialog{position:fixed!important;z-index:100002!important}';
     document.head.appendChild(st);
+    // T0215: al girar el móvil, se vuelve a ajustar (sin reintentos: si no está abierta, no hace nada).
+    window.addEventListener('resize', function () { centrarPicker(40); });
   }
+  /**
+   * T0215: en el móvil, Google pinta la ventana con el ancho entero de la pantalla (o más) y el borde; centrada con un
+   * margen de 8 px se salía por la derecha y el botón de elegir quedaba fuera. Si no cabe, se estrecha (y se acorta)
+   * hasta dejar 8 px a cada lado; el marco de dentro sigue al contenido (min-width:100%).
+   */
   function centrarPicker(n) {
     var d = document.querySelector('.picker-dialog'), c = d && d.querySelector('.picker-dialog-content');
     var r = c && c.getBoundingClientRect();
     if (!r || !r.width) { if ((n || 0) < 40) setTimeout(function () { centrarPicker((n || 0) + 1); }, 100); return; }
-    var alto = d.getBoundingClientRect().height || r.height;
-    d.style.setProperty('left', Math.max(8, Math.round((window.innerWidth - r.width) / 2)) + 'px', 'important');
-    d.style.setProperty('top', Math.max(8, Math.round((window.innerHeight - alto) / 2)) + 'px', 'important');
+    var M = 8, de = document.documentElement;
+    var anchoV = de.clientWidth || window.innerWidth, altoV = de.clientHeight || window.innerHeight;
+    var borde = Math.max(0, d.offsetWidth - c.offsetWidth), resto = Math.max(0, d.offsetHeight - c.offsetHeight);
+    if (c.offsetWidth + borde > anchoV - 2 * M) c.style.setProperty('width', (anchoV - 2 * M - borde) + 'px', 'important');
+    if (c.offsetHeight + resto > altoV - 2 * M) c.style.setProperty('height', Math.max(240, altoV - 2 * M - resto) + 'px', 'important');
+    d.style.setProperty('left', Math.max(M, Math.round((anchoV - d.offsetWidth) / 2)) + 'px', 'important');
+    d.style.setProperty('top', Math.max(M, Math.round((altoV - d.offsetHeight) / 2)) + 'px', 'important');
   }
 
   /**
