@@ -7,11 +7,12 @@
  *   sesión. La sesión (access_token y refresh_token) queda en el dispositivo y se renueva sola antes de caducar.
  * - «entrar» del marco: quién eres y tus roles salen de mi_acceso() de la base. El perfil es tu rol más alto (en el orden de
  *   nucleo.perfiles de su config.json) y las secciones, las del montaje (montaje.js, de montar.js) que tus roles ven.
+ *   T0774: si alguna lleva MIAS (Mías / Todas de Listado), también el equipo, de mi_equipo() de la base de ese cliente.
  * - Lo que pide una sección (las tablas y las funciones de su «api») va a Supabase con la capa de tablas (nucleo/supabase.js),
  *   con la sesión de quien ha entrado. Quién puede qué lo dicen las reglas por fila: aquí no se comprueba nada que importe.
  * - Sin «entrar como otra persona» (sinComo): con Supabase, cada uno entra con su sesión.
  * - El entorno: DEV si la página está en utilo-web/dev-rama/ o, T0441, en dev-ramas/<rama>/ (la banda dice la rama); si no,
- *   producción. Cada uno con su proyecto (montaje.supabase). Todas las ramas comparten la sesión de DEV de este dispositivo.
+ *   producción. Cada uno con su proyecto (montaje.supabase). En DEV, cada pestaña con su persona (T0866).
  * - T0391 · Entrar con un código al correo (montaje.entrar con 'codigo'): pedirCodigo(correo) pide a Auth que lo envíe y
  *   entrarConCodigo(correo, codigo) lo cambia por la sesión. En local y DEV el correo no sale: buzon(correo) lo lee del
  *   buzón de pruebas. correos.* son los de quien ha entrado (Perfil: añadir otro, confirmado con su código).
@@ -34,9 +35,43 @@
   var K = 'sb_' + (C.clave || 'negocio') + '_' + ENTORNO;      // la sesión de este dispositivo
   var KV = K + '_verificador';                                  // PKCE: lo que se guarda mientras se va a Google
 
-  function leer() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
-  function guardar(s) { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} }
-  function borrar() { try { localStorage.removeItem(K); } catch (e) {} }
+  /* T0866 · En DEV cada pestaña lleva su persona: en la app «Utilo DEV» se prueban a la vez dos ramas o dos personas en el
+     mismo navegador, y con una sola sesión por web una pestaña pisaba a la otra (la página enseñaba a una y la base contestaba
+     como la otra). La pestaña apunta de quién es (sessionStorage, K + '_pestana') y la sesión de cada persona va aparte
+     (K + '_' + correo), compartida por sus pestañas: así, al renovarse en una, las demás de esa persona usan la nueva (el
+     refresh_token de Supabase sirve una sola vez). K sigue siendo la última sesión del dispositivo: la que adopta una pestaña
+     nueva (abrir la app, «Verlo en DEV»). En producción y en local, una sola sesión por web, como siempre. */
+  var POR_PESTANA = ENTORNO === 'dev', KT = K + '_pestana', NADIE = '-';
+  function lsLeer(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function deLaPestana() { try { return sessionStorage.getItem(KT) || ''; } catch (e) { return ''; } }
+  function ponerPestana(c) { try { if (c) sessionStorage.setItem(KT, c); else sessionStorage.removeItem(KT); } catch (e) {} }
+  function leer() {
+    var u = lsLeer(K);
+    if (!POR_PESTANA) return u;
+    var c = deLaPestana();
+    if (!c) { if (u && u.correo) adoptar(u); return u; } // pestaña nueva: la última del dispositivo
+    if (c === NADIE) return null;
+    var suya = lsLeer(K + '_' + c);
+    if (!suya && u && u.correo === c) { adoptar(u); return u; } // la dejó solo en K quien abrió la página (la app de antes)
+    return suya;
+  }
+  /** Esta pestaña se queda con esa sesión, guardada también aparte, con las de su persona. */
+  function adoptar(u) { try { localStorage.setItem(K + '_' + u.correo, JSON.stringify(u)); } catch (e) {} ponerPestana(u.correo); }
+  function guardar(s) {
+    try {
+      localStorage.setItem(K, JSON.stringify(s));
+      if (POR_PESTANA && s && s.correo) { localStorage.setItem(K + '_' + s.correo, JSON.stringify(s)); ponerPestana(s.correo); }
+    } catch (e) {}
+  }
+  function borrar() {
+    try {
+      if (!POR_PESTANA) { localStorage.removeItem(K); return; }
+      var c = deLaPestana() || (lsLeer(K) || {}).correo || '';
+      if (c) localStorage.removeItem(K + '_' + c);
+      if (!c || (lsLeer(K) || {}).correo === c) localStorage.removeItem(K);
+      ponerPestana(NADIE); // esta pestaña ha salido: no adopta la de otra pestaña hasta que entre alguien
+    } catch (e) {}
+  }
   function ahora() { return Math.floor(Date.now() / 1000); }
   function bajo(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
 
@@ -314,7 +349,7 @@
   });
   var sb = null;
   function capa() {
-    if (!sb) sb = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso']), servidor: servidor, cubos: cubos,
+    if (!sb) sb = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso', 'mi_equipo']), servidor: servidor, cubos: cubos,
       fetch: function (u, x) { return fetch(u, x); } }); // el de la página (en las pruebas, el del navegador falso)
     return sb;
   }
@@ -345,9 +380,16 @@
       // tiene alguna). Si no contesta, sale: mejor de más que perderla.
       return Promise.all(suyas.map(function (s) {
         return s.menuSi && !admin ? capa().rpc(s.menuSi, {}).then(function (v) { return v !== false; }, function () { return true; }) : true;
-      })).then(function (salen) { return [yo, ver, roles, mios, alto, admin, suyas.filter(function (s, i) { return salen[i]; })]; });
+      })).then(function (salen) {
+        var ss = suyas.filter(function (s, i) { return salen[i]; });
+        // T0774 · Mías / Todas (MIAS de Listado, el Hoy de Telas): quién más trabaja en la app, de mi_equipo() de la base, solo si
+        // alguna sección que ve lo usa (como kcNucleoEquipo_ del motor). Si no contesta, sin equipo: todo es de todos.
+        var usa = ss.some(function (s) { return s.config && s.config.MIAS && s.config.MIAS.campo; });
+        var eq = usa ? capa().rpc('mi_equipo', {}).then(function (v) { return Array.isArray(v) ? v : []; }, function () { return []; }) : Promise.resolve([]);
+        return eq.then(function (equipo) { return [yo, ver, roles, mios, alto, admin, ss, equipo]; });
+      });
     }).then(function (x) {
-      var yo = x[0], ver = x[1], roles = x[2], mios = x[3], alto = x[4], admin = x[5];
+      var yo = x[0], ver = x[1], roles = x[2], mios = x[3], alto = x[4], admin = x[5], equipo = x[7];
       var correo = bajo((leer() || {}).correo || S.correoLocal || '');
       var secciones = x[6].map(function (s) {
         var o = { id: s.id, titulo: tituloDe(s, mios), icono: s.icono, web: s.web, version: s.version, config: s.config || {} };
@@ -362,8 +404,9 @@
       return {
         persona: yo.nombre, correo: bajo(yo.correo || correo), perfil: alto.nombre + (alto.ambito !== 'todo' && alto.ambito_id && !/^[A-Z]{1,4}\d{3,}$/.test(alto.ambito_id) ? ' en ' + alto.ambito_id : ''), // T0823: sin códigos («Árbitro», no «Árbitro en PAR000001»)
         admin: admin, negocio: M.negocio || '', dev: ENTORNO === 'prod' ? '' : (ENTORNO === 'dev' ? 'DEV' : 'Local') + (RAMA ? ' · ' + decodeURIComponent(RAMA) : '') + ' · Supabase ' + (P.nombre || 'de pruebas') + (M.commit ? ' · ' + M.commit : ''),
-        secciones: secciones, version: (ver && ver.version) || M.version || '', versiones: (ver && ver.versiones) || [], persona_id: yo.persona, roles: roles,
-        perfilEnMenu: M.perfilEnMenu !== false   // T0415: false, Perfil fuera del menú (con el nombre de la cabecera)
+        secciones: secciones, version: (ver && ver.version) || M.version || '', versiones: (ver && ver.versiones) || [], persona_id: yo.persona, roles: roles, equipo: equipo,
+        perfilEnMenu: M.perfilEnMenu !== false,  // T0415: false, Perfil fuera del menú (con el nombre de la cabecera)
+        directo: M.directo || null               // T0777: { tabla de la base: TABLA }, toda la app en directo (nucleo.js · enDirectoTodo)
       };
     });
   }

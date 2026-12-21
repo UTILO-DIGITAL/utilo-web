@@ -1,6 +1,13 @@
 {
-  "version": "5.42-1.27",
+  "version": "5.43-1.28",
   "versiones": [
+    {
+      "v": "5.43-1.28",
+      "fecha": "21/12/2026",
+      "novedades": [
+        "Al abrir una tarea del tablero, su ficha empieza siempre arriba, aunque la anterior estuviera leída hasta abajo."
+      ]
+    },
     {
       "v": "5.42-1.27",
       "fecha": "18/12/2026",

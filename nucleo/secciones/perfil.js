@@ -44,7 +44,8 @@
     return '<div class="u-perfil-quien"><strong>' + texto(ctx.persona) + '</strong>' + (p ? '<span>' + texto(p) + '</span>' : '') + '</div>';
   }
 
-  function cargando() { return '<div class="kz-centro pf-carga" role="status"><div class="u-carga"></div><span class="u-nota">Buscando lo tuyo…</span></div>'; }
+  /** T1008 · Cargando: bloques con la forma de lo que viene (lo de hoy y sus bloques), no la rueda. */
+  function cargando() { return window.UN.esqueleto('bloques', ['t', 52, 52, 't', 52], 'Buscando lo tuyo…'); }
 
   function htmlError(b) {
     return '<section class="pf-bloque"><h2 class="n-grupo">' + texto(b.titulo || 'Un bloque') + '</h2>' +
@@ -196,7 +197,7 @@
   function htmlCuenta(ctx) {
     var ves = (ctx.secciones || []).filter(function (s) { return s.id !== 'PERFIL' && !s.enPerfil; }).map(function (s) { return s.titulo; }).join(', ');
     return '<section class="pf-bloque u-perfil"><h2 class="n-grupo">Tu cuenta</h2><dl>' +
-      '<dt>Cuenta</dt><dd>' + texto(ctx.correo || '') + '</dd>' +
+      '<dt>Cuenta</dt><dd>' + texto(ctx.correo || '').replace('@', '<wbr>@') + '</dd>' +
       '<dt>Secciones</dt><dd>' + texto(ves || 'Solo Perfil') + '</dd>' +
       '<dt>Dispositivo</dt><dd>' + (ctx.como ? 'Viendo como ' + texto(ctx.persona) + ' desde la cuenta de ' + texto(ctx.como.persona) : 'Sesión guardada en este dispositivo') + '</dd></dl>' +
       // T0273: quien administra puede entrar como otra persona (el marco abre la ventana); viéndola, solo volver a su cuenta.
