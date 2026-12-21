@@ -1,6 +1,14 @@
 {
-  "version": "5.42-1.3",
+  "version": "5.43-1.4",
   "versiones": [
+    {
+      "v": "5.43-1.4",
+      "fecha": "21/12/2026",
+      "novedades": [
+        "En el ordenador, Hoy aprovecha todo el ancho: lo que hay que hacer hoy o mañana arriba y en grande, lo atrasado a su lado por sección, y la semana y la caja a la derecha.",
+        "El mensaje de la señal y el del estado del equipo llevan la cuenta de Konamigas para pagar por transferencia."
+      ]
+    },
     {
       "v": "5.42-1.3",
       "fecha": "18/12/2026",
