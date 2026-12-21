@@ -10,7 +10,8 @@
  *   que cambian cada año marcados «Revisar» (caso 4).
  * - Ligas: la competición (cómo se juega, si se paga aparte o va incluida, caso 2) y sus ligas, cada una con su día, nivel,
  *   gestor y horarios (día, hora, campo y árbitro). Dos horarios en el mismo campo a la vez no los deja la base.
- * - Temporada nueva: «Traer la temporada anterior» (caso 1: competiciones, ligas con horarios, campos con su último precio,
+ * - Temporada nueva: «Traer la temporada anterior» (caso 1: competiciones con su forma de jugar y sus días de
+ *   la Kopa (T1032), ligas con horarios, campos con su último precio,
  *   festivos y tarifas, con sus fechas un año después; se puede deshacer) o empezar de cero.
  * - T0875 · Debajo de los pasos, «Cierre»: lo que falta de los premios de la competición (rojo si acabó), a Ligas › Premios.
  * - T0909 · En una incluida (sin cobro), el paso «Inscribir» trae los equipos de su origen («Traer los equipos de …»,
@@ -33,8 +34,8 @@
     'EQUIPOS_AVISOS'];
   var CAMBIA = {
     ajustes_temporada_nueva: ['TEMPORADAS'],
-    ajustes_traer_temporada: ['TEMPORADAS', 'COMPETICIONES', 'COMPETICIONES_ORIGEN', 'LIGAS', 'HUECOS', 'CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS', 'CALENDARIO', 'TARIFAS'],
-    ajustes_temporada_quitar: ['TEMPORADAS', 'COMPETICIONES', 'COMPETICIONES_ORIGEN', 'LIGAS', 'HUECOS', 'CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS', 'CALENDARIO', 'TARIFAS'],
+    ajustes_traer_temporada: ['TEMPORADAS', 'COMPETICIONES', 'COMPETICIONES_ORIGEN', 'LIGAS', 'HUECOS', 'CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS', 'CALENDARIO', 'TARIFAS', 'DIAS_COMPETICION'],
+    ajustes_temporada_quitar: ['TEMPORADAS', 'COMPETICIONES', 'COMPETICIONES_ORIGEN', 'LIGAS', 'HUECOS', 'CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS', 'CALENDARIO', 'TARIFAS', 'DIAS_COMPETICION'],
     ajustes_arbitro_horario: ['HUECOS'],
     temporada_repartir: ['INSCRIPCIONES_EQUIPOS', 'TEMPORADA_NIVELES', 'EQUIPOS_AVISOS'],
     temporada_calendario: ['PARTIDOS', 'TEMPORADA_CALENDARIOS_ANTERIORES'], ligas_dias_no_pueden_liga: [], // T0832, solo leer
@@ -57,7 +58,7 @@
   function fecha(s, corta) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + (corta ? '' : '/' + m[1]) : String(s || ''); }
   function diaSemana(s) { var d = deIso(s); return d ? DIAS[(d.getDay() + 6) % 7] : ''; }
   function num(v) { return typeof v === 'number' ? v : String(v == null ? '' : v).trim() === '' ? NaN : Number(String(v).replace(',', '.')); }
-  function euros(n) { n = Math.round(num(n) * 100) / 100; return isNaN(n) ? '' : (n % 1 ? n.toFixed(2).replace('.', ',') : String(n)) + ' €'; }
+  function euros(n) { n = Math.round(num(n) * 100) / 100 + 0; if (isNaN(n)) return ''; var p = Math.abs(n).toFixed(n % 1 ? 2 : 0).split('.'); return (n < 0 ? '−' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p[1] ? ',' + p[1] : '') + ' €'; } // T1005: con el punto de los miles
   function orden(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
   function indice(filas, k) { var o = {}; (filas || []).forEach(function (f) { o[String(f[k || 'ID'])] = f; }); return o; }
   function si(v) { return v === true || v === 'true'; }
@@ -1135,7 +1136,7 @@
   /** El día de la semana de un origen o un cruce («S3@2», «2C1»): 'Martes', o ''. */
   function diaDe(s) { var m = /@(\d)$/.exec(String(s || '')) || /^(\d)/.exec(String(s || '')); return m ? DIAS[+m[1] - 1] : ''; }
 
-  var CALC = { pagoFinal: pagoFinal, cuando: cuando, moverAnos: moverAnos, anoDespues: anoDespues, diasSinPartidos: diasSinPartidos, rango: rango, pasos: pasos,
+  var CALC = { euros: euros, pagoFinal: pagoFinal, cuando: cuando, moverAnos: moverAnos, anoDespues: anoDespues, diasSinPartidos: diasSinPartidos, rango: rango, pasos: pasos,
     porGrupos: porGrupos, esElim: esElim, resumenDias: resumenDias, formatoKopa: formatoKopa, categoriasKopa: categoriasKopa, sortearKopa: sortearKopa, resumenFormato: resumenFormato, tamanosGrupos: tamanosGrupos, sortearGrupos: sortearGrupos,
     posiciones: posiciones, enLista: enLista, rondasKopa: rondasKopa, bandera: bandera, seleccionLimpia: seleccionLimpia, conBandera: conBandera, sitiosKopa: sitiosKopa, cuadroNivel: cuadroNivel, porDia: porDia, repartirDias: repartirDias, diasKopaSemana: diasKopaSemana, diaDe: diaDe, horariosKopa: horariosKopa, generarKopa: generarKopa, paraGuardarKopa: paraGuardarKopa,
     nombreCruce: nombreCruce, origenKopa: origenKopa,
@@ -1179,7 +1180,7 @@
       el.innerHTML = '<div class="aj5-barra"><label class="aj5-temp"><span class="u-oculto">Temporada</span><select id="tp-temp"></select></label>' +
         '<div class="u-pestanas tp-modo" role="tablist" id="tp-modo" hidden><button type="button" role="tab" data-vista="">Pasos</button><button type="button" role="tab" data-vista="semana">Semana</button></div>' +
         '<button type="button" class="u-btn" id="tp-nueva">' + ICO_MAS + '<span>Temporada nueva</span></button></div>' +
-        '<div class="aj5-cuerpo" id="tp-cuerpo"><div class="kz-centro" role="status"><div class="u-carga"></div></div></div>' +
+        '<div class="aj5-cuerpo" id="tp-cuerpo">' + window.UN.esqueleto('bloques', ['t', 56, 56, 56, 56], 'Buscando la temporada…') + '</div>' +
         '<div class="u-velo" id="tp-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="tp-vt"><div class="n-ventana" id="tp-vent"></div></div></div>';
       var $ = function (id) { return el.querySelector('#' + id); };
       var cuerpo = $('tp-cuerpo'), velo = $('tp-velo'), vent = $('tp-vent');

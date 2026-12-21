@@ -554,7 +554,7 @@
   }
   /** Lo de dentro de la ventana: la liga, con quién (si es par) y qué va a pasar (v: lo que dice la base; null si aún no). */
   function cambioHtml(b, liga, v, tx) {
-    if (!b) return '<div class="kz-centro" role="status"><div class="u-carga"></div></div>';
+    if (!b) return window.UN.esqueleto('bloques', [52, 52, 52]);
     var html = '';
     if (b.cambio) {
       html += '<div class="aj5-toca"><span><b>Viene de ' + tx(b.cambio.de) + '</b>Desde el ' + tx(b.cambio.desde) + (b.cambio.por ? ', por ' + tx(b.cambio.por) : '') +
@@ -702,7 +702,7 @@
           (SOCIO ? '<a class="u-btn u-btn-accion eq5-mas" id="eq-mas" href="../inscribir/?f=equipo" target="_blank" rel="noopener">' + ICO.mas + '<span>Añadir equipo</span></a>' +
             '<button type="button" class="u-btn u-btn-accion eq5-mas" id="eq-cobro" data-apuntar="" hidden>' + ICO.mas + '<span>Apuntar cobro</span></button>' : '') +
         '</div><div class="eq5-chips" id="eq-chips"></div>' +
-        '<div class="aj5-cuerpo" id="eq-cuerpo"><div class="kz-centro" role="status"><div class="u-carga"></div></div></div>' +
+        '<div class="aj5-cuerpo" id="eq-cuerpo">' + window.UN.esqueleto('lista', 8, 'Buscando los equipos…') + '</div>' +
         '<input type="file" id="eq-subir" accept="image/*" multiple hidden><div id="eq-area" hidden></div>' +
         '<div class="u-velo" id="eq-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="eq-vt"><div class="n-ventana" id="eq-vent"></div></div></div>';
       var $ = function (id) { return el.querySelector('#' + id); };
@@ -1028,7 +1028,7 @@
       }
       /** «Mover»: los días libres en que pueden los dos (ligas_dia_no_pueden_opciones), lo que cuesta y, al acabar, el mensaje a las capitanas. */
       function formMoverNoPuede(e, f) {
-        ventana('<form novalidate><h2 id="eq-vt">Mover el partido</h2><div class="aj5-form" id="np-cuerpo"><div class="kz-centro" role="status"><div class="u-carga"></div></div></div>' + pie('Mover') + '</form>', function () {
+        ventana('<form novalidate><h2 id="eq-vt">Mover el partido</h2><div class="aj5-form" id="np-cuerpo">' + window.UN.esqueleto('bloques', ['t', 52, 52, 52], 'Buscando huecos…') + '</div>' + pie('Mover') + '</form>', function () {
           var fo = vent.querySelector('form'), btn = fo.querySelector('[type=submit]'), cuerpo = vent.querySelector('#np-cuerpo'), O = null;
           btn.disabled = true;
           ctx.llamar('ligas_dia_no_pueden_opciones', [{ equipo: e.ID, fecha: f }]).then(function (r) {
@@ -1184,7 +1184,7 @@
 
       function htmlCobros() {
         if (!M.temp) return vacio('No hay ninguna temporada', 'Los cobros son de una temporada: créala en Temporada.');
-        if (!M.cobListo) { cargarCobros(); return '<div class="kz-centro" role="status"><div class="u-carga"></div></div>'; }
+        if (!M.cobListo) { cargarCobros(); return window.UN.esqueleto('bloques', [62, 't', 52, 52, 52], 'Buscando los cobros…'); }
         var h = hoy(), grupos = gruposCobros(M.pend, h, S.FC.que, S.busca);
         var cab = [{ t: 'Equipo' }, { t: 'Qué', m: 1 }, { t: 'Cuándo', m: 1 }, { t: 'Importe', r: 1 }];
         var l;
@@ -1248,7 +1248,7 @@
         }
         if (num(e.POR_DEVOLVER) > 0) {
           html += '<div class="aj5-toca eq5-aviso"><span><b>Por devolver ' + euros(e.POR_DEVOLVER) + '</b>' +
-            texto(baja && e.SENAL_BAJA === 'Devolver' ? (lj ? 'Se dio de baja y pagaron más que lo jugado: se devuelve la diferencia.' : 'Se dio de baja y su señal se devuelve.') : 'Lo que pagaron de más.') + (e.FACTURAS ? ' Con la rectificativa de su factura ' + texto(e.FACTURAS) + '.' : '') + '</span>' +
+            texto(baja && e.SENAL_BAJA === 'Devolver' ? (lj ? 'Se dio de baja y pagaron más que lo jugado: se devuelve la diferencia.' : 'Se dio de baja y su señal se devuelve.') : 'Lo que pagaron de más.') + texto(devuelveCon(e)) + '</span>' +
             '<div class="n-botones eq5-arreglo"><button type="button" class="u-btn u-btn-accion" data-devolver="' + texto(id) + '">Apuntar la devolución</button>' +
             (baja && e.SENAL_BAJA === 'Devolver' && !num(e.DEVUELTO) ? '<button type="button" class="u-btn u-btn-texto" data-senal-baja="' + texto(id) + '" data-valor="Se queda">Que se quede</button>' : '') + '</div></div>';
         } else if (baja && !cb && num(e.SENAL_PAGADA) > 0) {
@@ -1619,7 +1619,7 @@
       function formCambiarLiga(e) {
         var V = { liga: '', con: '', vista: null, pide: 0 };
         ventana('<form novalidate><h2 id="eq-vt">Cambiar de liga a ' + texto(e.NOMBRE) + '</h2><p class="u-nota" id="cl-ahora">Ahora en ' + texto(e.LIGA || '') + '</p>' +
-          '<div class="aj5-form" id="cl-cuerpo"><div class="kz-centro" role="status"><div class="u-carga"></div></div></div>' + pie('Cambiar de liga') + '</form>', function () {
+          '<div class="aj5-form" id="cl-cuerpo">' + window.UN.esqueleto('bloques', [52, 52]) + '</div>' + pie('Cambiar de liga') + '</form>', function () {
           var f = vent.querySelector('form'), btn = f.querySelector('[type=submit]'), cuerpo = vent.querySelector('#cl-cuerpo');
           btn.disabled = true;
           function pedir(hacer) {
@@ -1628,7 +1628,7 @@
           function previa() {
             var n = ++V.pide, zona = vent.querySelector('#cl-pasa');
             btn.disabled = true; verError('');
-            if (zona) zona.innerHTML = '<div class="kz-centro" role="status"><div class="u-carga"></div></div>';
+            if (zona) zona.innerHTML = window.UN.esqueleto('bloques', [52, 52, 52]);
             pedir(false).then(function (v) {
               if (n !== V.pide) return;
               V.vista = v; V.con = v.con ? v.con.id : '';
@@ -1719,7 +1719,7 @@
       }
       function verHistorial(clave) {
         var p = clave.split(':');
-        ventana('<h2 id="eq-vt">Quién cambió qué</h2><div id="eq-hist"><div class="kz-centro" role="status"><div class="u-carga"></div></div></div><div class="n-botones"><button type="button" class="u-btn" data-cerrar>Cerrar</button></div>');
+        ventana('<h2 id="eq-vt">Quién cambió qué</h2><div id="eq-hist">' + window.UN.esqueleto('lista', 4, 'Buscando los cambios…') + '</div><div class="n-botones"><button type="button" class="u-btn" data-cerrar>Cerrar</button></div>');
         ctx.llamar('historial_fila', [{ tabla: p[0], fila: p[1], limite: 50 }]).then(function (l) {
           var h = hoy(), x = vent.querySelector('#eq-hist'); if (!x) return;
           x.innerHTML = (l || []).length ? '<section class="aj5-ap">' + l.map(function (r) {
@@ -1837,10 +1837,17 @@
             });
         });
       }
+      /** T1029 · Cómo sale la devolución: lo facturado, con la rectificativa de su factura; lo demás (de más, la señal), como gasto. */
+      function devuelveCon(e) {
+        var rect = num(e.POR_RECTIFICAR), todo = num(e.POR_DEVOLVER);
+        if (!(rect > 0)) return ' Sale como gasto en Economía.';
+        if (rect >= todo) return ' Con la rectificativa de su factura ' + e.FACTURAS + '.';
+        return ' ' + euros(rect) + ', con la rectificativa de su factura ' + e.FACTURAS + '; ' + euros(todo - rect) + ', como gasto (no estaban facturados).';
+      }
       function formDevolver(ie) {
         var e = M.cobEq[ie]; if (!e) return;
         var cuentas = cuentasCobro();
-        formulario('Devolver a ' + e.NOMBRE, e.FACTURAS ? 'Tiene factura (' + e.FACTURAS + '): se hace su rectificativa a la vez.' : 'Sale como gasto en Economía.',
+        formulario('Devolver a ' + e.NOMBRE, devuelveCon(e).trim(),
           campo('Importe', inp('f-imp', num(e.POR_DEVOLVER), 'number', ' step="0.01" min="0.01" inputmode="decimal"'), 'Hay ' + euros(e.POR_DEVOLVER) + ' por devolver.') +
           '<div class="aj5-dos">' + campo('De qué cuenta', sel('f-cuenta', cuentas.map(function (c) { return [c.ID, c.NOMBRE]; }), cuentaDe('Bizum', cuentas))) + campo('Fecha', inp('f-fecha', hoy(), 'date', ' max="' + hoy() + '"')) + '</div>' +
           campo('Por qué', inp('f-motivo', e.SENAL_BAJA === 'Devolver' ? 'Se dio de baja antes de empezar' : 'Pagó de más', 'text', ' maxlength="140" autocomplete="off"')), 'Apuntar la devolución', function () {
@@ -1848,7 +1855,7 @@
             if (!(imp > 0)) throw new Error('Di cuánto se devuelve.');
             if (!val('f-motivo')) throw new Error('Di por qué se devuelve.');
             return llamar('cobros_devolver', { ie: ie, importe: imp, cuenta: val('f-cuenta'), motivo: val('f-motivo'), fecha: val('f-fecha') || null })
-              .then(function (r) { return 'Devolución apuntada' + (r && r.factura ? ', con la rectificativa ' + r.factura : ''); });
+              .then(function (r) { return 'Devolución apuntada' + (r && r.factura ? ', con la rectificativa ' + r.factura : ', como gasto'); });
           });
       }
       function formSinSenal(ie) {
@@ -1895,7 +1902,7 @@
                 t.pasa ? '<p class="aj5-nota aj5-debe">' + texto(t.cabe > 0 ? 'Se pasa de la inscripción: como mucho, ' + euros(t.cabe) + ' sin IVA.' : 'Ya tiene descontada toda la inscripción.') + '</p>' :
                 '<div class="aj5-per"><span>Descuento con IVA</span><span class="aj5-fin"><b>' + texto(menos(t.conIva)) + '</b></span></div>' +
                 '<div class="aj5-per"><span>Deberá</span><span class="aj5-fin"><b>' + texto(t.debe > 0 ? euros(t.debe) : 'Nada') + '</b></span></div>' +
-                (t.sobra > 0 ? '<p class="aj5-nota">' + texto('Ya lo había pagado: ' + euros(t.sobra) + ' saldrán de más en Cobros, para dejarlos a cuenta o devolverlos' + (e.FACTURAS ? ' (con la rectificativa de su factura ' + e.FACTURAS + ')' : '') + '.') + '</p>' : '');
+                (t.sobra > 0 ? '<p class="aj5-nota">' + texto('Ya lo había pagado: ' + euros(t.sobra) + ' saldrán de más en Cobros, para dejarlos a cuenta o devolverlos.') + '</p>' : '');
               var b = vent.querySelector('[type=submit]'); if (b) b.textContent = imp > 0 && !t.pasa ? 'Apuntar ' + euros(imp) + ' sin IVA' : 'Apuntar';
             }
             ver();
