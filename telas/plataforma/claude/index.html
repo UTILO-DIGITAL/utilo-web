@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lmFMCtRnolUlGxhrcoYIcy5f2vg9gqsk+q24i9RSLNw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://kwrbgqozivazacbnipnp.supabase.co wss://kwrbgqozivazacbnipnp.supabase.co https://ytlccsxfyxpgdweakdwm.supabase.co wss://ytlccsxfyxpgdweakdwm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telas · Conectar Claude</title>
+<!-- T0781: la pantalla «Permitir» del conector del Claude de Marta con su base (clientes/telas/supabase/functions/claude).
+     Al añadir el conector en claude.ai, Supabase Auth trae aquí a Marta con ?authorization_id=…: entra con su cuenta de la
+     app (el código al correo, como en la app: la misma sesión, «telas-plataforma») y dice si Claude entra con ella. Es la
+     ruta del OAuth del proyecto (Authentication › OAuth Server: la dirección de la web + /claude/). La página, claude.js. -->
+<link rel="icon" href="../../icono-192.png?v=1">
+<meta name="theme-color" content="#FAFAF7">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../marca.css?v=887f38c9ea">
+<link rel="stylesheet" href="claude.css?v=b00385038b">
+<script>
+  window.KANBAN = {
+    clave: 'telas-plataforma',
+    marca: 'telas',
+    nombreApp: 'Telas',
+    supabase: true
+  };
+</script>
+</head>
+<body class="cc">
+<main class="cc-caja" id="cc" aria-live="polite"><p class="cc-nota">Cargando…</p></main>
+<script src="../montaje.js?v=94f1ddd7ca"></script>
+<script src="../../../nucleo/supabase.js?v=29c607483b"></script>
+<script src="../../../nucleo/acceso-supabase.js?v=32249449e0"></script>
+<script src="claude.js?v=9d6dda6976"></script>
+</body>
+</html>
