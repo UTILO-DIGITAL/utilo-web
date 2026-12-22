@@ -1,6 +1,14 @@
 {
-  "version": "5.43-2.8",
+  "version": "5.44-2.9",
   "versiones": [
+    {
+      "v": "5.44-2.9",
+      "fecha": "22/12/2026",
+      "novedades": [
+        "Una tarea aplazada vuelve a Para mí el día que toca mirarla, con un aviso al móvil, y desde ahí se manda a la cola, se aplaza a otra fecha o se descarta con un toque.",
+        "En cualquier tabla puedes tocar el título de una columna para ordenarla por ella (otra vez, al revés), y la app lo recuerda."
+      ]
+    },
     {
       "v": "5.43-2.8",
       "fecha": "21/12/2026",
