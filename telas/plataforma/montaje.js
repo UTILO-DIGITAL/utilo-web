@@ -15,7 +15,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Hoy",
    "icono": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "bf262fefc6",
+   "version": "dcfebe39dc",
    "perfiles": "todos",
    "config": {
     "TABLA": "SEGUIMIENTO",
@@ -570,10 +570,51 @@ window.NUCLEO_MONTAJE = {
      },
      "ESTADOS_TELA": {},
      "SIMULACIONES": {}
+    },
+    "_hay": {
+     "historial_fila": true
     }
    },
-   "api": [],
-   "base": "LISTADO"
+   "api": [
+    "historial_fila"
+   ],
+   "base": "LISTADO",
+   "cifra": {
+    "tabla": "SEGUIMIENTO",
+    "donde": {},
+    "si": [
+     {
+      "campo": "ID_ESTADO",
+      "no": [
+       "Hecha",
+       "Descartada"
+      ]
+     },
+     {
+      "campo": "ID_TIPO",
+      "no": [
+       "Nota"
+      ]
+     },
+     {
+      "campo": "FECHA",
+      "hasta": -1
+     }
+    ],
+    "dias": null,
+    "directo": [],
+    "que": "con la fecha pasada",
+    "refs": {
+     "ID_ESTADO": "ESTADOS_TAREA",
+     "ID_TIPO": "TIPOS_SEGUIMIENTO"
+    },
+    "mias": {
+     "campo": "PARA",
+     "sinNadie": [
+      "Equipo"
+     ]
+    }
+   }
   },
   {
    "id": "MARCAS",
@@ -581,7 +622,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Marcas",
    "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.9 2.6 2.6 3 5.2\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "bf262fefc6",
+   "version": "dcfebe39dc",
    "perfiles": "todos",
    "config": {
     "TABLA": "MARCAS",
@@ -2055,9 +2096,14 @@ window.NUCLEO_MONTAJE = {
      "TECNICAS": {},
      "ESTADOS_TELA": {},
      "SIMULACIONES": {}
+    },
+    "_hay": {
+     "historial_fila": true
     }
    },
-   "api": [],
+   "api": [
+    "historial_fila"
+   ],
    "base": "LISTADO"
   },
   {
@@ -2066,7 +2112,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Mis telas",
    "icono": "<path d=\"M4 5h12a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12\"/><path d=\"M4 5v14\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "bf262fefc6",
+   "version": "dcfebe39dc",
    "perfiles": [
     "equipo"
    ],
@@ -2743,7 +2789,7 @@ window.NUCLEO_MONTAJE = {
        }
       ],
       "falta": "Pon una foto de la tela para verla en ambientes.",
-      "version": "b8b7c0b1b8"
+      "version": "eb69a8af30"
      },
      {
       "titulo": "Calcular precio",
@@ -2903,9 +2949,14 @@ window.NUCLEO_MONTAJE = {
       "ID_MARCA": "MARCAS",
       "ID_PROVEEDOR": "PROVEEDORES"
      }
+    },
+    "_hay": {
+     "historial_fila": true
     }
    },
-   "api": [],
+   "api": [
+    "historial_fila"
+   ],
    "base": "LISTADO"
   },
   {
@@ -2914,7 +2965,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Calcular precio",
    "icono": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8\"/><path d=\"M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h4\"/>",
    "web": "telas/secciones/precio.js",
-   "version": "fdc12870b9",
+   "version": "49ea0cb836",
    "perfiles": [
     "equipo"
    ],
@@ -2927,7 +2978,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Historial",
    "icono": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 9l2 2 4-4M8 15h8\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "bf262fefc6",
+   "version": "dcfebe39dc",
    "perfiles": "todos",
    "config": {
     "TABLA": "SEGUIMIENTO",
@@ -3329,9 +3380,14 @@ window.NUCLEO_MONTAJE = {
      "ESTADOS_PROVEEDOR": {},
      "TIPOS_PROVEEDOR": {},
      "REGIONES": {}
+    },
+    "_hay": {
+     "historial_fila": true
     }
    },
-   "api": [],
+   "api": [
+    "historial_fila"
+   ],
    "base": "LISTADO"
   },
   {
@@ -3340,7 +3396,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Proveedores",
    "icono": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "bf262fefc6",
+   "version": "dcfebe39dc",
    "perfiles": [
     "equipo"
    ],
@@ -4047,9 +4103,14 @@ window.NUCLEO_MONTAJE = {
      "OTROS_CONTACTOS": {},
      "FASES": {},
      "TIPOS_MARCA": {}
+    },
+    "_hay": {
+     "historial_fila": true
     }
    },
-   "api": [],
+   "api": [
+    "historial_fila"
+   ],
    "base": "LISTADO"
   },
   {
@@ -4058,7 +4119,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ferias",
    "icono": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "bf262fefc6",
+   "version": "dcfebe39dc",
    "perfiles": [
     "equipo"
    ],
@@ -4302,10 +4363,33 @@ window.NUCLEO_MONTAJE = {
       "ID_PRIORIDAD": "PRIORIDADES"
      },
      "PRIORIDADES": {}
+    },
+    "_hay": {
+     "historial_fila": true
     }
    },
-   "api": [],
-   "base": "LISTADO"
+   "api": [
+    "historial_fila"
+   ],
+   "base": "LISTADO",
+   "cifra": {
+    "tabla": "FERIAS",
+    "donde": {},
+    "si": [
+     {
+      "campo": "VOY",
+      "vacio": true
+     },
+     {
+      "campo": "FECHA_INICIO",
+      "desde": 0,
+      "hasta": "dias"
+     }
+    ],
+    "dias": 45,
+    "directo": [],
+    "que": "por decidir"
+   }
   },
   {
    "id": "DOCUMENTOS",
@@ -4313,7 +4397,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Documentos",
    "icono": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M9 12h6M9 16h6\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "bf262fefc6",
+   "version": "dcfebe39dc",
    "perfiles": [
     "equipo"
    ],
@@ -4426,18 +4510,23 @@ window.NUCLEO_MONTAJE = {
     "PREFERENCIAS": "",
     "_refs": {
      "DOCUMENTOS": {}
+    },
+    "_hay": {
+     "historial_fila": true
     }
    },
-   "api": [],
+   "api": [
+    "historial_fila"
+   ],
    "base": "LISTADO"
   },
   {
    "id": "REFERENTES",
    "modulo": "listado",
    "titulo": "Referentes",
-   "icono": "<circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"M20 20l-4.5-4.5\"/>",
+   "icono": "<path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "bf262fefc6",
+   "version": "dcfebe39dc",
    "perfiles": [
     "equipo"
    ],
@@ -4578,9 +4667,14 @@ window.NUCLEO_MONTAJE = {
     "PREFERENCIAS": "",
     "_refs": {
      "REFERENTES": {}
+    },
+    "_hay": {
+     "historial_fila": true
     }
    },
-   "api": [],
+   "api": [
+    "historial_fila"
+   ],
    "base": "LISTADO"
   },
   {
@@ -4589,7 +4683,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Pedidos",
    "icono": "<path d=\"M9 4h6v3H9z\"/><path d=\"M7 5.5H5v15h14v-15h-2M8.5 11.5h7M8.5 15.5h5\"/>",
    "web": "nucleo/secciones/economia.js",
-   "version": "1936621538",
+   "version": "d034ad6df8",
    "perfiles": [
     "equipo"
    ],
@@ -4701,7 +4795,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Economía",
    "icono": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.6a4 4 0 1 0 0 6.8M7.5 10.5h6M7.5 13.5h6\"/>",
    "web": "nucleo/secciones/economia.js",
-   "version": "1936621538",
+   "version": "d034ad6df8",
    "perfiles": [
     "equipo"
    ],
@@ -4875,7 +4969,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Catálogo para marcas",
    "icono": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>",
    "web": "telas/secciones/catalogo.js",
-   "version": "09b373756d",
+   "version": "f3c1b7d5fb",
    "perfiles": [
     "equipo"
    ],
@@ -4884,6 +4978,349 @@ window.NUCLEO_MONTAJE = {
     "catalogo_telas"
    ],
    "enPerfil": true
+  },
+  {
+   "id": "AJUSTES",
+   "modulo": "ajustes",
+   "titulo": "Ajustes",
+   "icono": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>",
+   "web": "nucleo/secciones/ajustes.js",
+   "version": "33e0f9f22a",
+   "perfiles": [],
+   "config": {
+    "BLOQUES": [
+     {
+      "titulo": "Cálculos",
+      "tablas": [
+       {
+        "tabla": "AJUSTES",
+        "titulo": "Cambio y envío",
+        "nombre": "ID",
+        "editar": [
+         "RUPIAS_POR_EURO",
+         "ENVIO_ARANCEL"
+        ],
+        "ver": [
+         "RUPIAS_POR_EURO",
+         "ENVIO_ARANCEL"
+        ],
+        "crear": false,
+        "baja": null,
+        "titulos": {
+         "RUPIAS_POR_EURO": "Rupias por 1 €",
+         "ENVIO_ARANCEL": "Envío y arancel por metro"
+        }
+       }
+      ]
+     },
+     {
+      "titulo": "Tus listas",
+      "tablas": [
+       {
+        "tabla": "FIBRAS",
+        "titulo": "Fibras",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "TECNICAS",
+        "titulo": "Técnicas",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "VIAS",
+        "titulo": "Primer contacto por",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "TEMAS",
+        "titulo": "Áreas",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "OTROS_CONTACTOS",
+        "titulo": "Otros contactos",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        }
+       }
+      ]
+     }
+    ],
+    "PERIODO": "",
+    "NOMBRE_PERIODO": "Temporada",
+    "SOLO_LEER": [],
+    "ACCIONES": [
+     {
+      "id": "TUS_AJUSTES",
+      "titulo": "Ajustes",
+      "web": "telas/ajustes/inicio.js",
+      "v": "6426ddbd51",
+      "inicio": true
+     }
+    ],
+    "COSAS": {
+     "FIBRAS": [
+      "fibra",
+      "fibras"
+     ],
+     "TECNICAS": [
+      "técnica",
+      "técnicas"
+     ],
+     "VIAS": [
+      "vía de contacto",
+      "vías de contacto"
+     ],
+     "TEMAS": [
+      "área",
+      "áreas"
+     ],
+     "OTROS_CONTACTOS": [
+      "otro contacto",
+      "otros contactos"
+     ],
+     "COMPOSICION": [
+      "tela con esa fibra",
+      "telas con esa fibra",
+      "en Mis telas"
+     ],
+     "DISENOS": [
+      "diseño",
+      "diseños",
+      "en Mis telas"
+     ],
+     "MARCAS": [
+      "marca",
+      "marcas",
+      "en Marcas"
+     ],
+     "PROVEEDORES": [
+      "proveedor",
+      "proveedores",
+      "en Proveedores"
+     ],
+     "SEGUIMIENTO": [
+      "apunte",
+      "apuntes",
+      "en Hoy o en Historial"
+     ]
+    },
+    "TODAS": false,
+    "AYUDA": "",
+    "_tablas": {
+     "AJUSTES": {
+      "clave": "ID",
+      "prefijo": "",
+      "nombre": "ID",
+      "unicas": [],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "RUPIAS_POR_EURO",
+        "tipo": "numero"
+       },
+       {
+        "n": "MARGEN",
+        "tipo": "numero"
+       },
+       {
+        "n": "ENVIO_ARANCEL",
+        "tipo": "importe"
+       }
+      ]
+     },
+     "FIBRAS": {
+      "clave": "ID",
+      "prefijo": "FIB",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "TECNICAS": {
+      "clave": "ID",
+      "prefijo": "TEC",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "VIAS": {
+      "clave": "ID",
+      "prefijo": "VIA",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "TEMAS": {
+      "clave": "ID",
+      "prefijo": "TEM",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "OTROS_CONTACTOS": {
+      "clave": "ID",
+      "prefijo": "O-",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "LOG",
+        "tipo": "log"
+       }
+      ]
+     }
+    },
+    "_archivos": {},
+    "_usos": "ajustes_usos"
+   },
+   "api": [
+    "ajustes_usos"
+   ]
   }
  ],
  "entrar": [
@@ -4947,6 +5384,305 @@ window.NUCLEO_MONTAJE = {
   "documentos": "DOCUMENTOS",
   "referentes": "REFERENTES",
   "ajustes": "AJUSTES"
+ },
+ "buscar": {
+  "grupos": [
+   {
+    "titulo": "Marcas",
+    "tabla": "MARCAS",
+    "secciones": [
+     {
+      "id": "MARCAS",
+      "base": "LISTADO",
+      "si": []
+     }
+    ],
+    "nombre": [
+     "NOMBRE"
+    ],
+    "codigo": "ID",
+    "buscar": [
+     {
+      "campo": "CIUDAD",
+      "titulo": ""
+     },
+     {
+      "tabla": "PERSONAS",
+      "campo": "ID_MARCA",
+      "columna": "NOMBRE",
+      "titulo": "Contacto"
+     }
+    ],
+    "detalle": [
+     {
+      "campo": "ID_FASE",
+      "sinNumero": true
+     },
+     {
+      "campo": "CIUDAD"
+     }
+    ],
+    "abrir": "ficha",
+    "_refs": {
+     "MARCAS": {
+      "ID_FASE": "FASES",
+      "ID_TIPO_MARCA": "TIPOS_MARCA",
+      "ID_PRIORIDAD": "PRIORIDADES",
+      "ID_VIA": "VIAS"
+     },
+     "PERSONAS": {
+      "ID_MARCA": "MARCAS",
+      "ID_PROVEEDOR": "PROVEEDORES"
+     },
+     "FASES": {},
+     "TIPOS_MARCA": {},
+     "PRIORIDADES": {},
+     "VIAS": {},
+     "PROVEEDORES": {
+      "ID_ESTADO": "ESTADOS_PROVEEDOR",
+      "ID_PRIORIDAD": "PRIORIDADES",
+      "ID_TIPO": "TIPOS_PROVEEDOR",
+      "ID_VIA": "VIAS",
+      "ID_REGION": "REGIONES",
+      "ID_A_TRAVES_DE": "PROVEEDORES"
+     },
+     "ESTADOS_PROVEEDOR": {},
+     "TIPOS_PROVEEDOR": {},
+     "REGIONES": {}
+    }
+   },
+   {
+    "titulo": "Proveedores",
+    "tabla": "PROVEEDORES",
+    "secciones": [
+     {
+      "id": "PROVEEDORES",
+      "base": "LISTADO",
+      "si": []
+     }
+    ],
+    "nombre": [
+     "NOMBRE"
+    ],
+    "codigo": "ID",
+    "buscar": [
+     {
+      "campo": "ZONA",
+      "titulo": ""
+     },
+     {
+      "tabla": "PERSONAS",
+      "campo": "ID_PROVEEDOR",
+      "columna": "NOMBRE",
+      "titulo": "Contacto"
+     }
+    ],
+    "detalle": [
+     {
+      "campo": "ID_ESTADO",
+      "sinNumero": true
+     },
+     {
+      "campo": "ZONA"
+     }
+    ],
+    "abrir": "ficha",
+    "_refs": {
+     "PROVEEDORES": {
+      "ID_ESTADO": "ESTADOS_PROVEEDOR",
+      "ID_PRIORIDAD": "PRIORIDADES",
+      "ID_TIPO": "TIPOS_PROVEEDOR",
+      "ID_VIA": "VIAS",
+      "ID_REGION": "REGIONES",
+      "ID_A_TRAVES_DE": "PROVEEDORES"
+     },
+     "PERSONAS": {
+      "ID_MARCA": "MARCAS",
+      "ID_PROVEEDOR": "PROVEEDORES"
+     },
+     "ESTADOS_PROVEEDOR": {},
+     "PRIORIDADES": {},
+     "TIPOS_PROVEEDOR": {},
+     "VIAS": {},
+     "REGIONES": {},
+     "MARCAS": {
+      "ID_FASE": "FASES",
+      "ID_TIPO_MARCA": "TIPOS_MARCA",
+      "ID_PRIORIDAD": "PRIORIDADES",
+      "ID_VIA": "VIAS"
+     },
+     "FASES": {},
+     "TIPOS_MARCA": {}
+    }
+   },
+   {
+    "titulo": "Telas",
+    "tabla": "TELAS",
+    "secciones": [
+     {
+      "id": "TELAS",
+      "base": "LISTADO",
+      "si": []
+     }
+    ],
+    "nombre": [
+     "ID_DISENO.ID_TECNICA",
+     "COLOR"
+    ],
+    "codigo": "ID",
+    "buscar": [
+     {
+      "tabla": "COMPOSICION",
+      "campo": "ID_DISENO",
+      "columna": "ID_FIBRA",
+      "titulo": "Composición",
+      "con": "ID_DISENO"
+     }
+    ],
+    "detalle": [
+     {
+      "campo": "ID"
+     },
+     {
+      "campo": "ID_ESTADO"
+     }
+    ],
+    "abrir": "ficha",
+    "_refs": {
+     "TELAS": {
+      "ID_DISENO": "DISENOS",
+      "ID_ESTADO": "ESTADOS_TELA",
+      "ID_SIMULACION": "SIMULACIONES"
+     },
+     "COMPOSICION": {
+      "ID_DISENO": "DISENOS",
+      "ID_FIBRA": "FIBRAS"
+     },
+     "DISENOS": {
+      "ID_TECNICA": "TECNICAS",
+      "ID_PROVEEDOR": "PROVEEDORES"
+     },
+     "ESTADOS_TELA": {},
+     "SIMULACIONES": {},
+     "FIBRAS": {},
+     "TECNICAS": {},
+     "PROVEEDORES": {
+      "ID_ESTADO": "ESTADOS_PROVEEDOR",
+      "ID_PRIORIDAD": "PRIORIDADES",
+      "ID_TIPO": "TIPOS_PROVEEDOR",
+      "ID_VIA": "VIAS",
+      "ID_REGION": "REGIONES",
+      "ID_A_TRAVES_DE": "PROVEEDORES"
+     }
+    }
+   },
+   {
+    "titulo": "Tareas y notas",
+    "tabla": "SEGUIMIENTO",
+    "secciones": [
+     {
+      "id": "HOY",
+      "base": "LISTADO",
+      "si": [
+       {
+        "campo": "ID_ESTADO",
+        "no": [
+         "Hecha",
+         "Descartada"
+        ]
+       },
+       {
+        "campo": "ID_TIPO",
+        "no": [
+         "Nota"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "SEGUIMIENTO",
+      "base": "LISTADO",
+      "si": []
+     }
+    ],
+    "nombre": [
+     "DETALLE"
+    ],
+    "codigo": "ID",
+    "buscar": [
+     {
+      "campo": "ID_MARCA",
+      "titulo": ""
+     },
+     {
+      "campo": "ID_PROVEEDOR",
+      "titulo": ""
+     },
+     {
+      "campo": "ID_OTRO",
+      "titulo": ""
+     }
+    ],
+    "detalle": [
+     {
+      "campo": "ID_TIPO"
+     },
+     {
+      "campo": "FECHA"
+     },
+     {
+      "campo": "ID_MARCA"
+     },
+     {
+      "campo": "ID_PROVEEDOR"
+     },
+     {
+      "campo": "ID_OTRO"
+     }
+    ],
+    "abrir": "ficha",
+    "_refs": {
+     "SEGUIMIENTO": {
+      "ID_TIPO": "TIPOS_SEGUIMIENTO",
+      "ID_TEMA": "TEMAS",
+      "ID_ESTADO": "ESTADOS_TAREA",
+      "ID_FORMATO": "FORMATOS",
+      "ID_MARCA": "MARCAS",
+      "ID_PROVEEDOR": "PROVEEDORES",
+      "ID_OTRO": "OTROS_CONTACTOS"
+     },
+     "TIPOS_SEGUIMIENTO": {},
+     "TEMAS": {},
+     "ESTADOS_TAREA": {},
+     "FORMATOS": {},
+     "MARCAS": {
+      "ID_FASE": "FASES",
+      "ID_TIPO_MARCA": "TIPOS_MARCA",
+      "ID_PRIORIDAD": "PRIORIDADES",
+      "ID_VIA": "VIAS"
+     },
+     "PROVEEDORES": {
+      "ID_ESTADO": "ESTADOS_PROVEEDOR",
+      "ID_PRIORIDAD": "PRIORIDADES",
+      "ID_TIPO": "TIPOS_PROVEEDOR",
+      "ID_VIA": "VIAS",
+      "ID_REGION": "REGIONES",
+      "ID_A_TRAVES_DE": "PROVEEDORES"
+     },
+     "OTROS_CONTACTOS": {},
+     "FASES": {},
+     "TIPOS_MARCA": {},
+     "PRIORIDADES": {},
+     "VIAS": {},
+     "ESTADOS_PROVEEDOR": {},
+     "TIPOS_PROVEEDOR": {},
+     "REGIONES": {}
+    }
+   }
+  ],
+  "texto": "Por nombre, persona de contacto, ciudad, composición o código.",
+  "placeholder": "Busca una marca, una persona, una ciudad o un código",
+  "version": "1f897019b4"
  },
  "esquema": {
   "zona": "Europe/Madrid",
