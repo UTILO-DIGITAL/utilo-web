@@ -1,6 +1,16 @@
 {
-  "version": "5.43-1.28",
+  "version": "5.44-1.29",
   "versiones": [
+    {
+      "v": "5.44-1.29",
+      "fecha": "22/12/2026",
+      "novedades": [
+        "Una tarea aplazada vuelve a Para mí el día que toca mirarla, con un aviso al móvil, y desde ahí se manda a la cola, se aplaza a otra fecha o se descarta con un toque.",
+        "En cualquier tabla puedes tocar el título de una columna para ordenarla por ella (otra vez, al revés), y la app lo recuerda.",
+        "En la ficha de cada tarea se ve cómo van sus pruebas, el agente y su versión de DEV, y Para mí avisa en la tarjeta si algo falla o está en marcha.",
+        "Lo comercial (prospectos, propuestas, clientes y servicios) se lleva desde la plataforma, en la sección Comercial, y lo que toca hoy sale en Para mí."
+      ]
+    },
     {
       "v": "5.43-1.28",
       "fecha": "21/12/2026",
