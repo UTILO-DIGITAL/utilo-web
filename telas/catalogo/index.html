@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marta Canela · Catálogo</title>
+<!-- T0782 · El día del cambio: Telas deja el Excel. Publicada, esta página lleva a el catálogo de la app nueva sobre Supabase
+     (web/telas/plataforma/catalogo/), con lo que traiga detrás del «?»: el icono que Marta tiene en el
+     móvil sigue sirviendo. En local y DEV se queda, para comparar. Volver al Excel = revertir la PR del día y Publicar telas. -->
+<script>
+  if (/^(utilo\.digital|utilo-digital\.github\.io)$/.test(location.hostname) && !/\/dev-ramas?\//.test(location.pathname)) {
+    location.replace('https://utilo.digital/telas/plataforma/catalogo/' + location.search + location.hash);
+  }
+</script>
 <!-- T0686: el catálogo que Marta enseña a una marca, aparte de su app: sin menú y sin nada
      confidencial (el motor, catalogoTelas de clientes/telas/modulos/catalogo, solo manda lo que puede ver una marca).
      Entra con su Google como en la app (la misma sesión: misma clave «telas»). Maqueta con el visto bueno de Javi (T0686). -->

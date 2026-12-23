@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Telas</title>
+<!-- T0782 · El día del cambio: Telas deja el Excel. Publicada, esta página lleva a la app nueva sobre Supabase
+     (web/telas/plataforma/), con lo que traiga detrás del «?»: el icono que Marta tiene en el
+     móvil sigue sirviendo. En local y DEV se queda, para comparar. Volver al Excel = revertir la PR del día y Publicar telas. -->
+<script>
+  if (/^(utilo\.digital|utilo-digital\.github\.io)$/.test(location.hostname) && !/\/dev-ramas?\//.test(location.pathname)) {
+    location.replace('https://utilo.digital/telas/plataforma/' + location.search + location.hash);
+  }
+</script>
 <!-- T0620: la app de Marta Canela (Telas), sobre el núcleo 5.0 (nucleo/nucleo.js) y su Excel GESTION. Llama al proyecto
      «TELAS» de utilo-apps (clientes/telas/config.json: api = la /exec de su deploymentId). Entrar con Google, con el ID
      de cliente del proyecto «Utilo web», como las demás páginas. Su marca, en marca.css (T0610); sus iconos, de
