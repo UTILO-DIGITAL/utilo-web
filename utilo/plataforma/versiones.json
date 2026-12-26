@@ -1,6 +1,14 @@
 {
-  "version": "5.44-1.29",
+  "version": "5.45-1.30",
   "versiones": [
+    {
+      "v": "5.45-1.30",
+      "fecha": "26/12/2026",
+      "novedades": [
+        "Al abrir la app solo ves lo nuevo; lo de antes queda recogido en «Versiones anteriores» y «Entendido» siempre está a la vista.",
+        "En el móvil, las flechas para ordenar y los avisos se ven con los mismos iconos que en el ordenador."
+      ]
+    },
     {
       "v": "5.44-1.29",
       "fecha": "22/12/2026",

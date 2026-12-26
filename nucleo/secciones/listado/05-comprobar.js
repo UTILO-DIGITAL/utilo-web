@@ -58,6 +58,8 @@
       }
       // T0678: lo que cuesta con su envío («envio»), igual: tiene que sumarlo.
       if (d.envio && !lista(d.envio).some(function (e) { return usa(d.calculo).indexOf(e) >= 0; })) errores.push(donde + '«' + c + '» no suma su envío (' + lista(d.envio).join(' o ') + '): se vería un coste sin envío.');
+      // T0783: «falta» es lo que dice sin su envío; empieza por «Falta» (así lo reconocen la lista, la ficha y el catálogo).
+      if (d.falta !== undefined && (!d.envio || !/^Falta /.test(String(d.falta)))) errores.push(donde + '«' + c + '»: «falta» va con «envio» y empieza por «Falta» («Falta el arancel»).');
     });
     // T0656: los calculados de lo relacionado (la Comparativa en la ficha de una marca) también sacan sus $ de VALORES.
     lista(ap.relacionados).forEach(function (r) {
@@ -87,7 +89,12 @@
         if (x.falta !== undefined && (typeof x.falta !== 'string' || !x.falta.trim())) errores.push(donde + bt + ': «falta» es la frase que dice por qué sale apagado.');
         if (x.falta !== undefined && !lista(x.si).length) errores.push(donde + bt + ' lleva «falta» sin «si»: nunca saldría apagado.');
         camposCond(x.si).forEach(function (c) { hay(c, bt + ' sale con'); });
-      } else if (x.junto !== undefined || x.falta !== undefined) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «junto» y «falta» son de un botón con «vista».');
+        // T0792: «alta», que también sale en el menú de «Añadir» de la lista (sin fila); «cargar», que se carga al abrir la sección.
+        if (x.alta !== undefined && !(x.alta && typeof x.alta === 'object' && !Array.isArray(x.alta) && typeof x.alta.titulo === 'string' && x.alta.titulo.trim() && (x.alta.texto === undefined || typeof x.alta.texto === 'string'))) errores.push(donde + bt + ': «alta» es { titulo, texto }: lo que dice en el menú de «Añadir».');
+        // T0788: «dentro», que se pinta en la ficha, tras el apartado de «junto», sin botón.
+        if (x.dentro !== undefined && (x.dentro !== true || !x.junto || x.falta !== undefined || x.alta !== undefined)) errores.push(donde + bt + ': «dentro» es true, con «junto» y sin «falta» ni «alta»: se pinta en la ficha, no es un botón.');
+        if (x.cargar !== undefined && x.cargar !== true) errores.push(donde + bt + ': «cargar» es true (se carga al abrir la sección) o no va.');
+      } else if (x.junto !== undefined || x.falta !== undefined || x.alta !== undefined || x.cargar !== undefined || x.cubos !== undefined || x.dentro !== undefined) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «junto», «falta», «alta», «cargar», «cubos» y «dentro» son de un botón con «vista».');
       Object.keys(x.con || {}).forEach(function (k) { columnasCon(x.con[k]).forEach(function (c) { hay(c, 'el botón «' + (x.titulo || '') + '» usa'); }); }); // T0689: también las {COLUMNA} de una plantilla
       // T1017: «principal», true o { si } (cuándo es la principal), y solo en uno que lleva a otra sección (va en el pie).
       if (x.principal !== undefined && x.principal !== true && x.principal !== false && !(x.principal && typeof x.principal === 'object' && !Array.isArray(x.principal) && lista(x.principal.si).length)) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «principal» es true o { si: [condiciones] }.');
@@ -214,6 +221,16 @@
       hay(c, 'DEDUCIR pone');
       if (!sePuede(c)) errores.push(donde + 'DEDUCIR pone «' + c + '», que no está en EDITAR.');
       Object.keys(ap.deducir[c] || {}).forEach(function (o) { hay(o, 'DEDUCIR mira'); });
+    });
+    // T0786: un «de» por rango dice qué valor mira y entre qué dos columnas de su tabla (las dos, de esa tabla).
+    Object.keys(ap.campos).forEach(function (c) {
+      var de = ap.campos[c].de, rg = de && de.rango;
+      if (!rg) return;
+      var q = donde + 'CAMPOS.' + c + '.de.rango', cs = columnasTabla ? columnasTabla(de.tabla) : null;
+      if (typeof rg !== 'object' || !rg.valor || !rg.desde || !rg.hasta) { errores.push(q + ' necesita «valor», «desde» y «hasta».'); return; }
+      if (de.campo) errores.push(q + ': con «rango» no va «campo» (las filas salen del rango, no de un código).');
+      [rg.desde, rg.hasta].forEach(function (x) { if (cs && cs.indexOf(x) < 0) errores.push(q + ' «' + x + '» no es una columna de ' + de.tabla + '.'); });
+      hay(rg.valor, 'CAMPOS.' + c + '.de.rango.valor es');
     });
     // T0708: un «de» por una ruta (TELAS · ID_DISENO.ID_PROVEEDOR): su primer paso apunta a otra tabla; y las cifras del resumen.
     Object.keys(ap.campos).forEach(function (c) {

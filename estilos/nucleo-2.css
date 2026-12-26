@@ -232,7 +232,7 @@ body.u { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
 .u .li-guardado { display: block; min-height: 1em; margin-top: 2px; font-size: var(--letra-p); color: var(--color-suave); }
 .u .li-guardado:empty { display: none; }
 .u .li-guardado-ok { color: var(--color-bien); }
-.u .li-guardado-ok::before { content: '✓ '; }
+.u .li-guardado-ok::before { content: ''; display: inline-block; width: 1em; height: 1em; vertical-align: -.125em; background: currentColor; -webkit-mask: var(--ico-ok) center / contain no-repeat; mask: var(--ico-ok) center / contain no-repeat; margin-right: 4px; }
 .u .li-guardado-mal { color: var(--color-error); }
 .u .li-mas-acc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e3); padding: var(--e1) 0 var(--e2); }
 .u .li-mas-acc .u-btn { min-height: 36px; font-size: var(--letra); padding: 0 var(--e3); }
@@ -1194,7 +1194,7 @@ body.u-con-barra .u-cab h1 { color: var(--color-texto); }
 .u .u-elegir-op { padding: 7px var(--e2); border-radius: var(--radio-peq); cursor: pointer; overflow-wrap: anywhere; }
 .u .u-elegir-op.u-elegir-activa { background: var(--fondo-sel); }
 .u .u-elegir-op[aria-selected=true] { font-weight: 600; color: var(--color-principal-oscuro); }
-.u .u-elegir-op[aria-selected=true]::after { content: "✓"; float: right; margin-left: var(--e2); color: var(--color-accion); }
+.u .u-elegir-op[aria-selected=true]::after { content: ''; display: inline-block; width: 1em; height: 1em; vertical-align: -.125em; background: currentColor; -webkit-mask: var(--ico-ok) center / contain no-repeat; mask: var(--ico-ok) center / contain no-repeat; float: right; margin: .15em 0 0 var(--e2); color: var(--color-accion); }
 .u .u-elegir-op[aria-disabled=true] { opacity: .45; cursor: default; }
 .u .u-elegir-op mark { background: none; color: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--color-destacado, var(--color-accion)); text-decoration-thickness: 2px; text-underline-offset: 2px; }
 .u .u-elegir-nada { color: var(--color-suave); }
@@ -1202,6 +1202,13 @@ body.u-con-barra .u-cab h1 { color: var(--color-texto); }
 .u .u-elegir-grupo { padding: var(--e2) var(--e2) 2px; font: 500 var(--letra-p) / 1.3 var(--fuente-texto); color: var(--color-suave); text-transform: uppercase; letter-spacing: .04em; }
 .u .u-elegir-grupo:first-child { padding-top: 4px; }
 .u .u-elegir-vacia { padding: var(--e3) var(--e2); color: var(--color-suave); }
+/* T0791 · Añadir una opción nueva: la fila «+ Añadir «…»» al final (como «Otra…») y la línea que confirma. */
+.u .u-elegir-anadir { border-top: 1px solid var(--linea-fila); margin-top: var(--e1); padding-top: 9px; font-weight: 600; color: var(--color-accion); }
+.u .u-elegir-parecida { color: var(--color-texto); }
+.u .u-elegir-confirma { padding: var(--e3) var(--e2); }
+.u .u-elegir-confirma p { margin: 0 0 var(--e2); }
+.u .u-elegir-error { color: var(--color-error); }
+.u .u-elegir-botones { display: flex; flex-wrap: wrap; gap: var(--e2); }
 /* T0775 · Una opción con su muestra y dos líneas (la tela en Calcular precio): en la lista y en el botón. */
 .u .u-elegir-op:has(.u-elegir-dos) { display: flex; align-items: center; gap: var(--e2); min-height: 48px; padding-block: 5px; }
 .u .u-elegir-op:has(.u-elegir-dos)[aria-selected=true]::after { order: 9; }
@@ -1564,3 +1571,16 @@ body.u-con-barra .u-cab h1 { color: var(--color-texto); }
 .u s.li-hist-de { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--color-suave) 70%, transparent); }
 .u .li-hist-p { color: var(--color-suave); font-size: var(--letra-p); }
 .u .li-hist-mas { justify-self: start; }
+
+/* T0792 · El menú de «Añadir» con una vista (la cámara de Mis telas) y la línea de una vista sobre la lista («2 fotos por subir»). */
+.u .li-barra:has(.li-alta-menu) { position: relative; }
+.u .li-alta-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; display: grid; width: min(100%, 300px); background: var(--color-superficie);
+  border: 1px solid var(--color-borde-campo); border-radius: 8px; box-shadow: var(--sombra-flota); overflow: hidden; }
+.u .li-alta-menu button { display: grid; gap: 2px; min-height: 52px; padding: var(--e2) var(--e3); text-align: left; cursor: pointer;
+  border: 0; border-bottom: 1px solid var(--color-borde-campo); background: none; color: var(--color-texto); font: 600 var(--letra) / 1.25 var(--fuente-texto); }
+.u .li-alta-menu button:last-child { border-bottom: 0; }
+.u .li-alta-menu button .u-nota { font-weight: 400; }
+@media (hover: hover) { .u .li-alta-menu button:hover { background: var(--color-bloque); } }
+.u .li-vaviso { display: grid; gap: 2px; width: 100%; margin: 0 0 var(--e3); padding: var(--e2) var(--e3); text-align: left; cursor: pointer;
+  border: 0; border-radius: 8px; background: color-mix(in srgb, var(--estado-ec, var(--color-enlace)) 9%, var(--color-superficie)); color: var(--color-texto); font: 600 var(--letra) / 1.25 var(--fuente-texto); }
+.u .li-vaviso .u-nota { font-weight: 400; }

@@ -45,6 +45,60 @@
     var t = s == null ? '' : String(s);
     return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\S ]/g, ' ').slice(0, t.length);
   }
+  /** T0784 · Los trozos de un código, sin guiones, mayúsculas ni ceros a la izquierda: «BOR-004-01» → ['bor', '4', '1'];
+   *  «bor41» → ['bor', '41']. Letras y números van cada uno por su lado (también pegados). */
+  function trozos(s) {
+    return (plano(s).match(/[a-z]+|\d+/g) || []).map(function (p) { return /^\d/.test(p) ? String(+p) : p; });
+  }
+  /**
+   * T0784 · Si lo escrito es un código escrito a su manera (punto 13 de Marta): 2 si es el código entero, 1 si es su
+   * principio y 0 si no. Cada número escrito es uno de los del código o varios seguidos pegados («41» son el 4 y el 1 de
+   * BOR-004-01), nunca medio número: «bor4» es BOR-004 y sus colores, no BOR-040. Las letras del final valen a medias
+   * («bo»). Solo cuenta si lo escrito lleva algún número (con letras solas ya se busca por el texto).
+   */
+  function casaCodigo(q, v) {
+    var a = trozos(q), b = trozos(v);
+    if (!a.length || !b.length || !a.some(function (p) { return /^\d/.test(p); })) return 0;
+    function sigue(i, j) {
+      if (i === a.length) return j === b.length ? 2 : 1;
+      if (j >= b.length) return 0;
+      var p = a[i], ultimo = i === a.length - 1, mejor = 0;
+      if (!/^\d/.test(p)) {
+        if (/^\d/.test(b[j])) return 0;
+        if (p === b[j]) return sigue(i + 1, j + 1);
+        return ultimo && b[j].indexOf(p) === 0 ? 1 : 0;
+      }
+      // un número: uno o varios números seguidos del código, pegados
+      var junto = '';
+      for (var k = j; k < b.length && /^\d/.test(b[k]); k++) {
+        junto += b[k];
+        if (junto === p) mejor = Math.max(mejor, sigue(i + 1, k + 1));
+        if (junto.length >= p.length) break;
+      }
+      return mejor;
+    }
+    return sigue(0, 0);
+  }
+  /**
+   * T1006 · Un fallo, dicho para quien usa la app (UN.fallo): lo que el motor o la base le escriben a ella (VALIDAR:, SECCION:,
+   * ACCESO:, CAMBIADO:, P0001:) va sin su prefijo; lo que escribe la propia sección («No se ha podido abrir: vuelve a
+   * intentarlo.»), tal cual. Lo técnico (sin conexión, el mensaje de la base, una migración que falta, un fallo del código) no
+   * se enseña: se dice qué hacer. aQuien: a quién avisar si sigue («a Utilo desde Pedir a Utilo»; sin él, «a Utilo»). El
+   * mensaje técnico ya lo apunta el uso de la app (nucleo/uso.js) y la consola.
+   */
+  var PARA_ELLA = /^(VALIDAR|SECCION|ACCESO|CAMBIADO|COMO|P0001|ERROR):\s*/;
+  var TECNICO = /^(No hay conexión con|Supabase |La tabla |No conozco la tabla|Función no permitida|US\.|Failed to fetch|NetworkError|Load failed|TypeError|ReferenceError|SyntaxError|JWT|permission denied|relation |column |function |invalid input|duplicate key|new row )|migraci[oó]n|PGRST\d|\bschema\b|^[A-Z]{2,}\d+:/i;
+  var SIN_RED = /^(No hay conexión con|Failed to fetch|NetworkError|Load failed)|conexión con Supabase/i;
+  function fallo(e, aQuien) {
+    var m = String(e && typeof e === 'object' ? e.message || '' : e || '').trim();
+    if (PARA_ELLA.test(m)) return m.replace(PARA_ELLA, '').replace(/^\w/, function (c) { return c.toUpperCase(); });
+    var tecnico = !m || TECNICO.test(m) || (e && typeof e === 'object' && e.name && e.name !== 'Error');
+    if (!tecnico) return m;
+    if (typeof console !== 'undefined' && console.warn) console.warn('Fallo técnico (no se enseña): ' + (m || String(e && e.name || e)));
+    var avisa = ' Si sigue, avisa ' + (aQuien || 'a Utilo') + '.';
+    return SIN_RED.test(m) ? 'No hay conexión. Comprueba que tienes internet y vuelve a probar.' + avisa
+      : 'No ha salido bien. Vuelve a probar en un momento.' + avisa;
+  }
   /** T0283 · T0751 · Las versiones con novedades sin ver aquí (vs, la más reciente primero; vista, la última vista o null). La
    *  primera vez (null) o si la vista ya no está, desde la última que trae novedades; si no, las de después de la vista. */
   function versionesSinVer(vs, vista) {
@@ -61,6 +115,15 @@
     if (!sv.length || total <= NOVEDADES_CORTA) return null;
     var x = sv[0], p = Array.isArray(x.principal) && x.principal.length ? x.principal : (x.novedades || []).slice(0, 5);
     return { version: x, lineas: p, total: total };
+  }
+  /** T1083 · Qué va arriba en la ventana de novedades y qué va plegado en «Versiones anteriores». Arriba, las que no se han
+   *  visto (sv); si no hay ninguna (desde Perfil), la última que trae novedades (o la última, si ninguna trae). Plegadas, las
+   *  demás de vs, en su orden. { arriba, plegadas } con los mismos objetos de vs. */
+  function repartoNovedades(vs, sv) {
+    vs = vs || []; sv = sv || [];
+    var con = vs.filter(function (x) { return (x.novedades || []).length; });
+    var arriba = sv.length ? sv : (con.length ? [con[0]] : vs.slice(0, 1));
+    return { arriba: arriba, plegadas: vs.filter(function (x) { return arriba.indexOf(x) < 0; }) };
   }
   /**
    * T0229 · El esqueleto de una vista mientras carga: bloques con la forma de lo que va a salir (estilos u-esq de
@@ -176,7 +239,22 @@
       return dir * cmp(a, b) || i - j;
     });
   }
-  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { plano: plano, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas, escucharTodo: escucharTodo, valorOrden: valorOrden, tipoColumna: tipoColumna, siguienteSentido: siguienteSentido, ordenFilas: ordenFilas }; return; }
+  /**
+   * T1084 · El juego de iconos que van con texto (flechas, avisos, hecho…): SVG de la app en vez de un carácter, que el móvil
+   * puede dibujar como emoji. Mide lo que la letra que lleva al lado y toma su color; no se lee en voz alta (lo dice el texto
+   * o el aria-label). La prueba probar-simbolos.js no deja entrar ninguno de esos caracteres en web/.
+   */
+  var ICONOS = {
+    ordenar: '<path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/>', sube: '<path d="M12 19V5M6 11l6-6 6 6"/>', baja: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    fuera: '<path d="M7 17L17 7M9 7h8v8"/>', cambiar: '<path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/>', intro: '<path d="M19 5v8H5M9 9l-4 4 4 4"/>',
+    ok: '<path d="M5 12.5l4.5 4.5L19 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', marcha: '<circle cx="12" cy="12" r="8" stroke-dasharray="3.5 4.9"/>',
+    aviso: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.2"/>', candado: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'
+  };
+  function icono(n) {
+    return '<svg class="u-ic" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONOS[n] || '') + '</svg>';
+  }
+
+  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { icono: icono, ICONOS: ICONOS, plano: plano, trozos: trozos, casaCodigo: casaCodigo, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, fallo: fallo, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas, repartoNovedades: repartoNovedades, escucharTodo: escucharTodo, valorOrden: valorOrden, tipoColumna: tipoColumna, siguienteSentido: siguienteSentido, ordenFilas: ordenFilas }; return; }
   var C = window.KANBAN || {};
   var CLAVE = 'nucleo_' + (C.clave || 'negocio');
   // Raíz de utilo-web (…/utilo-web/): de aquí cuelgan nucleo/, kanban4/, estilos/ y la carpeta de cada negocio.
@@ -526,10 +604,18 @@
   window.UN = {
     /** T0736 · Sin tildes ni mayúsculas, con la misma longitud (ver plano, arriba): la forma de buscar de todas las secciones. */
     plano: plano,
+    /** T0784 · Un código escrito a su manera («bor41» es BOR-004-01): 2 entero, 1 su principio, 0 no (ver casaCodigo, arriba). */
+    casaCodigo: casaCodigo,
+    /** T0784 · Los trozos de un código: «BOR-004-01» → ['bor', '4', '1'] (ver trozos, arriba). */
+    trozos: trozos,
     /** T0229 · El esqueleto de una vista mientras carga (ver esqueleto, arriba): UN.esqueleto('lista' | 'tablero' | 'ficha' | 'bloques', n, aviso). */
     esqueleto: esqueleto,
+    /** T1084 · Un icono del juego de la app, del tamaño de la letra (ver ICONOS, arriba): UN.icono('ok' | 'x' | 'aviso' | 'fuera'…). */
+    icono: icono,
     /** T1009 · La ventana para confirmar lo que no tiene vuelta atrás (ver confirmar, abajo): UN.confirmar({ titulo, texto, accion, hacer, hecho }). */
     confirmar: function (o) { return confirmar(o); },
+    /** T1006 · Un fallo dicho para quien usa la app (ver fallo, arriba): lo técnico no se enseña, se dice qué hacer. */
+    fallo: function (e) { return fallo(e, aQuienAvisar()); },
     /** Cada sección se registra al cargar su JS: UN.registrar('EJEMPLO', { abrir: function (el, ctx) {}, cerrar: function () {} }). */
     registrar: function (id, def) { DEF[String(id).toUpperCase()] = def; },
     /**
@@ -604,6 +690,14 @@
     if (olvidar && correo && window.UT.olvidar) window.UT.olvidar(C.clave || 'negocio', correo);
   }
 
+  /** T1006 · A quién avisa quien ve un fallo que sigue (UN.fallo): con Pedir a Utilo, desde ahí; si administra, a Utilo; si
+   *  no, a quien le dio acceso (una jugadora, a su club). */
+  function aQuienAvisar() {
+    if (!cred) return '';
+    if (actual === 'PEDIR') return 'a Utilo';
+    if ((cred.secciones || []).some(function (s) { return s.id === 'PEDIR'; })) return 'a Utilo desde «Pedir a Utilo»';
+    return cred.admin ? 'a Utilo' : 'a quien te dio acceso';
+  }
   /** Las secciones que ves y, al final, Perfil (la sección PERFIL si el cliente la tiene; si no, la del marco). */
   function todas() {
     var ss = (cred.secciones || []).filter(function (s) { return s.id !== 'PERFIL'; });
@@ -867,37 +961,43 @@
         (nuevas ? ' <span class="n-nuevo">' + (nuevas === 1 ? 'nueva' : nuevas + ' nuevas') + '</span>' : '') + '</button></div>' : '') + '</section>';
   }
 
-  /** La ventana con las versiones publicadas y sus novedades, la más reciente arriba. Las no vistas, marcadas «Nueva».
-   *  T0751 · Al entrar (corta: true), si lo nuevo pasa de NOVEDADES_CORTA líneas, solo lo principal de la última y «Ver todas
-   *  las novedades», que abre la lista entera en la misma ventana. */
-  function verVersiones(corta) {
+  /** La ventana de novedades, igual al entrar y desde Perfil (T1083). Arriba, lo que no se ha visto aquí, marcado «Nueva»
+   *  (desde Perfil, sin nada nuevo, la última que trae novedades); las demás, plegadas en «Versiones anteriores». Si lo de
+   *  arriba pasa de NOVEDADES_CORTA líneas (T0751), solo lo principal y «Ver el resto de lo nuevo». Solo se mueve la lista:
+   *  la X arriba y «Entendido» abajo se ven siempre. */
+  function verVersiones() {
     if (!cred || !(cred.versiones || []).length || $('n-ver-velo')) return;
     var sv = sinVer(), nuevas = sv.map(function (x) { return x.v; }), antes = document.activeElement;
-    var resumen = corta ? novedadesCortas(sv) : null;
+    var reparto = repartoNovedades(cred.versiones, sv), resumen = novedadesCortas(reparto.arriba);
+    var ultima = cred.versiones[cred.versiones.length - 1];
     var velo = document.createElement('div');
-    velo.className = 'u-velo abierto'; velo.id = 'n-ver-velo';
-    function todas() {
-      return '<ol class="n-versiones">' + cred.versiones.map(function (x, k) {
-        var ns = x.novedades || [], primera = k === cred.versiones.length - 1;
-        return '<li><h3>Versión ' + texto(x.v) + (nuevas.indexOf(x.v) >= 0 ? ' <span class="n-nuevo">Nueva</span>' : '') +
-          (x.fecha ? ' <small>' + texto(x.fecha) + '</small>' : '') + '</h3>' +
-          (ns.length ? '<ul>' + ns.map(function (n) { return '<li>' + texto(n) + '</li>'; }).join('') + '</ul>'
-            : '<p class="u-nota">' + (primera ? 'Primera versión.' : 'Arreglos y mejoras por dentro: nada cambia en cómo se usa.') + '</p>') + '</li>';
+    velo.className = 'u-velo abierto n-nov-velo'; velo.id = 'n-ver-velo';
+    function lineas(ns) { return '<ul>' + ns.map(function (n) { return '<li>' + texto(n) + '</li>'; }).join('') + '</ul>'; }
+    function cabeza(x) {
+      return '<h3>Versión ' + texto(x.v) + (nuevas.indexOf(x.v) >= 0 ? ' <span class="n-nuevo">Nueva</span>' : '') +
+        (x.fecha ? ' <small>' + texto(x.fecha) + '</small>' : '') + '</h3>';
+    }
+    function lista(xs) {
+      return '<ol class="n-versiones">' + xs.map(function (x) {
+        var ns = x.novedades || [];
+        return '<li>' + cabeza(x) + (ns.length ? lineas(ns)
+          : '<p class="u-nota">' + (x === ultima ? 'Primera versión.' : 'Arreglos y mejoras por dentro: nada cambia en cómo se usa.') + '</p>') + '</li>';
       }).join('') + '</ol>';
     }
     function corto() {
-      var x = resumen.version;
-      return '<ol class="n-versiones"><li><h3>Versión ' + texto(x.v) + ' <span class="n-nuevo">Nueva</span>' + (x.fecha ? ' <small>' + texto(x.fecha) + '</small>' : '') + '</h3>' +
-        '<p class="u-nota">Lo principal:</p><ul>' + resumen.lineas.map(function (n) { return '<li>' + texto(n) + '</li>'; }).join('') + '</ul></li></ol>';
+      return '<ol class="n-versiones"><li>' + cabeza(resumen.version) + '<p class="u-nota">Lo principal:</p>' + lineas(resumen.lineas) + '</li></ol>';
     }
-    velo.innerHTML = '<div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="n-ver-t"><div class="n-ventana">' +
-      '<h2 id="n-ver-t">' + (nuevas.length ? 'Novedades' : 'Versiones') + '</h2>' +
-      '<div id="n-ver-lista">' + (resumen ? corto() : todas()) + '</div>' +
-      '<div class="n-botones">' + (resumen ? '<button type="button" class="u-btn" id="n-ver-todas">Ver todas las novedades (' + resumen.total + ')</button>' : '') +
-      '<button type="button" class="u-btn u-btn-accion" id="n-ver-cerrar">Entendido</button></div></div></div>';
+    var resto = resumen ? resumen.total - resumen.lineas.length : 0;
+    velo.innerHTML = '<div class="u-ventana n-nov" role="dialog" aria-modal="true" aria-labelledby="n-ver-t">' +
+      '<div class="n-nov-cab"><h2 id="n-ver-t">Novedades</h2><button type="button" class="n-perfil-x" id="n-ver-x" aria-label="Cerrar" title="Cerrar">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="n-nov-cuerpo"><div id="n-ver-lista">' + (resumen ? corto() : lista(reparto.arriba)) + '</div>' +
+      (resumen && resto > 0 ? '<button type="button" class="u-btn n-nov-resto" id="n-ver-todas">Ver el resto de lo nuevo (' + resto + ' más)</button>' : '') +
+      (reparto.plegadas.length ? '<details class="n-nov-antes"><summary>Versiones anteriores</summary>' + lista(reparto.plegadas) + '</details>' : '') +
+      '</div><div class="n-nov-pie"><button type="button" class="u-btn u-btn-accion" id="n-ver-cerrar">Entendido</button></div></div>';
     document.body.appendChild(velo);
-    if (resumen) $('n-ver-todas').onclick = function () {
-      $('n-ver-lista').innerHTML = todas();
+    if ($('n-ver-todas')) $('n-ver-todas').onclick = function () {
+      $('n-ver-lista').innerHTML = lista(reparto.arriba);
       this.parentNode.removeChild(this);
       $('n-ver-cerrar').focus();
     };
@@ -914,7 +1014,7 @@
     function tecla(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); cerrar(); } }
     document.addEventListener('keydown', tecla, true);
     cerrarVersiones = cerrar;
-    velo.addEventListener('click', function (e) { if (e.target === velo || e.target.id === 'n-ver-cerrar') cerrar(); });
+    velo.addEventListener('click', function (e) { if (e.target === velo || e.target.closest('#n-ver-cerrar, #n-ver-x')) cerrar(); });
     $('n-ver-cerrar').focus();
   }
 
@@ -1005,7 +1105,7 @@
 
   /** Al entrar: si hay novedades sin ver, la ventana se abre sola (una vez; viendo como otra persona, no). */
   function avisarVersiones() {
-    if (cred && !cred.como && sinVer().length) verVersiones(true);
+    if (cred && !cred.como && sinVer().length) verVersiones();
   }
 
   /* ---------- T0273 · entrar como otra persona ---------- */
@@ -1739,7 +1839,7 @@
       var o = dir && b._col === col ? (dir > 0 ? 'ascending' : 'descending') : '';
       if (o) th.setAttribute('aria-sort', o); else th.removeAttribute('aria-sort');
       b.classList.toggle('u-ord-on', !!o);
-      b.lastChild.textContent = o === 'ascending' ? '↑' : (o === 'descending' ? '↓' : '↕');
+      b.lastChild.innerHTML = icono(o === 'ascending' ? 'sube' : (o === 'descending' ? 'baja' : 'ordenar'));
     });
   }
   /** Las filas de la tabla, por trozos, en el orden de la sección; y el orden guardado, otra vez. Si en ningún grupo hay tres
@@ -1774,7 +1874,7 @@
       var th = x[0], b = document.createElement('button');
       b.type = 'button'; b.className = 'u-ord'; b._col = x[1]; b.title = 'Ordenar por ' + x[2].toLowerCase();
       while (th.firstChild) b.appendChild(th.firstChild);
-      var f = document.createElement('span'); f.className = 'u-ord-f'; f.setAttribute('aria-hidden', 'true'); f.textContent = '↕';
+      var f = document.createElement('span'); f.className = 'u-ord-f'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = icono('ordenar');
       b.appendChild(f); th.appendChild(b);
     });
     filasDe(tb);

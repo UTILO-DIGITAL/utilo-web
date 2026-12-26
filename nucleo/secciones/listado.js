@@ -188,6 +188,22 @@
     });
     return r;
   }
+  /**
+   * T0783 · Lo que dice un calculado al que le falta su envío: su «falta» («Falta el arancel») o el del calculado que lo lleva
+   * (MI_COSTE dentro de «Hasta su precio»); '' si no dice nada, y entonces es «Falta el envío».
+   */
+  function faltaDe(d, campos, vistos) {
+    if (!d || !d.calculo) return '';
+    if (envioDe(d)) return d.falta ? String(d.falta) : '';
+    var r = '';
+    usa(d.calculo).some(function (u) {
+      var e = (campos || {})[u];
+      if (!e || !e.calculo || vistos.indexOf(u) >= 0 || !(envioDe(e) || conEnvio(e.calculo, campos, vistos.concat(u)))) return false;
+      r = faltaDe(e, campos, vistos.concat(u));
+      return true;
+    });
+    return r;
+  }
   /** Las columnas y valores ($…) que usa una expresión. */
   function usa(expr, acc) {
     acc = acc || [];
@@ -455,12 +471,39 @@
   function soloMirar(cfg, me) {
     if (!cfg || !me || me.admin || lista(cfg.SOLO_LEER).indexOf(me.perfil) < 0) return cfg;
     var c = JSON.parse(JSON.stringify(cfg));
-    c.EDITAR = []; c.CREAR = false; c.BORRAR = {}; c.RAPIDAS = {}; c.ALTA = {}; c.PERSONALIZAN = [];
+    c.EDITAR = []; c.CREAR = false; c.BORRAR = {}; c.RAPIDAS = {}; c.ALTA = {}; c.PERSONALIZAN = []; c.ANADIR = {}; // T0791
     c.ACCIONES = lista(c.ACCIONES).filter(function (x) { return x && (x.ir || x.vista); }).map(function (x) { delete x.poner; return x; });
     c.RELACIONADOS = lista(c.RELACIONADOS).map(function (r) { if (r && typeof r === 'object') { delete r.editar; delete r.crear; delete r.quitar; delete r.elegir; delete r.poner; } return r; });
     c.ARRIBA = lista(c.ARRIBA).map(function (x) { if (x && typeof x === 'object') x.botones = []; return x; });
     c._soloMirar = true;
     return c;
+  }
+  /**
+   * T0791 · Las listas (tablas) que quien ha entrado amplía desde el desplegable de la ficha («+ Añadir «Odisha»»): las de
+   * ANADIR.tablas si administra o su perfil (con Supabase, alguno de sus roles: me.roles, los códigos de ctx.roles; ctx.perfil
+   * es allí el nombre del rol, «Equipo») está en ANADIR.perfiles. Sin ANADIR, o sin poder, ninguna.
+   */
+  function listasAnadir(cfg, me) {
+    var a = cfg && cfg.ANADIR;
+    if (!a || !Array.isArray(a.tablas) || !a.tablas.length || !me) return [];
+    var ps = lista(a.perfiles), mios = [me.perfil].concat(lista(me.roles));
+    return me.admin || mios.some(function (p) { return p && ps.indexOf(p) >= 0; }) ? a.tablas.slice() : [];
+  }
+  /** T0791 · El ORDEN de una opción nueva de la lista: tras la última (con ORDEN en la tabla), o nada. */
+  function ordenNuevo(filas) {
+    var fs = lista(filas); if (!fs.length || !('ORDEN' in fs[0])) return null;
+    return fs.reduce(function (m, f) { var n = Number(f.ORDEN); return isFinite(n) && n > m ? n : m; }, 0) + 1;
+  }
+  /** T0791 · El apartado ya pintado se entera de una opción nueva de la tabla t: cada campo que apunta a ella la tiene en sus
+   *  códigos (nombre → código) y en sus opciones, al final. Cambia el apartado (es el de la ficha abierta). */
+  function conOpcion(a, t, id, nombre) {
+    Object.keys((a && a.campos) || {}).forEach(function (c) {
+      var d = a.campos[c];
+      if (!d || d.ref !== t || !d._ids || nombre in d._ids) return;
+      d._ids[nombre] = id;
+      if (Array.isArray(d.opciones) && d.opciones.indexOf(nombre) < 0) d.opciones.push(nombre);
+    });
+    return a;
   }
   function sinOcultas(cfg, oc) {
     var ts = (oc && oc.tablas) || [], fs = ((oc && oc.filas) || {})[cfg && cfg.TABLA] || {}, vacias = (oc && oc.columnas) || {};
@@ -541,11 +584,12 @@
     var tipo = d.tipo || (d.calculo ? 'importe' : (d.de && !d.de.columna && !d.de.columnas ? 'numero' : (/^FECHA/.test(base) ? 'fecha' : (/^(ID_)?ESTADO$/.test(base) ? 'estado' : 'texto'))));
     return { n: c, titulo: d.titulo || (c === ap.codigo ? 'Código' : titulo(base)), tipo: tipo, opciones: d.opciones || null, ref: d.ref || refDe(ap, ap.tabla, c), ids: d._ids || null,
       de: d.de || null, primero: d.primero || null, grupos: d.grupos || null,
-      unidad: d.unidad || '', calculo: d.calculo ? expandir(d.calculo, ap.campos, [c]) : null, precio: d.precio || null, envio: d.calculo ? envioDe(d) || conEnvio(d.calculo, ap.campos, [c]) : null, privado: !!d.privado, colores: d.colores || null,
+      unidad: d.unidad || '', calculo: d.calculo ? expandir(d.calculo, ap.campos, [c]) : null, precio: d.precio || null, envio: d.calculo ? envioDe(d) || conEnvio(d.calculo, ap.campos, [c]) : null, falta: faltaDe(d, ap.campos, [c]), privado: !!d.privado, colores: d.colores || null,
       ayuda: d.ayuda || '', sinNumero: !!d.sinNumero, nombres: d.nombres || null, comun: d.comun || null, signo: d.signo || null, desglose: d.desglose || null, plantilla: d.plantilla || '', varios: !!d.varios,
       palabras: Array.isArray(d.palabras) && d.palabras.length >= 2 ? d.palabras : null,
       ir: d.ir && d.ir.seccion ? { seccion: String(d.ir.seccion), texto: d.ir.texto || '' } : null, // T0651: un «de» que lleva a su fila
       genero: d.genero === 'f' ? 'f' : '', // T0724 (R38): «Todas» en su filtro (Fase, Prioridad)
+      sin: d.sin ? String(d.sin) : '', // T0786: cómo se dicen las filas sin valor en Filtrar y en los grupos («Sin gramaje»); sin él, «Sin » y su título
       siVacio: d.siVacio ? String(d.siVacio) : '', // T0731 (R67, R71): lo que dice en una lista si está vacío («Contacto», «Sin nada pendiente»)
       // T0775 (revisión T0844): en una lista, una fecha con su fin en otra columna sale como «Del 6 al 9 de enero» y debajo
       // «En 20 días» (fin); el título de su columna puede ser otro que el de la ficha (columna: «Cuándo»); y un campo vacío
@@ -635,6 +679,8 @@
     for (var i = 0; i < ps.length - 1; i++) { tt = refDe(ap, tt, ps[i]); if (!tt) break; r.push(tt); }
     return r;
   }
+  /** T0786 · Cómo se llaman las filas sin valor de un campo en Filtrar, sus etiquetas y los grupos: su «sin» o «Sin » y su título. */
+  function sinDe(cp) { return cp.sin || 'Sin ' + String(cp.titulo || '').toLowerCase(); }
   /** Todas las columnas que nombra la configuración (para saber qué rutas preparar). */
   function nombradas(ap) {
     var t = [ap.nombre, ap.codigo, ap.orden].concat(ap.columnas, ap.detalle, ap.buscar || [], ap.filtros || []);
@@ -652,6 +698,7 @@
       var d = ap.campos[c]; t.push(c);
       if (d.calculo) t = t.concat(usa(expandir(d.calculo, ap.campos, [c])));
       t = t.concat(d.primero || [], d.plantilla ? enPlantilla(d.plantilla) : []);
+      if (d.de && d.de.rango && d.de.rango.valor) t.push(d.de.rango.valor); // T0786: el valor que se mira (el gramaje de su diseño)
       lista(d.desglose).forEach(function (p) { if (p && p.calculo) t = t.concat(usa(expandir(p.calculo, ap.campos))); });
     });
     return t.filter(function (c, i) { return c && typeof c === 'string' && c.charAt(0) !== '$' && t.indexOf(c) === i; }).map(function (c) { return c.replace(/^-/, ''); });
@@ -736,6 +783,29 @@
     var sub = { campos: de.campos || {}, refs: {}, tabla: de.tabla };
     return xs.map(function (x) { return de.columnas.map(function (c) { return verTexto(campo(sub, c), x, {}, []); }).filter(String).join(' '); }).filter(String).join(' · ');
   }
+  /**
+   * T0786 · Un número o un intervalo en un texto escrito a mano («300», «200–360», «300 gsm», «aprox. 300»): el de aIntervalo
+   * y, si no lo es, los números que lleva (uno, o dos como intervalo). null si no lleva ninguno, o lleva más de dos.
+   */
+  function intervaloLibre(v) {
+    var iv = aIntervalo(v);
+    if (iv || vacio(v)) return iv;
+    var ns = (String(v).match(/\d+(?:[.,]\d+)?/g) || []).map(aNumero).filter(function (n) { return !isNaN(n); });
+    return ns.length === 1 ? [ns[0], ns[0]] : (ns.length === 2 ? [Math.min(ns[0], ns[1]), Math.max(ns[0], ns[1])] : null);
+  }
+  /**
+   * T0786 · Las filas de otra tabla cuyo rango («desde» y «hasta», incluidos) se cruza con un valor de esta fila: los productos
+   * para los que sirve una tela por su gramaje (PRODUCTOS · GSM_DESDE–GSM_HASTA con ID_DISENO.GSM). Un valor que es un
+   * intervalo («200–360», las block print según su base) entra si se cruza; sin valor, o un rango a medias o al revés, ninguna.
+   */
+  function enRango(de, r, D) {
+    var iv = intervaloLibre(r[de.rango.valor]);
+    if (!iv) return [];
+    return (D.filas(de.tabla) || []).filter(function (x) {
+      var a = aNumero(x[de.rango.desde]), b = aNumero(x[de.rango.hasta]);
+      return !isNaN(a) && !isNaN(b) && a <= b && iv[0] <= b && iv[1] >= a;
+    });
+  }
   /** Las filas como se ven: con nombres, rutas, «de», «primero» y, con valores, las plantillas. Cada una guarda la de verdad en __crudo. */
   function preparar(a, filas, D, valores) {
     var rs = (a.refs || {})[a.tabla] || {}, rutas = nombradas(a).filter(function (c) { return c.indexOf('.') > 0; });
@@ -750,7 +820,8 @@
         var de = a.campos[c].de, clave = f[de.con || a.clave];
         // T0708: «campo» puede ser una ruta (las telas de un proveedor: TELAS · ID_DISENO.ID_PROVEEDOR).
         var ruta = String(de.campo || '').indexOf('.') > 0;
-        var xs = vacio(clave) ? [] : (D.filas(de.tabla) || []).filter(function (x) { return norm(ruta ? seguirCrudo(a, D, de.tabla, x, de.campo) : x[de.campo]) === norm(clave); }).map(function (x) { return conNombres(a, D, de.tabla, x); });
+        var xs = de.rango ? enRango(de, r, D).map(function (x) { return conNombres(a, D, de.tabla, x); })
+          : vacio(clave) ? [] : (D.filas(de.tabla) || []).filter(function (x) { return norm(ruta ? seguirCrudo(a, D, de.tabla, x, de.campo) : x[de.campo]) === norm(clave); }).map(function (x) { return conNombres(a, D, de.tabla, x); });
         if (de.filtro) xs = xs.filter(function (x) { return cumple(x, de.filtro, { hoy: de.hoy }); });
         if (de.orden) xs.sort(comparar(de.orden));
         r[c] = de.columnas ? enLinea(de, xs) : (de.columna ? (xs.length ? xs[0][de.columna] : '') : xs.length);
@@ -835,6 +906,8 @@
       }
       // T0678: lo que cuesta con su envío («envio»), igual: tiene que sumarlo.
       if (d.envio && !lista(d.envio).some(function (e) { return usa(d.calculo).indexOf(e) >= 0; })) errores.push(donde + '«' + c + '» no suma su envío (' + lista(d.envio).join(' o ') + '): se vería un coste sin envío.');
+      // T0783: «falta» es lo que dice sin su envío; empieza por «Falta» (así lo reconocen la lista, la ficha y el catálogo).
+      if (d.falta !== undefined && (!d.envio || !/^Falta /.test(String(d.falta)))) errores.push(donde + '«' + c + '»: «falta» va con «envio» y empieza por «Falta» («Falta el arancel»).');
     });
     // T0656: los calculados de lo relacionado (la Comparativa en la ficha de una marca) también sacan sus $ de VALORES.
     lista(ap.relacionados).forEach(function (r) {
@@ -864,7 +937,12 @@
         if (x.falta !== undefined && (typeof x.falta !== 'string' || !x.falta.trim())) errores.push(donde + bt + ': «falta» es la frase que dice por qué sale apagado.');
         if (x.falta !== undefined && !lista(x.si).length) errores.push(donde + bt + ' lleva «falta» sin «si»: nunca saldría apagado.');
         camposCond(x.si).forEach(function (c) { hay(c, bt + ' sale con'); });
-      } else if (x.junto !== undefined || x.falta !== undefined) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «junto» y «falta» son de un botón con «vista».');
+        // T0792: «alta», que también sale en el menú de «Añadir» de la lista (sin fila); «cargar», que se carga al abrir la sección.
+        if (x.alta !== undefined && !(x.alta && typeof x.alta === 'object' && !Array.isArray(x.alta) && typeof x.alta.titulo === 'string' && x.alta.titulo.trim() && (x.alta.texto === undefined || typeof x.alta.texto === 'string'))) errores.push(donde + bt + ': «alta» es { titulo, texto }: lo que dice en el menú de «Añadir».');
+        // T0788: «dentro», que se pinta en la ficha, tras el apartado de «junto», sin botón.
+        if (x.dentro !== undefined && (x.dentro !== true || !x.junto || x.falta !== undefined || x.alta !== undefined)) errores.push(donde + bt + ': «dentro» es true, con «junto» y sin «falta» ni «alta»: se pinta en la ficha, no es un botón.');
+        if (x.cargar !== undefined && x.cargar !== true) errores.push(donde + bt + ': «cargar» es true (se carga al abrir la sección) o no va.');
+      } else if (x.junto !== undefined || x.falta !== undefined || x.alta !== undefined || x.cargar !== undefined || x.cubos !== undefined || x.dentro !== undefined) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «junto», «falta», «alta», «cargar», «cubos» y «dentro» son de un botón con «vista».');
       Object.keys(x.con || {}).forEach(function (k) { columnasCon(x.con[k]).forEach(function (c) { hay(c, 'el botón «' + (x.titulo || '') + '» usa'); }); }); // T0689: también las {COLUMNA} de una plantilla
       // T1017: «principal», true o { si } (cuándo es la principal), y solo en uno que lleva a otra sección (va en el pie).
       if (x.principal !== undefined && x.principal !== true && x.principal !== false && !(x.principal && typeof x.principal === 'object' && !Array.isArray(x.principal) && lista(x.principal.si).length)) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «principal» es true o { si: [condiciones] }.');
@@ -991,6 +1069,16 @@
       hay(c, 'DEDUCIR pone');
       if (!sePuede(c)) errores.push(donde + 'DEDUCIR pone «' + c + '», que no está en EDITAR.');
       Object.keys(ap.deducir[c] || {}).forEach(function (o) { hay(o, 'DEDUCIR mira'); });
+    });
+    // T0786: un «de» por rango dice qué valor mira y entre qué dos columnas de su tabla (las dos, de esa tabla).
+    Object.keys(ap.campos).forEach(function (c) {
+      var de = ap.campos[c].de, rg = de && de.rango;
+      if (!rg) return;
+      var q = donde + 'CAMPOS.' + c + '.de.rango', cs = columnasTabla ? columnasTabla(de.tabla) : null;
+      if (typeof rg !== 'object' || !rg.valor || !rg.desde || !rg.hasta) { errores.push(q + ' necesita «valor», «desde» y «hasta».'); return; }
+      if (de.campo) errores.push(q + ': con «rango» no va «campo» (las filas salen del rango, no de un código).');
+      [rg.desde, rg.hasta].forEach(function (x) { if (cs && cs.indexOf(x) < 0) errores.push(q + ' «' + x + '» no es una columna de ' + de.tabla + '.'); });
+      hay(rg.valor, 'CAMPOS.' + c + '.de.rango.valor es');
     });
     // T0708: un «de» por una ruta (TELAS · ID_DISENO.ID_PROVEEDOR): su primer paso apunta a otra tabla; y las cifras del resumen.
     Object.keys(ap.campos).forEach(function (c) {
@@ -1353,16 +1441,43 @@
       return al * String(x).localeCompare(String(y), 'es', { numeric: true, sensitivity: 'base' });
     };
   }
+  /**
+   * T0784 · Si una fila sale con lo buscado (q, ya con norm) en sus campos cs: lo escrito tal cual en uno de ellos; o cada
+   * palabra en alguno (el color y el código: «rombos crudo», «bor4 crudo»); y un código escrito a su manera, sin guiones,
+   * mayúsculas ni ceros («bor41» es BOR-004-01; «bor4», BOR-004 y sus colores: UN.casaCodigo). enteros: los códigos de
+   * la lista que son enteros lo escrito (en trozos); si hay, lo que solo empieza así tiene que empezar por uno de ellos:
+   * «bor41» trae BOR-004-01 y no BOR-041-01; «bor4», BOR-004 y BOR-004-01.
+   */
+  function unUN() { return UNT || (UNT = typeof module !== 'undefined' && module.exports ? require('../nucleo.js') : window.UN); }
+  function enterosDe(filas, cs, q) {
+    var U = unUN(), r = [];
+    if (!U.casaCodigo || !/\d/.test(q)) return r;
+    filas.forEach(function (f) { cs.forEach(function (c) { if (U.casaCodigo(q, f[c]) === 2) { var t = U.trozos(f[c]).join('|'); if (r.indexOf(t) < 0) r.push(t); } }); });
+    return r;
+  }
+  function casaBusqueda(f, cs, q, enteros) {
+    var U = unUN();
+    var codigo = function (p, c) {
+      var n = U.casaCodigo ? U.casaCodigo(p, f[c]) : 0;
+      if (n !== 1 || p !== q || !enteros || !enteros.length) return n > 0;
+      var t = U.trozos(f[c]).join('|') + '|';
+      return enteros.some(function (e) { return t.indexOf(e + '|') === 0; });
+    };
+    if (cs.some(function (c) { return norm(f[c]).indexOf(q) >= 0 || codigo(q, c); })) return true;
+    var ps = q.split(/\s+/).filter(Boolean);
+    return ps.length > 1 && ps.every(function (p) { return cs.some(function (c) { return norm(f[c]).indexOf(p) >= 0 || codigo(p, c); }); });
+  }
   /** Las filas de una vista: su filtro, la búsqueda (en lo que se ve) y un aviso elegido, ordenadas. */
   function filtrar(ap, vista, filas, o) {
     o = o || {};
     var q = norm(o.q), fuera = ocultas(ap, vista);
     var dondeBuscar = (ap.buscar || [ap.nombre, ap.codigo].concat(columnasDe(ap, vista), ap.detalle || [])).filter(function (c) { return c && fuera.indexOf(c) < 0; });
+    var enteros = q ? enterosDe(filas, dondeBuscar, q) : []; // T0784
     var r = filas.filter(function (f) {
       if (ap.filtro && ap.filtro.length && !cumple(f, ap.filtro, { hoy: o.hoy })) return false; // FILTRO: las filas de esta sección
       if (vista && vista.filtro && !cumple(f, vista.filtro, { hoy: o.hoy })) return false;
       if (o.aviso) { var a = (ap.avisos || []).filter(function (x) { return x.id === o.aviso; })[0]; if (a && !cumple(f, a.si, { hoy: o.hoy, dias: a.dias === undefined ? 7 : a.dias })) return false; }
-      if (q && !dondeBuscar.some(function (c) { return norm(f[c]).indexOf(q) >= 0; })) return false;
+      if (q && !casaBusqueda(f, dondeBuscar, q, enteros)) return false;
       if (o.filtros && !cumpleFiltros(ap, f, o.filtros, o.valores)) return false; // T0625: lo de «Filtrar»
       return true;
     });
@@ -1510,7 +1625,7 @@
   function textoFiltro(d, x) {
     var u = d.unidad ? (d.unidad === '%' ? ' %' : ' ' + d.unidad) : '';
     var n = function (v) { return num(v, v % 1 === 0 ? 0 : (Math.round(v * 10) / 10 === v ? 1 : 2)); }; // la unidad, una vez, al final
-    if (x.vacio) return 'Sin ' + d.titulo.toLowerCase();
+    if (x.vacio) return d.cp ? sinDe(d.cp) : 'Sin ' + d.titulo.toLowerCase();
     if (x.es !== undefined) return d.titulo + ': ' + (d.cp ? mostrar(d.cp, x.es) : x.es);
     var hayMin = typeof x.min === 'number', hayMax = typeof x.max === 'number';
     if (hayMin || hayMax) return d.titulo + ': ' + (hayMin && hayMax ? (x.min === x.max ? n(x.min) : 'de ' + n(x.min) + ' a ' + n(x.max)) : (hayMin ? 'desde ' + n(x.min) : 'hasta ' + n(x.max))) + u;
@@ -1539,7 +1654,7 @@
     });
     var hay = function (v) { return cols.some(function (x) { return x.valores.map(norm).indexOf(norm(v)) >= 0; }); };
     if (!dichas) filas.forEach(function (f) { var v = vacio(f[c]) ? '' : String(f[c]); if (v && !hay(v)) cols.push({ id: v, titulo: mostrar(cp, v), valores: [v], filas: [] }); });
-    var sin = { id: '', titulo: 'Sin ' + cp.titulo.toLowerCase(), valores: [''], filas: [] };
+    var sin = { id: '', titulo: sinDe(cp), valores: [''], filas: [] };
     filas.forEach(function (f) {
       // T0706: con columnas dichas, lo vacío va a la que lo lleva entre sus valores («Por empezar»: «», Contactado, Interesado).
       var v = vacio(f[c]) ? '' : String(f[c]), col = cols.filter(function (x) { return x.valores.map(norm).indexOf(norm(v)) >= 0; })[0] || null;
@@ -1568,7 +1683,7 @@
       if (ia >= 0 || ib >= 0) return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib);
       return a.localeCompare(b, 'es', { numeric: true });
     });
-    var gs = orden.map(function (k) { return { id: k, titulo: k ? mostrar(campo(ap, c), k) : 'Sin ' + campo(ap, c).titulo.toLowerCase(), filas: grupos[k] }; });
+    var gs = orden.map(function (k) { return { id: k, titulo: k ? mostrar(campo(ap, c), k) : sinDe(campo(ap, c)), filas: grupos[k] }; });
     return vista.sueltos ? juntarSueltos(gs, filas, String(vista.sueltos)) : gs;
   }
   /**
@@ -1639,7 +1754,7 @@
     if (cp.calculo) {
       // T0645: un envío a 0 no es un envío (en su Excel, una celda sin rellenar): el precio sin él no sale.
       // T0678: también lo que cuesta («envio»: lo que te cuesta puesta en España) y lo que lo usa (lo que te queda hasta su precio).
-      if (cp.envio && !lista(cp.envio).some(function (e) { return calcular(e, f, valores) > 0; })) return 'Falta el envío';
+      if (cp.envio && !lista(cp.envio).some(function (e) { return calcular(e, f, valores) > 0; })) return cp.falta || 'Falta el envío'; // T0783: o lo que diga («Falta el arancel»)
       if (isNaN(v)) return cp.precio ? 'Falta el coste o el envío' : '';
       // T0641: «signo» dice el número en palabras según sea positivo o negativo («Te quedan 17,04 €/m», «Tu coste ya pasa su precio en 2,27 €/m»).
       if (cp.signo) {
@@ -2445,11 +2560,11 @@
   var CALC = { pctVer: pctVer, pctEscrito: pctEscrito, deEscrito: deEscrito, nuevoId: nuevoId, altaNuevoDe: altaNuevoDe, codigoAltaNuevo: codigoAltaNuevo, plantillaPrefijo: plantillaPrefijo, codigoNuevo: codigoNuevo, esRuta: esRuta, destinoDe: destinoDe, avisoRuta: avisoRuta, borrarDe: borrarDe, queBorra: queBorra, borrarCon: borrarCon, seccionDeFila: seccionDeFila, seccionesRel: seccionesRel, plantillaPara: plantillaPara, sinMarcas: sinMarcas, sinComunes: sinComunes, palabraTodos: palabraTodos, yaEsta: yaEsta, yaPuestos: yaPuestos, esSoporte: esSoporte, htmlErrores: htmlErrores, cuantas: cuantas, conCifra: conCifra, vacioBuscando: vacioBuscando, yJuntos: yJuntos, relEdicion: relEdicion, altaRelacionada: altaRelacionada, paraElegir: paraElegir, sufijoFijo: sufijoFijo, dosOpciones: dosOpciones,
     fechaDia: fechaDia, webCorta: webCorta, webSitio: webSitio, textoCorto: textoCorto, gruposConQuien: gruposConQuien, nombreCorto: nombreCorto, deshacerEnOrden: deshacerEnOrden, guardadoSolo: guardadoSolo, loDiceUnAviso: loDiceUnAviso, contextoCol: contextoCol, resumenDe: resumenDe, opcionesPasar: opcionesPasar, fechasSiguiente: fechasSiguiente, rapidaEn: rapidaEn, siguienteCon: siguienteCon, queHacerAtras: queHacerAtras, dirFicha: dirFicha, cambiosHecha: cambiosHecha, conHablado: conHablado, deducidos: deducidos, filaSiguiente: filaSiguiente, codigoDe: codigoDe, diaCorto: diaCorto, masDias: masDias,
     textoVuelta: textoVuelta, QUITAR_DE_VUELTA: QUITAR_DE_VUELTA, conFicha: conFicha, mostrar: mostrar, cuentaInstagram: cuentaInstagram, instagramUrl: instagramUrl, imagen: imagen, fotoDeTarjeta: fotoDeTarjeta, SIN_FOTO: SIN_FOTO, sinRepetir: sinRepetir, franja: franja, nivelDeCampo: nivelDeCampo, columnaDelGrupo: columnaDelGrupo, titulo: titulo, aFecha: aFecha, diasHasta: diasHasta, aNumero: aNumero, esTelefono: esTelefono, telDe: telDe, cumple: cumple, calcular: calcular, usa: usa,
-    valoresDe: valoresDe, resumenCifras: resumenCifras, arribaDe: arribaDe, filasArriba: filasArriba, rangoFechas: rangoFechas, lineaArriba: lineaArriba, cifrasResumen: cifrasResumen, seguirCrudo: seguirCrudo, tablasDeRuta: tablasDeRuta, conCamposPropios: conCamposPropios, prohibido: prohibido, tapar: tapar, num: num, textoProhibido: textoProhibido, apartado: apartado, sinOcultas: sinOcultas, soloMirar: soloMirar, campo: campo,
+    valoresDe: valoresDe, resumenCifras: resumenCifras, arribaDe: arribaDe, filasArriba: filasArriba, rangoFechas: rangoFechas, lineaArriba: lineaArriba, cifrasResumen: cifrasResumen, seguirCrudo: seguirCrudo, tablasDeRuta: tablasDeRuta, conCamposPropios: conCamposPropios, prohibido: prohibido, tapar: tapar, num: num, textoProhibido: textoProhibido, apartado: apartado, sinOcultas: sinOcultas, soloMirar: soloMirar, listasAnadir: listasAnadir, ordenNuevo: ordenNuevo, conOpcion: conOpcion, campo: campo,
     ocultas: ocultas, vistasDe: vistasDe, vistaDeFila: vistaDeFila, enriquecer: enriquecer, preparar: preparar, seguir: seguir, conNombres: conNombres, nombradas: nombradas, columnasDe: columnasDe, comprobar: comprobar, aplicar: aplicar, accionesDe: accionesDe, vistaApagada: vistaApagada, nombreVista: nombreVista, recomendacionDe: recomendacionDe, camposCond: camposCond, irA: irA, ocultasDe: ocultasDe, mover: mover, paraClaude: paraClaude, cuenta: cuenta, textoDe: textoDe, repartir: repartir, valorCon: valorCon, columnasCon: columnasCon, cambioCampo: cambioCampo, textoCambio: textoCambio, miasDe: miasDe, equipoLimpio: equipoLimpio, hayMias: hayMias, esMia: esMia, nombrePara: nombrePara, conEquipo: conEquipo,
     avisosDe: avisosDe, avisosActivos: avisosActivos, avisosBarra: avisosBarra, filtrar: filtrar, agrupar: agrupar, juntarSueltos: juntarSueltos, muestrasDe: muestrasDe, esPrincipal: esPrincipal, muestrasCfg: muestrasCfg, columnasTablero: columnasTablero,
     relacionadas: relacionadas, juntarDe: juntarDe, partes: partes, verTexto: verTexto, rellenar: rellenar, enPlantilla: enPlantilla, veRelacionado: veRelacionado, expandir: expandir, camposTarjeta: camposTarjeta, desglose: desglose, cuando: cuando, comparar: comparar,
-    filtrables: filtrables, aIntervalo: aIntervalo, cumpleFiltros: cumpleFiltros, filtrosQueValen: filtrosQueValen, textoFiltro: textoFiltro, sinVentas: sinVentas, deVentas: deVentas, sinCampos: sinCampos, htmlVentas: htmlVentas,
+    filtrables: filtrables, aIntervalo: aIntervalo, intervaloLibre: intervaloLibre, cumpleFiltros: cumpleFiltros, filtrosQueValen: filtrosQueValen, textoFiltro: textoFiltro, sinVentas: sinVentas, deVentas: deVentas, sinCampos: sinCampos, htmlVentas: htmlVentas,
     compararCampo: compararCampo, siguienteOrden: siguienteOrden, plegados: plegados, POR_GRUPO: POR_GRUPO, POR_COLUMNA: POR_COLUMNA, EN_FICHA: EN_FICHA,
     historialDeLog: historialDeLog, historialDeBase: historialDeBase, cuandoHistorial: cuandoHistorial, lineasHistorial: lineasHistorial, HIST_VISIBLES: HIST_VISIBLES };
   if (typeof window === 'undefined' || !window.UN) { if (typeof module !== 'undefined') module.exports = CALC; return; }
@@ -2494,6 +2609,7 @@
       var T = ctx.tablas, cfg = soloMirar(sinVentas(sinOcultas(ctx.config || {}, ctx.ocultar), veo), { admin: !!ctx.admin, perfil: ctx.perfil }), PROHIB = cfg.PROHIBIDO === undefined ? PROHIB_DEFECTO : cfg.PROHIBIDO;
       var BASE = apartado(cfg, ctx.id, ctx.titulo), PREF = cfg.PREFERENCIAS || '';
       var puedePersonalizar = !!ctx.admin || (cfg.PERSONALIZAN || []).indexOf(ctx.perfil) >= 0;
+      var ANADIR = listasAnadir(cfg, { admin: !!ctx.admin, perfil: ctx.perfil, roles: (ctx.roles || []).map(function (r) { return r && r.rol; }) }); // T0791
       var K = 'li_' + ctx.id + '_';
       // T0689 · Mías / Todas: con MIAS y alguien más en el equipo (ctx.equipo, de ACCESOS y quien administra). Cada fila es de
       // quien dice su columna (su correo); la que no dice nada, de quien administra y de los perfiles de «sinNadie».
@@ -2737,7 +2853,16 @@
         html += '<div class="li-barra">' + (MIAS && !miasArriba ? '<div class="li-mias" role="group" aria-label="De quién">' + [['mias', 'Mías'], ['todas', 'Todas']].map(function (o) {
           return '<button type="button" data-mias="' + o[0] + '" aria-pressed="' + (S.mias === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '<div class="li-buscar"><label class="u-oculto" for="li-q">Buscar</label><input id="li-q" type="search" placeholder="Buscar en ' + texto((a.titulo || '').toLowerCase()) + '" value="' + texto(S.q) + '" autocomplete="off"></div>' +
           (disp.length ? '<button type="button" class="u-btn li-filtrar" data-filtrar aria-haspopup="dialog"' + (nf ? ' aria-pressed="true"' : '') + '>' + ICONO_FILTRO + '<span class="li-bt">Filtrar</span>' + (nf ? ' <span class="li-nf" aria-label="' + nf + (nf === 1 ? ' puesto' : ' puestos') + '">' + nf + '</span>' : '') + '</button>' : '') +
-          (a.crear && editables(a).length && !vista.cliente ? '<button type="button" class="u-btn u-btn-accion li-nueva" data-nueva aria-label="Añadir">' + ICONO_MAS + '<span class="li-bt">Añadir</span></button>' : '') + '</div>';
+          (a.crear && editables(a).length && !vista.cliente ? '<button type="button" class="u-btn u-btn-accion li-nueva" data-nueva aria-label="Añadir"' + (altasVista(a).length ? ' aria-haspopup="menu" aria-expanded="' + !!S.altaMenu + '"' : '') + '>' + ICONO_MAS + '<span class="li-bt">Añadir</span></button>' : '') + '</div>';
+        // T0792: con botones de vista con «alta» (la cámara de Mis telas), «Añadir» abre un menú: el alta de siempre y cada vista.
+        // Va dentro de la barra, flotando bajo el botón.
+        if (S.altaMenu && a.crear && !vista.cliente && altasVista(a).length) {
+          html = html.replace(/<\/div>$/, '') + '<div class="li-alta-menu" role="menu" aria-label="Añadir">' +
+            '<button type="button" role="menuitem" data-alta-tal><b>' + texto((a.alta && a.alta.titulo) || ('Añadir ' + ((a.filas && a.filas[0]) || 'una fila'))) + '</b><span class="u-nota">Con sus datos</span></button>' +
+            altasVista(a).map(function (x) {
+              return '<button type="button" role="menuitem" data-alta-vista="' + a.acciones.indexOf(x) + '"><b>' + texto(x.alta.titulo || x.titulo) + '</b>' + (x.alta.texto ? '<span class="u-nota">' + texto(x.alta.texto) + '</span>' : '') + '</button>';
+            }).join('') + '</div></div>';
+        }
         // T0679: el primer filtro de pocas opciones (hasta 5), a la vista sobre la lista: «Todas» y cada opción, en pastillas.
         var rap = a.rapido ? disp.filter(function (d) { return d.tipo === 'lista' && d.opciones.length >= 2 && d.opciones.length <= 5; })[0] : null;
         if (rap) {
@@ -2759,6 +2884,12 @@
         if (avs.length) html += '<div class="li-avisos" role="group" aria-label="Avisos">' + avs.map(function (x) {
           return '<button type="button" class="li-av li-' + texto(x.a.nivel || 'medio') + '" data-aviso="' + texto(x.a.id) + '" aria-pressed="' + (S.aviso === x.a.id) + '"><b>' + x.n + '</b> ' + texto(conCifra(x.a, x.n)) + '</button>';
         }).join('') + (S.aviso ? '<button type="button" class="u-btn u-btn-texto" data-aviso="">Ver todas</button>' : '') + '</div>';
+        // T0792: la línea de una vista cargada al abrir la sección («2 fotos por subir»); tocarla abre la vista.
+        if (!vista.cliente) vistasArranque.forEach(function (v, iv) {
+          var av = null;
+          try { av = typeof v.fn.aviso === 'function' ? v.fn.aviso() : null; } catch (e) { av = null; }
+          if (av && av.texto) html += '<button type="button" class="li-vaviso" data-vaviso="' + iv + '"><b>' + texto(av.texto) + '</b>' + (av.sub ? '<span class="u-nota">' + texto(av.sub) + '</span>' : '') + '</button>';
+        });
         // T0710: lo de otra tabla que pide una decisión (la feria a 45 días sin decidir), arriba, con sus botones. T0752: debajo
         // de la cabecera (vistas, buscar y avisos), justo encima de la lista: la cabecera es igual en todas las secciones.
         // T0774 (T0844): plegadas en una línea («3 ferias por decidir»), abierta de entrada en el ordenador y cerrada en el móvil,
@@ -3111,7 +3242,7 @@
           var cp = campo(a, c), o = S.orden === c ? 'ascending' : (S.orden === '-' + c ? 'descending' : '');
           if (cp.tipo === 'foto') return '<th scope="col"><span class="u-oculto">' + texto(cp.titulo) + '</span></th>';
           return '<th scope="col"' + (num(cp) ? ' class="num"' : '') + (o ? ' aria-sort="' + o + '"' : '') + '><button type="button" class="li-ord' + (o ? ' li-ord-on' : '') + '" data-orden="' + texto(c) + '" title="Ordenar por ' + texto((cp.columna || cp.titulo).toLowerCase()) + '">' +
-            texto(cp.columna || cp.titulo) + '<span class="li-ord-f" aria-hidden="true">' + (o === 'ascending' ? '↑' : (o === 'descending' ? '↓' : '↕')) + '</span></button></th>';
+            texto(cp.columna || cp.titulo) + '<span class="li-ord-f" aria-hidden="true">' + window.UN.icono(o === 'ascending' ? 'sube' : (o === 'descending' ? 'baja' : 'ordenar')) + '</span></button></th>';
         };
         var filaMas = function (h) { return h ? '<tr class="li-mas-f"><td colspan="' + nCols + '">' + h + '</td></tr>' : ''; };
         var tabla = '<div class="u-solo-ancho li-tabla"><table class="u-tabla"><thead><tr>' + (conCi ? '<th scope="col" class="li-td-ci"><span class="u-oculto">' + texto(a.rapidas.hecha.valor) + '</span></th>' : '') + conCod.map(th).join('') +
@@ -3245,6 +3376,7 @@
         partir(null);
         velo.classList.toggle('li-v-corta', !!corta); // T0679: una ventana corta, en el móvil, sale desde abajo (no a pantalla completa)
         alCerrar = null; escDato = null; S.menu = ''; fichaVent = '';
+        opcionNueva = null; // T0791
         vent.innerHTML = html;
         velo.classList.add('abierto');
         var h = vent.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
@@ -3252,6 +3384,7 @@
       var alCerrar = null; // T0643: lo que se hace si la ventana se cierra sin terminar (el siguiente paso: volver atrás)
       var relAps = {}, relAbiertas = {}, relDeFicha = ''; // T0651: lo de dentro de la ficha abierta (cada uno, como apartado) y las filas abiertas
       var escDato = null; // T0651: Esc en un campo abierto de la ficha (o en lo de dentro): lo cierra sin cerrar la ficha
+      var opcionNueva = null; // T0791: la ficha abierta se entera de la opción que se acaba de añadir a una lista (su nombre, no su código)
       /* T0732 (R50) · Atrás, o deslizar desde el borde, cierra la ficha: abrirla desde la lista añade una entrada al historial
        * (fichaLi, con ?ficha=…) y cerrarla vuelve atrás. Otra ficha con una ya abierta (la vista partida) cambia esa entrada, y
        * la ficha que trae la dirección al llegar no añade nada (atrás vuelve a donde se estaba). */
@@ -3351,6 +3484,8 @@
           var nv = ns.filter(function (n) { return String(cp.ids[n]) === String(v); })[0];
           var mp = {}; if (cp.colores) ns.forEach(function (n) { if (cp.colores[n]) mp[cp.ids[n]] = cp.colores[n]; });
           var pil = cp.colores ? ' class="li-sel-pil li-estado li-' + texto(cp.colores[nv] || 'gris') + '" data-pil="' + texto(JSON.stringify(mp)) + '"' : ' data-elegir="' + texto(c) + '"'; // T0684
+          // T0791: una lista que se amplía desde aquí («+ Añadir «Odisha»»), para quien puede.
+          if (!cp.colores && cp.ref && ANADIR.indexOf(cp.ref) >= 0) pil += ' data-anadir="' + texto(cp.titulo) + '" data-anadir-t="' + texto(cp.ref) + '"';
           return '<div class="u-campo">' + et + '<select id="' + id + '"' + pil + ' data-c="' + texto(c) + '"><option value=""></option>' +
             ns.map(function (n) { return '<option value="' + texto(cp.ids[n]) + '"' + (String(v) === String(cp.ids[n]) ? ' selected' : '') + '>' + texto(mostrar(cp, n)) + '</option>'; }).join('') +
             (!vacio(v) && !ns.some(function (n) { return String(cp.ids[n]) === String(v); }) ? '<option value="' + texto(v) + '" selected>' + texto(v) + '</option>' : '') + '</select></div>';
@@ -3382,22 +3517,48 @@
        * window.NUCLEO_VISTAS con su nombre («ambientes»), y la llama con la fila. La vista pinta encima de todo y se cierra sola.
        * Recibe: fila (lo que se ve), crudo (los códigos), codigo, titulo, valor(c) (el texto de un campo, también una ruta),
        * dato(c) (su valor de verdad), imagen(v) (la de un campo foto), aviso y raiz (la de la web, para sus archivos).
+       * T0792 · Y, para la vista que escribe (la cámara de Mis telas): tabla (la de la sección), tablas (la capa de tablas:
+       * filas, fila, crear, actualizar), llamar (el de la sección: archivo_subir…), repintar (la lista) y desde: «ficha», «alta»
+       * (el «Añadir» de la lista, sin fila), «cargar» (al abrir la sección) o «aviso» (la línea de la vista sobre la lista).
+       * T0788 · Con «dentro», la vista no lleva botón: se pinta en la ficha, tras el apartado de «junto», con su
+       * NUCLEO_VISTAS.<nombre>.dentro(sitio, contexto); si devuelve false, no sale. deshacible(texto, deshacer): el aviso con «Deshacer».
        */
       var vistasCargando = {};
-      function abrirVista(x, a, f, crudo) {
+      var vistasArranque = []; // T0792: [{ x, fn }] las vistas con «cargar», ya cargadas al abrir la sección
+      /** T0792 · Los botones de vista que también salen en «Añadir» de la lista (con «alta»: { titulo, texto }). */
+      function altasVista(a) { return (a.acciones || []).filter(function (x) { return x && x.vista && x.alta && typeof x.alta === 'object'; }); }
+      /** T0792 · Carga las vistas con «cargar» (la cámara: sube lo que quedó sin cobertura) y les da su contexto, sin fila. */
+      function arrancarVistas(a) {
+        (a.acciones || []).filter(function (x) { return x && x.vista && x.cargar === true; }).forEach(function (x) {
+          cargarVista(x).then(function (fn) {
+            if (vistasArranque.some(function (v) { return v.x === x; })) return;
+            vistasArranque.push({ x: x, fn: fn });
+            if (typeof fn.arrancar === 'function') fn.arrancar(ctxVista(x, a, null, null, 'cargar'));
+            if (S.leido) pintar();
+          }, function () { /* sin la vista, la sección sigue igual */ });
+        });
+      }
+      function cargarVista(x) {
         var nom = nombreVista(x.vista), reg = window.NUCLEO_VISTAS || (window.NUCLEO_VISTAS = {});
-        var carga = reg[nom] ? Promise.resolve(reg[nom]) : (vistasCargando[nom] || (vistasCargando[nom] = new Promise(function (ok, ko) {
+        return reg[nom] ? Promise.resolve(reg[nom]) : (vistasCargando[nom] || (vistasCargando[nom] = new Promise(function (ok, ko) {
           var sc = document.createElement('script');
           sc.src = RAIZ_WEB + x.vista + '?v=' + encodeURIComponent(x.version || '1');
           sc.onload = function () { if (reg[nom]) ok(reg[nom]); else { delete vistasCargando[nom]; ko(new Error('la vista «' + nom + '» no se ha registrado.')); } };
           sc.onerror = function () { delete vistasCargando[nom]; ko(new Error('no se ha podido cargar ' + x.vista + '.')); };
           document.head.appendChild(sc);
         })));
-        return carga.then(function (fn) {
-          return fn({ fila: f, crudo: crudo, titulo: x.titulo, codigo: a.codigo ? f[a.codigo] : '', raiz: RAIZ_WEB, imagen: imagen, aviso: ctx.aviso,
-            valor: function (c) { return verTexto(campo(a, c), f, VAL, PROHIB); },
-            dato: function (c) { return esRuta(c) ? seguirCrudo(a, D, a.tabla, crudo, c) : crudo[c]; } });
-        });
+      }
+      function ctxVista(x, a, f, crudo, desde) {
+        f = f || {}; crudo = crudo || {};
+        return { fila: f, crudo: crudo, titulo: x.titulo, codigo: a.codigo ? f[a.codigo] || '' : '', raiz: RAIZ_WEB, imagen: imagen, aviso: ctx.aviso,
+          valor: function (c) { return verTexto(campo(a, c), f, VAL, PROHIB); },
+          dato: function (c) { return esRuta(c) ? seguirCrudo(a, D, a.tabla, crudo, c) : crudo[c]; },
+          tabla: a.tabla, tablas: T, llamar: ctx.llamar, repintar: function () { if (S.leido) pintar(); }, desde: desde || 'ficha', boton: x, deshacible: deshacible,
+          // La ficha de esa fila, otra vez, si es la que está abierta (con su dato nuevo: la foto recién subida).
+          refrescarFicha: function (id) { if (fichaVent && fichaVent === String(id)) { cerrarVentana(true); ficha(String(id)); } } };
+      }
+      function abrirVista(x, a, f, crudo, desde) {
+        return cargarVista(x).then(function (fn) { return fn(ctxVista(x, a, f, crudo, desde)); });
       }
       /**
        * T0621 · El historial de la fila abierta en su apartado: las últimas HIST_VISIBLES líneas y «Ver los N cambios», que
@@ -3446,7 +3607,8 @@
         var accRec = acc.filter(function (x) { return !x.ir && !x.vista && recomendacionDe(x, f, hoy); });
         // T1003: los que abren una vista encima (la tela en sus ambientes): junto a su campo («junto») o, si no, en el pie;
         // apagados, con su «falta» debajo, cuando la fila no cumple su «si» (sin foto no hay nada que pintar).
-        var accVista = acc.filter(function (x) { return x.vista; }), vistaPuesta = [];
+        var accVista = acc.filter(function (x) { return x.vista && !x.dentro; }), vistaPuesta = [];
+        var accDentro = acc.filter(function (x) { return x.vista && x.dentro; }); // T0788
         var botonVista = function (x) {
           var apa = vistaApagada(x, f, hoy);
           return '<div class="li-vista"><button type="button" class="u-btn" data-vista="' + acc.indexOf(x) + '"' + (apa ? ' disabled' : '') + '>' + texto(x.titulo) + '</button>' +
@@ -3526,6 +3688,8 @@
             var aqui = htAp ? accVista.filter(function (x) { return x.junto && vistaPuesta.indexOf(x) < 0 && (g.campos || []).indexOf(x.junto) >= 0 && fuera.indexOf(x.junto) < 0; }) : [];
             aqui.forEach(function (x) { vistaPuesta.push(x); });
             if (aqui.length) htAp = htAp.replace(/<\/section>$/, aqui.map(botonVista).join('') + '</section>');
+            // T0788: una vista con «dentro», en su propio apartado, detrás del de «junto» (se rellena al cargar).
+            accDentro.forEach(function (x) { if (htAp && (g.campos || []).indexOf(x.junto) >= 0) htAp += '<section class="li-fgrupo" data-dentro="' + acc.indexOf(x) + '" hidden></section>'; });
             return htAp +
               (nueva || cli ? '' : '<!--li-tras-' + gi + '-->'); // T0731 (R68): el sitio de lo relacionado que va «tras» este apartado
           }).join('');
@@ -3687,6 +3851,7 @@
         partir(nueva ? '' : id);
         fichaVent = nueva ? '+' : String(id);
         if (!llegada) apuntarFicha(fichaVent); // T0732 (R50)
+        opcionNueva = function (t, k, n) { conOpcion(a, t, k, n); Object.keys(relAps).forEach(function (r) { conOpcion(relAps[r], t, k, n); }); }; // T0791
         if (conHist) pintarHistorial(a, id, crudo, histCols); // T0621
         // T0679: la pastilla de la fase o el estado cambia de color al elegir otro valor.
         [].forEach.call(vent.querySelectorAll('select[data-pil]'), function (sel) {
@@ -3701,6 +3866,13 @@
             b.disabled = true;
             abrirVista(x, a, f, crudo).then(function () { b.disabled = false; }, function (e) { b.disabled = false; ctx.aviso('No se ha podido abrir: ' + ((e && e.message) || e)); });
           });
+        });
+        // T0788: una vista con «dentro» se pinta en su sitio de la ficha; si no carga, la ficha sigue igual sin ella.
+        [].forEach.call(vent.querySelectorAll('[data-dentro]'), function (sitio) {
+          var x = acc[+sitio.getAttribute('data-dentro')];
+          cargarVista(x).then(function (fn) {
+            if (sitio.isConnected && typeof fn.dentro === 'function') sitio.hidden = fn.dentro(sitio, ctxVista(x, a, f, crudo)) === false;
+          }, function () {});
         });
         [].forEach.call(vent.querySelectorAll('[data-accion]'), function (b) {
           b.addEventListener('click', function () {
@@ -4302,12 +4474,12 @@
               var val = x.vacio ? '!' : (x.es !== undefined ? '=' + (d.opciones.filter(function (o) { return norm(o) === norm(x.es); })[0] || x.es) : '');
               var pil = function (v, t) { return '<button type="button" class="li-fop" data-fop="' + texto(v) + '" aria-pressed="' + (val === v) + '">' + texto(t) + '</button>'; };
               return '<fieldset class="u-campo u-ancho li-fops"><legend class="u-etiqueta">' + texto(d.titulo) + '</legend><input type="hidden" id="' + id + '" data-f="' + texto(d.campo) + '" value="' + texto(val) + '">' +
-                '<div>' + d.opciones.map(function (o) { return pil('=' + o, mostrar(d.cp, o)); }).join('') + (d.vacios ? pil('!', 'Sin ' + d.titulo.toLowerCase()) : '') + '</div></fieldset>';
+                '<div>' + d.opciones.map(function (o) { return pil('=' + o, mostrar(d.cp, o)); }).join('') + (d.vacios ? pil('!', sinDe(d.cp)) : '') + '</div></fieldset>';
             }
             if (d.tipo === 'lista') {
               return '<div class="u-campo u-ancho">' + et(id) + '<select class="li-fsel" id="' + id + '" data-f="' + texto(d.campo) + '" data-elegir="filtro-' + texto(d.campo) + '"><option value="">Cualquiera</option>' +
                 d.opciones.map(function (o) { return '<option value="=' + texto(o) + '"' + (x.es !== undefined && norm(x.es) === norm(o) ? ' selected' : '') + '>' + texto(mostrar(d.cp, o)) + '</option>'; }).join('') +
-                (d.vacios ? '<option value="!"' + (x.vacio ? ' selected' : '') + '>Sin ' + texto(d.titulo.toLowerCase()) + '</option>' : '') + '</select></div>';
+                (d.vacios ? '<option value="!"' + (x.vacio ? ' selected' : '') + '>' + texto(sinDe(d.cp)) + '</option>' : '') + '</select></div>';
             }
             var fecha = d.tipo === 'fecha', t = fecha ? 'date' : 'text', k1 = fecha ? 'desde' : 'min', k2 = fecha ? 'hasta' : 'max';
             var v1 = x[k1] === undefined ? '' : (fecha ? x[k1] : String(x[k1]).replace('.', ',')), v2 = x[k2] === undefined ? '' : (fecha ? x[k2] : String(x[k2]).replace('.', ','));
@@ -4393,8 +4565,8 @@
         var fuera = ocultasDe(base, p), menu = delMenu();
         function fila(id, tit, extra, i, n, grupo) {
           return '<li class="li-p-fila" data-g="' + grupo + '" data-id="' + texto(id) + '">' + extra + '<span class="li-p-t">' + texto(tit) + '</span>' +
-            '<button type="button" class="u-btn u-btn-icono" data-sube aria-label="Subir ' + texto(tit) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-            '<button type="button" class="u-btn u-btn-icono" data-baja aria-label="Bajar ' + texto(tit) + '"' + (i === n - 1 ? ' disabled' : '') + '>↓</button></li>';
+            '<button type="button" class="u-btn u-btn-icono" data-sube aria-label="Subir ' + texto(tit) + '"' + (i === 0 ? ' disabled' : '') + '>' + window.UN.icono('sube') + '</button>' +
+            '<button type="button" class="u-btn u-btn-icono" data-baja aria-label="Bajar ' + texto(tit) + '"' + (i === n - 1 ? ' disabled' : '') + '>' + window.UN.icono('baja') + '</button></li>';
         }
         var h = '<div class="li-ficha-cab"><h2 id="li-vt">Personalizar</h2><button type="button" class="u-btn u-btn-icono" data-cerrar aria-label="Cerrar">' + ICONO_X + '</button></div>' +
           '<p class="u-nota">' + (PREF ? 'Vale para todos los que usan la app.' : 'Se guarda en este dispositivo.') + '</p>';
@@ -4441,6 +4613,21 @@
       /* ---------- eventos ---------- */
       // T0746: Sí | No en la ficha (y en lo de dentro): el botón pone su valor en el desplegable escondido, que guarda como
       // siempre; tocar el que ya está elegido lo deja vacío.
+      // T0791: «+ Añadir «Odisha»» en el desplegable de una lista (elegir.js): la fila nueva en su tabla y, con su código, elegida.
+      vent.addEventListener('u-elegir-anadir', function (ev) {
+        var sel = ev.target, t = sel.getAttribute && sel.getAttribute('data-anadir-t'), d = ev.detail || {};
+        if (!t || ANADIR.indexOf(t) < 0) return;
+        ev.preventDefault();
+        var v = { NOMBRE: d.nombre }, o = ordenNuevo(T.filas(t));
+        if (o !== null) v.ORDEN = o;
+        T.crear(t, v, { callado: true }).then(function (r) {
+          var op = document.createElement('option');
+          op.value = String(r.id); op.textContent = d.nombre;
+          sel.appendChild(op);
+          if (opcionNueva) opcionNueva(t, String(r.id), d.nombre);
+          d.listo(r.id);
+        }, function (e) { d.fallo('No se ha añadido: ' + String((e && e.message) || e).replace(/^[A-Z]+:\s*/, '')); });
+      });
       vent.addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-dos-v]'), sel = b && b.parentNode.parentNode.querySelector('select[data-dos]');
         if (!sel) return;
@@ -4519,6 +4706,21 @@
         if (bm) { S.mias = bm.getAttribute('data-mias') === 'todas' ? 'todas' : 'mias'; guardado(KM, S.mias); pintar(); var bv = cont.querySelector('[data-mias="' + S.mias + '"]'); if (bv) bv.focus(); return; }
         // T1011: «Borrar la búsqueda» de la lista vacía; el foco, al buscador.
         if (ev.target.closest('[data-borrarq]')) { S.q = ''; pintar(); var iq = cont.querySelector('#li-q'); if (iq) iq.focus(); return; }
+        // T0792: el menú de «Añadir» (el alta de siempre o una vista sin fila, como la cámara) y la línea de una vista cargada.
+        var bav = ev.target.closest('[data-alta-vista],[data-alta-tal],[data-vaviso]');
+        if (bav) {
+          var aA = ap(); S.altaMenu = false;
+          if (bav.hasAttribute('data-alta-tal')) { pintar(); ficha(null, true); return; }
+          if (bav.hasAttribute('data-vaviso')) {
+            var va = vistasArranque[+bav.getAttribute('data-vaviso')];
+            if (va) abrirVista(va.x, aA, null, null, 'aviso').then(null, function (e) { ctx.aviso('No se ha podido abrir: ' + ((e && e.message) || e)); });
+            return;
+          }
+          pintar();
+          abrirVista(aA.acciones[+bav.getAttribute('data-alta-vista')], aA, null, null, 'alta').then(null, function (e) { ctx.aviso('No se ha podido abrir: ' + ((e && e.message) || e)); });
+          return;
+        }
+        if (S.altaMenu && !ev.target.closest('[data-nueva]')) { S.altaMenu = false; pintar(); }
         var t = ev.target.closest('[data-vista],[data-aviso],[data-id],[data-pers],[data-qes],[data-nueva],[data-filtrar],[data-quitar]');
         if (!t) return;
         if (t.hasAttribute('data-filtrar')) { panelFiltros(); return; }
@@ -4534,7 +4736,10 @@
         if (t.hasAttribute('data-aviso')) { var x = t.getAttribute('data-aviso'); S.aviso = S.aviso === x ? '' : x; pintar(); return; }
         if (t.hasAttribute('data-pers')) { personalizar(); return; }
         if (t.hasAttribute('data-qes')) { S.qes = !S.qes; pintar(); return; }
-        if (t.hasAttribute('data-nueva')) { ficha(null, true); return; }
+        if (t.hasAttribute('data-nueva')) {
+          if (altasVista(ap()).length) { S.altaMenu = !S.altaMenu; pintar(); var pm = cont.querySelector('.li-alta-menu button'); if (pm) pm.focus(); return; }
+          ficha(null, true); return;
+        }
         ficha(t.getAttribute('data-id'));
       });
       cont.addEventListener('keydown', function (ev) {
@@ -4660,6 +4865,7 @@
       document.addEventListener('click', alTocarFuera, true);
       teclaEsc = function (ev) {
         if (ev.key !== 'Escape' || !ctx.abierta()) return;
+        if (S.altaMenu) { S.altaMenu = false; pintar(); var bn = cont.querySelector('[data-nueva]'); if (bn) bn.focus(); return; } // T0792
         if (velo.classList.contains('abierto')) { if (escDato && escDato()) return; cerrarVentana(); return; }
         if (S.ctx) { cerrarCtx(); return; }
         if (S.menu) { var b = S.menu; S.menu = ''; pintar(); var bb = cont.querySelector('[data-pasar-menu="' + b.replace(/"/g, '') + '"]'); if (bb && bb.offsetParent) bb.focus(); }
@@ -4681,6 +4887,7 @@
       });
       T.leer(tablas).then(function () {
         S.leido = true;
+        arrancarVistas(ap()); // T0792
         // El orden del menú que ha guardado quien personaliza (para todos), por si este dispositivo aún no lo tiene.
         if (PREF && window.UN.ordenMenu) { var m = prefDe(MENU); if (Array.isArray(m)) window.UN.ordenMenu(m); }
         pintar();
