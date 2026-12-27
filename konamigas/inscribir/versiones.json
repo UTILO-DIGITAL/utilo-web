@@ -1,6 +1,25 @@
 {
-  "version": "5.44-1.5",
+  "version": "5.47-1.6",
   "versiones": [
+    {
+      "v": "5.47-1.6",
+      "fecha": "27/12/2026",
+      "novedades": [
+        "Árbitros y gestores apuntan en su perfil qué días y horas pueden pitar, y al asignar un árbitro se ve quién puede y quién no.",
+        "Al cerrar un campo unos días, Ligas ya no lo ofrece para mover ni recuperar partidos esos días, y Ajustes te enseña los partidos que han quedado allí para moverlos.",
+        "Meter en una liga ya empezada a un equipo que llega tarde, con sus partidos, quién descansa y un descuento por lo jugado, y deshacerlo hasta su primer partido.",
+        "El Histórico de Economía enseña con gráficos qué deja jugar, cuánto cuesta la estructura, lo extraordinario y los impuestos de cada temporada, los equipos que repiten y cuántos equipos hacen falta para cubrir gastos.",
+        "Los botones dicen qué hacen, los datos se leen sin puntos de por medio y, si algo falla, la pantalla dice qué hacer.",
+        "Al abrir la app solo ves lo nuevo; lo de antes queda recogido en «Versiones anteriores» y «Entendido» siempre está a la vista.",
+        "En el móvil, las flechas para ordenar y los avisos se ven con los mismos iconos que en el ordenador.",
+        "Al cambiar de sección y volver, sigues donde lo dejaste: la misma fila, los mismos filtros y lo que habías buscado.",
+        "Toca en el menú la sección en la que ya estás para subir al principio.",
+        "Las listas se leen de un vistazo en el móvil: la imagen, el nombre y, a la derecha, el dato que importa.",
+        "Cada equipo sale con su camiseta del color que lleva.",
+        "En el móvil, buscar y filtrar están arriba, en dos iconos, y la barra de abajo se encoge al bajar para dejar más sitio.",
+        "En el móvil, las tareas se completan deslizando la fila, y las fichas suben desde abajo y se cierran bajándolas."
+      ]
+    },
     {
       "v": "5.44-1.5",
       "fecha": "22/12/2026",
