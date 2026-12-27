@@ -10,9 +10,12 @@
         });
         // T0788: una vista con «dentro» se pinta en su sitio de la ficha; si no carga, la ficha sigue igual sin ella.
         [].forEach.call(vent.querySelectorAll('[data-dentro]'), function (sitio) {
-          var x = acc[+sitio.getAttribute('data-dentro')];
+          var x = acc[+sitio.getAttribute('data-dentro')], ft = filasTarjeta[sitio.getAttribute('data-tarjeta')];
           cargarVista(x).then(function (fn) {
-            if (sitio.isConnected && typeof fn.dentro === 'function') sitio.hidden = fn.dentro(sitio, ctxVista(x, a, f, crudo)) === false;
+            if (!sitio.isConnected || typeof fn.dentro !== 'function') return;
+            var o = ctxVista(x, a, f, crudo);
+            if (ft) o.tarjeta = ft.__crudo || ft; // T1090
+            sitio.hidden = fn.dentro(sitio, o) === false;
           }, function () {});
         });
         [].forEach.call(vent.querySelectorAll('[data-accion]'), function (b) {
@@ -68,6 +71,12 @@
           d.parentNode.replaceChild(n, d);
           return n;
         }
+        /** T1082 · Un desplegable de los de elegir.js, con su lista ya abierta (de un toque). false: no es de esos (o no está la pieza). */
+        function abrirLista(i) {
+          if (!i.hasAttribute('data-elegir') || !window.UElegir || !window.UElegir.abrir) return false;
+          window.UElegir.abrir(i);
+          return true;
+        }
         /** T0651 · Tocar un dato: su campo en su sitio, con lo de ahora; uno de una ruta dice dónde se guarda. Al salir, se guarda y se vuelve a leer. */
         function abrirDato(c) {
           var d = datoDe(c); if (!d || !actual) return;
@@ -78,6 +87,7 @@
           if (av) { var nt = document.createElement('span'); nt.className = 'u-nota li-ed-aviso'; nt.textContent = av; u.appendChild(nt); }
           d.parentNode.replaceChild(u, d);
           var i = u.querySelector('input,select,textarea'); if (!i) return;
+          if (abrirLista(i)) return; // T1082
           i.focus();
           if (i.tagName === 'SELECT') { try { if (i.showPicker) i.showPicker(); } catch (e) {} }
           else if (i.select && i.type !== 'date') i.select();
@@ -148,6 +158,16 @@
             // Intro en un campo abierto (no en una nota, que lleva varias líneas): se guarda y vuelve a leerse.
             var c = ev.target.getAttribute && ev.target.getAttribute('data-c');
             if (ev.key === 'Enter' && c && ev.target.tagName === 'INPUT' && ev.target.closest('[data-abierto]')) { ev.preventDefault(); cerrarDato(c); var dd = datoDe(c); if (dd) dd.focus(); }
+          });
+          // T1082: cerrar la lista (elegir.js) sin elegir vuelve a leer el dato; si se ha elegido, ya lo ha cerrado su «change».
+          en('u-elegir-cerrar', function (ev) {
+            var i = ev.target, c = i.getAttribute('data-c'); if (!c || !i.closest('[data-abierto]')) return;
+            setTimeout(function () {
+              var u = vent.contains(i) && i.closest('[data-abierto]'); if (!u || i._elegir.getAttribute('aria-expanded') === 'true') return;
+              var foco = u.contains(document.activeElement);
+              cerrarDato(c);
+              var d = foco && datoDe(c); if (d) d.focus({ preventScroll: true });
+            }, 0);
           });
           // Al salir de un campo abierto (o de uno de «Sin rellenar» ya escrito), se guarda y se vuelve a leer como texto.
           en('focusout', function (ev) {

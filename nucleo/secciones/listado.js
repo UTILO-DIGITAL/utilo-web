@@ -324,17 +324,22 @@
    * …», botones: [{ titulo, poner: { COLUMNA: valor }, hecho }], ver, filas: [una, varias] }. T0774: «filas» nombra la línea
    * plegable que las junta («3 ferias por decidir»). «dias» es el de las condiciones con «dias»; {dias} en la
    * etiqueta, los que faltan hasta «fecha». Sin tabla, no va.
+   * T0808 · Con «vista» (la ruta de un JS de web/, como en ACCIONES), cada fila la pinta ella: NUCLEO_VISTAS.<nombre>.fila(f,
+   * contexto) da su HTML y .clic(boton, f, contexto) atiende sus botones; salen de la más nueva a la más vieja por «fecha».
+   * «tablas»: [{ tabla }] lo demás que lee; «api», sus funciones de la base; «abierta»: true, abierta también en el móvil.
    */
   function arribaDe(x) {
     return lista(x).filter(function (a) { return a && typeof a === 'object' && a.tabla; }).map(function (a) {
       return { tabla: a.tabla, seccion: a.seccion || '', clave: a.clave || 'ID', si: lista(a.si), dias: typeof a.dias === 'number' ? a.dias : 7,
         fecha: a.fecha || '', fin: a.fin || '', titulo: lista(a.titulo).length ? lista(a.titulo) : ['NOMBRE'], debajo: lista(a.debajo),
-        etiqueta: a.etiqueta || '', ver: a.ver || '', filas: lista(a.filas).length === 2 ? lista(a.filas) : ['por decidir', 'por decidir'], botones: lista(a.botones).filter(function (b) { return b && b.titulo && b.poner; }) };
+        etiqueta: a.etiqueta || '', ver: a.ver || '', filas: lista(a.filas).length === 2 ? lista(a.filas) : ['por decidir', 'por decidir'], botones: lista(a.botones).filter(function (b) { return b && b.titulo && b.poner; }),
+        vista: typeof a.vista === 'string' ? a.vista : '', version: a.version || '', tablas: lista(a.tablas).map(function (t) { return t && t.tabla; }).filter(Boolean), abierta: a.abierta === true };
     });
   }
   /** T0710 · Las filas de un ARRIBA que tocan hoy, de la fecha más cercana a la más lejana (sin fecha, al final). */
   function filasArriba(x, filas, hoy) {
     return (filas || []).filter(function (f) { return cumple(f, x.si, { hoy: hoy, dias: x.dias }); }).sort(function (a, b) {
+      if (x.vista) return String(b[x.fecha] || '').localeCompare(String(a[x.fecha] || '')); // T0808: la última, primero
       var da = x.fecha ? diasHasta(a[x.fecha], hoy) : null, db = x.fecha ? diasHasta(b[x.fecha], hoy) : null;
       return (da === null ? 1e9 : da) - (db === null ? 1e9 : db);
     });
@@ -933,7 +938,8 @@
         var bt = 'el botón «' + (x.titulo || '') + '»';
         if (typeof x.vista !== 'string' || !/^[\w-]+(\/[\w-]+)*\.js$/.test(x.vista)) errores.push(donde + bt + ': «vista» es la ruta de su JS dentro de web/, como "telas/ambientes/ambientes.js".');
         if (x.ir || x.poner) errores.push(donde + bt + ' lleva «vista» y «' + (x.ir ? 'ir' : 'poner') + '»: o abre una vista, o lleva a otra sección, o cambia la fila.');
-        if (x.junto !== undefined) hay(x.junto, bt + ' va junto a');
+        // T0800: con «dentro», también el título de un RELACIONADO: se pinta detrás de él.
+        if (x.junto !== undefined && !(x.dentro === true && lista(ap.relacionados).some(function (r) { return r.titulo === x.junto; }))) hay(x.junto, bt + ' va junto a');
         if (x.falta !== undefined && (typeof x.falta !== 'string' || !x.falta.trim())) errores.push(donde + bt + ': «falta» es la frase que dice por qué sale apagado.');
         if (x.falta !== undefined && !lista(x.si).length) errores.push(donde + bt + ' lleva «falta» sin «si»: nunca saldría apagado.');
         camposCond(x.si).forEach(function (c) { hay(c, bt + ' sale con'); });
@@ -941,8 +947,11 @@
         if (x.alta !== undefined && !(x.alta && typeof x.alta === 'object' && !Array.isArray(x.alta) && typeof x.alta.titulo === 'string' && x.alta.titulo.trim() && (x.alta.texto === undefined || typeof x.alta.texto === 'string'))) errores.push(donde + bt + ': «alta» es { titulo, texto }: lo que dice en el menú de «Añadir».');
         // T0788: «dentro», que se pinta en la ficha, tras el apartado de «junto», sin botón.
         if (x.dentro !== undefined && (x.dentro !== true || !x.junto || x.falta !== undefined || x.alta !== undefined)) errores.push(donde + bt + ': «dentro» es true, con «junto» y sin «falta» ni «alta»: se pinta en la ficha, no es un botón.');
+        // T1090: «enTarjetas», con «dentro»: una vez en cada tarjeta del relacionado de «junto», no detrás de él.
+        if (x.enTarjetas !== undefined && !(x.enTarjetas === true && x.dentro === true && lista(ap.relacionados).some(function (r) { return r.titulo === x.junto && r.tarjeta; }))) errores.push(donde + bt + ': «enTarjetas» es true, con «dentro», y «junto» es el título de un relacionado con «tarjeta».');
+        if (x.tablas !== undefined && !(Array.isArray(x.tablas) && x.tablas.length && x.tablas.every(function (t) { return typeof t === 'string' && t; }))) errores.push(donde + bt + ': «tablas» es la lista de las que lee su vista.');
         if (x.cargar !== undefined && x.cargar !== true) errores.push(donde + bt + ': «cargar» es true (se carga al abrir la sección) o no va.');
-      } else if (x.junto !== undefined || x.falta !== undefined || x.alta !== undefined || x.cargar !== undefined || x.cubos !== undefined || x.dentro !== undefined) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «junto», «falta», «alta», «cargar», «cubos» y «dentro» son de un botón con «vista».');
+      } else if (x.junto !== undefined || x.falta !== undefined || x.alta !== undefined || x.cargar !== undefined || x.cubos !== undefined || x.dentro !== undefined || x.tablas !== undefined || x.enTarjetas !== undefined) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «junto», «falta», «alta», «cargar», «cubos», «tablas», «dentro» y «enTarjetas» son de un botón con «vista».');
       Object.keys(x.con || {}).forEach(function (k) { columnasCon(x.con[k]).forEach(function (c) { hay(c, 'el botón «' + (x.titulo || '') + '» usa'); }); }); // T0689: también las {COLUMNA} de una plantilla
       // T1017: «principal», true o { si } (cuándo es la principal), y solo en uno que lleva a otra sección (va en el pie).
       if (x.principal !== undefined && x.principal !== true && x.principal !== false && !(x.principal && typeof x.principal === 'object' && !Array.isArray(x.principal) && lista(x.principal.si).length)) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «principal» es true o { si: [condiciones] }.');
@@ -1106,7 +1115,7 @@
       x.si.forEach(function (c) { mira(c && c.campo, 'una condición mira'); });
       [x.fecha, x.fin].concat(x.titulo, x.debajo).forEach(function (c) { mira(c, 'enseña'); });
       x.botones.forEach(function (b) { Object.keys(b.poner).forEach(function (c) { mira(c, '«' + b.titulo + '» pone'); }); });
-      if (!x.si.length) errores.push(dd + ' no dice en «si» qué filas salen: saldrían todas.');
+      if (!x.si.length && !x.vista) errores.push(dd + ' no dice en «si» qué filas salen: saldrían todas.');
     });
     // T0652: el resumen de con quién es la fila.
     if (puesto(cfg.CONTEXTO) && !ap.contexto) errores.push(donde + 'CONTEXTO no dice en «de» de qué tablas sale el resumen.');
@@ -2616,8 +2625,10 @@
       var EQ = equipoLimpio(ctx.equipo), YO = { correo: String(ctx.correo || '').toLowerCase(), perfil: ctx.perfil || '', admin: !!ctx.admin };
       var MIAS = hayMias(BASE.mias, EQ, YO.correo) ? BASE.mias : null;
       var KM = K + 'mias_' + YO.correo;
-      // T0625: los filtros (S.filtros) no se recuerdan: al volver a la sección, se ve todo.
+      // T1085: la búsqueda, los filtros y lo desplegado siguen al volver a la sección mientras la app está abierta; al abrirla
+      // de nuevo se ve todo (T0625).
       var S = { vista: guardado(K + 'vista'), q: '', aviso: '', filtros: {}, leido: false, menu: '', ctx: '', mas: {}, abre: {}, antes: {}, mias: guardado(KM) === 'todas' ? 'todas' : 'mias' };
+      if (ctx.recordar) ctx.recordar(S, ['vista', 'q', 'aviso', 'filtros', 'mas', 'abre', 'antes']); // T1085
       var url = new URLSearchParams(location.search), pedida = url.get('ficha');
       // T0642: si se llega desde otra ficha, su nombre se queda en esta entrada del historial: vale también al ir y volver.
       if (vueltaPendiente !== null) { try { history.replaceState(Object.assign({}, history.state, { deFicha: vueltaPendiente }), ''); } catch (e) {} vueltaPendiente = null; }
@@ -2661,7 +2672,7 @@
         if (tablas.indexOf(x.tabla) < 0) tablas.push(x.tabla);
         camposCond(x.si).forEach(function (c) { ruta({ tabla: x.tabla, campo: c }); }); // T0734: las de por medio de su «si»
       });
-      BASE.arriba.forEach(function (x) { if (tablas.indexOf(x.tabla) < 0) tablas.push(x.tabla); }); // T0710
+      BASE.arriba.forEach(function (x) { [x.tabla].concat(x.tablas).forEach(function (t) { if (tablas.indexOf(t) < 0) tablas.push(t); }); }); // T0710
       // T1017: las de las muestras de cada fila (INTERESES y, por su ruta, TELAS).
       if (BASE.muestras) { if (tablas.indexOf(BASE.muestras.tabla) < 0) tablas.push(BASE.muestras.tabla); ruta({ tabla: BASE.muestras.tabla, campo: BASE.muestras.foto }); camposCond(BASE.muestras.si).forEach(function (c) { ruta({ tabla: BASE.muestras.tabla, campo: c }); }); }
       // T0652: las del resumen de con quién es cada fila (la marca, sus necesidades, sus personas).
@@ -2760,7 +2771,8 @@
        * («Hoy 32,00 €/m (Yutes) · BOR-004 a 21,41 €/m · Ahorra 32 %»), lo de debajo (el estado) y, al tocar «Ver detalle», el
        * cara a cara (una fila por dato, una columna por lado; sin la fila si los dos están vacíos) y el resto de sus datos.
        */
-      function tarjetas(r, otro, rs, max) {
+      /** T1090 · hueco(x): el sitio de una vista con «enTarjetas» en la tarjeta de esa fila ('' si no hay ninguna). */
+      function tarjetas(r, otro, rs, max, hueco) {
         var tj = r.tarjeta, cmp = tj.comparar || {}, tits = cmp.titulos || [];
         var nada = function (t) { return t.indexOf('class="li-nada"') >= 0; };
         return '<ul class="li-rt">' + rs.map(function (x, i) {
@@ -2779,7 +2791,7 @@
             return nada(t) ? '' : '<div class="li-dato' + (cp.tipo === 'nota' ? ' u-ancho' : '') + '"><span class="u-etiqueta">' + texto(cp.titulo) + '</span><span class="li-valor">' + t + '</span></div>';
           }).join('');
           var mas = cara || det ? '<details class="li-rt-mas"><summary>' + texto(tj.verMas || 'Ver detalle') + '</summary>' + cara + (det ? '<div class="u-campos">' + det + '</div>' : '') + '</details>' : '';
-          return '<li class="li-rt-f"' + (max && i >= max ? ' hidden data-resto' : '') + '><div class="li-rt-t">' + celda(otro, tj.titulo || otro.nombre, x, false) + '</div>' + trozos(tj.linea, 'li-rt-l') + trozos(tj.debajo, 'li-rt-d') + mas + '</li>';
+          return '<li class="li-rt-f"' + (max && i >= max ? ' hidden data-resto' : '') + '><div class="li-rt-t">' + celda(otro, tj.titulo || otro.nombre, x, false) + '</div>' + trozos(tj.linea, 'li-rt-l') + trozos(tj.debajo, 'li-rt-d') + (hueco ? hueco(x) : '') + mas + '</li>';
         }).join('') + '</ul>';
       }
       /** El nombre de una fila con su código delante (el de la tarea, para trabajarla en Claude). */
@@ -2851,9 +2863,9 @@
         var fs = filtrar(a, vista, todas, { hoy: hoy, q: S.q, aviso: S.aviso, filtros: S.filtros, valores: VAL, orden: S.orden });
         html = html.replace('@@CUENTA@@', texto(cuenta(a, vista, fs.length, deVista.length)));
         html += '<div class="li-barra">' + (MIAS && !miasArriba ? '<div class="li-mias" role="group" aria-label="De quién">' + [['mias', 'Mías'], ['todas', 'Todas']].map(function (o) {
-          return '<button type="button" data-mias="' + o[0] + '" aria-pressed="' + (S.mias === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '<div class="li-buscar"><label class="u-oculto" for="li-q">Buscar</label><input id="li-q" type="search" placeholder="Buscar en ' + texto((a.titulo || '').toLowerCase()) + '" value="' + texto(S.q) + '" autocomplete="off"></div>' +
-          (disp.length ? '<button type="button" class="u-btn li-filtrar" data-filtrar aria-haspopup="dialog"' + (nf ? ' aria-pressed="true"' : '') + '>' + ICONO_FILTRO + '<span class="li-bt">Filtrar</span>' + (nf ? ' <span class="li-nf" aria-label="' + nf + (nf === 1 ? ' puesto' : ' puestos') + '">' + nf + '</span>' : '') + '</button>' : '') +
-          (a.crear && editables(a).length && !vista.cliente ? '<button type="button" class="u-btn u-btn-accion li-nueva" data-nueva aria-label="Añadir"' + (altasVista(a).length ? ' aria-haspopup="menu" aria-expanded="' + !!S.altaMenu + '"' : '') + '>' + ICONO_MAS + '<span class="li-bt">Añadir</span></button>' : '') + '</div>';
+          return '<button type="button" data-mias="' + o[0] + '" aria-pressed="' + (S.mias === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '<div class="li-buscar" data-cab-buscar><label class="u-oculto" for="li-q">Buscar</label><input id="li-q" type="search" placeholder="Buscar en ' + texto((a.titulo || '').toLowerCase()) + '" value="' + texto(S.q) + '" autocomplete="off"></div>' +
+          (disp.length ? '<button type="button" class="u-btn li-filtrar" data-filtrar data-cab-filtrar aria-haspopup="dialog"' + (nf ? ' aria-pressed="true"' : '') + '>' + ICONO_FILTRO + '<span class="li-bt">Filtrar</span>' + (nf ? ' <span class="li-nf" aria-label="' + nf + (nf === 1 ? ' puesto' : ' puestos') + '">' + nf + '</span>' : '') + '</button>' : '') +
+          (a.crear && editables(a).length && !vista.cliente ? '<button type="button" class="u-btn u-btn-accion li-nueva" data-nueva data-barra-mas aria-label="Añadir"' + (altasVista(a).length ? ' aria-haspopup="menu" aria-expanded="' + !!S.altaMenu + '"' : '') + '>' + ICONO_MAS + '<span class="li-bt">Añadir</span></button>' : '') + '</div>';
         // T0792: con botones de vista con «alta» (la cámara de Mis telas), «Añadir» abre un menú: el alta de siempre y cada vista.
         // Va dentro de la barra, flotando bajo el botón.
         if (S.altaMenu && a.crear && !vista.cliente && altasVista(a).length) {
@@ -2897,10 +2909,13 @@
         if (!vista.cliente) a.arriba.forEach(function (x, ix) {
           var fsa = filasArriba(x, filas(x.tabla), hoy);
           if (!fsa.length) return;
-          var abierta = S.arribaAbierta && S.arribaAbierta[ix] !== undefined ? S.arribaAbierta[ix] : !(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+          var fnv = x.vista ? vistaArriba(x) : null; // T0808: mientras carga su JS, no sale
+          if (x.vista && !fnv) return;
+          var abierta = S.arribaAbierta && S.arribaAbierta[ix] !== undefined ? S.arribaAbierta[ix] : x.abierta || !(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
           html += '<details class="li-arriba-pl" data-arriba-pl="' + ix + '"' + (abierta ? ' open' : '') + '><summary><b>' + num(fsa.length, 0) + '</b> ' +
             texto(fsa.length === 1 ? x.filas[0] : x.filas[1]) + '</summary>';
           fsa.forEach(function (f) {
+            if (fnv) { html += '<div data-arriba-v="' + ix + '" data-arriba-id="' + texto(f[x.clave]) + '">' + fnv.fila(f, ctxVista(x, a, null, null, 'arriba')) + '</div>'; return; }
             var l = lineaArriba(x, f, hoy), id = f[x.clave];
             html += '<div class="li-arriba-av" role="group" aria-label="' + texto(l.titulo) + '">' +
               '<div class="li-arriba-tx">' + (l.etiqueta ? '<span class="li-arriba-et">' + texto(l.etiqueta) + '</span>' : '') +
@@ -2923,10 +2938,11 @@
         // Si no ha cambiado nada (un refresco por detrás con lo mismo), no se rehace: un toque a medias en una fila no se pierde.
         if (html === pintado) return;
         pintado = html;
-        var foco = document.activeElement && document.activeElement.id === 'li-q' ? document.activeElement.selectionStart : null;
+        // T1085: solo si el buscador se ve: si ya se ha bajado por la lista, el iPhone subiría la pantalla para enseñarlo.
+        var iq = document.activeElement, foco = iq && iq.id === 'li-q' && iq.getBoundingClientRect().bottom > 0 ? iq.selectionStart : null;
         cont.innerHTML = html;
         if (abierta && velo.classList.contains('li-v-ficha')) marcarAbierta(abierta.id); // T0679: la fila de la ficha abierta, marcada
-        if (foco !== null) { var q = cont.querySelector('#li-q'); q.focus(); try { q.setSelectionRange(foco, foco); } catch (e) {} }
+        if (foco !== null) { var q = cont.querySelector('#li-q'); q.focus({ preventScroll: true }); try { q.setSelectionRange(foco, foco); } catch (e) {} }
         colocarMenu();
       }
 
@@ -3160,26 +3176,52 @@
         m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px';
         m.style.top = (r.bottom + 4 + h > window.innerHeight - 8 ? r.top - h - 4 : r.bottom + 4) + 'px';
       }
-      function tarjeta(a, f, det, cli, hoy, arrastrar, tituloGrupo, foto, plazo, rap, vista, sub) {
-        var avs = cli ? [] : avisosDe(a, f, hoy, vista), mar = sinMarcas(vista) ? [] : sinRepetir(avs, tituloGrupo, plazo);
+      /** Una tarjeta del tablero (en la lista del móvil, filaMovil, abajo). */
+      function tarjeta(a, f, det, cli, hoy, arrastrar, vista) {
+        var avs = cli ? [] : avisosDe(a, f, hoy, vista), mar = sinMarcas(vista) ? [] : sinRepetir(avs);
         // T0652: con quién es, debajo de la tarjeta y aparte, para abrir su resumen (en el tablero, no: ahí se arrastra).
         var cx = !cli && !arrastrar && a.contexto && contextoCol(a, f.__crudo) ? a.contexto.campo : '';
         if (cx) det = det.filter(function (x) { return x !== cx; });
         // T0601: en la tarjeta, lo vacío no sale (una prospección sin estado ni nota no enseña «— —»).
-        var dets = det.filter(function (x) { return x !== foto; }).map(function (x) { return fechaAviso(a, x, celda(a, x, f, false, cli), avs); }).filter(function (h) { return h.indexOf('class="li-nada"') < 0 && h.indexOf('class="li-sinvalor"') < 0; }) // T0731: «Sin nada pendiente», tampoco
+        var dets = det.map(function (x) { return fechaAviso(a, x, celda(a, x, f, false, cli), avs); }).filter(function (h) { return h.indexOf('class="li-nada"') < 0 && h.indexOf('class="li-sinvalor"') < 0; }) // T0731: «Sin nada pendiente», tampoco
           // T0677: lo que ya dice un aviso de la tarjeta no sale dos veces («Esperando respuesta» y «Esperando respuesta hace días»).
           .filter(function (h) { return !loDiceUnAviso(h.replace(/<[^>]*>/g, ''), mar); });
-        // T0633: con foto, a la izquierda (sin foto, un hueco igual, para que los nombres caigan en línea).
-        var src = foto && !prohibido(f[foto], PROHIB).length ? imagen(f[foto], true) : '';
-        var img = !foto ? '' : (src ? '<img class="li-mini li-t-img" src="' + texto(src) + '" alt="" referrerpolicy="no-referrer" loading="lazy" data-li-foto>' : '<span class="li-t-img li-t-vacia" aria-hidden="true"></span>');
-        var cuerpo = '<strong>' + titulo2(a, f, cli) + '</strong>' + (cli ? '' : htmlMuestras(a, f)) + (sub || '') +
+        var cuerpo = '<strong>' + titulo2(a, f, cli) + '</strong>' + (cli ? '' : htmlMuestras(a, f)) +
           (dets.length ? '<span class="li-det">' + dets.map(function (h) { return '<span>' + h + '</span>'; }).join('') + '</span>' : '') +
           (mar.length ? '<span class="li-marcas">' + marcas(mar) + '</span>' : '');
-        // T0643: con lo de un toque, el círculo a la izquierda y «Pasar» a la derecha, encima de la tarjeta (no dentro: un botón no va dentro de otro).
+        var bc = cx ? botonCtx(a, f, celda(a, cx, f, false, cli)) : '';
+        return '<li' + (bc ? ' class="li-t-rap li-t-ctx"' : '') + '><button type="button" class="li-tarjeta' + (franja(avs) ? ' li-f-' + texto(franja(avs)) : '') + '" data-id="' + texto(f[a.clave]) + '"' + (arrastrar ? ' data-mover' : '') + '>' +
+          cuerpo + '</button>' + bc + '</li>';
+      }
+      /**
+       * T1086 · La fila de la lista en el móvil, con la forma común (UN.fila): la foto (o el círculo de «hecha»), el nombre, una
+       * línea con el detalle y, a la derecha, el dato que se compara: el primer importe o número del detalle y, si no hay, la
+       * primera fecha. Con «Pasar» a la derecha no hay dato: se queda en la línea.
+       */
+      function filaMovil(a, f, det, cli, hoy, tituloGrupo, foto, plazo, rap, vista, sub) {
+        var avs = cli ? [] : avisosDe(a, f, hoy, vista), mar = sinMarcas(vista) ? [] : sinRepetir(avs, tituloGrupo, plazo);
+        var cx = !cli && a.contexto && contextoCol(a, f.__crudo) ? a.contexto.campo : '';
         var r = rap && rapidaEn(a, f, hoy), ci = r ? circulo(a, f) : '', pa = r ? botonPasar(a, f) : '';
         var bc = cx ? botonCtx(a, f, celda(a, cx, f, false, cli)) : '';
-        return '<li' + (ci || pa || bc ? ' class="li-t-rap' + (ci ? ' li-t-ci' : '') + (pa ? ' li-t-pa' : '') + (bc ? ' li-t-ctx' : '') + '"' : '') + '>' + ci + '<button type="button" class="li-tarjeta' + (foto ? ' li-con-foto' : '') + (franja(avs) ? ' li-f-' + texto(franja(avs)) : '') + '" data-id="' + texto(f[a.clave]) + '"' + (arrastrar ? ' data-mover' : '') + '>' +
-          (foto ? img + '<span class="li-t-txt">' + cuerpo + '</span>' : cuerpo) + '</button>' + pa + bc + '</li>';
+        var cs = det.filter(function (x) { return x !== cx && x !== foto; });
+        var hay = function (h) { return h && !/class="li-(nada|sinvalor)/.test(h); };
+        var de = pa ? '' : cs.filter(function (c) { return /importe|numero|porcentaje/.test(campo(a, c).tipo); })[0] || cs.filter(function (c) { return campo(a, c).tipo === 'fecha'; })[0] || '';
+        var dato = de ? celda(a, de, f, false, cli) : '', niv = de && campo(a, de).tipo === 'fecha' ? nivelDeCampo(avs, de) : '';
+        if (!hay(dato)) dato = '';
+        /* Un periodo («Del 14 al 17 de enero de 2027») no cabe a la derecha: se queda en la línea. */
+        if (dato && campo(a, de).tipo === 'fecha' && /(^|>)\s*Del /.test(dato)) { dato = ''; de = ''; }
+        var linea = cs.filter(function (c) { return c !== de; }).map(function (c) { return fechaAviso(a, c, celda(a, c, f, false, cli), avs); })
+          .filter(function (h) { return hay(h) && !loDiceUnAviso(h.replace(/<[^>]*>/g, ''), mar); });
+        // T0633: la foto, a la izquierda; sin foto, un hueco igual, para que los nombres caigan en línea.
+        var src = foto && !prohibido(f[foto], PROHIB).length ? imagen(f[foto], true) : '';
+        // T0643: con lo de un toque, el círculo a la izquierda y «Pasar» a la derecha, encima de la fila (no dentro: un botón no va dentro de otro).
+        var img = ci ? ' ' : !foto ? null : src ? '<img class="li-mini li-t-img" src="' + texto(src) + '" alt="" referrerpolicy="no-referrer" loading="lazy" data-li-foto>' : '';
+        return '<li' + (ci || pa || bc ? ' class="li-t-rap' + (ci ? ' li-t-ci' : '') + (pa ? ' li-t-pa' : '') + (bc ? ' li-t-ctx' : '') + '"' : '') + '>' + ci +
+          '<button type="button" class="li-fila" data-id="' + texto(f[a.clave]) + '">' + window.UN.fila({
+            imagen: img, nombre: titulo2(a, f, cli), linea: linea.concat(mar.length ? ['<span class="li-marcas">' + marcas(mar) + '</span>'] : []).map(function (h) { return '<span>' + h + '</span>'; }).join(''),
+            mas: (sub || '') + (cli ? '' : htmlMuestras(a, f)),
+            dato: dato, tono: niv === 'alto' ? 'tarde' : ''
+          }) + '</button>' + pa + bc + '</li>';
       }
       /** T1017 · Las muestras de una fila (MUESTRAS) debajo de su nombre: hasta «max» fotos pequeñas y «+N»; sin foto, el
        *  cuadro en gris liso. Sin ninguna, nada. */
@@ -3253,7 +3295,7 @@
         }).join('') + '</table></div>';
         var foto = fotoDeTarjeta(a, cols);
         var tarjetas = '<div class="u-solo-movil">' + gs.map(function (g, i) {
-          var tz = trozos[i], lis = function (xs) { return xs.map(function (f) { return tarjeta(a, f, det, cli, hoy, false, g.titulo, foto, plazo, rap, vista, subSuelto(a, vista, g, f)); }).join(''); };
+          var tz = trozos[i], lis = function (xs) { return xs.map(function (f) { return filaMovil(a, f, det, cli, hoy, g.titulo, foto, plazo, rap, vista, subSuelto(a, vista, g, f)); }).join(''); };
           var li = function (h) { return h ? '<li class="li-mas-f">' + h + '</li>' : ''; };
           return '<section class="li-grupo' + (plazo && g.id === 'pasado' ? ' li-g-tarde' : '') + '">' + (g.titulo ? cabG(g) : '') + '<ul class="li-tarjetas">' +
             lis(tz.abiertas) + li(tz.masA) + li(tz.plegar) + lis(tz.hechas) + li(tz.masH) + li(tz.antes) + '</ul></section>';
@@ -3345,7 +3387,7 @@
           var p = primeras(vista.id + '|' + (col.id || col.titulo) + '|c', col.filas, vista.tablero.max || POR_COLUMNA);
           return '<section class="li-col' + (color ? ' li-' + texto(color) : '') + '" data-valor="' + texto(col.id) + '"' + (mueve ? ' data-soltar' : '') + '>' +
             '<h2 class="li-col-t">' + texto(col.titulo) + ' <span class="u-cifra">' + col.filas.length + '</span></h2>' +
-            (col.filas.length ? '<ul class="li-tarjetas li-col-l">' + p.filas.map(function (f) { return tarjeta(a, f, det, cli, hoy, mueve, undefined, undefined, undefined, undefined, vista); }).join('') + (p.mas ? '<li class="li-mas-f">' + p.mas + '</li>' : '') + '</ul>' : '<p class="u-nota li-col-vacia">Nada todavía</p>') + '</section>';
+            (col.filas.length ? '<ul class="li-tarjetas li-col-l">' + p.filas.map(function (f) { return tarjeta(a, f, det, cli, hoy, mueve, vista); }).join('') + (p.mas ? '<li class="li-mas-f">' + p.mas + '</li>' : '') + '</ul>' : '<p class="u-nota li-col-vacia">Nada todavía</p>') + '</section>';
         }).join('') + '</div>' + (mueve ? '<p class="u-nota li-col-ayuda">En el ordenador, arrastra una tarjeta a otra columna para cambiar su ' + texto(cp.titulo.toLowerCase()) + '. En el móvil, ábrela y cámbialo en su ficha.</p>' : '');
       }
 
@@ -3521,7 +3563,8 @@
        * filas, fila, crear, actualizar), llamar (el de la sección: archivo_subir…), repintar (la lista) y desde: «ficha», «alta»
        * (el «Añadir» de la lista, sin fila), «cargar» (al abrir la sección) o «aviso» (la línea de la vista sobre la lista).
        * T0788 · Con «dentro», la vista no lleva botón: se pinta en la ficha, tras el apartado de «junto», con su
-       * NUCLEO_VISTAS.<nombre>.dentro(sitio, contexto); si devuelve false, no sale. deshacible(texto, deshacer): el aviso con «Deshacer».
+       * NUCLEO_VISTAS.<nombre>.dentro(sitio, contexto); si devuelve false, no sale. T1090: con «enTarjetas», una vez en cada tarjeta
+       * del relacionado de «junto», y el contexto lleva «tarjeta», su fila con los códigos. deshacible(texto, deshacer): el aviso con «Deshacer».
        */
       var vistasCargando = {};
       var vistasArranque = []; // T0792: [{ x, fn }] las vistas con «cargar», ya cargadas al abrir la sección
@@ -3547,6 +3590,12 @@
           sc.onerror = function () { delete vistasCargando[nom]; ko(new Error('no se ha podido cargar ' + x.vista + '.')); };
           document.head.appendChild(sc);
         })));
+      }
+      /** T0808 · La vista de un ARRIBA si ya está cargada; si no, null y la carga (al llegar, repinta). Si falla, la sección sigue sin ella. */
+      function vistaArriba(x) {
+        var fn = (window.NUCLEO_VISTAS || {})[nombreVista(x.vista)];
+        if (!fn && !x._pedida) { x._pedida = true; cargarVista(x).then(function () { if (S.leido) pintar(); }, function () {}); }
+        return fn || null;
       }
       function ctxVista(x, a, f, crudo, desde) {
         f = f || {}; crudo = crudo || {};
@@ -3608,7 +3657,8 @@
         // T1003: los que abren una vista encima (la tela en sus ambientes): junto a su campo («junto») o, si no, en el pie;
         // apagados, con su «falta» debajo, cuando la fila no cumple su «si» (sin foto no hay nada que pintar).
         var accVista = acc.filter(function (x) { return x.vista && !x.dentro; }), vistaPuesta = [];
-        var accDentro = acc.filter(function (x) { return x.vista && x.dentro; }); // T0788
+        var accDentro = acc.filter(function (x) { return x.vista && x.dentro && !x.enTarjetas; }); // T0788
+        var filasTarjeta = []; // T1090: la fila de cada hueco de una vista con «enTarjetas»
         var botonVista = function (x) {
           var apa = vistaApagada(x, f, hoy);
           return '<div class="li-vista"><button type="button" class="u-btn" data-vista="' + acc.indexOf(x) + '"' + (apa ? ' disabled' : '') + '>' + texto(x.titulo) + '</button>' +
@@ -3771,7 +3821,11 @@
             return src ? '<img class="li-mini" src="' + texto(src) + '" alt="" referrerpolicy="no-referrer" loading="lazy" data-li-foto>' : '<span class="li-mini li-mini-vacia" aria-hidden="true"></span>';
           };
           if (!rs.length) cuerpo = '<p class="u-vacio">' + texto(r.vacio || 'Nada todavía.') + '</p>';
-          else if (r.tarjeta) cuerpo = tarjetas(r, otro, rs, max);
+          else if (r.tarjeta) cuerpo = tarjetas(r, otro, rs, max, function (x) {
+            return acc.filter(function (y) { return y.vista && y.enTarjetas && y.junto === r.titulo; }).map(function (y) {
+              return '<div class="li-rt-v" data-dentro="' + acc.indexOf(y) + '" data-tarjeta="' + (filasTarjeta.push(x) - 1) + '" hidden></div>';
+            }).join('');
+          });
           else if (conEd && r.datos) {
             // Cada fila como en la ficha; lo que se edita, leído y tocándolo; lo vacío que se edita, en «Sin rellenar».
             cuerpo = rs.map(function (x, i) {
@@ -3830,6 +3884,8 @@
           // T0731 (R68): con «tras», justo detrás de ese apartado de la ficha («Su seguimiento», tras «En qué punto está»); si no
           // está (la vista para un cliente, un alta), en su sitio de siempre.
           var gTras = r.tras === undefined ? -1 : grupos.map(function (g) { return g.titulo; }).indexOf(r.tras), marca = '<!--li-tras-' + gTras + '-->';
+          // T0800: una vista con «dentro» y «junto» el título de este relacionado, justo detrás (y con él, si va «tras» otro).
+          accDentro.forEach(function (x) { if (x.junto === r.titulo) secH += '<section class="li-fgrupo" data-dentro="' + acc.indexOf(x) + '" hidden></section>'; });
           if (gTras >= 0 && h.indexOf(marca) >= 0) h = h.replace(marca, function () { return secH + marca; }); else h += secH;
         });
         h = h.replace(/<!--li-tras-\d+-->/g, '');
@@ -3869,9 +3925,12 @@
         });
         // T0788: una vista con «dentro» se pinta en su sitio de la ficha; si no carga, la ficha sigue igual sin ella.
         [].forEach.call(vent.querySelectorAll('[data-dentro]'), function (sitio) {
-          var x = acc[+sitio.getAttribute('data-dentro')];
+          var x = acc[+sitio.getAttribute('data-dentro')], ft = filasTarjeta[sitio.getAttribute('data-tarjeta')];
           cargarVista(x).then(function (fn) {
-            if (sitio.isConnected && typeof fn.dentro === 'function') sitio.hidden = fn.dentro(sitio, ctxVista(x, a, f, crudo)) === false;
+            if (!sitio.isConnected || typeof fn.dentro !== 'function') return;
+            var o = ctxVista(x, a, f, crudo);
+            if (ft) o.tarjeta = ft.__crudo || ft; // T1090
+            sitio.hidden = fn.dentro(sitio, o) === false;
           }, function () {});
         });
         [].forEach.call(vent.querySelectorAll('[data-accion]'), function (b) {
@@ -3927,6 +3986,12 @@
           d.parentNode.replaceChild(n, d);
           return n;
         }
+        /** T1082 · Un desplegable de los de elegir.js, con su lista ya abierta (de un toque). false: no es de esos (o no está la pieza). */
+        function abrirLista(i) {
+          if (!i.hasAttribute('data-elegir') || !window.UElegir || !window.UElegir.abrir) return false;
+          window.UElegir.abrir(i);
+          return true;
+        }
         /** T0651 · Tocar un dato: su campo en su sitio, con lo de ahora; uno de una ruta dice dónde se guarda. Al salir, se guarda y se vuelve a leer. */
         function abrirDato(c) {
           var d = datoDe(c); if (!d || !actual) return;
@@ -3937,6 +4002,7 @@
           if (av) { var nt = document.createElement('span'); nt.className = 'u-nota li-ed-aviso'; nt.textContent = av; u.appendChild(nt); }
           d.parentNode.replaceChild(u, d);
           var i = u.querySelector('input,select,textarea'); if (!i) return;
+          if (abrirLista(i)) return; // T1082
           i.focus();
           if (i.tagName === 'SELECT') { try { if (i.showPicker) i.showPicker(); } catch (e) {} }
           else if (i.select && i.type !== 'date') i.select();
@@ -4008,6 +4074,16 @@
             var c = ev.target.getAttribute && ev.target.getAttribute('data-c');
             if (ev.key === 'Enter' && c && ev.target.tagName === 'INPUT' && ev.target.closest('[data-abierto]')) { ev.preventDefault(); cerrarDato(c); var dd = datoDe(c); if (dd) dd.focus(); }
           });
+          // T1082: cerrar la lista (elegir.js) sin elegir vuelve a leer el dato; si se ha elegido, ya lo ha cerrado su «change».
+          en('u-elegir-cerrar', function (ev) {
+            var i = ev.target, c = i.getAttribute('data-c'); if (!c || !i.closest('[data-abierto]')) return;
+            setTimeout(function () {
+              var u = vent.contains(i) && i.closest('[data-abierto]'); if (!u || i._elegir.getAttribute('aria-expanded') === 'true') return;
+              var foco = u.contains(document.activeElement);
+              cerrarDato(c);
+              var d = foco && datoDe(c); if (d) d.focus({ preventScroll: true });
+            }, 0);
+          });
           // Al salir de un campo abierto (o de uno de «Sin rellenar» ya escrito), se guarda y se vuelve a leer como texto.
           en('focusout', function (ev) {
             var i = ev.target, c = i.getAttribute && i.getAttribute('data-c'); if (!c) return;
@@ -4064,8 +4140,9 @@
           el.parentNode.replaceChild(u, el);
           var i = u.querySelector('input,select,textarea'); if (!i) return;
           var b2 = u.querySelector('[data-dos-v][aria-pressed=true]') || u.querySelector('[data-dos-v]'); // T0746: Sí | No, al primero
-          if (b2) b2.focus(); else i.focus();
-          if (b2) { /* sus botones */ } else if (i.tagName === 'SELECT') { try { if (i.showPicker) i.showPicker(); } catch (e) {} } else if (i.select && i.type !== 'date') i.select();
+          var lst = !b2 && abrirLista(i); // T1082
+          if (b2) b2.focus(); else if (!lst) i.focus();
+          if (b2 || lst) { /* sus botones */ } else if (i.tagName === 'SELECT') { try { if (i.showPicker) i.showPicker(); } catch (e) {} } else if (i.select && i.type !== 'date') i.select();
           var hecho = false;
           function cerrar(sin) {
             if (hecho) return;
@@ -4083,6 +4160,7 @@
             }, function (e2) { ctx.aviso('No se ha guardado ' + campo(ra, c).titulo.toLowerCase() + ': ' + sinPrefijo(e2)); rehacer(); });
           }
           if (i.tagName === 'SELECT') i.addEventListener('change', function () { cerrar(false); });
+          if (lst) i.addEventListener('u-elegir-cerrar', function () { setTimeout(function () { if (!hecho && i._elegir.getAttribute('aria-expanded') !== 'true') cerrar(false); }, 0); });
           i.addEventListener('keydown', function (ev) {
             if (ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); cerrar(true); }
             else if (ev.key === 'Enter' && i.tagName === 'INPUT') { ev.preventDefault(); cerrar(false); }
@@ -4643,6 +4721,13 @@
         if (apl) {
           var dpl = apl.parentNode;
           (S.arribaAbierta = S.arribaAbierta || {})[dpl.getAttribute('data-arriba-pl')] = !dpl.open;
+          return;
+        }
+        // T0808: lo de una fila que pinta su vista (los interesados del catálogo), lo hace ella.
+        var av = ev.target.closest('[data-arriba-v]');
+        if (av) {
+          var bv = ev.target.closest('button'), xv = ap().arriba[+av.getAttribute('data-arriba-v')], fv = xv && filaDe(xv.tabla, av.getAttribute('data-arriba-id'));
+          if (bv && fv) (window.NUCLEO_VISTAS || {})[nombreVista(xv.vista)].clic(bv, fv, ctxVista(xv, ap(), null, null, 'arriba'));
           return;
         }
         // T0710: un botón de lo de arriba (Voy / No voy): cambia esa fila de su tabla y lo dice; deja de salir sola.

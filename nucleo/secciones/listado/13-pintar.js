@@ -54,9 +54,9 @@
         var fs = filtrar(a, vista, todas, { hoy: hoy, q: S.q, aviso: S.aviso, filtros: S.filtros, valores: VAL, orden: S.orden });
         html = html.replace('@@CUENTA@@', texto(cuenta(a, vista, fs.length, deVista.length)));
         html += '<div class="li-barra">' + (MIAS && !miasArriba ? '<div class="li-mias" role="group" aria-label="De quién">' + [['mias', 'Mías'], ['todas', 'Todas']].map(function (o) {
-          return '<button type="button" data-mias="' + o[0] + '" aria-pressed="' + (S.mias === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '<div class="li-buscar"><label class="u-oculto" for="li-q">Buscar</label><input id="li-q" type="search" placeholder="Buscar en ' + texto((a.titulo || '').toLowerCase()) + '" value="' + texto(S.q) + '" autocomplete="off"></div>' +
-          (disp.length ? '<button type="button" class="u-btn li-filtrar" data-filtrar aria-haspopup="dialog"' + (nf ? ' aria-pressed="true"' : '') + '>' + ICONO_FILTRO + '<span class="li-bt">Filtrar</span>' + (nf ? ' <span class="li-nf" aria-label="' + nf + (nf === 1 ? ' puesto' : ' puestos') + '">' + nf + '</span>' : '') + '</button>' : '') +
-          (a.crear && editables(a).length && !vista.cliente ? '<button type="button" class="u-btn u-btn-accion li-nueva" data-nueva aria-label="Añadir"' + (altasVista(a).length ? ' aria-haspopup="menu" aria-expanded="' + !!S.altaMenu + '"' : '') + '>' + ICONO_MAS + '<span class="li-bt">Añadir</span></button>' : '') + '</div>';
+          return '<button type="button" data-mias="' + o[0] + '" aria-pressed="' + (S.mias === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '<div class="li-buscar" data-cab-buscar><label class="u-oculto" for="li-q">Buscar</label><input id="li-q" type="search" placeholder="Buscar en ' + texto((a.titulo || '').toLowerCase()) + '" value="' + texto(S.q) + '" autocomplete="off"></div>' +
+          (disp.length ? '<button type="button" class="u-btn li-filtrar" data-filtrar data-cab-filtrar aria-haspopup="dialog"' + (nf ? ' aria-pressed="true"' : '') + '>' + ICONO_FILTRO + '<span class="li-bt">Filtrar</span>' + (nf ? ' <span class="li-nf" aria-label="' + nf + (nf === 1 ? ' puesto' : ' puestos') + '">' + nf + '</span>' : '') + '</button>' : '') +
+          (a.crear && editables(a).length && !vista.cliente ? '<button type="button" class="u-btn u-btn-accion li-nueva" data-nueva data-barra-mas aria-label="Añadir"' + (altasVista(a).length ? ' aria-haspopup="menu" aria-expanded="' + !!S.altaMenu + '"' : '') + '>' + ICONO_MAS + '<span class="li-bt">Añadir</span></button>' : '') + '</div>';
         // T0792: con botones de vista con «alta» (la cámara de Mis telas), «Añadir» abre un menú: el alta de siempre y cada vista.
         // Va dentro de la barra, flotando bajo el botón.
         if (S.altaMenu && a.crear && !vista.cliente && altasVista(a).length) {
@@ -100,10 +100,13 @@
         if (!vista.cliente) a.arriba.forEach(function (x, ix) {
           var fsa = filasArriba(x, filas(x.tabla), hoy);
           if (!fsa.length) return;
-          var abierta = S.arribaAbierta && S.arribaAbierta[ix] !== undefined ? S.arribaAbierta[ix] : !(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+          var fnv = x.vista ? vistaArriba(x) : null; // T0808: mientras carga su JS, no sale
+          if (x.vista && !fnv) return;
+          var abierta = S.arribaAbierta && S.arribaAbierta[ix] !== undefined ? S.arribaAbierta[ix] : x.abierta || !(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
           html += '<details class="li-arriba-pl" data-arriba-pl="' + ix + '"' + (abierta ? ' open' : '') + '><summary><b>' + num(fsa.length, 0) + '</b> ' +
             texto(fsa.length === 1 ? x.filas[0] : x.filas[1]) + '</summary>';
           fsa.forEach(function (f) {
+            if (fnv) { html += '<div data-arriba-v="' + ix + '" data-arriba-id="' + texto(f[x.clave]) + '">' + fnv.fila(f, ctxVista(x, a, null, null, 'arriba')) + '</div>'; return; }
             var l = lineaArriba(x, f, hoy), id = f[x.clave];
             html += '<div class="li-arriba-av" role="group" aria-label="' + texto(l.titulo) + '">' +
               '<div class="li-arriba-tx">' + (l.etiqueta ? '<span class="li-arriba-et">' + texto(l.etiqueta) + '</span>' : '') +
@@ -126,10 +129,11 @@
         // Si no ha cambiado nada (un refresco por detrás con lo mismo), no se rehace: un toque a medias en una fila no se pierde.
         if (html === pintado) return;
         pintado = html;
-        var foco = document.activeElement && document.activeElement.id === 'li-q' ? document.activeElement.selectionStart : null;
+        // T1085: solo si el buscador se ve: si ya se ha bajado por la lista, el iPhone subiría la pantalla para enseñarlo.
+        var iq = document.activeElement, foco = iq && iq.id === 'li-q' && iq.getBoundingClientRect().bottom > 0 ? iq.selectionStart : null;
         cont.innerHTML = html;
         if (abierta && velo.classList.contains('li-v-ficha')) marcarAbierta(abierta.id); // T0679: la fila de la ficha abierta, marcada
-        if (foco !== null) { var q = cont.querySelector('#li-q'); q.focus(); try { q.setSelectionRange(foco, foco); } catch (e) {} }
+        if (foco !== null) { var q = cont.querySelector('#li-q'); q.focus({ preventScroll: true }); try { q.setSelectionRange(foco, foco); } catch (e) {} }
         colocarMenu();
       }
 

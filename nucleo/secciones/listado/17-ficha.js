@@ -8,7 +8,8 @@
        * filas, fila, crear, actualizar), llamar (el de la sección: archivo_subir…), repintar (la lista) y desde: «ficha», «alta»
        * (el «Añadir» de la lista, sin fila), «cargar» (al abrir la sección) o «aviso» (la línea de la vista sobre la lista).
        * T0788 · Con «dentro», la vista no lleva botón: se pinta en la ficha, tras el apartado de «junto», con su
-       * NUCLEO_VISTAS.<nombre>.dentro(sitio, contexto); si devuelve false, no sale. deshacible(texto, deshacer): el aviso con «Deshacer».
+       * NUCLEO_VISTAS.<nombre>.dentro(sitio, contexto); si devuelve false, no sale. T1090: con «enTarjetas», una vez en cada tarjeta
+       * del relacionado de «junto», y el contexto lleva «tarjeta», su fila con los códigos. deshacible(texto, deshacer): el aviso con «Deshacer».
        */
       var vistasCargando = {};
       var vistasArranque = []; // T0792: [{ x, fn }] las vistas con «cargar», ya cargadas al abrir la sección
@@ -34,6 +35,12 @@
           sc.onerror = function () { delete vistasCargando[nom]; ko(new Error('no se ha podido cargar ' + x.vista + '.')); };
           document.head.appendChild(sc);
         })));
+      }
+      /** T0808 · La vista de un ARRIBA si ya está cargada; si no, null y la carga (al llegar, repinta). Si falla, la sección sigue sin ella. */
+      function vistaArriba(x) {
+        var fn = (window.NUCLEO_VISTAS || {})[nombreVista(x.vista)];
+        if (!fn && !x._pedida) { x._pedida = true; cargarVista(x).then(function () { if (S.leido) pintar(); }, function () {}); }
+        return fn || null;
       }
       function ctxVista(x, a, f, crudo, desde) {
         f = f || {}; crudo = crudo || {};
@@ -95,7 +102,8 @@
         // T1003: los que abren una vista encima (la tela en sus ambientes): junto a su campo («junto») o, si no, en el pie;
         // apagados, con su «falta» debajo, cuando la fila no cumple su «si» (sin foto no hay nada que pintar).
         var accVista = acc.filter(function (x) { return x.vista && !x.dentro; }), vistaPuesta = [];
-        var accDentro = acc.filter(function (x) { return x.vista && x.dentro; }); // T0788
+        var accDentro = acc.filter(function (x) { return x.vista && x.dentro && !x.enTarjetas; }); // T0788
+        var filasTarjeta = []; // T1090: la fila de cada hueco de una vista con «enTarjetas»
         var botonVista = function (x) {
           var apa = vistaApagada(x, f, hoy);
           return '<div class="li-vista"><button type="button" class="u-btn" data-vista="' + acc.indexOf(x) + '"' + (apa ? ' disabled' : '') + '>' + texto(x.titulo) + '</button>' +
@@ -258,7 +266,11 @@
             return src ? '<img class="li-mini" src="' + texto(src) + '" alt="" referrerpolicy="no-referrer" loading="lazy" data-li-foto>' : '<span class="li-mini li-mini-vacia" aria-hidden="true"></span>';
           };
           if (!rs.length) cuerpo = '<p class="u-vacio">' + texto(r.vacio || 'Nada todavía.') + '</p>';
-          else if (r.tarjeta) cuerpo = tarjetas(r, otro, rs, max);
+          else if (r.tarjeta) cuerpo = tarjetas(r, otro, rs, max, function (x) {
+            return acc.filter(function (y) { return y.vista && y.enTarjetas && y.junto === r.titulo; }).map(function (y) {
+              return '<div class="li-rt-v" data-dentro="' + acc.indexOf(y) + '" data-tarjeta="' + (filasTarjeta.push(x) - 1) + '" hidden></div>';
+            }).join('');
+          });
           else if (conEd && r.datos) {
             // Cada fila como en la ficha; lo que se edita, leído y tocándolo; lo vacío que se edita, en «Sin rellenar».
             cuerpo = rs.map(function (x, i) {
@@ -317,6 +329,8 @@
           // T0731 (R68): con «tras», justo detrás de ese apartado de la ficha («Su seguimiento», tras «En qué punto está»); si no
           // está (la vista para un cliente, un alta), en su sitio de siempre.
           var gTras = r.tras === undefined ? -1 : grupos.map(function (g) { return g.titulo; }).indexOf(r.tras), marca = '<!--li-tras-' + gTras + '-->';
+          // T0800: una vista con «dentro» y «junto» el título de este relacionado, justo detrás (y con él, si va «tras» otro).
+          accDentro.forEach(function (x) { if (x.junto === r.titulo) secH += '<section class="li-fgrupo" data-dentro="' + acc.indexOf(x) + '" hidden></section>'; });
           if (gTras >= 0 && h.indexOf(marca) >= 0) h = h.replace(marca, function () { return secH + marca; }); else h += secH;
         });
         h = h.replace(/<!--li-tras-\d+-->/g, '');

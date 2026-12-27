@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#FAFAF7">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../marca.css?v=69def98ced">
-<link rel="stylesheet" href="catalogo.css?v=97d8b10785">
+<link rel="stylesheet" href="catalogo.css?v=a76e80c391">
 <script>
   window.KANBAN = {
     clave: 'telas',
@@ -39,16 +39,18 @@
 </head>
 <body class="ca">
 <div class="ca-env">
-  <header class="ca-cab"><h1 class="ca-marca">Marta Canela</h1></header>
+  <header class="ca-cab"><h1 class="ca-marca">Marta Canela</h1><div class="ca-idioma" role="group" aria-label="Idioma · Language"><button type="button" data-idioma="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-idioma="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></header>
 </div>
 <div class="ca-barra" id="ca-barra" hidden><div class="ca-env">
-  <div class="ca-filtros" id="ca-filtros" role="group" aria-label="Técnica"></div>
-  <input id="ca-buscar" type="search" placeholder="Buscar color, lino, ikat…" aria-label="Buscar en el catálogo" autocomplete="off">
+  <div class="ca-filtros" id="ca-filtros" role="group" aria-label="Técnica" data-t-aria="Técnica"></div>
+  <input id="ca-buscar" type="search" placeholder="Buscar color, lino, ikat…" aria-label="Buscar en el catálogo" data-t-placeholder="Buscar color, lino, ikat…" data-t-aria="Buscar en el catálogo" autocomplete="off">
 </div></div>
-<main class="ca-env ca-principal" id="ca-principal"><p class="ca-nota">Cargando el catálogo…</p></main>
+<main class="ca-env ca-principal" id="ca-principal"><p class="ca-nota" data-t="Cargando el catálogo…">Cargando el catálogo…</p></main>
 <div class="ca-velo" id="ca-velo" hidden></div>
 <aside class="ca-ficha" id="ca-ficha" hidden role="dialog" aria-modal="true" aria-labelledby="ca-ficha-titulo"></aside>
 <script src="../../kanban4/google.js?v=c9f21f6d17"></script>
-<script src="catalogo.js?v=ee4211aed3"></script>
+<script src="../ambientes/ambientes.js?v=e11b419de2"></script>
+<script src="idioma.js?v=469bc8eb81"></script>
+<script src="catalogo.js?v=042eea40e7"></script>
 </body>
 </html>

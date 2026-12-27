@@ -15,7 +15,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Hoy",
    "icono": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "dcfebe39dc",
+   "version": "15ee411dbc",
    "perfiles": "todos",
    "config": {
     "TABLA": "SEGUIMIENTO",
@@ -421,6 +421,41 @@ window.NUCLEO_MONTAJE = {
     "RESUMEN": {},
     "ARRIBA": [
      {
+      "tabla": "INTERESADOS",
+      "fecha": "FECHA",
+      "filas": [
+       "interesado desde el catálogo",
+       "interesados desde el catálogo"
+      ],
+      "vista": "telas/interesados/interesados.js",
+      "tablas": [
+       {
+        "tabla": "TELAS"
+       },
+       {
+        "tabla": "DISENOS"
+       },
+       {
+        "tabla": "ESTADOS_TELA"
+       },
+       {
+        "tabla": "MARCAS"
+       },
+       {
+        "tabla": "PERSONAS"
+       },
+       {
+        "tabla": "FASES"
+       }
+      ],
+      "api": [
+       "interesado_pasar",
+       "interesado_volver"
+      ],
+      "abierta": true,
+      "version": "73021cf386"
+     },
+     {
       "tabla": "FERIAS",
       "seccion": "ferias",
       "si": [
@@ -505,6 +540,15 @@ window.NUCLEO_MONTAJE = {
      "mas": false
     },
     "SOLO_LEER": [],
+    "ANADIR": {
+     "tablas": [
+      "TEMAS",
+      "FORMATOS"
+     ],
+     "perfiles": [
+      "equipo"
+     ]
+    },
     "PREFERENCIAS": "",
     "_refs": {
      "SEGUIMIENTO": {
@@ -539,6 +583,21 @@ window.NUCLEO_MONTAJE = {
       "ID_REGION": "REGIONES",
       "ID_A_TRAVES_DE": "PROVEEDORES"
      },
+     "INTERESADOS": {},
+     "TELAS": {
+      "ID_DISENO": "DISENOS",
+      "ID_ESTADO": "ESTADOS_TELA",
+      "ID_SIMULACION": "SIMULACIONES",
+      "ID_DIBUJO": "DIBUJOS",
+      "ID_COLOR": "COLORES",
+      "ID_COLOR_2": "COLORES"
+     },
+     "DISENOS": {
+      "ID_TECNICA": "TECNICAS",
+      "ID_PROVEEDOR": "PROVEEDORES"
+     },
+     "ESTADOS_TELA": {},
+     "FASES": {},
      "FERIAS": {
       "ID_PRIORIDAD": "PRIORIDADES"
      },
@@ -551,7 +610,6 @@ window.NUCLEO_MONTAJE = {
      "ESTADOS_TAREA": {},
      "FORMATOS": {},
      "OTROS_CONTACTOS": {},
-     "FASES": {},
      "TIPOS_MARCA": {},
      "PRIORIDADES": {},
      "VIAS": {},
@@ -559,24 +617,19 @@ window.NUCLEO_MONTAJE = {
      "ESTADOS_PROVEEDOR": {},
      "TIPOS_PROVEEDOR": {},
      "REGIONES": {},
-     "TELAS": {
-      "ID_DISENO": "DISENOS",
-      "ID_ESTADO": "ESTADOS_TELA",
-      "ID_SIMULACION": "SIMULACIONES"
-     },
-     "DISENOS": {
-      "ID_TECNICA": "TECNICAS",
-      "ID_PROVEEDOR": "PROVEEDORES"
-     },
-     "ESTADOS_TELA": {},
-     "SIMULACIONES": {}
+     "SIMULACIONES": {},
+     "DIBUJOS": {},
+     "COLORES": {},
+     "TECNICAS": {}
     },
     "_hay": {
      "historial_fila": true
     }
    },
    "api": [
-    "historial_fila"
+    "historial_fila",
+    "interesado_pasar",
+    "interesado_volver"
    ],
    "base": "LISTADO",
    "cifra": {
@@ -608,6 +661,16 @@ window.NUCLEO_MONTAJE = {
      "ID_ESTADO": "ESTADOS_TAREA",
      "ID_TIPO": "TIPOS_SEGUIMIENTO"
     },
+    "mas": [
+     {
+      "tabla": "INTERESADOS",
+      "donde": {},
+      "si": [],
+      "dias": null,
+      "directo": [],
+      "que": "desde el catálogo"
+     }
+    ],
     "mias": {
      "campo": "PARA",
      "sinNadie": [
@@ -622,7 +685,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Marcas",
    "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.9 2.6 2.6 3 5.2\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "dcfebe39dc",
+   "version": "15ee411dbc",
    "perfiles": "todos",
    "config": {
     "TABLA": "MARCAS",
@@ -911,6 +974,10 @@ window.NUCLEO_MONTAJE = {
       "crear": true,
       "alta": [
        "SU_TELA",
+       "USO",
+       "COMPOSICION",
+       "ID_TECNICA",
+       "ANCHO",
        "PRECIO_A_BATIR",
        "ID_TIPO_PRECIO",
        "ID_DISENO"
@@ -931,9 +998,7 @@ window.NUCLEO_MONTAJE = {
       "tarjeta": {
        "titulo": "SU_TELA",
        "linea": [
-        "HOY",
-        "PROPUESTA",
-        "HUECO"
+        "HOY"
        ],
        "debajo": [
         "ID_ESTADO"
@@ -945,10 +1010,24 @@ window.NUCLEO_MONTAJE = {
         ],
         "filas": [
          {
+          "titulo": "Tela",
+          "campos": [
+           "SU_TELA",
+           "ID_DISENO"
+          ]
+         },
+         {
           "titulo": "Composición",
           "campos": [
            "COMPOSICION",
            "ALT_COMPOSICION"
+          ]
+         },
+         {
+          "titulo": "Técnica",
+          "campos": [
+           "ID_TECNICA",
+           "ID_DISENO.ID_TECNICA"
           ]
          },
          {
@@ -998,7 +1077,8 @@ window.NUCLEO_MONTAJE = {
         "titulo": "Tu alternativa (de Mis telas)"
        },
        "USO": {
-        "titulo": "Para"
+        "titulo": "Para",
+        "ayuda": "Para qué la usa (cabeceros, cojines, sillas…): el peso que pide sale de tu tabla de gramajes."
        },
        "ANCHO": {
         "titulo": "Ancho (cm)"
@@ -1025,54 +1105,37 @@ window.NUCLEO_MONTAJE = {
         "tipo": "nota"
        },
        "MI_COSTE": {
-        "envio": "$ENVIO",
-        "titulo": "Te cuesta",
+        "envio": "$ARANCEL",
+        "falta": "Falta el arancel",
+        "titulo": "Te cuesta (sin envío)",
         "tipo": "importe",
         "unidad": "€/m",
         "calculo": [
-         "redondear",
+         "+",
          [
-          "+",
+          "redondear",
           [
            "/",
            "ID_DISENO.COSTE_INR",
            "$RUPIAS"
           ],
-          "$ENVIO"
+          2
          ],
-         2
-        ]
-       },
-       "HUECO": {
-        "titulo": "Hasta su precio",
-        "tipo": "importe",
-        "unidad": "€/m",
-        "signo": {
-         "mas": "Hasta su precio te quedan {}",
-         "menos": "Tu coste ya pasa su precio en {}",
-         "cero": "Tu coste es su precio"
-        },
-        "calculo": [
-         "o",
          [
-          "-",
+          "redondear",
           [
            "*",
            [
             "/",
-            "PRECIO_A_BATIR",
-            "ANCHO"
+            "ID_DISENO.COSTE_INR",
+            "$RUPIAS"
            ],
-           "ID_DISENO.ANCHO"
+           "$ARANCEL"
           ],
-          "MI_COSTE"
-         ],
-         [
-          "-",
-          "PRECIO_A_BATIR",
-          "MI_COSTE"
+          2
          ]
-        ]
+        ],
+        "ayuda": "Lo que pagas al proveedor más el arancel, sin envío: ese depende de cada pedido."
        },
        "M2_SU": {
         "titulo": "Por m²",
@@ -1102,34 +1165,16 @@ window.NUCLEO_MONTAJE = {
          ]
         ]
        },
-       "A_TU_ANCHO": {
-        "titulo": "A tu ancho",
-        "tipo": "importe",
-        "unidad": "€/m",
-        "calculo": [
-         "*",
-         [
-          "/",
-          "PRECIO_A_BATIR",
-          "ANCHO"
-         ],
-         "ID_DISENO.ANCHO"
-        ]
-       },
        "HOY": {
         "titulo": "Hoy",
         "plantilla": {
          "segun": "ID_TIPO_PRECIO",
          "casos": {
-          "Objetivo": "Su objetivo: {PRECIO_A_BATIR}[ ({ID_COMPETIDOR})][ · a tu ancho, {A_TU_ANCHO}]",
-          "Catálogo": "En catálogo[ ({ID_COMPETIDOR})]: {PRECIO_A_BATIR}[ · a tu ancho, {A_TU_ANCHO}]"
+          "Objetivo": "Su objetivo: {PRECIO_A_BATIR}[ ({ID_COMPETIDOR})]",
+          "Catálogo": "En catálogo[ ({ID_COMPETIDOR})]: {PRECIO_A_BATIR}"
          },
-         "otro": "Hoy paga {PRECIO_A_BATIR}[ ({ID_COMPETIDOR})][ · a tu ancho, {A_TU_ANCHO}]"
+         "otro": "Hoy paga {PRECIO_A_BATIR}[ ({ID_COMPETIDOR})]"
         }
-       },
-       "PROPUESTA": {
-        "titulo": "Tu alternativa",
-        "plantilla": "{ID_DISENO}[: te cuesta {MI_COSTE}]"
        },
        "PRECIO_SU": {
         "titulo": "Precio",
@@ -1156,12 +1201,23 @@ window.NUCLEO_MONTAJE = {
           }
          }
         }
+       },
+       "COMPOSICION": {
+        "titulo": "Composición",
+        "ayuda": "En %: «60 % algodón · 40 % poliéster». Con ella, Hacer oferta compara solo con tus telas equivalentes."
+       },
+       "ID_TECNICA": {
+        "titulo": "Técnica",
+        "ayuda": "Cómo está hecha: bordado, estampado, liso… Vacía, la app la saca del nombre de su tela."
+       },
+       "ID_DISENO.ID_TECNICA": {
+        "titulo": "Técnica"
        }
       },
       "max": 5
      },
      {
-      "titulo": "Precios propuestos",
+      "titulo": "Ofertas",
       "tabla": "PROPUESTAS",
       "campo": "ID_MARCA",
       "con": "ID",
@@ -1171,16 +1227,24 @@ window.NUCLEO_MONTAJE = {
       ],
       "orden": "-FECHA",
       "max": 5,
-      "quitar": "admin",
+      "seccion": "precio",
+      "clave": "ID_OFERTA",
       "nombre": "ID_TELA",
       "columnas": [
+       "ID_OFERTA",
        "ID_TELA",
        "ID_TELA.COLOR",
        "PRECIO",
+       "METROS",
+       "ENVIO",
+       "COBRO_ENVIO",
        "FECHA",
        "NOTAS"
       ],
       "campos": {
+       "ID_OFERTA": {
+        "titulo": "Oferta"
+       },
        "ID_TELA": {
         "titulo": "Tela"
        },
@@ -1191,6 +1255,19 @@ window.NUCLEO_MONTAJE = {
         "titulo": "Precio",
         "tipo": "importe",
         "unidad": "€/m"
+       },
+       "METROS": {
+        "titulo": "Metros",
+        "tipo": "numero",
+        "unidad": "m"
+       },
+       "ENVIO": {
+        "titulo": "Su parte del envío",
+        "tipo": "importe",
+        "unidad": "€"
+       },
+       "COBRO_ENVIO": {
+        "titulo": "El envío, a la marca"
        },
        "FECHA": {
         "titulo": "Cuándo",
@@ -1213,7 +1290,8 @@ window.NUCLEO_MONTAJE = {
       "columnas": [
        "ID_TELA",
        "ID_TELA.COLOR",
-       "ESTADO"
+       "ESTADO",
+       "METROS"
       ],
       "campos": {
        "ID_TELA": {
@@ -1239,11 +1317,17 @@ window.NUCLEO_MONTAJE = {
          "Descartada": "apagado"
         },
         "siVacio": "Le interesa"
+       },
+       "METROS": {
+        "titulo": "Metros",
+        "tipo": "numero",
+        "unidad": "m"
        }
       },
       "vacio": "Ninguna todavía.",
       "editar": [
-       "ESTADO"
+       "ESTADO",
+       "METROS"
       ],
       "poner": {
        "ESTADO": "Le interesa"
@@ -1747,8 +1831,8 @@ window.NUCLEO_MONTAJE = {
        "tabla": "PROPUESTAS",
        "campo": "ID_MARCA",
        "filas": [
-        "precio propuesto",
-        "precios propuestos"
+        "oferta",
+        "ofertas"
        ]
       }
      ],
@@ -1762,6 +1846,37 @@ window.NUCLEO_MONTAJE = {
      }
     },
     "ACCIONES": [
+     {
+      "titulo": "Para enseñarle la próxima vez",
+      "vista": "telas/recomendar/recomendar.js",
+      "junto": "Telas que le interesan",
+      "dentro": true,
+      "api": [
+       "telas_recomendar"
+      ],
+      "version": "c922493dc2"
+     },
+     {
+      "titulo": "Tus equivalentes",
+      "vista": "telas/equivalentes/equivalentes.js",
+      "junto": "Comparativa",
+      "dentro": true,
+      "enTarjetas": true,
+      "tablas": [
+       "TELAS",
+       "DISENOS",
+       "TECNICAS",
+       "ESTADOS_TELA",
+       "AJUSTES",
+       "COMPOSICION",
+       "FIBRAS",
+       "PRODUCTOS",
+       "NECESIDADES",
+       "TIPOS_PRECIO",
+       "BASES"
+      ],
+      "version": "faa974f761"
+     },
      {
       "titulo": "Nueva tarea",
       "ir": "hoy",
@@ -1805,7 +1920,7 @@ window.NUCLEO_MONTAJE = {
       }
      },
      {
-      "titulo": "Calcular precio",
+      "titulo": "Hacer oferta",
       "ir": "precio",
       "con": {
        "marca": "ID"
@@ -1980,10 +2095,10 @@ window.NUCLEO_MONTAJE = {
       "fila": "AJUSTES",
       "columna": "RUPIAS_POR_EURO"
      },
-     "ENVIO": {
+     "ARANCEL": {
       "tabla": "AJUSTES",
       "fila": "AJUSTES",
-      "columna": "ENVIO_ARANCEL"
+      "columna": "ARANCEL"
      }
     },
     "PROHIBIDO": [
@@ -2013,6 +2128,15 @@ window.NUCLEO_MONTAJE = {
      "max": 3
     },
     "SOLO_LEER": [],
+    "ANADIR": {
+     "tablas": [
+      "TIPOS_MARCA",
+      "VIAS"
+     ],
+     "perfiles": [
+      "equipo"
+     ]
+    },
     "PREFERENCIAS": "",
     "_refs": {
      "MARCAS": {
@@ -2041,6 +2165,7 @@ window.NUCLEO_MONTAJE = {
      },
      "COMPARATIVA": {
       "ID_MARCA": "MARCAS",
+      "ID_TECNICA": "TECNICAS",
       "ID_COMPETIDOR": "COMPETIDORES",
       "ID_TIPO_PRECIO": "TIPOS_PRECIO",
       "ID_DISENO": "DISENOS",
@@ -2051,6 +2176,7 @@ window.NUCLEO_MONTAJE = {
       "ID_FIBRA": "FIBRAS"
      },
      "PROPUESTAS": {
+      "ID_OFERTA": "OFERTAS",
       "ID_MARCA": "MARCAS",
       "ID_TELA": "TELAS"
      },
@@ -2077,6 +2203,7 @@ window.NUCLEO_MONTAJE = {
      },
      "OTROS_CONTACTOS": {},
      "SI_NO": {},
+     "TECNICAS": {},
      "COMPETIDORES": {},
      "TIPOS_PRECIO": {},
      "DISENOS": {
@@ -2085,24 +2212,32 @@ window.NUCLEO_MONTAJE = {
      },
      "ESTADOS_COMPARATIVA": {},
      "FIBRAS": {},
+     "OFERTAS": {
+      "ID_MARCA": "MARCAS"
+     },
      "TELAS": {
       "ID_DISENO": "DISENOS",
       "ID_ESTADO": "ESTADOS_TELA",
-      "ID_SIMULACION": "SIMULACIONES"
+      "ID_SIMULACION": "SIMULACIONES",
+      "ID_DIBUJO": "DIBUJOS",
+      "ID_COLOR": "COLORES",
+      "ID_COLOR_2": "COLORES"
      },
      "ESTADOS_PROVEEDOR": {},
      "TIPOS_PROVEEDOR": {},
      "REGIONES": {},
-     "TECNICAS": {},
      "ESTADOS_TELA": {},
-     "SIMULACIONES": {}
+     "SIMULACIONES": {},
+     "DIBUJOS": {},
+     "COLORES": {}
     },
     "_hay": {
      "historial_fila": true
     }
    },
    "api": [
-    "historial_fila"
+    "historial_fila",
+    "telas_recomendar"
    ],
    "base": "LISTADO"
   },
@@ -2112,7 +2247,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Mis telas",
    "icono": "<path d=\"M4 5h12a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12\"/><path d=\"M4 5v14\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "dcfebe39dc",
+   "version": "15ee411dbc",
    "perfiles": [
     "equipo"
    ],
@@ -2124,6 +2259,7 @@ window.NUCLEO_MONTAJE = {
     "COLUMNAS": [
      "ENLACE_FOTO",
      "ID_DISENO.ID_TECNICA",
+     "ID_DISENO.NOMBRE_DISENO",
      "COLOR",
      "ID_DISENO.ANCHO",
      "ID_DISENO.GSM",
@@ -2143,12 +2279,16 @@ window.NUCLEO_MONTAJE = {
      "ID",
      "COLOR",
      "ID_DISENO",
+     "ID_DISENO.NOMBRE_DISENO",
      "ID_DISENO.ID_TECNICA",
      "ID_DISENO.ID_PROVEEDOR",
      "REF_PROVEEDOR",
      "FIBRAS",
      "PORTFOLIO",
-     "ID_ESTADO"
+     "ID_ESTADO",
+     "ID_DIBUJO",
+     "ID_COLOR",
+     "ID_COLOR_2"
     ],
     "CAMPOS": {
      "ENLACE_FOTO": {
@@ -2165,6 +2305,15 @@ window.NUCLEO_MONTAJE = {
      "ID_DISENO": {
       "titulo": "Diseño",
       "soloAlta": true
+     },
+     "ID_DISENO.NOMBRE_DISENO": {
+      "titulo": "Nombre del diseño",
+      "comun": [],
+      "ayuda": "Cómo lo llamas (Jaipur, Lotus…). Es el mismo para todos sus colores."
+     },
+     "NOMBRE_Y_COLOR": {
+      "titulo": "Color",
+      "plantilla": "[{ID_DISENO.NOMBRE_DISENO} · ]{COLOR}"
      },
      "ID_DISENO.ID_TECNICA": {
       "titulo": "Técnica"
@@ -2207,7 +2356,7 @@ window.NUCLEO_MONTAJE = {
       "tipo": "numero",
       "unidad": "₹/m",
       "privado": true,
-      "ayuda": "Lo que cobra el proveedor por metro, sin el envío. Vale para todos sus colores."
+      "ayuda": "Lo que cobra el proveedor por metro, sin arancel ni envío. Vale para todos sus colores."
      },
      "COSTE_INR": {
       "titulo": "Este color cuesta",
@@ -2246,23 +2395,36 @@ window.NUCLEO_MONTAJE = {
       }
      },
      "COSTE_ESPANA": {
-      "envio": "$ENVIO",
-      "titulo": "Te cuesta con el envío",
+      "envio": "$ARANCEL",
+      "falta": "Falta el arancel",
+      "titulo": "Te cuesta con el arancel",
       "tipo": "importe",
       "unidad": "€/m",
       "privado": true,
       "calculo": [
-       "redondear",
+       "+",
        [
-        "+",
+        "redondear",
         [
          "/",
          "COSTE",
          "$RUPIAS"
         ],
-        "$ENVIO"
+        2
        ],
-       2
+       [
+        "redondear",
+        [
+         "*",
+         [
+          "/",
+          "COSTE",
+          "$RUPIAS"
+         ],
+         "$ARANCEL"
+        ],
+        2
+       ]
       ],
       "desglose": [
        {
@@ -2278,12 +2440,34 @@ window.NUCLEO_MONTAJE = {
          "$RUPIAS"
         ]
        },
-       "+ envío",
+       "+",
        {
-        "calculo": "$ENVIO"
+        "calculo": [
+         "redondear",
+         [
+          "*",
+          "$ARANCEL",
+          100
+         ],
+         2
+        ],
+        "tipo": "numero",
+        "unidad": "%"
+       },
+       "de arancel",
+       {
+        "calculo": [
+         "*",
+         [
+          "/",
+          "COSTE",
+          "$RUPIAS"
+         ],
+         "$ARANCEL"
+        ]
        }
       ],
-      "ayuda": "El coste del proveedor en euros más el envío y el arancel de Ajustes. El precio para cada cliente lo pones tú."
+      "ayuda": "Lo que pagas al proveedor en euros más el arancel de Ajustes, sin envío: ese lo sabes en cada pedido. El precio para cada cliente lo pones tú."
      },
      "ID_DISENO.ID_PROVEEDOR": {
       "titulo": "Proveedor",
@@ -2298,7 +2482,7 @@ window.NUCLEO_MONTAJE = {
       "privado": true
      },
      "COSTE": {
-      "titulo": "Coste del proveedor (sin envío)",
+      "titulo": "Coste del proveedor (sin arancel ni envío)",
       "tipo": "numero",
       "unidad": "₹/m",
       "privado": true,
@@ -2322,6 +2506,31 @@ window.NUCLEO_MONTAJE = {
      },
      "ID_SIMULACION": {
       "titulo": "Simular con"
+     },
+     "ID_DIBUJO": {
+      "titulo": "Dibujo",
+      "ayuda": "Liso, rayas, flores… Lo propone Claude desde la foto y lo confirmas tú."
+     },
+     "ID_COLOR": {
+      "titulo": "Color principal",
+      "ayuda": "El del dibujo; en una lisa, el suyo. El tono exacto sigue en el nombre del color."
+     },
+     "ID_COLOR_2": {
+      "titulo": "Segundo color",
+      "ayuda": "El fondo, si tiene: «rombos taupe sobre crudo» → Blanco y crudo."
+     },
+     "CLASIFICACION": {
+      "titulo": "Dibujo y color",
+      "colores": {
+       "Propuesta": "medio",
+       "Dudosa": "medio",
+       "Confirmada": "bien"
+      }
+     },
+     "COLORES": {
+      "titulo": "Color",
+      "varios": true,
+      "plantilla": "{ID_COLOR}[, {ID_COLOR_2}]"
      },
      "PORTFOLIO": {
       "titulo": "Portfolio",
@@ -2385,6 +2594,24 @@ window.NUCLEO_MONTAJE = {
         "ID_FIBRA"
        ]
       }
+     },
+     "SIRVE_PARA": {
+      "titulo": "Sirve para",
+      "varios": true,
+      "sin": "Ningún producto",
+      "ayuda": "Sale de su peso y de tu tabla de gramajes por producto (Ajustes). Vacío: no tiene peso o ningún producto de tu tabla lo admite.",
+      "de": {
+       "tabla": "PRODUCTOS",
+       "rango": {
+        "valor": "ID_DISENO.GSM",
+        "desde": "GSM_DESDE",
+        "hasta": "GSM_HASTA"
+       },
+       "orden": "ORDEN",
+       "columnas": [
+        "NOMBRE"
+       ]
+      }
      }
     },
     "FICHA": [
@@ -2401,10 +2628,16 @@ window.NUCLEO_MONTAJE = {
       "titulo": "La tela",
       "campos": [
        "ID_DISENO",
+       "ID_DISENO.NOMBRE_DISENO",
        "ID_DISENO.ID_TECNICA",
+       "ID_DIBUJO",
+       "ID_COLOR",
+       "ID_COLOR_2",
+       "CLASIFICACION",
        "ID_DISENO.BORDADO_HILO",
        "ID_DISENO.ANCHO",
        "ID_DISENO.GSM",
+       "SIRVE_PARA",
        "ID_DISENO.GLM",
        "ID_DISENO.RAPPORT_ANCHO",
        "ID_DISENO.RAPPORT_LARGO",
@@ -2477,22 +2710,30 @@ window.NUCLEO_MONTAJE = {
       ]
      },
      {
-      "titulo": "Precios propuestos",
+      "titulo": "Ofertas",
       "tabla": "PROPUESTAS",
       "campo": "ID_TELA",
       "con": "ID",
       "siHay": true,
       "orden": "-FECHA",
       "max": 5,
-      "quitar": "admin",
+      "seccion": "precio",
+      "clave": "ID_OFERTA",
       "nombre": "ID_MARCA",
       "columnas": [
+       "ID_OFERTA",
        "ID_MARCA",
        "PRECIO",
+       "METROS",
+       "ENVIO",
+       "COBRO_ENVIO",
        "FECHA",
        "NOTAS"
       ],
       "campos": {
+       "ID_OFERTA": {
+        "titulo": "Oferta"
+       },
        "ID_MARCA": {
         "titulo": "Marca"
        },
@@ -2500,6 +2741,19 @@ window.NUCLEO_MONTAJE = {
         "titulo": "Precio",
         "tipo": "importe",
         "unidad": "€/m"
+       },
+       "METROS": {
+        "titulo": "Metros",
+        "tipo": "numero",
+        "unidad": "m"
+       },
+       "ENVIO": {
+        "titulo": "Su parte del envío",
+        "tipo": "importe",
+        "unidad": "€"
+       },
+       "COBRO_ENVIO": {
+        "titulo": "El envío, a la marca"
        },
        "FECHA": {
         "titulo": "Cuándo",
@@ -2594,7 +2848,7 @@ window.NUCLEO_MONTAJE = {
      {
       "id": "MUESTRARIO",
       "titulo": "Muestrario",
-      "texto": "Tus telas en fotos, con lo que te cuesta cada una con el envío. Toca una para ver su ficha.",
+      "texto": "Tus telas en fotos, con lo que te cuesta cada una con el arancel. Toca una para ver su ficha.",
       "filtro": [
        {
         "campo": "ID_ESTADO",
@@ -2607,7 +2861,7 @@ window.NUCLEO_MONTAJE = {
        "foto": "ENLACE_FOTO",
        "titulo": "ID_DISENO.ID_TECNICA",
        "debajo": [
-        "COLOR",
+        "NOMBRE_Y_COLOR",
         "INTERESA"
        ],
        "cifra": "COSTE_ESPANA",
@@ -2618,7 +2872,7 @@ window.NUCLEO_MONTAJE = {
      {
       "id": "CATALOGO",
       "titulo": "Mi catálogo",
-      "texto": "Tu catálogo, color por color, con lo que te cuesta cada una con el envío.",
+      "texto": "Tu catálogo, color por color, con lo que te cuesta cada una con el arancel.",
       "filtro": [
        {
         "campo": "ID_ESTADO",
@@ -2715,6 +2969,7 @@ window.NUCLEO_MONTAJE = {
      "PORTFOLIO",
      "ENLACE_FOTO",
      "ID_DISENO",
+     "ID_DISENO.NOMBRE_DISENO",
      "ENLACE_ETIQUETA",
      "REF_PROVEEDOR",
      "COSTE_INR",
@@ -2734,7 +2989,11 @@ window.NUCLEO_MONTAJE = {
      "ID_DISENO.LAVABLE",
      "ID_DISENO.LIMPIEZA_SECO",
      "ID_DISENO.OEKO_TEX",
-     "ID_DISENO.COSTE_INR"
+     "ID_DISENO.COSTE_INR",
+     "ID_DIBUJO",
+     "ID_COLOR",
+     "ID_COLOR_2",
+     "CLASIFICACION"
     ],
     "CREAR": true,
     "NUEVO_ID": "{ID_DISENO}-{n:2}",
@@ -2763,8 +3022,8 @@ window.NUCLEO_MONTAJE = {
        "tabla": "PROPUESTAS",
        "campo": "ID_TELA",
        "filas": [
-        "precio propuesto",
-        "precios propuestos"
+        "oferta",
+        "ofertas"
        ]
       }
      ],
@@ -2779,6 +3038,26 @@ window.NUCLEO_MONTAJE = {
     },
     "ACCIONES": [
      {
+      "titulo": "Hacer foto",
+      "vista": "telas/fotos/fotos.js",
+      "junto": "ENLACE_FOTO",
+      "alta": {
+       "titulo": "Foto de una tela",
+       "texto": "La eliges después"
+      },
+      "cargar": true,
+      "cubos": [
+       "fotos"
+      ],
+      "nueva": {
+       "ID_ESTADO": "Candidata"
+      },
+      "refs": {
+       "ID_ESTADO": "ESTADOS_TELA"
+      },
+      "version": "cb1fcdd327"
+     },
+     {
       "titulo": "Ver en ambientes",
       "vista": "telas/ambientes/ambientes.js",
       "junto": "ENLACE_FOTO",
@@ -2789,10 +3068,62 @@ window.NUCLEO_MONTAJE = {
        }
       ],
       "falta": "Pon una foto de la tela para verla en ambientes.",
-      "version": "eb69a8af30"
+      "version": "9e830e6f68"
      },
      {
-      "titulo": "Calcular precio",
+      "titulo": "Portada en el catálogo",
+      "vista": "telas/portada/portada.js",
+      "junto": "ENLACE_FOTO",
+      "dentro": true,
+      "si": [
+       {
+        "campo": "ID_DISENO",
+        "vacio": false
+       }
+      ],
+      "version": "9186fb7187"
+     },
+     {
+      "titulo": "Confirmar dibujo y color",
+      "vista": "telas/clasificar/clasificar.js",
+      "junto": "ID_DIBUJO",
+      "cargar": true,
+      "si": [
+       {
+        "campo": "ENLACE_FOTO",
+        "vacio": false
+       },
+       {
+        "campo": "CLASIFICACION",
+        "no": [
+         "Confirmada"
+        ]
+       }
+      ],
+      "version": "77ca604664"
+     },
+     {
+      "titulo": "Parecidas",
+      "vista": "telas/equivalentes/equivalentes.js",
+      "junto": "Composición",
+      "dentro": true,
+      "tablas": [
+       "TELAS",
+       "DISENOS",
+       "TECNICAS",
+       "ESTADOS_TELA",
+       "AJUSTES",
+       "COMPOSICION",
+       "FIBRAS",
+       "PRODUCTOS",
+       "NECESIDADES",
+       "TIPOS_PRECIO",
+       "BASES"
+      ],
+      "version": "faa974f761"
+     },
+     {
+      "titulo": "Hacer oferta",
       "ir": "precio",
       "con": {
        "tela": "ID"
@@ -2821,6 +3152,7 @@ window.NUCLEO_MONTAJE = {
       "titulo": "Diseño nuevo",
       "ya": "Uno que ya tengo",
       "campos": [
+       "ID_DISENO.NOMBRE_DISENO",
        "ID_DISENO.ID_PROVEEDOR",
        "ID_DISENO.ID_TECNICA",
        "ID_DISENO.ANCHO",
@@ -2847,8 +3179,11 @@ window.NUCLEO_MONTAJE = {
     ],
     "TEXTO": "Tu catálogo, color por color.",
     "FILTROS": [
+     "SIRVE_PARA",
      "ID_DISENO.ID_TECNICA",
      "ID_DISENO.ID_PROVEEDOR",
+     "ID_DIBUJO",
+     "COLORES",
      "FIBRAS",
      "ID_DISENO.ANCHO",
      "ID_DISENO.GSM",
@@ -2868,10 +3203,10 @@ window.NUCLEO_MONTAJE = {
       "fila": "AJUSTES",
       "columna": "RUPIAS_POR_EURO"
      },
-     "ENVIO": {
+     "ARANCEL": {
       "tabla": "AJUSTES",
       "fila": "AJUSTES",
-      "columna": "ENVIO_ARANCEL"
+      "columna": "ARANCEL"
      }
     },
     "PROHIBIDO": [
@@ -2883,12 +3218,24 @@ window.NUCLEO_MONTAJE = {
     "VENTAS": {},
     "MUESTRAS": {},
     "SOLO_LEER": [],
+    "ANADIR": {
+     "tablas": [
+      "TECNICAS",
+      "FIBRAS"
+     ],
+     "perfiles": [
+      "equipo"
+     ]
+    },
     "PREFERENCIAS": "",
     "_refs": {
      "TELAS": {
       "ID_DISENO": "DISENOS",
       "ID_ESTADO": "ESTADOS_TELA",
-      "ID_SIMULACION": "SIMULACIONES"
+      "ID_SIMULACION": "SIMULACIONES",
+      "ID_DIBUJO": "DIBUJOS",
+      "ID_COLOR": "COLORES",
+      "ID_COLOR_2": "COLORES"
      },
      "COMPOSICION": {
       "ID_DISENO": "DISENOS",
@@ -2900,12 +3247,15 @@ window.NUCLEO_MONTAJE = {
      },
      "COMPARATIVA": {
       "ID_MARCA": "MARCAS",
+      "ID_TECNICA": "TECNICAS",
       "ID_COMPETIDOR": "COMPETIDORES",
       "ID_TIPO_PRECIO": "TIPOS_PRECIO",
       "ID_DISENO": "DISENOS",
       "ID_ESTADO": "ESTADOS_COMPARATIVA"
      },
+     "PRODUCTOS": {},
      "PROPUESTAS": {
+      "ID_OFERTA": "OFERTAS",
       "ID_MARCA": "MARCAS",
       "ID_TELA": "TELAS"
      },
@@ -2919,6 +3269,8 @@ window.NUCLEO_MONTAJE = {
      },
      "ESTADOS_TELA": {},
      "SIMULACIONES": {},
+     "DIBUJOS": {},
+     "COLORES": {},
      "FIBRAS": {},
      "MARCAS": {
       "ID_FASE": "FASES",
@@ -2926,13 +3278,16 @@ window.NUCLEO_MONTAJE = {
       "ID_PRIORIDAD": "PRIORIDADES",
       "ID_VIA": "VIAS"
      },
+     "TECNICAS": {},
      "COMPETIDORES": {},
      "TIPOS_PRECIO": {},
      "ESTADOS_COMPARATIVA": {},
+     "OFERTAS": {
+      "ID_MARCA": "MARCAS"
+     },
      "FACTURAS": {
       "ID_CONTRAPARTE": "CONTRAPARTES"
      },
-     "TECNICAS": {},
      "PROVEEDORES": {
       "ID_ESTADO": "ESTADOS_PROVEEDOR",
       "ID_PRIORIDAD": "PRIORIDADES",
@@ -2957,20 +3312,37 @@ window.NUCLEO_MONTAJE = {
    "api": [
     "historial_fila"
    ],
-   "base": "LISTADO"
+   "base": "LISTADO",
+   "cubos": [
+    "fotos"
+   ]
   },
   {
    "id": "PRECIO",
    "modulo": "precio",
-   "titulo": "Calcular precio",
+   "titulo": "Hacer oferta",
    "icono": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8\"/><path d=\"M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h4\"/>",
    "web": "telas/secciones/precio.js",
-   "version": "49ea0cb836",
+   "version": "439681622b",
    "perfiles": [
     "equipo"
    ],
-   "config": {},
-   "api": []
+   "config": {
+    "_hay": {
+     "oferta_guardar": true,
+     "oferta_quitar": true,
+     "oferta_idioma": true,
+     "oferta_pedido": true,
+     "oferta_pedido_quitar": true
+    }
+   },
+   "api": [
+    "oferta_guardar",
+    "oferta_quitar",
+    "oferta_idioma",
+    "oferta_pedido",
+    "oferta_pedido_quitar"
+   ]
   },
   {
    "id": "SEGUIMIENTO",
@@ -2978,7 +3350,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Historial",
    "icono": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 9l2 2 4-4M8 15h8\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "dcfebe39dc",
+   "version": "15ee411dbc",
    "perfiles": "todos",
    "config": {
     "TABLA": "SEGUIMIENTO",
@@ -3333,6 +3705,15 @@ window.NUCLEO_MONTAJE = {
     "VENTAS": {},
     "MUESTRAS": {},
     "SOLO_LEER": [],
+    "ANADIR": {
+     "tablas": [
+      "TEMAS",
+      "FORMATOS"
+     ],
+     "perfiles": [
+      "equipo"
+     ]
+    },
     "PREFERENCIAS": "",
     "_refs": {
      "SEGUIMIENTO": {
@@ -3396,7 +3777,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Proveedores",
    "icono": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "dcfebe39dc",
+   "version": "15ee411dbc",
    "perfiles": [
     "equipo"
    ],
@@ -4050,6 +4431,16 @@ window.NUCLEO_MONTAJE = {
     "VENTAS": {},
     "MUESTRAS": {},
     "SOLO_LEER": [],
+    "ANADIR": {
+     "tablas": [
+      "REGIONES",
+      "TIPOS_PROVEEDOR",
+      "VIAS"
+     ],
+     "perfiles": [
+      "equipo"
+     ]
+    },
     "PREFERENCIAS": "",
     "_refs": {
      "PROVEEDORES": {
@@ -4067,7 +4458,10 @@ window.NUCLEO_MONTAJE = {
      "TELAS": {
       "ID_DISENO": "DISENOS",
       "ID_ESTADO": "ESTADOS_TELA",
-      "ID_SIMULACION": "SIMULACIONES"
+      "ID_SIMULACION": "SIMULACIONES",
+      "ID_DIBUJO": "DIBUJOS",
+      "ID_COLOR": "COLORES",
+      "ID_COLOR_2": "COLORES"
      },
      "SEGUIMIENTO": {
       "ID_TIPO": "TIPOS_SEGUIMIENTO",
@@ -4090,6 +4484,8 @@ window.NUCLEO_MONTAJE = {
      "TECNICAS": {},
      "ESTADOS_TELA": {},
      "SIMULACIONES": {},
+     "DIBUJOS": {},
+     "COLORES": {},
      "TIPOS_SEGUIMIENTO": {},
      "TEMAS": {},
      "ESTADOS_TAREA": {},
@@ -4119,7 +4515,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ferias",
    "icono": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "dcfebe39dc",
+   "version": "15ee411dbc",
    "perfiles": [
     "equipo"
    ],
@@ -4357,6 +4753,7 @@ window.NUCLEO_MONTAJE = {
     "VENTAS": {},
     "MUESTRAS": {},
     "SOLO_LEER": [],
+    "ANADIR": {},
     "PREFERENCIAS": "",
     "_refs": {
      "FERIAS": {
@@ -4397,7 +4794,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Documentos",
    "icono": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M9 12h6M9 16h6\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "dcfebe39dc",
+   "version": "15ee411dbc",
    "perfiles": [
     "equipo"
    ],
@@ -4507,6 +4904,7 @@ window.NUCLEO_MONTAJE = {
     "VENTAS": {},
     "MUESTRAS": {},
     "SOLO_LEER": [],
+    "ANADIR": {},
     "PREFERENCIAS": "",
     "_refs": {
      "DOCUMENTOS": {}
@@ -4526,7 +4924,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Referentes",
    "icono": "<path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z\"/>",
    "web": "nucleo/secciones/listado.js",
-   "version": "dcfebe39dc",
+   "version": "15ee411dbc",
    "perfiles": [
     "equipo"
    ],
@@ -4664,6 +5062,7 @@ window.NUCLEO_MONTAJE = {
     "VENTAS": {},
     "MUESTRAS": {},
     "SOLO_LEER": [],
+    "ANADIR": {},
     "PREFERENCIAS": "",
     "_refs": {
      "REFERENTES": {}
@@ -4683,7 +5082,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Pedidos",
    "icono": "<path d=\"M9 4h6v3H9z\"/><path d=\"M7 5.5H5v15h14v-15h-2M8.5 11.5h7M8.5 15.5h5\"/>",
    "web": "nucleo/secciones/economia.js",
-   "version": "d034ad6df8",
+   "version": "3e5a45410c",
    "perfiles": [
     "equipo"
    ],
@@ -4728,7 +5127,10 @@ window.NUCLEO_MONTAJE = {
       "TELAS": {
        "ID_DISENO": "DISENOS",
        "ID_ESTADO": "ESTADOS_TELA",
-       "ID_SIMULACION": "SIMULACIONES"
+       "ID_SIMULACION": "SIMULACIONES",
+       "ID_DIBUJO": "DIBUJOS",
+       "ID_COLOR": "COLORES",
+       "ID_COLOR_2": "COLORES"
       },
       "DISENOS": {
        "ID_TECNICA": "TECNICAS",
@@ -4736,6 +5138,8 @@ window.NUCLEO_MONTAJE = {
       },
       "ESTADOS_TELA": {},
       "SIMULACIONES": {},
+      "DIBUJOS": {},
+      "COLORES": {},
       "TECNICAS": {},
       "PROVEEDORES": {
        "ID_ESTADO": "ESTADOS_PROVEEDOR",
@@ -4773,13 +5177,21 @@ window.NUCLEO_MONTAJE = {
      "porcentaje": 50
     },
     "FACTURAR": "economia",
+    "VIENE_DE": {
+     "campo": "ID_OFERTA",
+     "titulo": "Viene de la oferta",
+     "seccion": "precio"
+    },
     "MONEDAS": {},
     "FACTURA_CARPETA": "",
     "_refs": {
      "DESGLOSE": "VENTAS"
     }
    },
-   "api": [],
+   "api": [
+    "gestoria_ver",
+    "gestoria_mandada"
+   ],
    "base": "ECONOMIA",
    "servidor": [
     "factura"
@@ -4795,7 +5207,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Economía",
    "icono": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.6a4 4 0 1 0 0 6.8M7.5 10.5h6M7.5 13.5h6\"/>",
    "web": "nucleo/secciones/economia.js",
-   "version": "d034ad6df8",
+   "version": "3e5a45410c",
    "perfiles": [
     "equipo"
    ],
@@ -4865,7 +5277,10 @@ window.NUCLEO_MONTAJE = {
       "TELAS": {
        "ID_DISENO": "DISENOS",
        "ID_ESTADO": "ESTADOS_TELA",
-       "ID_SIMULACION": "SIMULACIONES"
+       "ID_SIMULACION": "SIMULACIONES",
+       "ID_DIBUJO": "DIBUJOS",
+       "ID_COLOR": "COLORES",
+       "ID_COLOR_2": "COLORES"
       },
       "COMPOSICION": {
        "ID_DISENO": "DISENOS",
@@ -4877,6 +5292,8 @@ window.NUCLEO_MONTAJE = {
       },
       "ESTADOS_TELA": {},
       "SIMULACIONES": {},
+      "DIBUJOS": {},
+      "COLORES": {},
       "FIBRAS": {},
       "TECNICAS": {},
       "PROVEEDORES": {
@@ -4889,9 +5306,9 @@ window.NUCLEO_MONTAJE = {
       }
      },
      "_coste": [
-      "redondear",
+      "+",
       [
-       "+",
+       "redondear",
        [
         "/",
         [
@@ -4901,21 +5318,38 @@ window.NUCLEO_MONTAJE = {
         ],
         "$RUPIAS"
        ],
-       "$ENVIO"
+       2
       ],
-      2
+      [
+       "redondear",
+       [
+        "*",
+        [
+         "/",
+         [
+          "o",
+          "COSTE_INR",
+          "ID_DISENO.COSTE_INR"
+         ],
+         "$RUPIAS"
+        ],
+        "$ARANCEL"
+       ],
+       2
+      ]
      ],
-     "_envioCoste": "$ENVIO",
+     "_envioCoste": "$ARANCEL",
+     "_faltaCoste": "Falta el arancel",
      "_valores": {
       "RUPIAS": {
        "tabla": "AJUSTES",
        "fila": "AJUSTES",
        "columna": "RUPIAS_POR_EURO"
       },
-      "ENVIO": {
+      "ARANCEL": {
        "tabla": "AJUSTES",
        "fila": "AJUSTES",
-       "columna": "ENVIO_ARANCEL"
+       "columna": "ARANCEL"
       }
      }
     },
@@ -4938,6 +5372,7 @@ window.NUCLEO_MONTAJE = {
     "LINEAS_VENTA": "Sí",
     "ANTICIPO_MARCA": {},
     "FACTURAR": "",
+    "VIENE_DE": {},
     "MONEDAS": {
      "₹": {
       "nombre": "rupias",
@@ -4954,7 +5389,10 @@ window.NUCLEO_MONTAJE = {
      "DESGLOSE": "VENTAS"
     }
    },
-   "api": [],
+   "api": [
+    "gestoria_ver",
+    "gestoria_mandada"
+   ],
    "servidor": [
     "factura"
    ],
@@ -4969,13 +5407,23 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Catálogo para marcas",
    "icono": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/>",
    "web": "telas/secciones/catalogo.js",
-   "version": "f3c1b7d5fb",
+   "version": "a18647206c",
    "perfiles": [
     "equipo"
    ],
    "config": {},
    "api": [
-    "catalogo_telas"
+    "catalogo_telas",
+    "reunion_marcas",
+    "reunion_empezar",
+    "reunion_ver",
+    "reunion_ensenar",
+    "reunion_acabar",
+    "reunion_apuntar",
+    "reunion_guardar",
+    "reunion_pendiente",
+    "telas_recomendar",
+    "telas_enlaces"
    ],
    "enPerfil": true
   },
@@ -4985,7 +5433,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ajustes",
    "icono": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>",
    "web": "nucleo/secciones/ajustes.js",
-   "version": "33e0f9f22a",
+   "version": "f038d44b80",
    "perfiles": [],
    "config": {
     "BLOQUES": [
@@ -4994,28 +5442,92 @@ window.NUCLEO_MONTAJE = {
       "tablas": [
        {
         "tabla": "AJUSTES",
-        "titulo": "Cambio y envío",
+        "titulo": "Cambio, arancel y aviso",
         "nombre": "ID",
         "editar": [
          "RUPIAS_POR_EURO",
-         "ENVIO_ARANCEL"
+         "ARANCEL",
+         "GANANCIA_MINIMA"
         ],
         "ver": [
          "RUPIAS_POR_EURO",
-         "ENVIO_ARANCEL"
+         "ARANCEL",
+         "GANANCIA_MINIMA"
         ],
         "crear": false,
         "baja": null,
         "titulos": {
          "RUPIAS_POR_EURO": "Rupias por 1 €",
-         "ENVIO_ARANCEL": "Envío y arancel por metro"
+         "ARANCEL": "Arancel (0,08 = 8 %)",
+         "GANANCIA_MINIMA": "Avisar si en un pedido gana menos de (€)"
         }
+       }
+      ]
+     },
+     {
+      "titulo": "Gramajes",
+      "tablas": [
+       {
+        "tabla": "PRODUCTOS",
+        "titulo": "Gramaje por producto",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "GSM_DESDE",
+         "GSM_HASTA"
+        ],
+        "ver": [
+         "NOMBRE",
+         "GSM_DESDE",
+         "GSM_HASTA"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "titulos": {
+         "NOMBRE": "Producto",
+         "GSM_DESDE": "De (g/m²)",
+         "GSM_HASTA": "A (g/m²)"
+        },
+        "orden": "ORDEN"
        }
       ]
      },
      {
       "titulo": "Tus listas",
       "tablas": [
+       {
+        "tabla": "BASES",
+        "titulo": "Telas base del block print",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "COMPOSICION",
+         "ANCHO",
+         "GSM_DESDE",
+         "GSM_HASTA"
+        ],
+        "ver": [
+         "NOMBRE",
+         "COMPOSICION",
+         "ANCHO",
+         "GSM_DESDE",
+         "GSM_HASTA"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "titulos": {
+         "NOMBRE": "Tela base",
+         "COMPOSICION": "Composición",
+         "ANCHO": "Ancho (cm)",
+         "GSM_DESDE": "Peso (g/m²)",
+         "GSM_HASTA": "Hasta (g/m²), si varía"
+        },
+        "orden": "ORDEN"
+       },
        {
         "tabla": "FIBRAS",
         "titulo": "Fibras",
@@ -5036,6 +5548,113 @@ window.NUCLEO_MONTAJE = {
        {
         "tabla": "TECNICAS",
         "titulo": "Técnicas",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "DIBUJOS",
+        "titulo": "Dibujos",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "COLORES",
+        "titulo": "Colores",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "HEX",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE",
+         "HEX"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "titulos": {
+         "HEX": "Muestra (#RRGGBB)"
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "REGIONES",
+        "titulo": "Regiones",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "TIPOS_PROVEEDOR",
+        "titulo": "Tipos de proveedor",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "TIPOS_MARCA",
+        "titulo": "Tipos de marca",
+        "nombre": "NOMBRE",
+        "editar": [
+         "NOMBRE",
+         "ORDEN"
+        ],
+        "ver": [
+         "NOMBRE"
+        ],
+        "crear": true,
+        "baja": {
+         "borrar": true
+        },
+        "orden": "ORDEN"
+       },
+       {
+        "tabla": "FORMATOS",
+        "titulo": "Formatos (cómo fue una reunión)",
         "nombre": "NOMBRE",
         "editar": [
          "NOMBRE",
@@ -5110,7 +5729,7 @@ window.NUCLEO_MONTAJE = {
       "id": "TUS_AJUSTES",
       "titulo": "Ajustes",
       "web": "telas/ajustes/inicio.js",
-      "v": "6426ddbd51",
+      "v": "7648cca604",
       "inicio": true
      }
     ],
@@ -5122,6 +5741,30 @@ window.NUCLEO_MONTAJE = {
      "TECNICAS": [
       "técnica",
       "técnicas"
+     ],
+     "DIBUJOS": [
+      "dibujo",
+      "dibujos"
+     ],
+     "COLORES": [
+      "color",
+      "colores"
+     ],
+     "REGIONES": [
+      "región",
+      "regiones"
+     ],
+     "TIPOS_PROVEEDOR": [
+      "tipo de proveedor",
+      "tipos de proveedor"
+     ],
+     "TIPOS_MARCA": [
+      "tipo de marca",
+      "tipos de marca"
+     ],
+     "FORMATOS": [
+      "formato",
+      "formatos"
      ],
      "VIAS": [
       "vía de contacto",
@@ -5135,6 +5778,14 @@ window.NUCLEO_MONTAJE = {
       "otro contacto",
       "otros contactos"
      ],
+     "PRODUCTOS": [
+      "producto",
+      "productos"
+     ],
+     "BASES": [
+      "tela base",
+      "telas base"
+     ],
      "COMPOSICION": [
       "tela con esa fibra",
       "telas con esa fibra",
@@ -5145,9 +5796,19 @@ window.NUCLEO_MONTAJE = {
       "diseños",
       "en Mis telas"
      ],
+     "TELAS": [
+      "tela",
+      "telas",
+      "en Mis telas"
+     ],
      "MARCAS": [
       "marca",
       "marcas",
+      "en Marcas"
+     ],
+     "COMPARATIVA": [
+      "comparativa",
+      "comparativas",
       "en Marcas"
      ],
      "PROVEEDORES": [
@@ -5184,8 +5845,90 @@ window.NUCLEO_MONTAJE = {
         "tipo": "numero"
        },
        {
-        "n": "ENVIO_ARANCEL",
+        "n": "ARANCEL",
+        "tipo": "numero"
+       },
+       {
+        "n": "GANANCIA_MINIMA",
         "tipo": "importe"
+       }
+      ]
+     },
+     "PRODUCTOS": {
+      "clave": "ID",
+      "prefijo": "PRD",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "GSM_DESDE",
+        "tipo": "numero",
+        "ob": true
+       },
+       {
+        "n": "GSM_HASTA",
+        "tipo": "numero",
+        "ob": true
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "BASES": {
+      "clave": "ID",
+      "prefijo": "BAS",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "COMPOSICION",
+        "tipo": "texto"
+       },
+       {
+        "n": "ANCHO",
+        "tipo": "texto"
+       },
+       {
+        "n": "GSM_DESDE",
+        "tipo": "numero"
+       },
+       {
+        "n": "GSM_HASTA",
+        "tipo": "numero"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
        }
       ]
      },
@@ -5217,6 +5960,160 @@ window.NUCLEO_MONTAJE = {
      "TECNICAS": {
       "clave": "ID",
       "prefijo": "TEC",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "DIBUJOS": {
+      "clave": "ID",
+      "prefijo": "DIB",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "COLORES": {
+      "clave": "ID",
+      "prefijo": "COL",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "HEX",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "REGIONES": {
+      "clave": "ID",
+      "prefijo": "REG",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "TIPOS_PROVEEDOR": {
+      "clave": "ID",
+      "prefijo": "TPR",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "TIPOS_MARCA": {
+      "clave": "ID",
+      "prefijo": "TMA",
+      "nombre": "NOMBRE",
+      "unicas": [
+       [
+        "NOMBRE"
+       ]
+      ],
+      "columnas": [
+       {
+        "n": "ID",
+        "tipo": "texto",
+        "ob": true
+       },
+       {
+        "n": "NOMBRE",
+        "tipo": "texto"
+       },
+       {
+        "n": "ORDEN",
+        "tipo": "numero"
+       }
+      ]
+     },
+     "FORMATOS": {
+      "clave": "ID",
+      "prefijo": "FOR",
       "nombre": "NOMBRE",
       "unicas": [
        [
@@ -5367,6 +6264,8 @@ window.NUCLEO_MONTAJE = {
   "tipos_precio": "TIPOS_PRECIO",
   "estados_comparativa": "ESTADOS_COMPARATIVA",
   "simulaciones": "SIMULACIONES",
+  "dibujos": "DIBUJOS",
+  "colores": "COLORES",
   "marcas": "MARCAS",
   "necesidades": "NECESIDADES",
   "proveedores": "PROVEEDORES",
@@ -5383,7 +6282,11 @@ window.NUCLEO_MONTAJE = {
   "ferias": "FERIAS",
   "documentos": "DOCUMENTOS",
   "referentes": "REFERENTES",
-  "ajustes": "AJUSTES"
+  "ajustes": "AJUSTES",
+  "productos": "PRODUCTOS",
+  "bases": "BASES",
+  "ofertas": "OFERTAS",
+  "interesados": "INTERESADOS"
  },
  "buscar": {
   "grupos": [
@@ -5532,14 +6435,29 @@ window.NUCLEO_MONTAJE = {
     "codigo": "ID",
     "buscar": [
      {
+      "campo": "ID_DISENO.NOMBRE_DISENO",
+      "titulo": ""
+     },
+     {
       "tabla": "COMPOSICION",
       "campo": "ID_DISENO",
       "columna": "ID_FIBRA",
       "titulo": "Composición",
       "con": "ID_DISENO"
+     },
+     {
+      "campo": "REF_PROVEEDOR",
+      "titulo": "Ref. del proveedor"
+     },
+     {
+      "campo": "ID_DISENO.ID_PROVEEDOR",
+      "titulo": "Proveedor"
      }
     ],
     "detalle": [
+     {
+      "campo": "ID_DISENO.NOMBRE_DISENO"
+     },
      {
       "campo": "ID"
      },
@@ -5552,7 +6470,10 @@ window.NUCLEO_MONTAJE = {
      "TELAS": {
       "ID_DISENO": "DISENOS",
       "ID_ESTADO": "ESTADOS_TELA",
-      "ID_SIMULACION": "SIMULACIONES"
+      "ID_SIMULACION": "SIMULACIONES",
+      "ID_DIBUJO": "DIBUJOS",
+      "ID_COLOR": "COLORES",
+      "ID_COLOR_2": "COLORES"
      },
      "COMPOSICION": {
       "ID_DISENO": "DISENOS",
@@ -5564,6 +6485,8 @@ window.NUCLEO_MONTAJE = {
      },
      "ESTADOS_TELA": {},
      "SIMULACIONES": {},
+     "DIBUJOS": {},
+     "COLORES": {},
      "FIBRAS": {},
      "TECNICAS": {},
      "PROVEEDORES": {
@@ -5680,9 +6603,9 @@ window.NUCLEO_MONTAJE = {
     }
    }
   ],
-  "texto": "Por nombre, persona de contacto, ciudad, composición o código.",
+  "texto": "Por nombre, contacto, ciudad, zona, composición, referencia del proveedor o código (bor41 es BOR-004-01).",
   "placeholder": "Busca una marca, una persona, una ciudad o un código",
-  "version": "1f897019b4"
+  "version": "46da6f85cb"
  },
  "esquema": {
   "zona": "Europe/Madrid",
@@ -5856,6 +6779,15 @@ window.NUCLEO_MONTAJE = {
       "tipo": "numero"
      },
      {
+      "nombre": "ENVIO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "ID_OFERTA",
+      "tipo": "ref",
+      "ref": "OFERTAS"
+     },
+     {
       "nombre": "FECHA_ENVIO",
       "tipo": "fecha"
      },
@@ -5881,6 +6813,9 @@ window.NUCLEO_MONTAJE = {
      ],
      "ventas_id_contraparte_fkey": [
       "ID_CONTRAPARTE"
+     ],
+     "ventas_id_oferta_fkey": [
+      "ID_OFERTA"
      ]
     }
    },
@@ -5909,6 +6844,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "CANTIDAD",
       "tipo": "numero"
+     },
+     {
+      "nombre": "PRECIO",
+      "tipo": "importe"
      },
      {
       "nombre": "ID_PROVEEDOR",
@@ -6975,6 +7914,72 @@ window.NUCLEO_MONTAJE = {
      ]
     }
    },
+   "DIBUJOS": {
+    "db": "dibujos",
+    "clave": "ID",
+    "prefijo": "DIB",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ORDEN",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {
+     "dibujos_pkey": [
+      "ID"
+     ],
+     "dibujos_id_formato": [
+      "ID"
+     ],
+     "dibujos_nombre_key": [
+      "NOMBRE"
+     ]
+    }
+   },
+   "COLORES": {
+    "db": "colores",
+    "clave": "ID",
+    "prefijo": "COL",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "HEX",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ORDEN",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {
+     "colores_pkey": [
+      "ID"
+     ],
+     "colores_id_formato": [
+      "ID"
+     ],
+     "colores_nombre_key": [
+      "NOMBRE"
+     ]
+    }
+   },
    "MARCAS": {
     "db": "marcas",
     "clave": "ID",
@@ -7472,6 +8477,10 @@ window.NUCLEO_MONTAJE = {
       "obligatoria": true
      },
      {
+      "nombre": "NOMBRE_DISENO",
+      "tipo": "texto"
+     },
+     {
       "nombre": "ID_TECNICA",
       "tipo": "ref",
       "ref": "TECNICAS"
@@ -7532,6 +8541,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "MARGEN",
       "tipo": "numero"
+     },
+     {
+      "nombre": "PORTADA",
+      "tipo": "texto"
      },
      {
       "nombre": "LOG",
@@ -7607,6 +8620,30 @@ window.NUCLEO_MONTAJE = {
       "tipo": "texto"
      },
      {
+      "nombre": "ID_DIBUJO",
+      "tipo": "ref",
+      "ref": "DIBUJOS"
+     },
+     {
+      "nombre": "ID_COLOR",
+      "tipo": "ref",
+      "ref": "COLORES"
+     },
+     {
+      "nombre": "ID_COLOR_2",
+      "tipo": "ref",
+      "ref": "COLORES"
+     },
+     {
+      "nombre": "CLASIFICACION",
+      "tipo": "lista",
+      "valores": [
+       "Propuesta",
+       "Dudosa",
+       "Confirmada"
+      ]
+     },
+     {
       "nombre": "LOG",
       "tipo": "log"
      }
@@ -7623,6 +8660,18 @@ window.NUCLEO_MONTAJE = {
      ],
      "telas_id_simulacion_fkey": [
       "ID_SIMULACION"
+     ],
+     "telas_id_dibujo_fkey": [
+      "ID_DIBUJO"
+     ],
+     "telas_id_color_fkey": [
+      "ID_COLOR"
+     ],
+     "telas_id_color_2_fkey": [
+      "ID_COLOR_2"
+     ],
+     "telas_clasificacion_valores": [
+      "CLASIFICACION"
      ]
     }
    },
@@ -7695,6 +8744,10 @@ window.NUCLEO_MONTAJE = {
        "Le gusta",
        "Descartada"
       ]
+     },
+     {
+      "nombre": "METROS",
+      "tipo": "numero"
      },
      {
       "nombre": "LOG",
@@ -7783,6 +8836,11 @@ window.NUCLEO_MONTAJE = {
       "tipo": "texto"
      },
      {
+      "nombre": "ID_TECNICA",
+      "tipo": "ref",
+      "ref": "TECNICAS"
+     },
+     {
       "nombre": "ID_COMPETIDOR",
       "tipo": "ref",
       "ref": "COMPETIDORES"
@@ -7829,6 +8887,9 @@ window.NUCLEO_MONTAJE = {
      "comparativa_id_marca_fkey": [
       "ID_MARCA"
      ],
+     "comparativa_id_tecnica_fkey": [
+      "ID_TECNICA"
+     ],
      "comparativa_id_competidor_fkey": [
       "ID_COMPETIDOR"
      ],
@@ -7854,6 +8915,11 @@ window.NUCLEO_MONTAJE = {
       "obligatoria": true
      },
      {
+      "nombre": "ID_OFERTA",
+      "tipo": "ref",
+      "ref": "OFERTAS"
+     },
+     {
       "nombre": "ID_MARCA",
       "tipo": "ref",
       "obligatoria": true,
@@ -7875,6 +8941,22 @@ window.NUCLEO_MONTAJE = {
       "tipo": "importe"
      },
      {
+      "nombre": "METROS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ENVIO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "COBRO_ENVIO",
+      "tipo": "lista",
+      "valores": [
+       "Dentro del precio",
+       "Aparte"
+      ]
+     },
+     {
       "nombre": "FECHA",
       "tipo": "fecha"
      },
@@ -7894,11 +8976,17 @@ window.NUCLEO_MONTAJE = {
      "propuestas_id_formato": [
       "ID"
      ],
+     "propuestas_id_oferta_fkey": [
+      "ID_OFERTA"
+     ],
      "propuestas_id_marca_fkey": [
       "ID_MARCA"
      ],
      "propuestas_id_tela_fkey": [
       "ID_TELA"
+     ],
+     "propuestas_cobro_envio_valores": [
+      "COBRO_ENVIO"
      ]
     }
    },
@@ -8097,13 +9185,257 @@ window.NUCLEO_MONTAJE = {
       "tipo": "numero"
      },
      {
-      "nombre": "ENVIO_ARANCEL",
+      "nombre": "ARANCEL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GANANCIA_MINIMA",
       "tipo": "importe"
      }
     ],
     "restricciones": {
      "ajustes_pkey": [
       "ID"
+     ]
+    }
+   },
+   "PRODUCTOS": {
+    "db": "productos",
+    "clave": "ID",
+    "prefijo": "PRD",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "GSM_DESDE",
+      "tipo": "numero",
+      "obligatoria": true
+     },
+     {
+      "nombre": "GSM_HASTA",
+      "tipo": "numero",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ORDEN",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {
+     "productos_pkey": [
+      "ID"
+     ],
+     "productos_id_formato": [
+      "ID"
+     ],
+     "productos_nombre_key": [
+      "NOMBRE"
+     ]
+    }
+   },
+   "BASES": {
+    "db": "bases",
+    "clave": "ID",
+    "prefijo": "BAS",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "COMPOSICION",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ANCHO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "GSM_DESDE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GSM_HASTA",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ORDEN",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {
+     "bases_pkey": [
+      "ID"
+     ],
+     "bases_id_formato": [
+      "ID"
+     ],
+     "bases_nombre_key": [
+      "NOMBRE"
+     ]
+    }
+   },
+   "OFERTAS": {
+    "db": "ofertas",
+    "clave": "ID",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_MARCA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "MARCAS"
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha"
+     },
+     {
+      "nombre": "ENVIO",
+      "tipo": "importe"
+     },
+     {
+      "nombre": "COBRO_ENVIO",
+      "tipo": "lista",
+      "valores": [
+       "Dentro del precio",
+       "Aparte"
+      ]
+     },
+     {
+      "nombre": "IDIOMA",
+      "tipo": "lista",
+      "valores": [
+       "Español",
+       "Inglés"
+      ]
+     },
+     {
+      "nombre": "ANTICIPO",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "RESTO",
+      "tipo": "lista",
+      "valores": [
+       "Al recibir las telas",
+       "Antes del envío",
+       "A 30 días de la entrega"
+      ]
+     },
+     {
+      "nombre": "SEMANAS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "VALIDEZ",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "LOG",
+      "tipo": "log"
+     }
+    ],
+    "restricciones": {
+     "ofertas_pkey": [
+      "ID"
+     ],
+     "ofertas_id_formato": [
+      "ID"
+     ],
+     "ofertas_id_marca_fkey": [
+      "ID_MARCA"
+     ],
+     "ofertas_cobro_envio_valores": [
+      "COBRO_ENVIO"
+     ],
+     "ofertas_idioma_valores": [
+      "IDIOMA"
+     ],
+     "ofertas_resto_valores": [
+      "RESTO"
+     ]
+    }
+   },
+   "INTERESADOS": {
+    "db": "interesados",
+    "clave": "ID",
+    "prefijo": "INT",
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "NOMBRE",
+      "tipo": "texto",
+      "obligatoria": true
+     },
+     {
+      "nombre": "MARCA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "CORREO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TELEFONO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "NOTA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "TELAS",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "IDIOMA",
+      "tipo": "lista",
+      "valores": [
+       "es",
+       "en"
+      ]
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha_hora"
+     }
+    ],
+    "restricciones": {
+     "interesados_pkey": [
+      "ID"
+     ],
+     "interesados_id_formato": [
+      "ID"
+     ],
+     "interesados_idioma_valores": [
+      "IDIOMA"
      ]
     }
    }

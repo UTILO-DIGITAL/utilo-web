@@ -15,7 +15,7 @@
  * - T0775 · Una opción puede llevar su muestra y dos líneas: data-foto (la dirección de una imagen pequeña: en la lista y en
  *   el botón, a la izquierda; con data-foto="" el hueco va vacío, para que las filas casen), data-sub (la segunda línea, en
  *   pequeño; también se busca por ella) y data-cifra (a la derecha, en la lista: «te cuesta 22,73 €/m»). El texto de la
- *   opción es la primera línea, en negrita. Así se ve la tela que eliges, no solo su código (Calcular precio de Telas).
+ *   opción es la primera línea, en negrita. Así se ve la tela que eliges, no solo su código (Hacer oferta de Telas).
  * - Sin este archivo (otra app), el <select> se queda como siempre: nada se rompe.
  * Se engancha solo: mira la página y mejora cada select[data-elegir] que aparece (window.UElegir.mejorar, a mano).
  * - T0791 · data-anadir="<nombre de la lista>" (la «Región»): la lista que se amplía desde aquí. Siempre con buscador; si lo
@@ -24,6 +24,8 @@
  *   «u-elegir-anadir» (detail: { nombre, listo(valor), fallo(texto) }): la sección crea la fila, pone su <option> y llama a
  *   listo con su valor, que queda elegido (con «input» y «change», como al elegir); fallo deja la línea con el porqué. Si
  *   nadie llama a preventDefault() del evento, nadie sabe añadir: no se puede.
+ * - T1082 · window.UElegir.abrir(select): abre su lista desde la sección (al tocar un dato de la ficha, de un toque; en Safari y en
+ *   iPhone el foco del select oculto se perdía al tocar el botón y no se abría). Al cerrarse, el select lanza «u-elegir-cerrar».
  * Lo carga el index.html de cada app que lo quiera, después de nucleo.js (hoy, Telas). Pruebas: herramientas/probar-elegir.js.
  */
 (function () {
@@ -267,8 +269,8 @@
     if (abierto.buscar) { abierto.buscar.value = letra || ''; abierto.buscar.addEventListener('input', pintarLista); }
     pintarLista();
     colocar();
+    if (!abierto.buscar) abierto.lista.tabIndex = -1; // T1082: antes del foco; si no, no entra y Escape cerraba la ficha
     (abierto.buscar || abierto.lista).focus({ preventScroll: true });
-    if (!abierto.buscar) abierto.lista.tabIndex = -1;
     caja.addEventListener('keydown', teclas);
     caja.addEventListener('click', function (ev) {
       if (ev.target.closest('[data-elegir-cerrar]')) { cerrar(true); return; }
@@ -303,6 +305,7 @@
     A.caja.remove(); if (A.velo) A.velo.remove();
     A.boton.setAttribute('aria-expanded', 'false'); A.boton.classList.remove('u-elegir-abierto');
     if (volver) A.boton.focus({ preventScroll: true });
+    A.sel.dispatchEvent(new CustomEvent('u-elegir-cerrar', { bubbles: true })); // T1082
   }
   function teclas(ev) {
     var A = abierto; if (!A) return;
@@ -342,6 +345,6 @@
       if (abierto && !document.body.contains(abierto.boton)) cerrar(false);
     }).observe(document.body, { childList: true, subtree: true });
   }
-  window.UElegir = { mejorar: mejorar, cerrar: function () { cerrar(false); }, filtrar: filtrar, plano: plano };
+  window.UElegir = { mejorar: mejorar, abrir: function (sel) { mejorar(sel); if (sel._elegir && !sel.disabled) abrir(sel, ''); }, cerrar: function () { cerrar(false); }, filtrar: filtrar, plano: plano };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();

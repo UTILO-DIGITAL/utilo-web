@@ -159,6 +159,22 @@
     for (i = 0; i < n; i++) h += '<div class="u-esq-fila">' + fila + '</div>';
     return '<div class="u-esq u-esq-lista" aria-hidden="true">' + h + '</div>' + dice;
   }
+  /**
+   * T1086 · La fila común de una lista, igual en las tres apps: la imagen de su oficio (la camiseta, la muestra, el estado), el
+   * nombre, una línea de detalle y un dato a la derecha. Devuelve lo de dentro (.u-f); quien la usa pone el botón, el enlace o
+   * la celda. Todo es HTML ya escapado; lo que falta no deja hueco, salvo imagen: '' (una lista con imágenes, esta sin la suya).
+   * o: { imagen, nombre, linea, mas (debajo de la línea: avisos, muestras), dato, bajo (la palabra del dato: «debe», «vence»),
+   *      tono: 'tarde' (lo atrasado, en rojo) | 'suave' (lo que está bien: «Al día») }
+   */
+  function fila(o) {
+    return '<span class="u-f">' + (o.imagen === undefined || o.imagen === null ? '' : '<span class="u-f-i' + (o.imagen ? '' : ' u-f-sin') + '"' + (o.imagen ? '' : ' aria-hidden="true"') + '>' + o.imagen + '</span>') +
+      '<span class="u-f-t"><span class="u-f-n">' + o.nombre + '</span>' + (o.linea ? '<span class="u-f-l">' + o.linea + '</span>' : '') + (o.mas || '') + '</span>' + filaDato(o) + '</span>';
+  }
+  /** T1086 · El dato de la derecha, solo (la última celda de una tabla): la palabra va antes en el texto («Debe 30 €»: así se
+   *  lee y se ordena) y debajo en la pantalla. */
+  function filaDato(o) {
+    return o.dato ? '<span class="u-f-d' + (o.tono ? ' u-f-' + o.tono : '') + '">' + (o.bajo ? '<small>' + o.bajo + '</small> ' : '') + '<span>' + o.dato + '</span></span>' : '';
+  }
   /** T1011 · El nombre de quien entra, en la cabecera y el menú: sin lo que lleva entre paréntesis al final («Marta Canela
    *  (cuenta personal)» → «Marta Canela»), que en el móvil se cortaba. En su Perfil sale entero. */
   function nombreCorto(p) { var s = String(p == null ? '' : p).replace(/\s*\([^()]*\)\s*$/, '').trim(); return s || String(p == null ? '' : p); }
@@ -254,7 +270,7 @@
     return '<svg class="u-ic" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONOS[n] || '') + '</svg>';
   }
 
-  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { icono: icono, ICONOS: ICONOS, plano: plano, trozos: trozos, casaCodigo: casaCodigo, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, fallo: fallo, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas, repartoNovedades: repartoNovedades, escucharTodo: escucharTodo, valorOrden: valorOrden, tipoColumna: tipoColumna, siguienteSentido: siguienteSentido, ordenFilas: ordenFilas }; return; }
+  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { fila: fila, filaDato: filaDato, icono: icono, ICONOS: ICONOS, plano: plano, trozos: trozos, casaCodigo: casaCodigo, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, fallo: fallo, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas, repartoNovedades: repartoNovedades, escucharTodo: escucharTodo, valorOrden: valorOrden, tipoColumna: tipoColumna, siguienteSentido: siguienteSentido, ordenFilas: ordenFilas }; return; }
   var C = window.KANBAN || {};
   var CLAVE = 'nucleo_' + (C.clave || 'negocio');
   // Raíz de utilo-web (…/utilo-web/): de aquí cuelgan nucleo/, kanban4/, estilos/ y la carpeta de cada negocio.
@@ -314,7 +330,7 @@
     var alCambiar = function () { if (temaElegido() === 'sistema') aplicarTema(); };
     if (SISTEMA_OSCURO.addEventListener) SISTEMA_OSCURO.addEventListener('change', alCambiar); else if (SISTEMA_OSCURO.addListener) SISTEMA_OSCURO.addListener(alCambiar);
   }
-  /** El bloque «Aspecto» de Perfil (vacío si la app no tiene modo oscuro): el interruptor de tres, como el de Calcular precio. */
+  /** El bloque «Aspecto» de Perfil (vacío si la app no tiene modo oscuro): el interruptor de tres, como el de Hacer oferta. */
   function htmlAspecto() {
     if (!C.modoOscuro) return '';
     var t = temaElegido();
@@ -399,6 +415,7 @@
   /** Entrar con Google: el motor dice el nombre del negocio y si tiene sesión larga (T0209); después, «entrar». */
   function acceso(aviso) {
     usoParar(); // T0682: en la pantalla de entrada no hay nadie a quien apuntar
+    olvidarSitios(); // T1085
     cargando('Conectando…');
     inicio().then(function (ini) {
       if (window.UG.configurar) window.UG.configurar(ini);
@@ -563,7 +580,7 @@
   /** En DEV, la banda «DEV · rama · commit · modo» (la misma que DEV.gs del motor: colores fijos, solo en DEV). */
   // T0446: en la app «Utilo DEV» (dev-ramas/<rama>/), sin banda: la marca de DEV es el marco de la app (dev-ramas/marco.js).
   function bandaDev(t) {
-    return t && !APP_DEV ? '<div role="status" style="position:sticky;top:0;z-index:99999;padding:6px 12px;font:600 13px/1.35 system-ui,sans-serif;text-align:center;' +
+    return t && !APP_DEV ? '<div role="status" id="n-banda" style="position:sticky;top:0;z-index:99999;padding:6px 12px;font:600 13px/1.35 system-ui,sans-serif;text-align:center;' +
       'color:#1C1C1C;background:#FFE08A;border-bottom:2px solid #B88A00;overflow-wrap:anywhere">' + texto(t) + '</div>' : '';
   }
 
@@ -596,6 +613,7 @@
   }
   var actual = '';          // sección abierta
   var abierta = null;       // { id, def } de la sección abierta (para cerrarla al cambiar)
+  var sitios = {};          // T1085: ID → { y, guardado }: dónde se dejó cada sección, solo mientras la app está abierta
   var DEF = {};             // secciones registradas: ID → { abrir, cerrar }
   var cargas = {};          // ID → promesa de su JS
   var oyentes = {};         // ID → funciones que quieren saber cuándo cambia una tabla (solo la sección abierta)
@@ -610,6 +628,9 @@
     trozos: trozos,
     /** T0229 · El esqueleto de una vista mientras carga (ver esqueleto, arriba): UN.esqueleto('lista' | 'tablero' | 'ficha' | 'bloques', n, aviso). */
     esqueleto: esqueleto,
+    /** T1086 · La fila común de una lista (ver fila, arriba): UN.fila({ imagen, nombre, linea, mas, dato, bajo, tono }); filaDato, solo el dato. */
+    fila: fila,
+    filaDato: filaDato,
     /** T1084 · Un icono del juego de la app, del tamaño de la letra (ver ICONOS, arriba): UN.icono('ok' | 'x' | 'aviso' | 'fuera'…). */
     icono: icono,
     /** T1009 · La ventana para confirmar lo que no tiene vuelta atrás (ver confirmar, abajo): UN.confirmar({ titulo, texto, accion, hacer, hecho }). */
@@ -767,6 +788,21 @@
     b.textContent = n ? String(n) : ''; b.hidden = !n;
   }
 
+  /* ---------- T1087 · el diseño nuevo, detrás de un interruptor ----------
+   * KANBAN.disenoNuevo: true en la página de una app (hoy, solo las de DEV y el modo local) pone body.u-nuevo, de la que
+   * cuelgan sus estilos, y carga nucleo/diseno.js. Sin él, ni la clase ni el archivo: la app sale como siempre. */
+  var NUEVO = C.disenoNuevo === true;
+  function diseno() {
+    if (!NUEVO) return;
+    if (window.UDiseno) { window.UDiseno.marco(); return; }
+    if ($('n-diseno')) return; // ya se está cargando: al llegar, coge el marco que haya
+    var sc = document.createElement('script');
+    sc.id = 'n-diseno'; sc.src = RAIZ + 'nucleo/diseno.js?v=1';
+    sc.onload = function () { if (cred && window.UDiseno) window.UDiseno.marco(); };
+    sc.onerror = function () { sc.remove(); }; // sin él, buscar y filtrar siguen en su sitio de siempre
+    document.head.appendChild(sc);
+  }
+
   function plegar() {
     var p = document.body.classList.toggle('u-menu-plegado');
     this.setAttribute('aria-label', p ? 'Desplegar el menú' : 'Plegar el menú'); this.title = this.getAttribute('aria-label');
@@ -779,8 +815,12 @@
     alDia = !guardado;
     if (T && T.persona() !== copiaDe(c)) soltarTablas();  // T0275: otra persona, otra copia
     if (cerrarVersiones) cerrarVersiones(false);           // T0283: la ventana de novedades se va con el body; sin darla por vista
+    // T1085: si se repinta para la misma persona, sigue donde estaba; con otra (o tras salir), se olvida.
+    if (cred && copiaDe(cred) === copiaDe(c)) {
+      if (dejarSitio()) try { history.replaceState(Object.assign({}, history.state, { y: sitios[actual].y }), ''); } catch (e) {}
+    } else olvidarSitios();
     cred = c;
-    document.body.className = 'u u-con-barra' + (cred.como ? ' n-viendo-como' : '') + (sinPerfil() ? ' n-perfil-arriba' : '');
+    document.body.className = 'u u-con-barra' + (cred.como ? ' n-viendo-como' : '') + (sinPerfil() ? ' n-perfil-arriba' : '') + (NUEVO ? ' u-nuevo' : '');
     document.body.innerHTML = bandaDev(cred.dev) + htmlMenu() +
       '<div id="sx-panel">' + htmlComo() + htmlAviso() + '<header class="u-cab n-cab"><h1 id="n-titulo"></h1><span class="n-actualizando" id="n-actualizando" hidden>Actualizando…</span>' + // T0229
       (cred.buscar ? '<button type="button" class="n-lupa" data-n-buscar aria-label="Buscar en toda la app" title="Buscar en toda la app">' + ICONO_LUPA + '</button>' : '') + // T0685
@@ -794,6 +834,7 @@
     avisarVersiones();
     cifras();
     enDirectoTodo(); // T0777
+    diseno(); // T1087
     if (cred.buscar) setTimeout(function () { cargarBuscar().catch(function () {}); }, 1500); // T0685
   }
 
@@ -859,17 +900,22 @@
       return v ? v === yo : !!q.admin || (mias.sinNadie || []).indexOf(String(q.perfil || '')) >= 0;
     };
   }
+  function tablasCifra(c) { return [c].concat(c.mas || []).map(function (y) { return y.tabla; }); }
   function contarCifras(tabla) {
     if (!cred || !T) return;
     menu().forEach(function (s) {
       var c = s.cifra;
-      if (!c || (tabla && tabla !== c.tabla)) return;
-      var nom = nombreCifra(c.refs, T.fila ? function (t, id) { return T.fila(t, id); } : null), mia = miaCifra(c.mias, cred);
-      var n = T.filas(c.tabla).filter(function (f) { return Object.keys(c.donde || {}).every(function (k) { return f[k] === c.donde[k]; }) && mia(f) && cumpleCifra(f, c.si, c.dias, nom); }).length;
+      if (!c || (tabla && tablasCifra(c).indexOf(tabla) < 0)) return;
+      var ns = [c].concat(c.mas || []).map(function (y) { // T0808: y lo de «mas», sumado
+        var nom = nombreCifra(y.refs, T.fila ? function (t, id) { return T.fila(t, id); } : null), mia = miaCifra(y.mias, cred);
+        return (T.filas(y.tabla) || []).filter(function (f) { return Object.keys(y.donde || {}).every(function (k) { return f[k] === y.donde[k]; }) && mia(f) && cumpleCifra(f, y.si, y.dias, nom); }).length;
+      });
+      var n = ns.reduce(function (s2, x) { return s2 + x; }, 0);
+      var que = [c].concat(c.mas || []).map(function (y, i) { return ns[i] ? ns[i] + (y.que ? ' ' + y.que : '') : ''; }).filter(Boolean).join(' y ');
       var b = document.querySelector('[data-cifra="' + s.id + '"]');
       if (!b) return;
       b.textContent = n ? String(n) : ''; b.hidden = !n;
-      b.parentNode.title = s.titulo + (n ? ' · ' + n + (c.que ? ' ' + c.que : '') : '');
+      b.parentNode.title = s.titulo + (n ? ' · ' + que : '');
       b.parentNode.setAttribute('aria-label', b.parentNode.title);
     });
     cifraMas();
@@ -880,7 +926,7 @@
     menu().filter(function (s) { return s.cifra; }).forEach(function (s) {
       var c = s.cifra, t = tablas(), espera = 0;
       var refs = Object.keys(c.refs || {}).map(function (k) { return c.refs[k]; }); // T0751: para saber sus nombres
-      t.leer([c.tabla].concat(refs)).then(function () { contarCifras(c.tabla); }, function () {});
+      t.leer(tablasCifra(c).concat(refs)).then(function () { contarCifras(c.tabla); }, function () {});
       if (c.directo && c.directo.length && window.UG && typeof window.UG.enDirecto === 'function') {
         var d = window.UG.enDirecto(c.directo, function () {
           if (espera) return;
@@ -1123,7 +1169,7 @@
   // que lo demás que se pega arriba quede debajo de ella.
   function tope() {
     if (obsTope) { obsTope.disconnect(); obsTope = null; }
-    var f = $('n-como'), c = document.querySelector('.n-cab');
+    var f = $('n-como') || (NUEVO && $('n-banda')), c = document.querySelector('.n-cab'); // T1087: o la banda de Local y DEV
     var poner = function () {
       var st = document.body.style, fija = c && window.getComputedStyle(c).position === 'sticky';
       if (f) st.setProperty('--tope', f.offsetHeight + 'px'); else st.removeProperty('--tope');
@@ -1213,9 +1259,13 @@
   /**
    * Abre una sección dentro del marco: título, menú, su JS (la primera vez) y su abrir(el, ctx). Con push, la apunta en la
    * URL; href, si el enlace lleva algo más para la sección (T0269: ?s=kanban&asignado=…).
+   * T1085: al volver a una sección, sigue donde se dejó (cuánto se había bajado y lo que ella recuerda: ctx.recordar). Un
+   * enlace que lleva algo más manda: esa vez no se pone nada de lo recordado.
    */
   function abrir(id, push, href) {
-    var s = seccion(id) || menu()[0], antes = actual;
+    var s = seccion(id) || menu()[0], antes = actual, yDeja = dejarSitio() ? sitios[antes].y : bajado();
+    soltarSitio();
+    var sitio = (!push || !conMas(href)) && sitios[s.id] || null;
     if (abierta && abierta.def && abierta.def.cerrar) { try { abierta.def.cerrar(); } catch (e) {} }
     abierta = null;
     oyentes[actual] = [];
@@ -1229,22 +1279,22 @@
     if (push) {
       // T0420: cuánto habías bajado donde estabas y de qué sección vienes, para que «atrás» (o «Volver a …» de la ficha de
       // una tarea abierta desde Para mí o Entregas) te deje donde estabas.
-      try { history.replaceState(Object.assign({}, history.state, { y: bajado() }), ''); } catch (e) {}
+      try { history.replaceState(Object.assign({}, history.state, { y: yDeja }), ''); } catch (e) {}
       history.pushState({ s: s.id, desde: antes && antes !== s.id ? antes : '' }, '', href && /^\?s=/.test(href) ? href : '?s=' + s.id.toLowerCase());
     }
-    var y = (!push && history.state && history.state.y) || 0;
+    var st = history.state || {}, y = (!push && st.y !== undefined ? st.y : sitio && sitio.y) || 0;
     window.scrollTo(0, 0); document.body.scrollTop = 0;
     // T0292: cada sección recibe un <main> nuevo, sin los oyentes que le pusieron las de antes (si no, un clic en otra
     // sección también lo atendía la anterior, y volver a una le duplicaba los suyos).
     var viejo = $('n-sec'), el = viejo.cloneNode(false);
     viejo.parentNode.replaceChild(el, viejo);
-    if (s.propia) { el.innerHTML = htmlPerfil(); perfilSecciones(); correosPerfil(); avisosPerfil(); return; }
+    if (s.propia) { el.innerHTML = htmlPerfil(); perfilSecciones(); correosPerfil(); avisosPerfil(); if (y) alSitio(s.id, y); return; }
     // T0229: mientras llega el JS de la sección, su esqueleto (una lista, lo más común); la hoja lo enseña pasados 150 ms.
     el.innerHTML = esqueleto('lista');
     cargar(s).then(function (def) {
       if (actual !== s.id) return;
       el.innerHTML = '';
-      abierta = { id: s.id, def: def };
+      abierta = { id: s.id, def: def, recuerda: [], sitio: sitio };
       def.abrir(el, ctxDe(s));
       if (y) alSitio(s.id, y);
     }, function () {
@@ -1253,15 +1303,94 @@
   }
 
   function bajado() { return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0; }
-  /** T0420 · Vuelve a bajar hasta y en cuanto la sección es lo bastante larga (pinta con lo guardado y luego trae lo último). */
+  /**
+   * T0420 · Vuelve a bajar hasta y en cuanto la sección es lo bastante larga (pinta con lo guardado y luego trae lo último).
+   * T1085: se coloca en el mismo momento en que la sección pinta (antes de que se vea), no cada cierto tiempo: así no salta
+   * cuando llega lo que tardaba. Si la lista es ahora más corta, se queda al final. En cuanto se toca la pantalla, se deja
+   * (el menú no cuenta: quien pasa deprisa por una sección que aún carga no pierde su sitio).
+   */
+  var yendo = null; // { y, soltar }: mientras se está volviendo al sitio
+  function soltarSitio() { if (yendo) yendo.soltar(); }
   function alSitio(id, y) {
-    var n = 0;
-    (function paso() {
-      if (actual !== id) return;
+    soltarSitio();
+    var puesto = 0, llega = false, reloj = 0, ob = null, el = $('n-sec'), gestos = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    function soltar() {
+      clearTimeout(reloj);
+      if (ob) ob.disconnect();
+      gestos.forEach(function (g) { window.removeEventListener(g, gesto, true); });
+      window.removeEventListener('scroll', movido, true);
+      if (el) el.removeEventListener('load', poner, true);
+      yendo = null;
+    }
+    function gesto(e) { if (!(e.target && e.target.closest && e.target.closest('.sx'))) soltar(); }
+    function movido() { if (Math.abs(bajado() - puesto) > 2) soltar(); } // lo ha movido otro: la persona o la sección
+    function poner() {
+      if (actual !== id) { soltar(); return; }
       // T0722 (R49): en el iPhone quien se desplaza es body, no la ventana: se mueven los dos.
-      window.scrollTo(0, y); document.body.scrollTop = y;
-      if (Math.abs(bajado() - y) > 2 && ++n < 25) setTimeout(paso, 80);
-    })();
+      if (Math.abs(bajado() - y) > 2) { window.scrollTo(0, y); document.body.scrollTop = y; }
+      puesto = bajado();
+      // Ya está: un poco más, por si al llegar lo último se vuelve a pintar.
+      if (!llega && Math.abs(puesto - y) <= 2) { llega = true; clearTimeout(reloj); reloj = setTimeout(soltar, 3000); }
+    }
+    yendo = { y: y, soltar: soltar };
+    reloj = setTimeout(soltar, 30000);
+    if (window.MutationObserver && el) {
+      ob = new MutationObserver(poner);
+      ob.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open'] });
+    }
+    if (el) el.addEventListener('load', poner, true); // una foto que llega y alarga la lista
+    gestos.forEach(function (g) { window.addEventListener(g, gesto, { capture: true, passive: true }); });
+    window.addEventListener('scroll', movido, true);
+    poner();
+  }
+
+  /* ---------- T1085 · el sitio de cada sección ---------- */
+
+  /** Apunta dónde se deja la sección abierta (una vez). Si aún no había cargado, se queda lo que ya se sabía. → si lo ha apuntado. */
+  function dejarSitio() {
+    var a = abierta, propia = !a && (seccion(actual) || {}).propia;
+    if (!$('n-sec') || (!a && !propia) || (a && a.dejada)) return false;
+    var g = [];
+    if (a) {
+      a.dejada = true;
+      a.recuerda.forEach(function (r) {
+        var o = {};
+        r.claves.forEach(function (k) { if (r.de[k] !== undefined) o[k] = r.de[k]; });
+        try { g.push(JSON.parse(JSON.stringify(o))); } catch (e) { g.push({}); }
+      });
+    }
+    sitios[actual] = { y: yendo ? yendo.y : bajado(), guardado: g };
+    return true;
+  }
+  function olvidarSitios() {
+    sitios = {};
+    soltarSitio();
+    // Ni «atrás» ni volver a cargar bajan a donde estaba la persona de antes (al abrir la app no hay nadie antes: se queda).
+    if (cred && history.state && history.state.y) try { history.replaceState(Object.assign({}, history.state, { y: 0 }), ''); } catch (e) {}
+    if (abierta) abierta.dejada = true; // lo de la persona de antes no se apunta al cerrarla
+  }
+  /** ctx.recordar: pone en «de» lo que esta sección recordó con esas claves y lo vuelve a apuntar al salir. → si había algo. */
+  function recordar(id, de, claves) {
+    if (!abierta || abierta.id !== id) return false;
+    var antes = abierta.sitio && abierta.sitio.guardado[abierta.recuerda.length];
+    abierta.recuerda.push({ de: de, claves: claves });
+    if (!antes) return false;
+    // Una copia: lo que la sección cambie después no toca lo apuntado.
+    Object.assign(de, JSON.parse(JSON.stringify(antes)));
+    return true;
+  }
+  /** ¿El enlace lleva algo más que la sección (?s=equipos&ficha=…)? */
+  function conMas(href) {
+    var n = 0;
+    new URLSearchParams(String(href || '').replace(/^[^?]*/, '').replace(/#.*$/, '')).forEach(function (v, k) { if (k !== 's') n++; });
+    return n > 0;
+  }
+  /** Tocar en el menú la sección en la que ya se está: al principio, con movimiento (sin él si el móvil pide menos). */
+  function alPrincipio() {
+    soltarSitio();
+    var o = { top: 0, behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' };
+    window.scrollTo(o);
+    if (document.body.scrollTo) document.body.scrollTo(o); // en el iPhone se desplaza body
   }
 
   /** El JS de una sección, una vez. */
@@ -1298,6 +1427,8 @@
    *   deja (en qué iniciativas es responsable). La que manda sigue siendo la base.
    * - ocultar (T0650): lo que su perfil no ve (config.json · nucleo.ocultar): { tablas, refs: { TABLA: [columnas] }, filas: { TABLA:
    *   { COLUMNA: [valores] } } } o null. La sección no pide esas tablas, no enseña esas columnas ni ofrece esos valores; el motor no las da.
+   * - recordar(objeto, claves) (T1085): lo que la sección quiere encontrar igual al volver a ella (su filtro, su orden, lo
+   *   buscado): pone en el objeto lo de la última vez y lo apunta al salir. Solo mientras la app está abierta.
    * - desde y volver() (T0420): la sección de la que se viene con un enlace ({ id, titulo } o null) y volver a ella como estaba.
    */
   function ctxDe(s) {
@@ -1319,6 +1450,8 @@
       // T0420: la sección de la que vienes ({ id, titulo }, o null si se ha entrado directo) y volver a ella como estaba.
       desde: (function () { var d = history.state && history.state.desde, x = d && seccion(d); return x ? { id: x.id, titulo: x.titulo } : null; })(),
       volver: function () { history.back(); },
+      recordar: function (de, claves) { return recordar(s.id, de, claves); }, // T1085
+      disenoNuevo: NUEVO, // T1087
       alDia: function () { return alDia; }, // T0749: si el menú (secciones) ya lo ha dicho el motor en esta carga
       correo: cred.correo || '', secciones: todas().map(function (x) {
         if (x.enPerfil) return { id: x.id, titulo: x.titulo, icono: x.icono || '', enPerfil: true };
@@ -1670,12 +1803,13 @@
     });
     return cargaBuscar;
   }
-  function buscar() {
+  /** q (T1087): lo que ya se había escrito en el buscador de la sección. */
+  function buscar(q) {
     if (!cred || !cred.buscar) return;
     var b = cred.buscar;
     cargarBuscar().then(function () {
       verMas(false);
-      window.UBuscar.abrir({ grupos: b.grupos, texto: b.texto || '', placeholder: b.placeholder || '', tablas: tablas(), ocultar: cred.ocultar || null,
+      window.UBuscar.abrir({ q: q || '', grupos: b.grupos, texto: b.texto || '', placeholder: b.placeholder || '', tablas: tablas(), ocultar: cred.ocultar || null,
         secciones: todas().map(function (s) { return { id: s.id, titulo: s.titulo, icono: s.icono || ICONO_SECCION }; }) });
     }, function () { aviso('No se ha podido abrir la búsqueda. Comprueba la conexión y vuelve a probar.'); });
   }
@@ -1687,7 +1821,8 @@
     if (e.target.closest && e.target.closest('#n-sx-mas')) { verMas($('n-sx-mas').getAttribute('aria-expanded') !== 'true'); return; }
     verMas(false);
     // T0273: «Entrar como otra persona» (en Perfil) y «Volver a mi cuenta» (franja y Perfil), estén donde estén.
-    if (e.target.closest && e.target.closest('[data-n-buscar]')) { buscar(); return; } // T0685
+    var bq = e.target.closest && e.target.closest('[data-n-buscar]');
+    if (bq) { buscar(bq.getAttribute('data-n-buscar')); return; } // T0685
     var b = e.target.closest && e.target.closest('[data-n-como], [data-n-volver], [data-n-versiones]');
     if (b && cred) { e.preventDefault(); if (b.hasAttribute('data-n-volver')) volver(); else if (b.hasAttribute('data-n-versiones')) verVersiones(); else verComo(); return; }
     var a = e.target.closest && e.target.closest('a[data-sx]');
@@ -1695,6 +1830,9 @@
     e.preventDefault();
     // T0415: sin Perfil en el menú, el Perfil del marco es una ventana, no una sección.
     if (a.getAttribute('data-sx') === 'PERFIL' && sinPerfil() && (seccion('PERFIL') || {}).propia) { verPerfil(); return; }
+    // T1085: la sección en la que ya se está, tocada en el menú, sube al principio (si no llegó a cargar, se vuelve a abrir).
+    var ya = a.getAttribute('data-sx') === actual && a.closest('.sx') && !conMas(a.getAttribute('href'));
+    if (ya && (abierta || (seccion(actual) || {}).propia)) { alPrincipio(); return; }
     abrir(a.getAttribute('data-sx'), true, a.getAttribute('href'));
   });
   // T0685: ⌘K (Ctrl+K fuera del Mac) abre la búsqueda desde cualquier sección.

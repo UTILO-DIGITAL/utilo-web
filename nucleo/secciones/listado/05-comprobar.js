@@ -85,7 +85,8 @@
         var bt = 'el botón «' + (x.titulo || '') + '»';
         if (typeof x.vista !== 'string' || !/^[\w-]+(\/[\w-]+)*\.js$/.test(x.vista)) errores.push(donde + bt + ': «vista» es la ruta de su JS dentro de web/, como "telas/ambientes/ambientes.js".');
         if (x.ir || x.poner) errores.push(donde + bt + ' lleva «vista» y «' + (x.ir ? 'ir' : 'poner') + '»: o abre una vista, o lleva a otra sección, o cambia la fila.');
-        if (x.junto !== undefined) hay(x.junto, bt + ' va junto a');
+        // T0800: con «dentro», también el título de un RELACIONADO: se pinta detrás de él.
+        if (x.junto !== undefined && !(x.dentro === true && lista(ap.relacionados).some(function (r) { return r.titulo === x.junto; }))) hay(x.junto, bt + ' va junto a');
         if (x.falta !== undefined && (typeof x.falta !== 'string' || !x.falta.trim())) errores.push(donde + bt + ': «falta» es la frase que dice por qué sale apagado.');
         if (x.falta !== undefined && !lista(x.si).length) errores.push(donde + bt + ' lleva «falta» sin «si»: nunca saldría apagado.');
         camposCond(x.si).forEach(function (c) { hay(c, bt + ' sale con'); });
@@ -93,8 +94,11 @@
         if (x.alta !== undefined && !(x.alta && typeof x.alta === 'object' && !Array.isArray(x.alta) && typeof x.alta.titulo === 'string' && x.alta.titulo.trim() && (x.alta.texto === undefined || typeof x.alta.texto === 'string'))) errores.push(donde + bt + ': «alta» es { titulo, texto }: lo que dice en el menú de «Añadir».');
         // T0788: «dentro», que se pinta en la ficha, tras el apartado de «junto», sin botón.
         if (x.dentro !== undefined && (x.dentro !== true || !x.junto || x.falta !== undefined || x.alta !== undefined)) errores.push(donde + bt + ': «dentro» es true, con «junto» y sin «falta» ni «alta»: se pinta en la ficha, no es un botón.');
+        // T1090: «enTarjetas», con «dentro»: una vez en cada tarjeta del relacionado de «junto», no detrás de él.
+        if (x.enTarjetas !== undefined && !(x.enTarjetas === true && x.dentro === true && lista(ap.relacionados).some(function (r) { return r.titulo === x.junto && r.tarjeta; }))) errores.push(donde + bt + ': «enTarjetas» es true, con «dentro», y «junto» es el título de un relacionado con «tarjeta».');
+        if (x.tablas !== undefined && !(Array.isArray(x.tablas) && x.tablas.length && x.tablas.every(function (t) { return typeof t === 'string' && t; }))) errores.push(donde + bt + ': «tablas» es la lista de las que lee su vista.');
         if (x.cargar !== undefined && x.cargar !== true) errores.push(donde + bt + ': «cargar» es true (se carga al abrir la sección) o no va.');
-      } else if (x.junto !== undefined || x.falta !== undefined || x.alta !== undefined || x.cargar !== undefined || x.cubos !== undefined || x.dentro !== undefined) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «junto», «falta», «alta», «cargar», «cubos» y «dentro» son de un botón con «vista».');
+      } else if (x.junto !== undefined || x.falta !== undefined || x.alta !== undefined || x.cargar !== undefined || x.cubos !== undefined || x.dentro !== undefined || x.tablas !== undefined || x.enTarjetas !== undefined) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «junto», «falta», «alta», «cargar», «cubos», «tablas», «dentro» y «enTarjetas» son de un botón con «vista».');
       Object.keys(x.con || {}).forEach(function (k) { columnasCon(x.con[k]).forEach(function (c) { hay(c, 'el botón «' + (x.titulo || '') + '» usa'); }); }); // T0689: también las {COLUMNA} de una plantilla
       // T1017: «principal», true o { si } (cuándo es la principal), y solo en uno que lleva a otra sección (va en el pie).
       if (x.principal !== undefined && x.principal !== true && x.principal !== false && !(x.principal && typeof x.principal === 'object' && !Array.isArray(x.principal) && lista(x.principal.si).length)) errores.push(donde + 'el botón «' + (x.titulo || '') + '»: «principal» es true o { si: [condiciones] }.');
@@ -258,7 +262,7 @@
       x.si.forEach(function (c) { mira(c && c.campo, 'una condición mira'); });
       [x.fecha, x.fin].concat(x.titulo, x.debajo).forEach(function (c) { mira(c, 'enseña'); });
       x.botones.forEach(function (b) { Object.keys(b.poner).forEach(function (c) { mira(c, '«' + b.titulo + '» pone'); }); });
-      if (!x.si.length) errores.push(dd + ' no dice en «si» qué filas salen: saldrían todas.');
+      if (!x.si.length && !x.vista) errores.push(dd + ' no dice en «si» qué filas salen: saldrían todas.');
     });
     // T0652: el resumen de con quién es la fila.
     if (puesto(cfg.CONTEXTO) && !ap.contexto) errores.push(donde + 'CONTEXTO no dice en «de» de qué tablas sale el resumen.');

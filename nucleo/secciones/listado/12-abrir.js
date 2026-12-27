@@ -45,8 +45,10 @@
       var EQ = equipoLimpio(ctx.equipo), YO = { correo: String(ctx.correo || '').toLowerCase(), perfil: ctx.perfil || '', admin: !!ctx.admin };
       var MIAS = hayMias(BASE.mias, EQ, YO.correo) ? BASE.mias : null;
       var KM = K + 'mias_' + YO.correo;
-      // T0625: los filtros (S.filtros) no se recuerdan: al volver a la sección, se ve todo.
+      // T1085: la búsqueda, los filtros y lo desplegado siguen al volver a la sección mientras la app está abierta; al abrirla
+      // de nuevo se ve todo (T0625).
       var S = { vista: guardado(K + 'vista'), q: '', aviso: '', filtros: {}, leido: false, menu: '', ctx: '', mas: {}, abre: {}, antes: {}, mias: guardado(KM) === 'todas' ? 'todas' : 'mias' };
+      if (ctx.recordar) ctx.recordar(S, ['vista', 'q', 'aviso', 'filtros', 'mas', 'abre', 'antes']); // T1085
       var url = new URLSearchParams(location.search), pedida = url.get('ficha');
       // T0642: si se llega desde otra ficha, su nombre se queda en esta entrada del historial: vale también al ir y volver.
       if (vueltaPendiente !== null) { try { history.replaceState(Object.assign({}, history.state, { deFicha: vueltaPendiente }), ''); } catch (e) {} vueltaPendiente = null; }
@@ -90,7 +92,7 @@
         if (tablas.indexOf(x.tabla) < 0) tablas.push(x.tabla);
         camposCond(x.si).forEach(function (c) { ruta({ tabla: x.tabla, campo: c }); }); // T0734: las de por medio de su «si»
       });
-      BASE.arriba.forEach(function (x) { if (tablas.indexOf(x.tabla) < 0) tablas.push(x.tabla); }); // T0710
+      BASE.arriba.forEach(function (x) { [x.tabla].concat(x.tablas).forEach(function (t) { if (tablas.indexOf(t) < 0) tablas.push(t); }); }); // T0710
       // T1017: las de las muestras de cada fila (INTERESES y, por su ruta, TELAS).
       if (BASE.muestras) { if (tablas.indexOf(BASE.muestras.tabla) < 0) tablas.push(BASE.muestras.tabla); ruta({ tabla: BASE.muestras.tabla, campo: BASE.muestras.foto }); camposCond(BASE.muestras.si).forEach(function (c) { ruta({ tabla: BASE.muestras.tabla, campo: c }); }); }
       // T0652: las del resumen de con quién es cada fila (la marca, sus necesidades, sus personas).
@@ -189,7 +191,8 @@
        * («Hoy 32,00 €/m (Yutes) · BOR-004 a 21,41 €/m · Ahorra 32 %»), lo de debajo (el estado) y, al tocar «Ver detalle», el
        * cara a cara (una fila por dato, una columna por lado; sin la fila si los dos están vacíos) y el resto de sus datos.
        */
-      function tarjetas(r, otro, rs, max) {
+      /** T1090 · hueco(x): el sitio de una vista con «enTarjetas» en la tarjeta de esa fila ('' si no hay ninguna). */
+      function tarjetas(r, otro, rs, max, hueco) {
         var tj = r.tarjeta, cmp = tj.comparar || {}, tits = cmp.titulos || [];
         var nada = function (t) { return t.indexOf('class="li-nada"') >= 0; };
         return '<ul class="li-rt">' + rs.map(function (x, i) {
@@ -208,7 +211,7 @@
             return nada(t) ? '' : '<div class="li-dato' + (cp.tipo === 'nota' ? ' u-ancho' : '') + '"><span class="u-etiqueta">' + texto(cp.titulo) + '</span><span class="li-valor">' + t + '</span></div>';
           }).join('');
           var mas = cara || det ? '<details class="li-rt-mas"><summary>' + texto(tj.verMas || 'Ver detalle') + '</summary>' + cara + (det ? '<div class="u-campos">' + det + '</div>' : '') + '</details>' : '';
-          return '<li class="li-rt-f"' + (max && i >= max ? ' hidden data-resto' : '') + '><div class="li-rt-t">' + celda(otro, tj.titulo || otro.nombre, x, false) + '</div>' + trozos(tj.linea, 'li-rt-l') + trozos(tj.debajo, 'li-rt-d') + mas + '</li>';
+          return '<li class="li-rt-f"' + (max && i >= max ? ' hidden data-resto' : '') + '><div class="li-rt-t">' + celda(otro, tj.titulo || otro.nombre, x, false) + '</div>' + trozos(tj.linea, 'li-rt-l') + trozos(tj.debajo, 'li-rt-d') + (hueco ? hueco(x) : '') + mas + '</li>';
         }).join('') + '</ul>';
       }
       /** El nombre de una fila con su código delante (el de la tarea, para trabajarla en Claude). */

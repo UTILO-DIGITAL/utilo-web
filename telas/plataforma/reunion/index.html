@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+5TiNeStjmqY/le7IM7GRMK//Xz7GGg6ing+fSfijPY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://kwrbgqozivazacbnipnp.supabase.co wss://kwrbgqozivazacbnipnp.supabase.co https://ytlccsxfyxpgdweakdwm.supabase.co wss://ytlccsxfyxpgdweakdwm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marta Canela · Reunión</title>
+<!-- T0793 · La reunión en el iPad del cliente: sin cuenta, con el código de 4 cifras que sale en el Mac de Marta (o su QR, que
+     trae el código en ?c=). Con el código bueno, el Catálogo para marcas (el mismo catalogo.js y catalogo.css de telas/catalogo/,
+     y lo mismo que puede ver una marca: catalogo.datos() de la base) y el cliente se mueve libre por él; lo que mira se lo cuenta a
+     Marta (reunion_contar) y, si Marta le enseña una tela, se abre sola (reunion_estado, cada 2 s). Maqueta con el visto bueno de
+     Javi (T0793). Las funciones, en clientes/telas/supabase/migrations/20261225150000_reunion_ipad.sql. -->
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="../../icono-180.png?v=1">
+<link rel="icon" href="../../icono-192.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reunión">
+<meta name="theme-color" content="#FAFAF7">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../marca.css?v=69def98ced">
+<link rel="stylesheet" href="../../catalogo/catalogo.css?v=a76e80c391">
+<link rel="stylesheet" href="reunion.css?v=9ef0ccd2e3">
+<script>
+  window.KANBAN = {
+    clave: 'telas-reunion',
+    marca: 'telas',
+    nombreApp: 'Telas',
+    reunion: true
+  };
+</script>
+</head>
+<body class="ca ru-ipad">
+<div class="ca-env">
+  <header class="ca-cab ru-cab"><h1 class="ca-marca">Marta Canela</h1><p class="ru-con" id="ru-con" data-t="Reunión con Marta" hidden>Reunión con Marta</p><div class="ca-idioma" role="group" aria-label="Idioma · Language"><button type="button" data-idioma="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-idioma="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></header>
+</div>
+<div class="ca-barra" id="ca-barra" hidden><div class="ca-env">
+  <div class="ca-filtros" id="ca-filtros" role="group" aria-label="Técnica" data-t-aria="Técnica"></div>
+  <input id="ca-buscar" type="search" placeholder="Buscar color, lino, ikat…" aria-label="Buscar en el catálogo" data-t-placeholder="Buscar color, lino, ikat…" data-t-aria="Buscar en el catálogo" autocomplete="off">
+</div></div>
+<main class="ca-env ca-principal" id="ca-principal" hidden></main>
+<section class="ru-codigo" id="ru-codigo" aria-labelledby="ru-codigo-titulo">
+  <h2 id="ru-codigo-titulo" data-t="Escribe el código que sale en la pantalla de Marta">Escribe el código que sale en la pantalla de Marta</h2>
+  <div class="ru-cajas" id="ru-cajas" aria-live="polite"><span></span><span></span><span></span><span></span></div>
+  <p class="ru-error" id="ru-error" role="alert" hidden></p>
+  <div class="ru-teclado" id="ru-teclado">
+    <button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button>
+    <button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button>
+    <button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button>
+    <span></span><button type="button" data-n="0">0</button><button type="button" data-borrar aria-label="Borrar" data-t-aria="Borrar">⌫</button>
+  </div>
+  <button class="ca-boton ca-principal-b" type="button" id="ru-ver" data-t="Ver el catálogo" hidden>Ver el catálogo</button>
+  <p class="ru-aviso" data-t="Mientras dure la reunión, Marta verá qué telas miras para prepararte una propuesta.">Mientras dure la reunión, Marta verá qué telas miras para prepararte una propuesta.</p>
+</section>
+<div class="ca-velo" id="ca-velo" hidden></div>
+<aside class="ca-ficha" id="ca-ficha" hidden role="dialog" aria-modal="true" aria-labelledby="ca-ficha-titulo"></aside>
+<script src="../montaje.js?v=8008cba987"></script>
+<script src="../../ambientes/ambientes.js?v=e11b419de2"></script>
+<script src="../../catalogo/idioma.js?v=469bc8eb81"></script>
+<script src="../../catalogo/catalogo.js?v=042eea40e7"></script>
+<script src="sin-red.js?v=f7a7b0a0aa"></script><!-- T0802: guardar la página y las fotos en el iPad -->
+<script src="sin-red-ipad.js?v=b190fe8270"></script>
+<script src="reunion.js?v=902bfd25f4" data-supabase></script>
+</body>
+</html>
