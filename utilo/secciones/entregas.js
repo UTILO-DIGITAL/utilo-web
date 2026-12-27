@@ -565,6 +565,7 @@
       F.ver = F.ver === undefined ? VER_DEF.slice() : verDe(F.ver);
       F.ini = lista(F.ini);
       F.busca = '';
+      if (ctx.recordar) ctx.recordar(F, ['busca']); // T1085
       delete F.verMapa;
       var leido = false, sel = '', P = null, primera = true, anchoVisto = 0;
       // T0420: la entrega abierta en el mapa va en la dirección (?caja=; ?e= es su ficha, T0417), para que al volver de la
@@ -581,11 +582,11 @@
       // T0423: arriba, la misma barra que en Tareas y en el mismo sitio: buscar, la vista (Mapa o Lista, a la vista: pedido por
       // Javi) y «Filtros», que abre una hoja con Ver e Iniciativa. Sin ↻: las entregas van en directo. Crear, con el +.
       el.innerHTML = '<div class="filtros tb-fil">' +
-          '<label class="busca"><span class="u-oculto">Buscar entregas</span><input type="search" id="en-busca" placeholder="Buscar entregas" autocomplete="off"></label>' +
+          '<label class="busca" data-cab-buscar><span class="u-oculto">Buscar entregas</span><input type="search" id="en-busca" placeholder="Buscar entregas" autocomplete="off"></label>' +
           '<div class="mp-vistas" role="group" aria-label="Vista">' + VISTAS.map(function (v) {
             return '<button type="button" class="sec" data-vista="' + v + '" aria-pressed="' + (v === F.vista) + '">' + v + '</button>';
           }).join('') + '</div>' +
-          '<button id="en-filtros" class="sec en-filtros" type="button" aria-haspopup="dialog">' + ICO_FILTROS + '<span>Filtros</span>' +
+          '<button id="en-filtros" class="sec en-filtros" data-cab-filtrar type="button" aria-haspopup="dialog">' + ICO_FILTROS + '<span>Filtros</span>' +
           '<span id="en-fil-n" class="k-fil-n" hidden></span></button>' +
         '</div><section class="mp en-nucleo">' +
         '<div id="mp-res" class="mp-res en-res" role="group" aria-label="Resumen: pulsa una cifra para ver solo esas entregas"></div>' +
@@ -603,7 +604,7 @@
         // T0417: la ficha de una entrega (como la de una tarea) y la ventanita para crearla o para lo que pide un estado.
         '<div class="fv-velo" id="en-fv"><div class="fv-caja kb-ficha" role="dialog" aria-modal="true" aria-labelledby="en-f-tit" id="en-ficha"></div></div>' +
         '<div id="alta-velo"><form id="alta-form" novalidate></form></div>' +
-        '<button id="alta-btn" class="en-mas" type="button" hidden aria-label="Nueva entrega" title="Nueva entrega"><span class="en-mas-mas" aria-hidden="true">+</span><span class="en-mas-t">Nueva entrega</span></button></section>';
+        '<button id="alta-btn" class="en-mas" data-barra-mas type="button" hidden aria-label="Nueva entrega" title="Nueva entrega"><span class="en-mas-mas" aria-hidden="true">+</span><span class="en-mas-t">Nueva entrega</span></button></section>';
       var $ = function (id) { return el.querySelector('#' + id); };
       var sec = el.querySelector('.mp'), marco = $('mp-marco'), det = $('mp-det');
       var fv = $('en-fv'), fcaja = $('en-ficha'), altaVelo = $('alta-velo'), altaForm = $('alta-form');
@@ -1271,6 +1272,7 @@
         },
         quitar: function () { F.ver = VER_DEF.slice(); F.ini = []; guardarLocal(CLAVE + '_f', F); pintar(); }
       });
+      $('en-busca').value = F.busca; // T1085
       var tBusca = 0;
       $('en-busca').addEventListener('input', function () { var v = this.value; clearTimeout(tBusca); tBusca = setTimeout(function () { F.busca = v.trim(); pintar(); }, 120); });
       $('en-filtros').onclick = abrirFiltros;

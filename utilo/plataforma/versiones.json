@@ -1,6 +1,17 @@
 {
-  "version": "5.45-1.30",
+  "version": "5.47-1.31",
   "versiones": [
+    {
+      "v": "5.47-1.31",
+      "fecha": "27/12/2026",
+      "novedades": [
+        "Al cambiar de sección y volver, sigues donde lo dejaste: la misma fila, los mismos filtros y lo que habías buscado.",
+        "Toca en el menú la sección en la que ya estás para subir al principio.",
+        "Las listas se leen de un vistazo en el móvil: la imagen, el nombre y, a la derecha, el dato que importa.",
+        "En el móvil, buscar y filtrar están arriba, en dos iconos, y la barra de abajo se encoge al bajar para dejar más sitio.",
+        "En el móvil, las tareas se completan deslizando la fila, y las fichas suben desde abajo y se cierran bajándolas."
+      ]
+    },
     {
       "v": "5.45-1.30",
       "fecha": "26/12/2026",

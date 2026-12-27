@@ -231,6 +231,7 @@
       F.ver = Array.isArray(F.ver) ? F.ver.filter(function (v) { return VER.indexOf(v) >= 0; }) : VER_DEF.slice();
       F.ini = lista(F.ini);
       F.busca = '';
+      if (ctx.recordar) ctx.recordar(F, ['busca']); // T1085
       var GENTE = leerLocal(CLAVE + '_gente', {});
       var pedida = String(new URLSearchParams(location.search).get('sol') || '').toUpperCase();
       var leido = false;
@@ -240,8 +241,8 @@
 
       el.classList.add('kb', 'tb');
       el.innerHTML = '<div class="filtros tb-fil">' +
-          '<label class="busca"><span class="u-oculto">Buscar en la Bandeja</span><input type="search" id="bjp-busca" placeholder="Buscar en la Bandeja" autocomplete="off"></label>' +
-          '<button id="bjp-fil" class="sec en-filtros" type="button" aria-haspopup="dialog">' + ICO_FILTROS + '<span>Filtros</span><span id="bjp-fil-n" class="k-fil-n" hidden></span></button>' +
+          '<label class="busca" data-cab-buscar><span class="u-oculto">Buscar en la Bandeja</span><input type="search" id="bjp-busca" placeholder="Buscar en la Bandeja" autocomplete="off"></label>' +
+          '<button id="bjp-fil" class="sec en-filtros" data-cab-filtrar type="button" aria-haspopup="dialog">' + ICO_FILTROS + '<span>Filtros</span><span id="bjp-fil-n" class="k-fil-n" hidden></span></button>' +
         '</div><section class="pm bjp"><p id="bjp-res" class="bjp-res" aria-live="polite"></p><div id="bjp-cont"></div></section>' +
         '<div id="alta-velo"><form id="alta-form" novalidate></form></div>';
       var $ = function (id) { return el.querySelector('#' + id); };
@@ -487,6 +488,7 @@
         },
         quitar: function () { F.ver = VER_DEF.slice(); F.ini = []; guardarLocal(CLAVE + '_f', F); pintar(); }
       });
+      $('bjp-busca').value = F.busca; // T1085
       var tBusca = 0;
       $('bjp-busca').addEventListener('input', function () { var v = this.value; clearTimeout(tBusca); tBusca = setTimeout(function () { F.busca = v.trim(); pintar(); }, 120); });
       $('bjp-fil').onclick = abrirFiltros;

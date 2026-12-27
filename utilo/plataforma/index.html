@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QyMZlfZrv69rqIJ16FQRDhUkvfVz8USWz7PxwO+QhAw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://wpjcdszlkzxbmqkqyjsn.supabase.co wss://wpjcdszlkzxbmqkqyjsn.supabase.co https://vguojgqeoaaowktbagbm.supabase.co wss://vguojgqeoaaowktbagbm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GwYxFTFSp5HkKk3E3Cx92EwC/rd5k/WXQDlKT8LTAS4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://wpjcdszlkzxbmqkqyjsn.supabase.co wss://wpjcdszlkzxbmqkqyjsn.supabase.co https://vguojgqeoaaowktbagbm.supabase.co wss://vguojgqeoaaowktbagbm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Utilo</title>
 <!-- T0386: la plataforma interna de Utilo sobre Supabase (clientes/utilo/plataforma de utilo-apps), sin Apps Script: el marco
@@ -23,7 +23,7 @@
      hora, la ventana mide lo que se ve y la franja toma el color de fondo del body (verde).
      Probado en el iPhone de Javi (iOS 27.2). iOS la lee al añadir la app: hay que quitarla y volver a añadirla. -->
 <meta name="theme-color" content="#0E8A7A">
-<link rel="stylesheet" href="../marca.css?v=d471c7429c">
+<link rel="stylesheet" href="../marca.css?v=c1e3af5feb">
 <link rel="stylesheet" href="../../estilos/nucleo.css?v=cfd31beb05">
 <link rel="stylesheet" href="../../estilos/nucleo-2.css?v=f2d3c368d5">
 <!-- T0386: como una aplicación: deslizar el dedo de lado no lleva a la página de atrás (en el iPhone, eso solo instalada) -->
@@ -42,13 +42,14 @@
     clave: 'utilo-plataforma',
     marca: 'utilo',
     nombreApp: 'Utilo',
+    disenoNuevo: true, // T1108: el diseño nuevo
     supabase: true
   };
 </script>
 </head>
 <body class="u">
 <div class="kz"><div class="kz-caja kz-centro" role="status"><div class="u-carga"></div><p>Cargando…</p></div></div>
-<script src="montaje.js?v=aded60e51d"></script>
+<script src="montaje.js?v=3ba29b1ff6"></script>
 <script src="../../kanban4/tablas.js?v=94bf9cd77c"></script>
 <script src="../../nucleo/supabase.js?v=88ab07419b"></script>
 <script src="../../nucleo/acceso-supabase.js?v=994f51d44d"></script>
