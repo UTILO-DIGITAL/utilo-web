@@ -25,7 +25,8 @@
   var CAMBIA = {
     ajustes_persona: ['PERSONAS_AJUSTES', 'STAFF'], ajustes_baja: ['PERSONAS_AJUSTES', 'STAFF'], ajustes_arbitro_horario: ['HUECOS', 'PERSONAS_AJUSTES'],
     proteccion_certificado: ['PERSONAS_AJUSTES'],
-    ajustes_precio_campo: ['CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS'], ajustes_cerrar_campo: ['DISPONIBILIDAD_CAMPOS']
+    ajustes_precio_campo: ['CAMPOS_TEMPORADA', 'CAMPOS_PRECIOS'], ajustes_cerrar_campo: ['DISPONIBILIDAD_CAMPOS'],
+    ajustes_partidos_cerrados: [] // T0328 · solo lee
   };
   var PESTANAS = { personas: 'Personas', instalaciones: 'Instalaciones', dinero: 'Dinero', tareas: 'Tareas' };
   // T0838 · Las áreas de las épicas de Tareas (EPICAS.AREA).
@@ -269,7 +270,8 @@
 
   /** «VALIDAR: HORA: a esa hora…» → «A esa hora…». */
   function limpio(e) {
-    var s = String((e && e.message) || e || '').replace(/^\w+:\s*/, '');
+    // T1006: lo técnico no se enseña (UN.fallo, en el núcleo); lo que es para ella, sin su prefijo.
+    var s = typeof window !== 'undefined' && window.UN && typeof window.UN.fallo === 'function' ? window.UN.fallo(e) : String((e && e.message) || e || '').replace(/^\w+:\s*/, '');
     // «HORA: a esa hora el Campo 2…» → «A esa hora…»; pero «HORA: es obligatoria.» dice qué falta: la columna, en palabras.
     var m = /^([A-Z_]+(?: o [A-Z_]+)?(?:, [A-Z_]+)*(?: y [A-Z_]+)?):\s*(.*)$/.exec(s);
     if (m) s = /^(es obligatoria|no es|«)/.test(m[2]) ? m[1].toLowerCase().replace(/^id_/, '').replace(/_/g, ' ') + ': ' + m[2] : m[2];
@@ -366,7 +368,10 @@
       var url = new URL(location.href);
       // T0863: ?persona=<ID> abre su ficha (al volver de «Ver lo que ve», se queda donde estaba).
       var S = { din: leerLocal('din') === 'categorias' ? 'categorias' : 'tarifas', tab: url.searchParams.get('pestana') || leerLocal('tab') || 'personas', temp: url.searchParams.get('temporada') || '', sel: url.searchParams.get('persona') || '', busca: '' };
+      if (ctx.recordar) ctx.recordar(S, ['din', 'tab', 'temp', 'sel', 'busca']); // T1085
       if (!PESTANAS[S.tab]) S.tab = 'personas';
+      // T0328 · Los partidos por jugar que han quedado en un campo cerrado (ajustes_partidos_cerrados), de la temporada que se ve.
+      var CERR = { temp: null, lista: [] };
       if (S.sel) S.tab = 'personas';
       if (url.searchParams.get('pestana') || url.searchParams.get('temporada') || url.searchParams.get('persona')) {
         url.searchParams.delete('pestana'); url.searchParams.delete('temporada'); url.searchParams.delete('persona'); history.replaceState(history.state, '', url.pathname + url.search);
@@ -378,7 +383,7 @@
       el.innerHTML = '<div class="aj5-barra"><div class="u-pestanas" role="tablist">' + Object.keys(PESTANAS).map(function (p) {
           return '<button type="button" role="tab" data-tab="' + p + '">' + PESTANAS[p] + '</button>'; }).join('') + '</div>' +
         '<label class="aj5-temp" id="aj-temp-l"><span class="u-oculto">Temporada</span><select id="aj-temp"></select></label>' +
-        '<button type="button" class="u-btn u-btn-accion aj5-fab" id="aj-mas">' + ICO_MAS + '<span></span></button></div>' +
+        '<button type="button" class="u-btn u-btn-accion aj5-fab" data-barra-mas id="aj-mas">' + ICO_MAS + '<span></span></button></div>' +
         '<div class="aj5-cuerpo" id="aj-cuerpo">' + window.UN.esqueleto('lista', 8) + '</div>' +
         '<div class="u-velo" id="aj-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="aj-vt"><div class="n-ventana" id="aj-vent"></div></div></div>';
       var $ = function (id) { return el.querySelector('#' + id); };
@@ -444,8 +449,9 @@
           var baja = !si(p.ACTIVO);
           var caja = p.CAJA ? (num(p.SALDO) > 0 ? '<b class="' + (pide(p, h) ? 'aj5-debe' : '') + '">' + euros(p.SALDO) + '</b>' + (pide(p, h) ? '<small>' + texto(hace(p.SALDO_DESDE, h)) + '</small>' : '') : euros(0)) : '—';
           return '<tr tabindex="0" data-sel="' + texto(p.ID) + '"' + (S.sel === p.ID ? ' aria-current="true"' : '') + (baja ? ' class="aj5-baja"' : '') + '>' +
-            '<td class="u-tabla-t">' + texto(p.NOMBRE) + '<small class="aj5-movil">' + texto(queHace(p)) + (mn.t && mn.t !== 'Al día' ? ' · ' + texto(mn.t + (mn.mas ? ' ' + mn.mas : '')) : '') +
-              (p.ENTRAR === 'Invitado' ? ' · ' + texto(invitado(p, h)) : '') + '</small></td><td>' + texto(queHace(p)) + '</td>' +
+            '<td class="u-tabla-t">' + texto(p.NOMBRE) + '<small class="aj5-movil">' + texto(queHace(p)) + '</small>' + // T1006: en el móvil, un dato por línea, sin «·»
+              (mn.t && mn.t !== 'Al día' ? '<small class="aj5-movil">' + texto(mn.t + (mn.mas ? ' ' + mn.mas : '')) + '</small>' : '') +
+              (p.ENTRAR === 'Invitado' ? '<small class="aj5-movil">' + texto(invitado(p, h)) + '</small>' : '') + '</td><td>' + texto(queHace(p)) + '</td>' +
             '<td>' + (p.ENTRAR === 'Invitado' ? pill(invitado(p, h), 'pr') : '<span class="aj5-suave">' + texto(p.ENTRAR) + '</span>') + '</td>' +
             '<td>' + (!mn.t ? '—' : mn.t === 'Al día' ? '<span class="aj5-suave">Al día</span>' : pill(mn.t, 'pr') + (mn.mas ? '<small>' + texto(mn.mas) + '</small>' : '')) + '</td>' +
             '<td class="num">' + caja + '</td></tr>';
@@ -465,14 +471,14 @@
         var s = M.staff[p.ID], ver = enlaceVerComo(p, ctx);
         return '<div class="aj5-fcab"><div><h2>' + texto(p.NOMBRE_COMPLETO || p.NOMBRE) + '</h2>' + estado + '</div>' +
             '<div class="n-botones">' + (ver ? '<a class="u-btn" href="' + texto(ver) + '" data-sx="HOY" data-aj-como="' + texto(p.ID) + '">Ver lo que ve</a>' : '') +
-            '<button type="button" class="u-btn" data-editar>Editar</button></div></div>' +
+            '<button type="button" class="u-btn" data-editar>Editar la persona</button></div></div>' +
           (av ? '<div class="aj5-toca"><span><b>' + texto(av.t) + '</b>' + texto(av.d) + '</span>' + (av.copiar ? '<button type="button" class="u-btn" data-copiar>Copiar enlace</button>' : '') + '</div>' : '') +
           ap('Qué hace', '', fila('Hace', texto(queHace(p)) || '—') + (si(p.ES_ARBITRO) && si(p.ACTIVO) ? fila('Partidos pitados', texto(p.PITADOS || 0)) : '') +
             (p.CAJA ? fila('Su caja', euros(p.SALDO || 0) + (num(p.SALDO) > 0 ? ' <small>desde el ' + fecha(p.SALDO_DESDE, true) + '</small>' : '')) : '')) +
           (si(p.ACTIVO) && p.MENORES ? ap('Protección de menores', '', fichaMenores(p)) : '') +
           (si(p.ES_ARBITRO) ? ap('Horarios habituales', horarios.length ? '' : 'ninguno', horarios.map(function (o) {
             return '<div class="aj5-per"><span>' + texto(o.x.DIA_SEMANA + ' ' + hora(o.x.HORA) + ', ' + (o.c ? o.c.NOMBRE : '')) + '</span><span class="aj5-fin"><small>' + texto(o.l ? o.l.NOMBRE : '') +
-              '</small> <button type="button" class="u-btn u-btn-texto" data-arbitro="' + texto(o.x.ID) + '">Cambiar</button></span></div>';
+              '</small> <button type="button" class="u-btn u-btn-texto" data-arbitro="' + texto(o.x.ID) + '">Cambiar el árbitro</button></span></div>';
           }).join('')) : '') +
           ap('Datos', '', '<dl class="aj5-dl">' + [['Correo para entrar', p.CORREO], ['Teléfono', p.TELEFONO], ['Talla', p.TALLA], ['Alta', fecha(p.FECHA_ALTA)],
             ['Documento', s && s.NUM_DOCUMENTO ? s.TIPO_DOCUMENTO + ' ' + s.NUM_DOCUMENTO : '']].filter(function (x) { return x[1]; })
@@ -525,11 +531,31 @@
         var i = M.ins.filter(function (x) { return x.ID === S.sel; })[0];
         return marco(l, i ? fichaInstalacion(i, h) : '');
       }
+      /** T0328 · El aviso de los partidos que han quedado en un campo cerrado, cada uno con su enlace para moverlo en Ligas. */
+      function htmlPorMover(ps) {
+        if (!ps.length) return '';
+        return '<div class="tp-aviso aj5-por-mover" role="status" style="--c:var(--estado-pr)"><b>' + (ps.length === 1 ? '1 partido' : ps.length + ' partidos') + ' en los días cerrados</b>' +
+          '<span>Siguen aquí: muévelos a otro campo o a otro día.</span><ul>' + ps.map(function (p) {
+            var d = DIAS[(new Date(p.fecha + 'T12:00:00').getDay() + 6) % 7].slice(0, 3);
+            return '<li><span><b class="u-cifra">' + texto(d + ' ' + fecha(p.fecha, true) + ' · ' + p.hora) + '</b> ' + texto(p.local + (p.visitante ? ' – ' + p.visitante : '')) +
+              ' <small>' + texto(p.liga) + '</small></span><a class="u-btn u-btn-texto" href="?s=ligas&amp;partido=' + encodeURIComponent(p.id) + '" data-sx="LIGAS">Moverlo en Ligas ›</a></li>';
+          }).join('') + '</ul></div>';
+      }
+      function cargarPorMover() {
+        if (!M.temp || CERR.temp === M.temp.ID) return;
+        var t = CERR.temp = M.temp.ID;
+        ctx.llamar('ajustes_partidos_cerrados', [{ temporada: t }]).then(function (r) {
+          if (CERR.temp !== t) return;
+          CERR.lista = r || [];
+          if (CERR.lista.length && S.tab === 'instalaciones') pintar();
+        }, nada);
+      }
       function fichaInstalacion(i, h) {
+        cargarPorMover();
         var cs = M.campos.filter(function (c) { return c.ID_INSTALACION === i.ID; }).sort(function (a, b) { return String(a.NOMBRE).localeCompare(String(b.NOMBRE), 'es'); });
         return '<div class="aj5-fcab"><div>' + (i.NOMBRE_CORTO ? '<span class="aj5-cod">' + texto(i.NOMBRE_CORTO) + '</span>' : '') + '<h2>' + texto(i.NOMBRE) + '</h2>' +
             '<span class="aj5-suave">' + texto([i.DIRECCION, i.ENTIDAD].filter(String).join(', ')) + '</span></div>' +
-            '<button type="button" class="u-btn" data-ins="' + texto(i.ID) + '">Editar</button></div>' +
+            '<button type="button" class="u-btn" data-ins="' + texto(i.ID) + '">Editar la instalación</button></div>' +
           cs.map(function (c) {
             var ct = campoTemp(c.ID);
             var cuerpoC = '';
@@ -547,14 +573,15 @@
                 (!ps.length ? '<tr><td>Precio</td><td class="num">Sin precio</td></tr>' : '') +
                 hc.franjas.map(function (f) { return '<tr><td>' + texto(f.dias + (f.cuando ? ', ' + f.cuando : '')) + '</td><td class="num">' + texto(f.desde + ' a ' + f.hasta) + '</td></tr>'; }).join('') +
                 hc.cierres.map(function (x) { return '<tr class="aj5-cerrado"><td>Cerrado del ' + fecha(x.desde, true) + ' al ' + fecha(x.hasta, true) + '</td><td class="num">' + texto(x.motivo) + '</td></tr>'; }).join('') +
-                (!hc.franjas.length ? '<tr><td>Cuándo se juega</td><td class="num">Sin franjas</td></tr>' : '') + '</table>';
+                (!hc.franjas.length ? '<tr><td>Cuándo se juega</td><td class="num">Sin franjas</td></tr>' : '') + '</table>' +
+                htmlPorMover(CERR.lista.filter(function (p) { return p.id_campo === c.ID; }));
             }
             return ap(c.NOMBRE, c.TIPO + ', ' + String(c.SUPERFICIE || '').toLowerCase(), cuerpoC + '<div class="n-botones aj5-bots">' +
               (ct ? '<button type="button" class="u-btn" data-precio="' + texto(ct.ID) + '">Cambiar el precio desde una fecha</button>' +
                 '<button type="button" class="u-btn" data-cierre="' + texto(ct.ID) + '">Cerrar unos días</button>' +
                 '<button type="button" class="u-btn" data-estado="' + texto(ct.ID) + '">' + (ct.ESTADO === 'Descartado' ? 'Volver a usarlo' : 'Estado') + '</button>'
                 : M.temp ? '<button type="button" class="u-btn" data-usar="' + texto(c.ID) + '">Usarlo en ' + texto(M.temp.NOMBRE) + '</button>' : '') +
-              '<button type="button" class="u-btn u-btn-texto" data-borrar-campo="' + texto(c.ID) + '">Borrar</button></div>');
+              '<button type="button" class="u-btn u-btn-texto" data-borrar-campo="' + texto(c.ID) + '">Borrar el campo</button></div>');
           }).join('') +
           '<div class="n-botones aj5-pie"><button type="button" class="u-btn" data-campo-nuevo="' + texto(i.ID) + '">' + ICO_MAS + 'Añadir campo</button></div>' +
           (i.CONTACTO_NOMBRE || i.CONTACTO_TELEFONO || i.CONTACTO_EMAIL ? ap('Contacto', '', '<dl class="aj5-dl">' + [['Persona', i.CONTACTO_NOMBRE], ['Teléfono', i.CONTACTO_TELEFONO], ['Correo', i.CONTACTO_EMAIL]]
@@ -577,7 +604,7 @@
         if (sel) {
           var n = M.tareas.filter(function (t) { return t.EPICA === sel.EPICA; }), ab = n.filter(function (t) { return t.ESTADO !== 'Completada' && t.ESTADO !== 'Eliminada'; }).length;
           ficha = '<div class="aj5-fcab"><div><span class="aj5-cod">' + texto(sel.ID) + '</span><h2>' + texto(sel.EPICA) + '</h2><span class="aj5-suave">' + texto(sel.AREA) + '</span></div>' +
-            '<button type="button" class="u-btn" data-epica="' + texto(sel.ID) + '">Editar</button></div>' +
+            '<button type="button" class="u-btn" data-epica="' + texto(sel.ID) + '">Editar la épica</button></div>' +
             ap('Qué entra', '', '<p>' + (sel.QUE_ENTRA ? texto(sel.QUE_ENTRA) : '<span class="aj5-suave">Sin decir.</span>') + '</p>') +
             ap('Tareas', n.length ? ab + (ab === 1 ? ' abierta' : ' abiertas') + ' de ' + n.length : '', '<p class="aj5-nota">' + (n.length ? 'Se ven en Tareas, con el filtro de esta épica.' : 'Ninguna todavía.') + '</p>') +
             ap('Nombre del chat con Claude', '', '<p class="aj5-nota">' + texto(sel.ID) + ' · T0xxx y el título de la tarea</p>') +
@@ -591,7 +618,7 @@
           '<div class="aj5-dos">' + campo('Código', '<input id="f-cod" type="text" maxlength="3" value="' + texto(e ? e.ID : '') + '" autocomplete="off" style="text-transform:uppercase">', 'Tres letras: LIG, COP…') +
           campo('Área', sel('f-area', AREAS, e ? e.AREA : '', 'Elige…')) + '</div>' +
           campo('Qué entra', '<textarea id="f-que" rows="3">' + texto(e ? e.QUE_ENTRA || '' : '') + '</textarea>', 'Qué tareas van aquí, para que se elija bien.'),
-          e ? 'Guardar' : 'Añadir épica', function () {
+          e ? 'Guardar la épica' : 'Añadir épica', function () {
             var nombre = val('f-nombre').toUpperCase(), cod = val('f-cod').toUpperCase(), area = val('f-area');
             if (!nombre) throw new Error('Escribe el nombre de la épica.');
             var av = codigoEpica(cod, M.epicas, e && e.ID); if (av) throw new Error(av);
@@ -623,13 +650,14 @@
       }
       function fichaCategoria(x) {
         var c = x.c, dev = categoriaDevoluciones(M.cats);
-        return '<div class="aj5-fcab"><div><span class="aj5-suave">' + texto(c.TIPO + (c.GRUPO ? ' · ' + c.GRUPO : '')) + '</span><h2>' + texto(c.NOMBRE) + '</h2></div>' +
-          '<button type="button" class="u-btn" data-cat-cambiar>Cambiar</button></div>' +
-          ap('Uso', '', fila('Movimientos', String(x.movs)) + (M.temp ? fila('Temporada ' + texto(M.temp.NOMBRE), euros(x.base)) : '')) +
+        return '<div class="aj5-fcab"><div><span class="aj5-suave">' + texto(c.TIPO + (c.GRUPO ? ' del grupo ' + c.GRUPO : '')) + '</span><h2>' + texto(c.NOMBRE) + '</h2></div>' +
+          '<button type="button" class="u-btn" data-cat-cambiar>Cambiar la categoría</button></div>' +
+          ap('Uso', '', fila('Movimientos', String(x.movs)) + (M.temp ? fila('Temporada ' + texto(M.temp.NOMBRE), euros(x.base)) : '') +
+          (c.TIPO === 'Gasto' ? fila('En el Histórico cuenta como', texto(String(c.CUENTA_COMO || 'Estructura'))) : '')) + // T0306, en su línea (T1006)
           (dev && dev.ID === c.ID ? '<div class="aj5-toca aj5-toca-ok"><span><b>Para las devoluciones</b>Las devoluciones de Equipos › Cobros van aquí.</span></div>' : '') +
           '<p class="aj5-nota">' + (x.todos ? 'Tiene movimientos: se puede cambiar el nombre y el grupo, pero no pasarla de ' + String(c.TIPO).toLowerCase() + ' a ' + (c.TIPO === 'Gasto' ? 'ingreso' : 'gasto') + '. Solo se quita una sin movimientos.'
             : 'Aún no tiene movimientos: se puede cambiar todo, o quitarla.') + '</p>' +
-          (x.todos ? '' : '<div class="n-botones aj5-pie"><button type="button" class="u-btn u-btn-texto" data-cat-quitar>Quitar</button></div>');
+          (x.todos ? '' : '<div class="n-botones aj5-pie"><button type="button" class="u-btn u-btn-texto" data-cat-quitar>Quitar la categoría</button></div>');
       }
       function formCategoria(c) {
         var x = c && gruposCategorias([c], M.uso, S.temp)[0].filas[0], fija = !!(x && x.todos), grupos = gruposDeCategorias(M.cats);
@@ -639,13 +667,16 @@
           '<div class="u-campo"><span class="u-etiqueta">Es de</span>' + (fija ? '<p class="aj5-ayuda">' + texto(tipo === 'Gasto' ? 'Gasto' : 'Ingreso') + ': ya tiene movimientos, no cambia.</p>'
             : '<div class="aj5-seg" role="radiogroup">' + ['Ingreso', 'Gasto'].map(function (t) { return '<label><input type="radio" name="f-tipo" value="' + t + '"' + (t === tipo ? ' checked' : '') + '><span>' + t + '</span></label>'; }).join('') + '</div>') + '</div>' +
           campo('Grupo', sel('f-grupo', grupos.concat([['+', 'Otro grupo…']]), c ? c.GRUPO : '', '—'), 'El grupo es la partida del Resumen y del Presupuesto.') +
+          // T0306 · Cómo cuenta un gasto en el Histórico de Economía.
+          campo('En el Histórico cuenta como', sel('f-cuenta-como', [['Jugar', 'Jugar: lo que cuesta cada partido'], ['Estructura', 'Estructura: lo que cuesta la empresa'], ['Impuestos', 'Impuestos: el de Sociedades, debajo del resultado']],
+            c ? c.CUENTA_COMO || 'Estructura' : 'Estructura')).replace('<label class="u-campo">', '<label class="u-campo" id="f-cuenta-como-l">') +
           '<label class="u-campo" id="f-grupo-n-l" hidden><span class="u-etiqueta">Grupo nuevo</span>' + inp('f-grupo-n', '', 'text', ' autocomplete="off"') + '</label>',
-          c ? 'Guardar' : 'Crear', function () {
+          c ? 'Guardar la categoría' : 'Crear la categoría', function () {
             var t = fija ? tipo : (vent.querySelector('[name=f-tipo]:checked') || {}).value || tipo;
             var g = val('f-grupo') === '+' ? val('f-grupo-n') : val('f-grupo');
             var av = avisoCategoria(val('f-nombre'), g, M.cats, c && c.ID);
             if (av) throw new Error(av);
-            var v = { NOMBRE: val('f-nombre'), TIPO: t, GRUPO: g };
+            var v = { NOMBRE: val('f-nombre'), TIPO: t, GRUPO: g, CUENTA_COMO: t === 'Gasto' ? val('f-cuenta-como') : '' };
             return (c ? T.actualizar('CATEGORIAS', c.ID, v) : T.crear('CATEGORIAS', v)).then(function (r) {
               return T.refrescar(['CATEGORIAS', 'CATEGORIAS_USO'], true).catch(nada).then(function () {
                 if (!c) { var n = T.filas('CATEGORIAS').filter(function (y) { return norm(y.NOMBRE) === norm(v.NOMBRE); })[0]; if (n) S.sel = n.ID; }
@@ -653,7 +684,10 @@
               });
             });
           });
-        var ver = function () { vent.querySelector('#f-grupo-n-l').hidden = val('f-grupo') !== '+'; };
+        var ver = function () {
+          vent.querySelector('#f-grupo-n-l').hidden = val('f-grupo') !== '+';
+          vent.querySelector('#f-cuenta-como-l').hidden = (fija ? tipo : (vent.querySelector('[name=f-tipo]:checked') || {}).value || tipo) !== 'Gasto';
+        };
         vent.onchange = ver; ver();
       }
       function htmlTarifas() {
@@ -684,7 +718,7 @@
           (quien ? '<div class="aj5-toca aj5-toca-ok"><span><b>Quién está en cada nivel</b>' + texto(quien) + '</span></div>' : '') +
           (historia.length > 1 ? ap('Antes', '', historia.slice(1).map(function (x) { return fila('Desde el ' + fecha(x.FECHA_DESDE, true), euros(x.PRECIO)); }).join('')) : '') +
           '<div class="n-botones aj5-pie"><button type="button" class="u-btn" data-tarifa-precio>Cambiar ' + (t.tramos.length > 1 ? 'los precios' : 'el precio') + ' desde una fecha</button>' +
-          '<button type="button" class="u-btn u-btn-texto" data-tarifa-quitar>Quitar</button></div>';
+          '<button type="button" class="u-btn u-btn-texto" data-tarifa-quitar>Quitar la tarifa</button></div>';
       }
 
       /* ---------- ventanas ---------- */
@@ -738,7 +772,7 @@
           (p && s ? campo('Talla', sel('f-talla', TALLAS, p.TALLA, '—')) +
             '<div class="aj5-dos">' + campo('Documento', sel('f-tdoc', ['DNI', 'NIE', 'Pasaporte', 'Otro'], s.TIPO_DOCUMENTO, '—')) + campo('Número', inp('f-ndoc', s.NUM_DOCUMENTO)) + '</div>' +
             campo('Fecha de nacimiento', inp('f-nac', s.FECHA_NACIMIENTO, 'date')) : ''),
-          p ? 'Guardar' : 'Dar de alta e invitar', function () {
+          p ? 'Guardar la persona' : 'Dar de alta e invitar', function () {
             var d = { nombre: val('f-nombre'), correo: val('f-correo'), arbitra: val('f-hace-arbitra'), gestiona: val('f-hace-gestiona'), socio: val('f-hace-socio'), guarda_dinero: val('f-dinero') };
             if (vent.querySelector('#f-apodo')) d.apodo = val('f-apodo');
             if (vent.querySelector('#f-tel')) d.telefono = val('f-tel');
@@ -775,9 +809,9 @@
       }
       /** T0950 · Un socio apunta que ha visto el certificado negativo de delitos sexuales: la fecha, sin copia. */
       function formCertificado(p) {
-        formulario('Apuntar que has visto el certificado', (p.NOMBRE_COMPLETO || p.NOMBRE) + ' · certificado negativo del Registro Central de Delincuentes Sexuales. Solo se apunta la fecha y quién lo vio: no guardes ni subas ninguna copia.',
+        formulario('Apuntar que has visto el certificado', 'El certificado negativo de ' + (p.NOMBRE_COMPLETO || p.NOMBRE) + ' del Registro Central de Delincuentes Sexuales. Solo se apunta la fecha y quién lo vio: no guardes ni subas ninguna copia.',
           campo('Fecha del certificado', inp('f-cert', hoy(), 'date', ' max="' + hoy() + '"'), 'La que pone el certificado. Tiene que ser de la temporada ' + texto(p.MENORES_TEMPORADA || '') + ' o de los 3 meses antes de que empiece.'),
-          'Apuntar', function () {
+          'Apuntar el certificado', function () {
             if (!val('f-cert')) throw new Error('Di la fecha del certificado.');
             return llamar('proteccion_certificado', { persona: p.ID, fecha: val('f-cert') }).then(function (r) {
               return r === 'Al día' ? 'Apuntado: ' + p.NOMBRE + ' está al día' : 'Apuntado. ' + r + '.';
@@ -789,7 +823,7 @@
         var arbs = M.personas.filter(function (p) { return si(p.ES_ARBITRO) && si(p.ACTIVO) && M.staff[p.ID]; }).map(function (p) { return [p.ID, p.NOMBRE]; });
         formulario('Cambiar el árbitro', x.DIA_SEMANA + ' a las ' + hora(x.HORA) + ', ' + (c ? c.NOMBRE : ''),
           campo('Nuevo árbitro', sel('f-arb', arbs, '', 'Sin árbitro')) + campo('Desde', inp('f-desde', hoy(), 'date'), 'Pasan al nuevo los partidos por jugar desde ese día. Los de antes se quedan como están.'),
-          'Cambiar', function () {
+          'Cambiar el árbitro', function () {
             if (!val('f-desde')) throw new Error('Di desde qué día.');
             return llamar('ajustes_arbitro_horario', { hueco: x.ID, arbitro: val('f-arb') || null, desde: val('f-desde') }).then(function (n) {
               T.refrescar(['PARTIDOS'], true).catch(nada);
@@ -805,7 +839,7 @@
           campo('Desde', inp('f-desde', actual ? sumarDias(hoy(), 1) : M.temp.FECHA_INICIO, 'date', ' min="' + M.temp.FECHA_INICIO + '" max="' + M.temp.FECHA_FIN + '"'),
             actual ? 'Hasta el día antes se queda en ' + euros(actual.precio) + '.' : '') +
           campo('IVA', sel('f-iva', IVAS, actual ? actual.iva : '21%')),
-          'Guardar', function () {
+          'Guardar el precio', function () {
             if (isNaN(num(val('f-precio')))) throw new Error('Escribe el precio por hora.');
             return llamar('ajustes_precio_campo', { campo_temporada: ct.ID, precio: num(val('f-precio')), iva: val('f-iva'), desde: val('f-desde') || null }).then(function () { return 'Precio guardado'; });
           });
@@ -818,14 +852,16 @@
           'Cerrar esos días', function () {
             if (!val('f-desde') || !val('f-hasta')) throw new Error('Di del día al día.');
             return llamar('ajustes_cerrar_campo', { campo_temporada: ct.ID, desde: val('f-desde'), hasta: val('f-hasta'), motivo: val('f-motivo') }).then(function (n) {
-              return n ? 'Cerrado. Ya había ' + (n === 1 ? '1 partido' : n + ' partidos') + ' esos días: muévelos en Ligas.' : 'Cerrado';
+              // T0328 · Los partidos de esos días salen en el campo, cada uno con su enlace a Ligas.
+              CERR.temp = null; CERR.lista = [];
+              return n ? 'Cerrado. Ya había ' + (n === 1 ? '1 partido' : n + ' partidos') + ' esos días: los tienes en el campo para moverlos.' : 'Cerrado';
             });
           });
       }
       function formEstado(ctId) {
         var ct = M.ct.filter(function (x) { return x.ID === ctId; })[0];
         formulario('Estado en ' + M.temp.NOMBRE, '', campo('Estado', sel('f-estado', ['Candidato', 'Negociando', 'Contratado', 'Descartado'], ct.ESTADO === 'Descartado' ? 'Contratado' : ct.ESTADO)) +
-          campo('Condiciones', inp('f-cond', ct.CONDICIONES)), 'Guardar', function () {
+          campo('Condiciones', inp('f-cond', ct.CONDICIONES)), 'Guardar el estado', function () {
             return T.actualizar('CAMPOS_TEMPORADA', ct.ID, { ESTADO: val('f-estado'), CONDICIONES: val('f-cond') }).then(function () { return 'Guardado'; });
           });
       }
@@ -834,7 +870,7 @@
         formulario('Usar ' + c.NOMBRE + ' en ' + M.temp.NOMBRE, '', campo('Estado', sel('f-estado', ['Candidato', 'Negociando', 'Contratado'], 'Contratado')) +
           '<div class="aj5-dos">' + campo('Precio por hora, sin IVA', inp('f-precio', '', 'number', ' step="0.01" min="0" inputmode="decimal"')) + campo('IVA', sel('f-iva', IVAS, '21%')) + '</div>' +
           '<div class="aj5-dos">' + campo('Días', sel('f-dia1', DIAS, 'Lunes')) + campo('a', sel('f-dia2', DIAS, 'Jueves')) + '</div>' +
-          '<div class="aj5-dos">' + campo('De', inp('f-hd', '20:00', 'time')) + campo('A', inp('f-hh', '23:30', 'time')) + '</div>', 'Guardar', function () {
+          '<div class="aj5-dos">' + campo('De', inp('f-hd', '20:00', 'time')) + campo('A', inp('f-hh', '23:30', 'time')) + '</div>', 'Usar el campo', function () {
             var precio = num(val('f-precio'));
             return T.crear('CAMPOS_TEMPORADA', { ID_TEMPORADA: S.temp, ID_CAMPO: c.ID, ESTADO: val('f-estado'), PRECIO_HORA: isNaN(precio) ? '' : precio, TIPO_IVA: isNaN(precio) ? '' : val('f-iva') })
               .then(function (r) {
@@ -853,7 +889,7 @@
             campo('Quién la gestiona', inp('f-entidad', i && i.ENTIDAD)) + '</div>' + campo('Dirección', inp('f-dir', i && i.DIRECCION)) + campo('Enlace de Google Maps', inp('f-mapa', i && i.UBICACION_URL, 'url')) +
             '<div class="aj5-dos">' + campo('Persona de contacto', inp('f-cnom', i && i.CONTACTO_NOMBRE)) + campo('Teléfono', inp('f-ctel', i && i.CONTACTO_TELEFONO, 'tel')) + '</div>' +
             campo('Correo', inp('f-cmail', i && i.CONTACTO_EMAIL, 'email')) + campo('Material', inp('f-mat', i && i.MATERIAL)),
-          i ? 'Guardar' : 'Añadir', function () {
+          i ? 'Guardar la instalación' : 'Añadir la instalación', function () {
             var v = { NOMBRE: val('f-nombre'), NOMBRE_CORTO: val('f-corto'), ENTIDAD: val('f-entidad'), DIRECCION: val('f-dir'), UBICACION_URL: val('f-mapa'),
               CONTACTO_NOMBRE: val('f-cnom'), CONTACTO_TELEFONO: val('f-ctel'), CONTACTO_EMAIL: val('f-cmail'), MATERIAL: val('f-mat') };
             if (!v.NOMBRE) throw new Error('Escribe su nombre.');
@@ -868,7 +904,7 @@
           '<div class="aj5-dos">' + campo('Nombre', inp('f-nombre', '', 'text', ' placeholder="Campo 3"')) + campo('Abreviatura', inp('f-abr', '', 'text', ' maxlength="6"'), 'Para los calendarios.') + '</div>' +
           '<div class="aj5-dos">' + campo('Tamaño', sel('f-tipo', ['F7', 'F11', 'Sala'], 'F7')) +
             campo('Superficie', sel('f-sup', ['Césped artificial', 'Césped natural', 'Cemento', 'Parquet', 'Tierra', 'Otro'], 'Césped artificial')) + '</div>',
-          'Añadir', function () {
+          'Añadir el campo', function () {
             if (!val('f-nombre') || !val('f-abr')) throw new Error('Escribe su nombre y su abreviatura.');
             return T.crear('CAMPOS', { ID_INSTALACION: insId, NOMBRE: val('f-nombre'), ABREVIACION: val('f-abr'), TIPO: val('f-tipo'), SUPERFICIE: val('f-sup') }).then(function () { return 'Campo añadido'; });
           });
@@ -883,7 +919,7 @@
               '<div class="n-botones"><button type="button" class="u-btn" data-cerrar>Entendido</button></div>');
             return;
           }
-          confirmar('¿Borrar ' + nombre + '?', 'No se usa en ningún sitio.', '', 'Borrar', function () { return T.borrar(tabla, id).then(function () { if (alBorrar) alBorrar(); return 'Borrado'; }); });
+          confirmar('¿Borrar ' + nombre + '?', 'No se usa en ningún sitio.', '', 'Borrar ' + ({ CAMPOS: 'el campo', INSTALACIONES: 'la instalación', CATEGORIAS: 'la categoría' }[tabla] || nombre), function () { return T.borrar(tabla, id).then(function () { if (alBorrar) alBorrar(); return 'Borrado'; }); });
         }, function (e) { ctx.aviso(limpio(e)); });
       }
       function tarifaSel() { return [].concat.apply([], tarifasDe(M.tarifas, S.temp, M.comps, hoy()).map(function (g) { return g.filas; })).filter(function (x) { return x.clave === S.sel; })[0]; }
@@ -893,7 +929,7 @@
           t.tramos.map(function (x) { return campo(nivel ? 'Nivel ' + x.nivel + ' (' + tramo(x) + ')' : 'Precio sin IVA', inp('f-p-' + x.nivel, x.precio, 'number', ' step="0.01" min="0" inputmode="decimal"')); }).join('') +
           campo('IVA', sel('f-iva', IVAS, t.tramos[0] && t.tramos[0].iva, '—')) +
           campo('Desde', inp('f-desde', t.sinIva ? t.desde : sumarDias(hoy(), 1), 'date'), t.sinIva ? 'Para decir solo el IVA, deja la misma fecha.' : 'Hasta el día antes se queda el precio de ahora.'),
-          'Guardar', function () {
+          nivel ? 'Guardar los precios' : 'Guardar el precio', function () {
             var desde = val('f-desde'), iva = val('f-iva');
             if (!desde) throw new Error('Di desde qué día.');
             if (!iva) throw new Error('Di su IVA.');
@@ -918,7 +954,7 @@
           '<div class="aj5-dos">' + campo('Precio sin IVA', inp('f-precio', '', 'number', ' step="0.01" min="0" inputmode="decimal"')) + campo('IVA', sel('f-iva', IVAS, '21%', '—')) + '</div>' +
           '<div class="aj5-dos" id="f-tramo-l">' + campo('Desde el partido', inp('f-ud', '', 'number', ' min="0"')) + campo('Hasta el partido', inp('f-uh', '', 'number', ' min="0"'), 'Vacío: sin tope.') + '</div>' +
           campo('Desde', inp('f-desde', M.temp.FECHA_INICIO, 'date')),
-          'Añadir', function () {
+          'Añadir la tarifa', function () {
             var c = val('f-concepto'), precio = num(val('f-precio'));
             if (isNaN(precio)) throw new Error('Escribe el precio.');
             return T.crear('TARIFAS', { ID_TEMPORADA: S.temp, CONCEPTO: c, REF_ID: c === 'Inscripción equipo' ? val('f-comp') : '', PRECIO: precio, TIPO_IVA: val('f-iva'),
@@ -943,7 +979,7 @@
         if (t === velo) { cerrar(); return; }
         if (velo.contains(t)) return;
         var f = t.closest('[data-sel]');
-        if (f) { S.sel = f.getAttribute('data-sel'); pintar(); var a = cuerpo.querySelector('.aj5-ficha'); if (a && window.innerWidth < 900) window.scrollTo(0, 0); return; }
+        if (f) { S.sel = f.getAttribute('data-sel'); pintar(); var a = cuerpo.querySelector('.aj5-ficha'); if (a && window.innerWidth < 900 && !(ctx.disenoNuevo && window.innerWidth < 700)) window.scrollTo(0, 0); return; }
         if (t.closest('[data-volver]')) { S.sel = ''; pintar(); return; }
         // T0863: «Ver lo que ve» lo abre el marco (a[data-sx]); antes, esta dirección guarda la ficha para volver a ella.
         var vc = t.closest('[data-aj-como]');
@@ -968,7 +1004,7 @@
         if ((b = t.closest('[data-borrar-epica]'))) {
           var ep = M.epicas.filter(function (x) { return x.ID === b.getAttribute('data-borrar-epica'); })[0], nt = M.tareas.filter(function (x) { return x.EPICA === ep.EPICA; }).length;
           if (nt) { ventana('<h2 id="aj-vt">No se puede borrar ' + texto(ep.EPICA) + '</h2><p>Tiene ' + (nt === 1 ? '1 tarea' : nt + ' tareas') + ' (también las cerradas). Pásalas a otra épica desde Tareas, o cámbiale el nombre.</p><div class="n-botones"><button type="button" class="u-btn" data-cerrar>Entendido</button></div>'); return; }
-          confirmar('¿Borrar ' + ep.EPICA + '?', 'No tiene ninguna tarea.', '', 'Borrar', function () { return T.borrar('EPICAS_EQUIPO', ep.ID).then(function () { S.sel = ''; return 'Borrada'; }); });
+          confirmar('¿Borrar ' + ep.EPICA + '?', 'No tiene ninguna tarea.', '', 'Borrar la épica', function () { return T.borrar('EPICAS_EQUIPO', ep.ID).then(function () { S.sel = ''; return 'Borrada'; }); });
           return;
         }
         if ((b = t.closest('[data-ins]'))) { formInstalacion(M.ins.filter(function (x) { return x.ID === b.getAttribute('data-ins'); })[0]); return; }
@@ -984,7 +1020,7 @@
         if (t.closest('[data-tarifa-precio]') && tf) { formTarifaPrecio(tf); return; }
         if (t.closest('[data-tarifa-quitar]') && tf) {
           var ultimas = tf.tramos.map(function (x) { return x.id; });
-          confirmar('¿Quitar ' + tf.nombre + '?', 'Se quita la de ahora; los cobros y pagos ya hechos no cambian.', '', 'Quitar', function () {
+          confirmar('¿Quitar ' + tf.nombre + '?', 'Se quita la de ahora; los cobros y pagos ya hechos no cambian.', '', 'Quitar la tarifa', function () {
             return Promise.all(ultimas.map(function (id) { return T.borrar('TARIFAS', id); })).then(function () { S.sel = ''; return 'Quitada'; });
           });
         }
@@ -997,7 +1033,7 @@
       });
 
       ctx.alCambiar(function (t) { if (TABLAS.indexOf(t) >= 0 && !velo.classList.contains('abierto')) pintar(); });
-      T.leer(TABLAS).then(pintar, function (e) { cuerpo.innerHTML = vacio('No se ha podido leer', limpio(e)); });
+      T.leer(TABLAS).then(pintar, function (e) { cuerpo.innerHTML = vacio('No se han podido traer los ajustes', limpio(e)); });
     }
   });
 })();

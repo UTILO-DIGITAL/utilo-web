@@ -280,7 +280,8 @@
 
   /** Quita «VALIDAR:», «P0001:» y el nombre de la columna en mayúsculas del aviso de la base. */
   function limpio(e) {
-    var s = String((e && e.message) || e || '').replace(/^(P0001|VALIDAR|ERROR):\s*/, '');
+    // T1006: lo técnico no se enseña (UN.fallo, en el núcleo); lo que es para ella, sin su prefijo.
+    var s = typeof window !== 'undefined' && window.UN && typeof window.UN.fallo === 'function' ? window.UN.fallo(e) : String((e && e.message) || e || '').replace(/^(P0001|VALIDAR|ERROR):\s*/, '');
     var m = /^([A-Z_]+):\s*(.*)$/.exec(s);
     if (m) s = /^(es obligatoria)/.test(m[2]) ? m[1].toLowerCase().replace(/_/g, ' ') + ': ' + m[2] : m[2];
     return s.charAt(0).toUpperCase() + s.slice(1);
@@ -379,21 +380,23 @@
       var yo = ctx.personaId || '';
       var F = leerLocal(CLAVE + '_f', {});
       F.busca = '';
+      if (ctx.recordar) ctx.recordar(F, ['busca']); // T1085
       if (!ORDENES[F.orden]) F.orden = 'recomendado';
       if (DIAS_COMPLETADAS.indexOf(Number(F.completadas)) < 0) F.completadas = 30;
       var S = { vista: leerLocal(CLAVE + '_vista', 'tablero') === 'calendario' ? 'calendario' : 'tablero', sel: '', semanas: 0, leido: false,
         plegadas: leerLocal(CLAVE + '_pl', { 'Bloqueada': 1, 'Completada': 1 }), verHistorial: false };
+      if (ctx.recordar) ctx.recordar(S, ['sel', 'semanas']); // T1085
       var url = new URL(location.href), pedida = url.searchParams.get('t') || '';
       if (pedida) { url.searchParams.delete('t'); history.replaceState(history.state, '', url.pathname + url.search); }
 
       el.classList.add('tk');
       el.innerHTML = '<div class="filtros tb-fil tk-barra">' +
-          '<label class="busca"><span class="u-oculto">Buscar por número o palabra</span><input type="search" id="tk-busca" placeholder="Buscar" autocomplete="off"></label>' +
-          '<button id="tk-fil" class="sec en-filtros" type="button" aria-haspopup="dialog">' + ICO_FILTROS + '<span>Filtros</span><span id="tk-fil-n" class="k-fil-n" hidden></span></button>' +
+          '<label class="busca" data-cab-buscar><span class="u-oculto">Buscar por número o palabra</span><input type="search" id="tk-busca" placeholder="Buscar" autocomplete="off"></label>' +
+          '<button id="tk-fil" data-cab-filtrar class="sec en-filtros" type="button" aria-haspopup="dialog">' + ICO_FILTROS + '<span>Filtros</span><span id="tk-fil-n" class="k-fil-n" hidden></span></button>' +
           '<div class="tk-vista" role="group" aria-label="Vista"><button type="button" data-vista="tablero">' + ICO_TABLERO + '<span>Tablero</span></button><button type="button" data-vista="calendario">' + ICO_CAL + '<span>Calendario</span></button></div>' +
           '<button type="button" class="u-btn u-btn-accion tk-anadir" id="tk-mas">' + ICO_MAS + '<span>Añadir tarea</span></button>' +
         '</div><div class="aj5 tk-cuerpo" id="tk-cuerpo">' + (esMovil() ? window.UN.esqueleto('lista', 6, 'Buscando las tareas…') : '<div class="tk-cols">' + window.UN.esqueleto('tablero', 4, 'Buscando las tareas…') + '</div>') + '</div>' +
-        '<button type="button" class="tk-fab" id="tk-fab" aria-label="Añadir tarea">' + ICO_MAS + '</button>' +
+        '<button type="button" class="tk-fab" data-barra-mas id="tk-fab" aria-label="Añadir tarea">' + ICO_MAS + '</button>' +
         '<div id="alta-velo"><form id="alta-form" novalidate></form></div>' +
         '<div class="u-velo" id="tk-velo"><div class="u-ventana" role="dialog" aria-modal="true" aria-labelledby="tk-vt"><div class="n-ventana aj5" id="tk-vent"></div></div></div>';
       var $ = function (id) { return el.querySelector('#' + id); };
@@ -451,12 +454,17 @@
           (pri || f ? '<span class="tk-fe">' + (pri ? '<span class="tk-pri">' + texto(pri) + '</span>' + (f ? ' ' : '') : '') +
             (f ? '<span class="' + (f.clase ? 'tk-' + f.clase : '') + '">' + texto(pri ? f.texto.charAt(0).toLowerCase() + f.texto.slice(1) : f.texto) + '</span>' : '') + '</span>' : '');
         if (movil) {
-          return '<button type="button" class="tk-fila' + (S.sel === t.ID ? ' sel' : '') + '" data-t="' + texto(t.ID) + '"><span class="tk-marca" style="--c:var(--estado-' + CLASE[t.ESTADO] + ')"></span>' +
-            '<span class="tk-tx"><b>' + texto(t.TITULO) + '</b><span>' + texto(quien) + '</span>' + lineas + '</span></button>';
+          // T1103 · Con el diseño nuevo, el círculo la completa, y deslizar la fila lo pulsa.
+          var ci = completable(t);
+          return (ci ? '<div class="tk-f" data-desliza="Completada"><button type="button" class="tk-hecha" data-desliza-boton data-completar="' + texto(t.ID) + '"' + (COMPLETANDO[t.ID] ? ' disabled' : '') + ' aria-label="Completar: ' + texto(t.TITULO) + '">' + UN.icono('ok') + '</button>' : '') +
+            '<button type="button" class="tk-fila' + (S.sel === t.ID ? ' sel' : '') + '" data-t="' + texto(t.ID) + '"><span class="tk-marca" style="--c:var(--estado-' + CLASE[t.ESTADO] + ')"></span>' +
+            '<span class="tk-tx"><b>' + texto(t.TITULO) + '</b><span>' + texto(quien) + '</span>' + lineas + '</span></button>' + (ci ? '</div>' : '');
         }
         return '<div class="tk-card' + (programada(t, M.h) ? ' prog' : '') + (S.sel === t.ID ? ' sel' : '') + (t.ESTADO === 'Eliminada' ? ' elim' : '') + '" data-t="' + texto(t.ID) + '"' + (t.ESTADO !== 'Eliminada' ? ' draggable="true"' : '') + ' tabindex="0" role="button" aria-label="' + texto(t.ID + ' ' + t.TITULO) + '">' +
           '<span class="tk-cod">' + texto(t.ID) + (t.ESTADO === 'Eliminada' ? ' · Eliminada' : '') + '</span><b>' + texto(t.TITULO) + '</b><span class="tk-quien">' + texto(quien) + '</span>' + lineas + '</div>';
       }
+      /** Una bloqueada o programada no se completa de un toque: su ficha dice a qué espera. */
+      function completable(t) { return !!ctx.disenoNuevo && abierta(t) && t.ESTADO !== 'Bloqueada' && !programada(t, M.h); }
       function epicaBonita(e) { e = String(e || '').toLowerCase(); return e.charAt(0).toUpperCase() + e.slice(1); }
       function htmlTablero() {
         var ts = visibles();
@@ -539,7 +547,7 @@
         var verH = S.verHistorial ? hist : hist.slice(0, 3);
         var chat = t.ESTADO === 'No iniciada' ? nombreChat(t, M.epicas) : '';
         return '<div class="aj5-fcab"><div><span class="aj5-cod">' + texto(t.ID) + '</span><h2>' + texto(t.TITULO) + '</h2>' + pill(t.ESTADO) + (si(t.BLOQUEO_AUTO) ? ' <small class="aj5-suave">por otra tarea</small>' : '') + '</div>' +
-            (elim ? '' : '<button type="button" class="u-btn" data-editar>' + ICO_LAPIZ + 'Editar</button>') + '</div>' +
+            (elim ? '' : '<button type="button" class="u-btn" data-editar>' + ICO_LAPIZ + 'Editar la tarea</button>') + '</div>' +
           (elim ? '<div class="aj5-toca"><span><b>Eliminada</b>No sale en el tablero. Se puede recuperar.</span><button type="button" class="u-btn" data-recuperar>Recuperar</button></div>'
             : '<label class="tk-mover"><span>Mover a</span><select id="tk-mover">' + opciones(destinos(t).map(function (e) { return [e, e === 'Bloqueada' && si(t.BLOQUEO_AUTO) ? 'Bloqueada a mano' : e]; }), '', t.ESTADO) + '</select></label>') +
           toca +
@@ -562,7 +570,7 @@
       function abrirFicha(id) {
         S.sel = id; S.verHistorial = false; pintar();
         var a = cuerpo.querySelector('.tk-ficha h2'); if (a) { a.setAttribute('tabindex', '-1'); try { a.focus({ preventScroll: !esMovil() }); } catch (e) { a.focus(); } }
-        if (esMovil()) window.scrollTo(0, 0);
+        if (esMovil() && !(ctx.disenoNuevo && window.innerWidth < 700)) window.scrollTo(0, 0);
       }
       function cerrarFicha() { var id = S.sel; S.sel = ''; pintar(); var c = id && cuerpo.querySelector('[data-t="' + id + '"]'); if (c) c.focus(); }
 
@@ -575,6 +583,22 @@
           var n = M.ix[id];
           if (ctx.abierta()) ctx.aviso(n && n.ESTADO === 'Bloqueada' && estado === 'No iniciada' ? id + ' sigue esperando a otra tarea: queda en Bloqueada' : id + ' pasa a ' + estado);
         }, function (e) { ctx.aviso(limpio(e)); pintar(); });
+      }
+
+      /** T1103 · Completa la tarea y lo dice con «Deshacer», que la devuelve a como estaba. Si falla, la fila sigue y se dice. */
+      var COMPLETANDO = {};
+      function completar(id) {
+        var t = M.ix[id], antes = t && t.ESTADO;
+        if (!t || !completable(t) || COMPLETANDO[id]) return;
+        COMPLETANDO[id] = 1;
+        llamar('tareas_mover', { id: id, estado: 'Completada' }).then(function () {
+          delete COMPLETANDO[id];
+          if (!ctx.abierta()) return;
+          pintar();
+          ctx.aviso('Completada: ' + t.TITULO, function () {
+            llamar('tareas_mover', { id: id, estado: antes }).then(function () { if (ctx.abierta()) { pintar(); ctx.aviso('Deshecho.'); } }, function (e) { ctx.aviso('No se ha deshecho: ' + limpio(e)); });
+          });
+        }, function (e) { delete COMPLETANDO[id]; if (ctx.abierta()) { ctx.aviso('No se ha completado: ' + limpio(e)); pintar(); } });
       }
 
       /* ---------- ventanas y formularios ---------- */
@@ -632,7 +656,7 @@
               '<small class="aj5-ayuda">Mientras alguna no esté completada, la tarea espera en Bloqueada.</small></div>' +
             campo('Documentos', '<textarea id="f-docs" rows="2">' + texto(t ? t.DOCUMENTOS_RELEVANTES || '' : '') + '</textarea>', 'Uno por línea: «Nombre: enlace».') +
           '</div></details>',
-          t ? 'Guardar' : 'Guardar tarea', function () {
+          t ? 'Guardar los cambios' : 'Añadir la tarea', function () {
             var d = { descripcion: val('f-desc'), titulo: val('f-tit'), epica: val('f-epica'), asignado: val('f-para') || null, p: radio('f-p'), t: radio('f-t'),
               deadline: val('f-dl') || null, disponible_desde: val('f-dd') || null, documentos: val('f-docs') || null,
               depende_de: [].map.call(vent.querySelectorAll('#f-deps [data-dep]'), function (x) { return x.getAttribute('data-dep'); }) };
@@ -689,7 +713,7 @@
       /** T1009 · En la ventana común del núcleo para lo que no tiene vuelta atrás (UN.confirmar), sin escribir el código. */
       function formEliminar(t) {
         var esperan = relaciones(t.ID, M.esperas, M.ix).bloquea;
-        UN.confirmar({ titulo: '¿Eliminar ' + t.ID + '?', texto: t.TITULO + '. No se borra: queda como Eliminada y se puede recuperar desde el buscador.', accion: 'Eliminar',
+        UN.confirmar({ titulo: '¿Eliminar ' + t.ID + '?', texto: t.TITULO + '. No se borra: queda como Eliminada y se puede recuperar desde el buscador.', accion: 'Eliminar la tarea',
           cuerpo: '<div class="aj5-form">' + (esperan.length ? '<div class="aviso tk-aviso"><b>' + (esperan.length === 1 ? 'Una tarea espera a esta' : esperan.length + ' tareas esperan a esta') + '</b>' + esperan.map(function (b) { return texto(b.id + ' ' + b.titulo); }).join('<br>') + '<br>Al eliminarla, dejan de esperar.</div>' : '') +
             campo('Motivo', '<input id="f-motivo" type="text" maxlength="200" autocomplete="off">', 'Opcional. Queda en el historial.') + '</div>',
           hacer: function (f) {
@@ -716,7 +740,7 @@
           grupoHoja({ k: 'epica', t: 'Épica', vs: [['', 'Todas']].concat(M.epicas.map(function (e) { return [e.EPICA, epicaBonita(e.EPICA)]; })), sel: F.epica || '', abierto: ABIERTOS.epica, buscar: 'Buscar épica' }) +
           (S.vista === 'tablero' ? grupoHoja({ k: 'orden', t: 'Orden', vs: Object.keys(ORDENES).map(function (k) { return [k, ORDENES[k]]; }), sel: F.orden }) +
             grupoHoja({ k: 'completadas', t: 'Completadas de los últimos', vs: DIAS_COMPLETADAS.map(function (d) { return [String(d), d === 365 ? 'Un año' : d + ' días']; }), sel: String(F.completadas) }) : '') +
-          '<div class="botones"><button type="button" class="sec" data-quitar-filtros' + (cuantosFiltros() ? '' : ' disabled') + '>Quitar filtros</button><button type="submit" class="pri">Ver</button></div>';
+          '<div class="botones"><button type="button" class="sec" data-quitar-filtros' + (cuantosFiltros() ? '' : ' disabled') + '>Quitar filtros</button><button type="submit" class="pri">Ver las tareas</button></div>';
       }
       function guardarFiltros() { guardarLocal(CLAVE + '_f', { persona: F.persona, epica: F.epica, orden: F.orden, completadas: F.completadas }); }
       altaForm.addEventListener('click', function (ev) {
@@ -741,6 +765,7 @@
         abrirHoja();
         var b = altaForm.querySelector('.en-chip[aria-pressed=true]'); if (b) b.focus();
       };
+      $('tk-busca').value = F.busca; // T1085
       var tBusca = 0, busca = $('tk-busca');
       busca.addEventListener('input', function () { var v = this.value; clearTimeout(tBusca); tBusca = setTimeout(function () { F.busca = v.trim(); pintar(); }, 150); });
       busca.addEventListener('keydown', function (e) {
@@ -756,6 +781,7 @@
         if (velo.contains(t) || altaVelo.contains(t)) return;
         var b = t.closest('[data-vista]'); if (b) { S.vista = b.getAttribute('data-vista'); guardarLocal(CLAVE + '_vista', S.vista); pintar(); return; }
         if (t.closest('[data-volver]')) { cerrarFicha(); return; }
+        b = t.closest('[data-completar]'); if (b) { completar(b.getAttribute('data-completar')); return; }
         if (t.closest('[data-quitar]')) { F.busca = ''; busca.value = ''; quitarFiltros(); return; }
         b = t.closest('[data-plegar]'); if (b) { var c = b.getAttribute('data-plegar'); if (S.plegadas[c]) delete S.plegadas[c]; else S.plegadas[c] = 1; guardarLocal(CLAVE + '_pl', S.plegadas); pintar(); return; }
         b = t.closest('[data-sem]'); if (b) { var s = Number(b.getAttribute('data-sem')); S.semanas = s === 0 ? 0 : S.semanas + s; pintar(); return; }
