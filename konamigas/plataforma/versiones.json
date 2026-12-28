@@ -1,6 +1,25 @@
 {
-  "version": "5.47-2.10",
+  "version": "5.48-2.11",
   "versiones": [
+    {
+      "v": "5.48-2.11",
+      "fecha": "28/12/2026",
+      "novedades": [
+        "En Economía › Caja › Staff ves lo que se debe a cada persona y, aparte, lo que se le ha pagado de más, sin mezclar otras temporadas.",
+        "En Economía, Pendientes enseña primero lo que hay que cobrar, pagar o decidir, y junta por proveedor las facturas que faltan.",
+        "En Economía, cada movimiento dice de quién es y de qué, y los pagos al staff de un mismo día van juntos.",
+        "Si un equipo que vuelve quedó a deber algo de otra temporada, sale un aviso en su ficha y en Hoy, y se puede cobrar, posponer o dar por bueno desde ahí.",
+        "Hoy avisa de los equipos con pocas jugadoras, sin capitana o con la capitana de baja, y de las jugadoras que no llegan a la edad, están en dos equipos de la misma liga o no tienen la firma del tutor.",
+        "Al entrar en Ligas ves la semana entera, con cada liga en su día, cuánto se ha jugado y lo que está sin resolver; toca un día o una liga para entrar.",
+        "En Temporada › Campos repartes los campos por periodos: ves qué horarios dejan de caber cuando un colegio cambia sus horas, los mueves y sabes cuánto cuesta.",
+        "Cada equipo sale con su camiseta de verdad, con su color y sus sponsors, y cada jugadora con su número en la espalda.",
+        "En Camisetas › Diseños puedes diseñar la camiseta: poner cada logo en su sitio o adjuntar el diseño ya hecho.",
+        "En Camisetas, pulsa una cifra para ver solo esos equipos; los demás filtros están a la vista.",
+        "Economía está ahora a la vista en el menú del móvil.",
+        "Los socios tenéis «La web» en el menú: abrid o copiad el enlace de la inscripción y de la web de Ligas, y buscad a cualquier jugadora para ver su área.",
+        "Los enlaces a la inscripción ya funcionan: «Añadir equipo», el que copia la capitana para su grupo y los del pie de la web de Ligas (también Privacidad y Aviso legal)."
+      ]
+    },
     {
       "v": "5.47-2.10",
       "fecha": "27/12/2026",
