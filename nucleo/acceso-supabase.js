@@ -355,10 +355,12 @@
   }
 
   /** Quién eres y qué ves, como lo da «entrar» del motor (lo que lee credDe de nucleo.js). */
-  /** T0386: la versión publicada y sus novedades (versiones.json, que deja «Publicar» junto a la página). Sin él (local, DEV), ninguna. */
+  /** T0386: la versión publicada y sus novedades (versiones.json, que deja «Publicar» en la carpeta principal de la plataforma, la de
+   *  montaje.js: T1130, también desde sus páginas de dentro, /qr/, /catalogo/…). Sin él (local, DEV), ninguna. */
   function versiones() {
     try {
-      return fetch(new URL('versiones.json', location.href).href, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      var m = typeof document !== 'undefined' && document.querySelector('script[src*="montaje.js"]');
+      return fetch(new URL('versiones.json', (m && m.src) || location.href).href, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) { return j && Array.isArray(j.versiones) ? j : null; }, function () { return null; });
     } catch (e) { return Promise.resolve(null); }
   }
@@ -393,10 +395,12 @@
       var correo = bajo((leer() || {}).correo || S.correoLocal || '');
       var secciones = x[6].map(function (s) {
         var o = { id: s.id, titulo: tituloDe(s, mios), icono: s.icono, web: s.web, version: s.version, config: s.config || {} };
+        if (s.corto && o.titulo === s.titulo) o.corto = s.corto; // T1118: en la barra del móvil
         if (s.base) o.base = s.base; // T0775: una sección de otro módulo (Mis telas y Ferias, las dos de Listado) carga el JS de ese y se registra con su id
         if (s.enPerfil) o.enPerfil = true;
         if (s.perfil) o.perfil = true; // T0823: pinta también su bloque en el Perfil del marco (perfil(el, ctx) de su JS)
         if (s.menu === false) o.menu = false;
+        if (o.titulo !== s.titulo) o.tituloUso = s.titulo; // T1119: para el uso, el de siempre (Ligas, no «Mis partidos» del árbitro)
         if (s.cifra) o.cifra = s.cifra; // T0412: el número del menú (nucleo.js · cifras)
         return o;
       }).filter(function (s) { return s.menu !== false; });
@@ -406,6 +410,7 @@
         admin: admin, negocio: M.negocio || '', dev: ENTORNO === 'prod' ? '' : (ENTORNO === 'dev' ? 'DEV' : 'Local') + (RAMA ? ' · ' + decodeURIComponent(RAMA) : '') + ' · Supabase ' + (P.nombre || 'de pruebas') + (M.commit ? ' · ' + M.commit : ''),
         secciones: secciones, version: (ver && ver.version) || M.version || '', versiones: (ver && ver.versiones) || [], persona_id: yo.persona, roles: roles, equipo: equipo,
         perfilEnMenu: M.perfilEnMenu !== false,  // T0415: false, Perfil fuera del menú (con el nombre de la cabecera)
+        uso: usoDe(M.uso, mios),                 // T1119: a dónde manda la web su uso (nucleo.uso), solo para los roles que apuntan
         directo: M.directo || null,              // T0777: { tabla de la base: TABLA }, toda la app en directo (nucleo.js · enDirectoTodo)
         buscar: buscarDe(M.buscar, secciones)    // T1050: la lupa (nucleo.buscar), con los grupos de las secciones que ve
       };
@@ -423,6 +428,17 @@
       return Object.assign({}, g, { secciones: g.secciones.map(function (s) { return Object.assign({}, s, { ve: ve.indexOf(s.id) >= 0 }); }) });
     });
     return gs.length ? { grupos: gs, texto: b.texto || '', placeholder: b.placeholder || '', version: b.version || '' } : null;
+  }
+  /** T1119 · A dónde manda la web el uso de quien entra (nucleo.uso del montaje), como kcNucleoUso_ del motor: el Supabase de
+   *  Utilo de producción en producción y el de DEV en lo demás. Con «perfiles» (nucleo.usoPerfiles), solo quien tiene alguno:
+   *  a los demás (las jugadoras de Konamigas, que las hay menores) no les llega a dónde mandar y no se apunta nada. */
+  function usoDe(u, mios) {
+    var e = u && (ENTORNO === 'prod' ? u.prod : u.dev);
+    if (!e || !e.url) return null;
+    if (Array.isArray(u.perfiles) && !u.perfiles.some(function (p) { return mios.indexOf(p) >= 0; })) return null;
+    var o = { app: u.app, url: e.url, clave: e.clave };
+    if (u.sinTexto) o.sinTexto = true;
+    return o;
   }
   /** T0829 · El título de una sección para quien entra: el de sus «titulos» si todos sus roles dicen el mismo (Ligas es
    *  «Mis partidos» para quien solo arbitra); si no, el de siempre. */

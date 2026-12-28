@@ -13,6 +13,7 @@
  *   lo vuelve a comprobar en cada llamada, así que no basta con tocar la web.
  * - Cada sección es un JS de utilo-web (su «web» en modulo.json) que se carga la primera vez que se abre, con su versión
  *   (?v=), y se registra con UN.registrar('ID', { abrir: function (el, ctx) {…}, cerrar: function () {…} }).
+ *   T1130: con aMedias: function () {…}, si hay algo escrito sin guardar da la función que pregunta (o null): Atrás la llama en vez de cerrar.
  *   abrir recibe el <main> de la sección y ctx (ver ctxDe más abajo): quién eres, su personalización, las tablas al
  *   momento (kanban4/tablas.js, una copia para todas las secciones), llamar a sus funciones del motor y avisar.
  * - Perfil va siempre al final del menú: si el cliente tiene la sección PERFIL (T0259), esa; si no, la del marco
@@ -90,7 +91,7 @@
   var TECNICO = /^(No hay conexión con|Supabase |La tabla |No conozco la tabla|Función no permitida|US\.|Failed to fetch|NetworkError|Load failed|TypeError|ReferenceError|SyntaxError|JWT|permission denied|relation |column |function |invalid input|duplicate key|new row )|migraci[oó]n|PGRST\d|\bschema\b|^[A-Z]{2,}\d+:/i;
   var SIN_RED = /^(No hay conexión con|Failed to fetch|NetworkError|Load failed)|conexión con Supabase/i;
   function fallo(e, aQuien) {
-    var m = String(e && typeof e === 'object' ? e.message || '' : e || '').trim();
+    var m = String(e && typeof e === 'object' ? e.tecnico || e.message || '' : e || '').trim(); // T1130: como vino, si llamar ya lo ha dicho en claro
     if (PARA_ELLA.test(m)) return m.replace(PARA_ELLA, '').replace(/^\w/, function (c) { return c.toUpperCase(); });
     var tecnico = !m || TECNICO.test(m) || (e && typeof e === 'object' && e.name && e.name !== 'Error');
     if (!tecnico) return m;
@@ -98,6 +99,97 @@
     var avisa = ' Si sigue, avisa ' + (aQuien || 'a Utilo') + '.';
     return SIN_RED.test(m) ? 'No hay conexión. Comprueba que tienes internet y vuelve a probar.' + avisa
       : 'No ha salido bien. Vuelve a probar en un momento.' + avisa;
+  }
+  /**
+   * T1130 · El único sitio donde el mensaje de la capa de tablas o de la base pasa a palabras de quien usa la app (llamar y
+   * aviso, abajo): qué ha pasado y qué hacer, con el nombre del campo que ve («Su precio», no PRECIO_A_BATIR). m conserva su
+   * prefijo (VALIDAR:, CAMBIADO:…), que las secciones miran. nom: { campo(COL) → su título o '', tabla(TABLA) → dónde se ve
+   * o '' }. todo: también el «ya hay una fila con «X» en TABLA», que el listado aún lee para decirlo a su manera. Lo que
+   * alguien ha escrito (entre «») no se toca, y lo que no reconoce sale igual.
+   */
+  var RED = 'No hay conexión. Comprueba que tienes internet y vuelve a probar.';
+  function humano(c) { var x = String(c).replace(/^ID_(?=.)/, '').replace(/_/g, ' ').toLowerCase(); return x.charAt(0).toUpperCase() + x.slice(1); }
+  function enClaro(m, nom, todo) {
+    nom = nom || {};
+    var de = String(m == null ? '' : m), pre = (PARA_ELLA.exec(de) || [''])[0], citas = [];
+    function campo(c) { return '«' + ((nom.campo && nom.campo(c)) || humano(c)) + '»'; }
+    function campos(l) { return l.replace(/[A-Z][A-Z0-9_]*/g, campo); }
+    function en(t) { var x = nom.tabla ? nom.tabla(t) : ''; return x ? ' en «' + x + '»' : ''; }
+    var t = de.slice(pre.length).replace(/«[^»]*»/g, function (x) { citas.push(x); return '\u0001' + (citas.length - 1) + '\u0002'; });
+    var antes = t;
+    t = t.replace(/(^|: )(?:VALIDAR|SECCION|ACCESO|CAMBIADO|P0001): */g, '$1')
+      .replace(/No hay conexión con Supabase(?: \((?:[^()]|\([^()]*\))*\))?\.*|(?:TypeError: )?\b(?:Failed to fetch|Load failed|fetch failed|NetworkError when attempting to fetch resource)\b\.*/g, RED)
+      .replace(/(^|: )(?:Supabase no |La tabla \S+ de Supabase |No conozco la tabla |Función no permitida|new row |permission denied|duplicate key|relation "|column "|function ")[\s\S]*$/, function (x, a) {
+        return a + 'No ha salido bien. Vuelve a probar en un momento. Si sigue, avisa ' + (nom.aQuien || 'a Utilo') + '.';
+      })
+      .replace(/numeric field overflow\.?|value "[^"]*" is out of range for type \w+\.?/g, 'Hay un número demasiado grande. Revísalo.')
+      .replace(/value too long for type [^.]*\.?/g, 'Hay un texto demasiado largo. Acórtalo.')
+      .replace(/date\/time field value out of range[^.]*\.?/g, 'Hay una fecha que no existe. Revísala.')
+      .replace(/invalid input syntax for type [^.]*\.?/g, 'Hay un dato mal escrito. Revísalo.')
+      .replace(/([A-Z][A-Z0-9_]*): el valor no cumple su regla \(su formato\)\./g, function (x, c) { return campo(c) + ': ese valor no vale. Revísalo.'; })
+      .replace(/([A-Z][A-Z0-9_]*): el valor no cumple su regla \(tiene que ser uno de (.*?)\)\./g, function (x, c, v) { return campo(c) + ': elige entre ' + v + '.'; })
+      .replace(/un valor no cumple las reglas de [A-Z0-9_]+(?: \((\w+)\))?\./g, function (x, r) {
+        return /_rango$/.test(r || '') ? 'El primer número tiene que estar y no puede ser mayor que el segundo.' : 'Hay un dato que no puede ser así. Revísalo.';
+      })
+      .replace(/no se puede borrar .+?: lo usa (?:([A-Z][A-Z0-9_]*)|otra tabla)\./g, function (x, tb) { return 'Todavía se usa' + ((tb && en(tb)) || ' en otro sitio de la app') + '. Quítalo de ahí antes.'; })
+      .replace(/ese valor ya está en ([A-Z][A-Z0-9_]*) y no se puede repetir\./g, function (x, tb) { return 'Eso ya está' + en(tb) + ' y no se puede repetir.'; })
+      .replace(/alguien ha cambiado ([A-Z][A-Z0-9_]*) de .+? mientras tanto/g, function (x, c) { return 'Alguien ha cambiado ' + campo(c) + ' mientras tanto'; })
+      .replace(/([A-Z][A-Z0-9_]*(?:, [A-Z][A-Z0-9_]*)*): no hay ningún .+?\.(?= |$)/g, function (x, c) { return campos(c) + ': lo que has elegido ya no está. Elige otro.'; })
+      .replace(/([A-Z][A-Z0-9_]*): es obligatoria\./g, function (x, c) { return 'Falta ' + campo(c) + '.'; })
+      .replace(/ \(aaaa-mm-dd(?:Thh:mm)?\)| \(su id de acceso\)/g, '')
+      .replace(/(no tienes permiso para )(crear filas|leer|cambiar|borrar)(.*?) en ([A-Z][A-Z0-9_]*)\./gi, function (x, a, v, id, tb) { return a + ({ 'crear filas': 'añadir', leer: 'ver lo que hay' }[v] || v) + id + en(tb) + '.'; });
+    if (todo) {
+      t = t.replace(/(?:[A-Z][A-Z0-9_]*(?: y [A-Z][A-Z0-9_]*)*: )?ya hay una? (?:fila con )?(.+?) en ([A-Z][A-Z0-9_]*)\./g, function (x, v, tb) {
+        return (v === 'ese valor' ? 'Ese valor' : v) + ' ya está' + en(tb) + ' y no se puede repetir.';
+      });
+    }
+    // Lo que quede con nombre de columna: «METROS: positivos…», «… tiene COSTE_INR». Sin guion bajo, solo si es de un campo que se conoce (IVA o NIF no se tocan).
+    if (!/ya hay una? .+ en [A-Z0-9_]+\.?$/.test(t)) {
+      t = t.replace(/(^|[.:] )([A-Z][A-Z0-9_]{2,}(?:(?:, | y )[A-Z][A-Z0-9_]{2,})*)(?=: )/g, function (x, a, l) {
+        return a + l.replace(/[A-Z][A-Z0-9_]*/g, function (c) { return /_/.test(c) || (nom.campo && nom.campo(c)) ? campo(c) : c; });
+      }).replace(/(^|[\s(])([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)(?![\w/-]|\.\w)/g, function (x, a, c) { return todo && !(nom.campo && nom.campo(c)) ? x : a + campo(c); });
+    }
+    if (t === antes) return de;
+    t = t.replace(/([^.])\.\.(?!\.)/g, '$1.').replace(/\u0001(\d+)\u0002/g, function (x, i) { return citas[+i]; });
+    return pre + t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  /**
+   * T1130 · Los nombres que se ven, de las secciones de quien ha entrado (cred.secciones): los de la que está abierta, antes.
+   * { campo(COL), tabla(TABLA) }; '' si no lo sabe (entonces no se nombra una tabla que quizá no ve).
+   */
+  var DE_CUENTAS = { CONTRAPARTES: 1, FACTURAS: 1, FACTURA_LINEAS: 1, MOVIMIENTOS: 1, VENTAS: 2, VENTA_LINEAS: 2 };
+  function nombresDe(secciones, abierta, tb) {
+    var ss = (secciones || []).slice().sort(function (a, b) { return (b.id === abierta) - (a.id === abierta); });
+    function titulo(x) { return typeof x === 'string' ? x : (x && x.titulo) || ''; }
+    function deCampos(cs, c) {
+      if (!cs) return '';
+      if (cs[c]) return titulo(cs[c]);
+      var k = Object.keys(cs).filter(function (n) { return n.slice(-c.length - 1) === '.' + c; })[0];
+      return k ? titulo(cs[k]) : '';
+    }
+    /** Las tablas que enseña una sección: [{ tabla, titulo, campos }]. */
+    function sitios(s) {
+      var c = s.config || {}, out = [];
+      if (c.TABLA) out.push({ tabla: c.TABLA, titulo: s.titulo, campos: c.CAMPOS });
+      (Array.isArray(c.RELACIONADOS) ? c.RELACIONADOS : []).forEach(function (r) { if (r && r.tabla) out.push({ tabla: r.tabla, titulo: r.titulo, campos: r.campos, hija: true }); });
+      (Array.isArray(c.BLOQUES) ? c.BLOQUES : []).forEach(function (b) { ((b && b.tablas) || []).forEach(function (t) { if (t && t.tabla) out.push({ tabla: t.tabla, titulo: t.titulo, campos: t.titulos }); }); });
+      return out;
+    }
+    var todos = [];
+    ss.forEach(function (s) { todos = todos.concat(sitios(s)); });
+    return {
+      campo: function (c) {
+        var x = '';
+        todos.filter(function (s) { return s.tabla === tb; }).concat(todos).some(function (s) { x = deCampos(s.campos, c); return !!x; });
+        return x;
+      },
+      tabla: function (t) {
+        var de = todos.filter(function (s) { return s.tabla === t && !s.hija; })[0] || todos.filter(function (s) { return s.tabla === t; })[0];
+        if (de && de.titulo) return de.titulo;
+        var g = DE_CUENTAS[t], c = g && (ss.filter(function (s) { return s.id === (g === 2 ? 'PEDIDOS' : 'ECONOMIA'); })[0] || ss.filter(function (s) { return s.id === 'ECONOMIA'; })[0]);
+        return (c && c.titulo) || '';
+      }
+    };
   }
   /** T0283 · T0751 · Las versiones con novedades sin ver aquí (vs, la más reciente primero; vista, la última vista o null). La
    *  primera vez (null) o si la vista ya no está, desde la última que trae novedades; si no, las de después de la vista. */
@@ -270,7 +362,7 @@
     return '<svg class="u-ic" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONOS[n] || '') + '</svg>';
   }
 
-  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { fila: fila, filaDato: filaDato, icono: icono, ICONOS: ICONOS, plano: plano, trozos: trozos, casaCodigo: casaCodigo, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, fallo: fallo, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas, repartoNovedades: repartoNovedades, escucharTodo: escucharTodo, valorOrden: valorOrden, tipoColumna: tipoColumna, siguienteSentido: siguienteSentido, ordenFilas: ordenFilas }; return; }
+  if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { fila: fila, filaDato: filaDato, icono: icono, ICONOS: ICONOS, plano: plano, trozos: trozos, casaCodigo: casaCodigo, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, fallo: fallo, enClaro: enClaro, nombresDe: nombresDe, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas, repartoNovedades: repartoNovedades, escucharTodo: escucharTodo, valorOrden: valorOrden, tipoColumna: tipoColumna, siguienteSentido: siguienteSentido, ordenFilas: ordenFilas }; return; }
   var C = window.KANBAN || {};
   var CLAVE = 'nucleo_' + (C.clave || 'negocio');
   // Raíz de utilo-web (…/utilo-web/): de aquí cuelgan nucleo/, kanban4/, estilos/ y la carpeta de cada negocio.
@@ -384,7 +476,9 @@
     }
     return p.catch(function (e) {
       if (/^COMO:/.test(e.message) && c.como && cred && cred.como && cred.correo === c.como) volver(e.message.replace(/^COMO:\s*/, ''));
-      var x = new Error(String(e.message).replace(/^COMO:\s*/, ''));
+      var crudo = String(e.message).replace(/^COMO:\s*/, '');
+      var x = new Error(dicho(crudo, false, /^tablas/.test(fn) && typeof c.args[0] === 'string' ? c.args[0] : ''));
+      if (x.message !== crudo) { x.tecnico = crudo; if (window.console && console.warn) console.warn('Error, como ha venido: ' + crudo); } // T1130
       if (e.conectar) x.conectar = e.conectar;
       throw x;
     });
@@ -442,7 +536,7 @@
         }, function (e) {
           if (/^CONECTAR:/.test(e.message)) { conectarYEntrar(e); return; }
           b.disabled = false; b.textContent = ant.persona ? 'Continuar con Google' : 'Entrar con Google';
-          $('n-aviso-entrar').textContent = String(e.message).replace(/^ACCESO:\s*/, '');
+          $('n-aviso-entrar').textContent = window.UN.enClaro(e);
         });
       };
       b.focus();
@@ -483,7 +577,7 @@
           g.disabled = true; g.textContent = 'Entrando…';
           window.UG.entrar().then(function () { return entrar(); }).then(listo, function (x) {
             g.disabled = false; g.textContent = ant.persona ? 'Continuar con Google' : 'Entrar con Google';
-            $('n-aviso-entrar').textContent = String(x.message).replace(/^ACCESO:\s*/, '');
+            $('n-aviso-entrar').textContent = window.UN.enClaro(x);
           });
         };
       }
@@ -516,7 +610,7 @@
         b.disabled = true; b.textContent = 'Entrando…'; $('n-aviso-entrar').textContent = '';
         window.UG.entrarConCodigo(correo, i.value).then(function () { return entrar(); }).then(listo, function (x) {
           b.disabled = false; b.textContent = 'Entrar';
-          $('n-aviso-entrar').textContent = String(x.message).replace(/^ACCESO:\s*/, '');
+          $('n-aviso-entrar').textContent = window.UN.enClaro(x);
           i.select(); i.focus();
         });
       };
@@ -569,7 +663,10 @@
     if (r.aviso) o.aviso = String(r.aviso); // T0639: el aviso de arriba (config.json · nucleo.aviso)
     if (r.perfilEnMenu === false) o.perfilEnMenu = false; // T0415: Perfil fuera del menú (se abre con el nombre de la cabecera)
     if (r.como && r.como.correo) o.como = { correo: r.como.correo, persona: r.como.persona || r.como.correo }; // T0273
-    if (r.uso && r.uso.app && r.uso.url) o.uso = { app: String(r.uso.app), url: String(r.uso.url), clave: String(r.uso.clave || '') }; // T0682
+    if (r.uso && r.uso.app && r.uso.url) { // T0682
+      o.uso = { app: String(r.uso.app), url: String(r.uso.url), clave: String(r.uso.clave || '') };
+      if (r.uso.sinTexto) o.uso.sinTexto = true; // T1119: los avisos y los errores, sin su texto (nombra jugadoras)
+    }
     if (r.buscar && Array.isArray(r.buscar.grupos) && r.buscar.grupos.length) o.buscar = r.buscar; // T0685: la lupa (nucleo.buscar)
     if (r.partes && typeof r.partes === 'object') o.partes = r.partes; // T0742: las tablas que se leen por partes (nucleo.partes)
     if (r.directo && typeof r.directo === 'object' && !Array.isArray(r.directo)) o.directo = r.directo; // T0777: toda la app en directo (nucleo.directo)
@@ -637,6 +734,8 @@
     confirmar: function (o) { return confirmar(o); },
     /** T1006 · Un fallo dicho para quien usa la app (ver fallo, arriba): lo técnico no se enseña, se dice qué hacer. */
     fallo: function (e) { return fallo(e, aQuienAvisar()); },
+    /** T1130 · El texto de un error, en claro y sin su prefijo, para pintarlo en la página (el aviso de abajo ya lo hace solo). */
+    enClaro: function (e) { return dicho(String((e && e.message) || e || ''), true).replace(PARA_ELLA, ''); },
     /** Cada sección se registra al cargar su JS: UN.registrar('EJEMPLO', { abrir: function (el, ctx) {}, cerrar: function () {} }). */
     registrar: function (id, def) { DEF[String(id).toUpperCase()] = def; },
     /**
@@ -719,6 +818,12 @@
     if ((cred.secciones || []).some(function (s) { return s.id === 'PEDIR'; })) return 'a Utilo desde «Pedir a Utilo»';
     return cred.admin ? 'a Utilo' : 'a quien te dio acceso';
   }
+  /** T1130 · Un mensaje, en claro (enClaro) con los nombres que ve quien ha entrado; tabla: de cuál es, si se sabe. */
+  function dicho(m, todo, tabla) {
+    var nom = nombresDe((cred && cred.secciones) || [], actual, tabla);
+    nom.aQuien = aQuienAvisar();
+    return enClaro(m, nom, todo);
+  }
   /** Las secciones que ves y, al final, Perfil (la sección PERFIL si el cliente la tiene; si no, la del marco). */
   function todas() {
     var ss = (cred.secciones || []).filter(function (s) { return s.id !== 'PERFIL'; });
@@ -750,7 +855,8 @@
     function enlace(s) {
       // T0749: draggable="false", para que al mantener apretado iOS no lo levante para arrastrarlo (con -webkit-user-drag en nucleo-2.css).
       return '<a href="?s=' + encodeURIComponent(s.id.toLowerCase()) + '" data-sx="' + texto(s.id) + '" title="' + texto(s.titulo) + '" draggable="false">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (s.icono || ICONO_SECCION) + '</svg><span>' + texto(s.titulo) +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (s.icono || ICONO_SECCION) + '</svg><span>' + (s.corto ? '<span class="sx-largo">' + texto(s.titulo) + '</span><span class="sx-corto">' + texto(s.corto) + '</span>' : texto(s.titulo)) + // T1118: corto, solo en la barra del móvil
+       
         (s.id === 'PERFIL' ? '<span class="sx-quien">' + texto(nombreCorto(cred.persona)) + '</span>' : '') + '</span>' +
         (s.cifra ? '<span class="bj-n hay" data-cifra="' + texto(s.id) + '" hidden></span>' : '') + '</a>'; // T0412
     }
@@ -797,7 +903,7 @@
     if (window.UDiseno) { window.UDiseno.marco(); return; }
     if ($('n-diseno')) return; // ya se está cargando: al llegar, coge el marco que haya
     var sc = document.createElement('script');
-    sc.id = 'n-diseno'; sc.src = RAIZ + 'nucleo/diseno.js?v=2';
+    sc.id = 'n-diseno'; sc.src = RAIZ + 'nucleo/diseno.js?v=3';
     sc.onload = function () { if (cred && window.UDiseno) window.UDiseno.marco(); };
     sc.onerror = function () { sc.remove(); }; // sin él, buscar y filtrar siguen en su sitio de siempre
     document.head.appendChild(sc);
@@ -1079,6 +1185,8 @@
     perfilSecciones(); correosPerfil(); avisosPerfil();
     function cerrar() {
       document.removeEventListener('keydown', tecla, true);
+      paso = encima();
+      if (quitar) { quitar(); quitar = null; }
       if (velo.parentNode) velo.parentNode.removeChild(velo);
       if (antes && antes.focus && document.body.contains(antes)) antes.focus();
     }
@@ -1094,6 +1202,44 @@
   }
 
   /**
+   * T1130 · Atrás (el gesto o el botón) cierra solo lo que está encima: cada cosa que se abre pone un paso en el historial y, al
+   * cerrarla con su botón, se quita. Es la misma pila de web/telas/fotos y ambientes (T1129, window.TELAS_ATRAS: se crea
+   * al cargar el marco), para que una pregunta sobre una foto cierre la pregunta y no la foto. poner(cerrar) → quitar().
+   */
+  function atras() {
+    if (window.TELAS_ATRAS) return window.TELAS_ATRAS;
+    if (!window.history || !window.history.pushState || !window.addEventListener) return null;
+    var capas = [], puestas = 0, volviendo = false, pedido = false;
+    function cuadrar() {
+      pedido = false;
+      if (volviendo) return;
+      while (puestas < capas.length) { puestas++; window.history.pushState(Object.assign({}, window.history.state, { encima: puestas }), ''); }
+      if (puestas > capas.length) { var n = puestas - capas.length; puestas = capas.length; volviendo = true; window.history.go(-n); }
+    }
+    function luego() { if (!pedido) { pedido = true; window.setTimeout(cuadrar, 0); } }
+    window.addEventListener('popstate', function (e) {
+      if (!volviendo && !puestas) return; // es de otro: la ficha o la sección
+      e.stopImmediatePropagation();
+      if (volviendo) { volviendo = false; cuadrar(); return; }
+      puestas = Math.min(puestas - 1, Number(e.state && e.state.encima) || 0);
+      capas.slice(puestas).reverse().forEach(function (c) { c.cerrar(); });
+      luego();
+    }, true);
+    window.TELAS_ATRAS = { poner: function (cerrar) {
+      var c = { cerrar: cerrar };
+      capas.push(c); luego();
+      return function () { var i = capas.indexOf(c); if (i >= 0) { capas.splice(i, 1); luego(); } };
+    } };
+    return window.TELAS_ATRAS;
+  }
+  function encima() { return Number(window.history && window.history.state && window.history.state.encima) || 0; }
+  /** f, cuando el historial ya ha quitado ese paso (medio segundo como mucho): si no, lo que f abra o cierre se cruzaría con él. */
+  function asentado(paso, f) {
+    if (!paso) { f(); return; }
+    var hasta = Date.now() + 500;
+    (function mira() { if (encima() === paso && Date.now() < hasta) window.setTimeout(mira, 10); else f(); })();
+  }
+  /**
    * T1009 · La ventana para confirmar lo que no tiene vuelta atrás, la misma en todas las secciones (PROTOCOLO_DISENO, «Lo
    * que no tiene vuelta atrás», punto 23): sin icono, alineada a la izquierda; el título es la acción con verbo y objeto
    * («¿Quitar la foto?»), el texto dice lo que se pierde, y abajo «Cancelar» a la izquierda y la acción en el color de error
@@ -1104,6 +1250,7 @@
    */
   function confirmar(o) {
     o = o || {};
+    var quitar = null, paso = 0; // T1130: su paso en el historial (Atrás cierra solo la pregunta)
     var previo = $('n-conf-velo'); if (previo && previo.cerrar) previo.cerrar();
     var antes = document.activeElement, velo = document.createElement('div');
     velo.className = 'u-velo abierto n-conf-velo'; velo.id = 'n-conf-velo';
@@ -1119,6 +1266,8 @@
     var form = velo.querySelector('form'), si = form.querySelector('[type=submit]'), err = form.querySelector('.u-error'), haciendo = false;
     function cerrar() {
       document.removeEventListener('keydown', tecla, true);
+      paso = encima();
+      if (quitar) { quitar(); quitar = null; }
       if (velo.parentNode) velo.parentNode.removeChild(velo);
       if (antes && antes.focus && document.body.contains(antes)) antes.focus();
     }
@@ -1126,6 +1275,7 @@
     // Escape cierra solo esta ventana, que va encima de la de la sección (no sigue hacia ella).
     function tecla(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); if (!haciendo) cerrar(); } }
     document.addEventListener('keydown', tecla, true);
+    if (atras()) quitar = atras().poner(function () { if (!haciendo) cerrar(); }); // mientras lo hace, Atrás no la cierra
     velo.addEventListener('click', function (e) {
       e.stopPropagation();
       if (haciendo) return;
@@ -1137,7 +1287,7 @@
       haciendo = true; si.disabled = true; err.hidden = true; err.textContent = '';
       Promise.resolve().then(function () { return o.hacer ? o.hacer(form) : null; }).then(function (v) {
         haciendo = false; cerrar();
-        if (o.hecho) o.hecho(v);
+        if (o.hecho) asentado(paso, function () { o.hecho(v); });
       }, function (x) {
         haciendo = false; si.disabled = false;
         err.textContent = String((x && x.message) || x || 'No se ha podido hacer. Vuelve a probar.').replace(/^Error:\s*/, ''); err.hidden = false;
@@ -1272,7 +1422,7 @@
     actual = s.id;
     marcarMenu(s.enPerfil ? 'PERFIL' : s.id); // una sección de dentro de Perfil marca Perfil en el menú (T0269)
     verMas(false);
-    usar(function (u) { u.seccion(s.id, s.titulo); }); // T0682
+    usar(function (u) { u.seccion(s.id, s.tituloUso || s.titulo); }); // T0682; T1119: con el título de siempre
     $('n-titulo').textContent = s.titulo;
     ponerAviso(s);
     document.title = s.titulo + ' · ' + (C.nombreApp || cred.negocio || '');
@@ -1486,7 +1636,7 @@
       if (usoCargando !== c.correo || !window.NUCLEO_USO) return;
       var U = window.NUCLEO_USO;
       usoAhora = U.crear({
-        app: c.uso.app, url: c.uso.url, clave: c.uso.clave, correo: c.correo, persona: c.persona, perfil: c.perfil, version: c.version,
+        app: c.uso.app, url: c.uso.url, clave: c.uso.clave, correo: c.correo, persona: c.persona, perfil: c.perfil, version: c.version, sinTexto: !!c.uso.sinTexto,
         aparato: U.aparato(navigator, window.innerWidth),
         local: /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:'
       });
@@ -1508,7 +1658,7 @@
     setTimeout(function () {
       if (usoCargando !== c.correo) return;
       var sc = document.createElement('script');
-      sc.src = RAIZ + 'nucleo/uso.js?v=4'; // T0780: con los tiempos de listas y fotos (se arma aquí: la huella no lo cambia)
+      sc.src = RAIZ + 'nucleo/uso.js?v=5'; // T1119: sin el texto de los avisos donde se pide (se arma aquí: la huella no lo cambia)
       sc.onload = listo;
       sc.onerror = function () { if (usoCargando === c.correo) { usoCargando = false; usoPend = []; } };
       document.head.appendChild(sc);
@@ -1516,19 +1666,21 @@
   }
 
   var tAviso = 0;
-  /** deshacer (T1103): una función; el aviso lleva entonces su botón «Deshacer» y se queda 8 segundos. */
+  /** deshacer (T1103): una función; el aviso lleva entonces su botón «Deshacer» y se queda 8 segundos. O varios botones (T0311):
+   *  [{ t, f }], con su texto y lo que hacen, y 12 segundos para elegir. */
   function aviso(t, deshacer) {
     var a = $('n-aviso');
     if (!a) return;
-    a.textContent = t; a.hidden = false;
-    if (typeof deshacer === 'function') {
+    a.textContent = dicho(t, true); a.hidden = false;
+    var botones = typeof deshacer === 'function' ? [{ t: 'Deshacer', f: deshacer }] : Array.isArray(deshacer) ? deshacer : [];
+    botones.forEach(function (x) {
       var b = document.createElement('button');
-      b.type = 'button'; b.textContent = 'Deshacer';
-      b.onclick = function () { a.hidden = true; deshacer(); };
+      b.type = 'button'; b.textContent = x.t;
+      b.onclick = function () { a.hidden = true; x.f(); };
       a.appendChild(b);
-    }
+    });
     clearTimeout(tAviso);
-    tAviso = setTimeout(function () { a.hidden = true; }, typeof deshacer === 'function' ? 8000 : 5000);
+    tAviso = setTimeout(function () { a.hidden = true; }, botones.length > 1 ? 12000 : botones.length ? 8000 : 5000);
   }
 
   /** T0644 · Si quien ha entrado personaliza esta sección (Listado: quien administra o su perfil en PERSONALIZAN). Lo usan el
@@ -1784,7 +1936,7 @@
       if (/^COMO:/.test(e.message)) { volver(String(e.message).replace(/^COMO:\s*/, '')); return; }
       if (e.acceso) {
         var yo = antes.como ? antes.como.correo : antes.correo;
-        borrar(); borrarComo(); soltarTablas(yo, true); acceso(String(e.message).replace(/^ACCESO:\s*/, '')); return;
+        borrar(); borrarComo(); soltarTablas(yo, true); acceso(window.UN.enClaro(e)); return;
       }
       if (/^CONECTAR:/.test(e.message)) { conectarYEntrar(e); return; }
       aviso('No se ha podido comprobar tu acceso: ' + String(e.message).replace(/^\w+:\s*/, ''));
@@ -1850,8 +2002,24 @@
   try { history.scrollRestoration = 'manual'; } catch (e) {} // T0420: dónde estabas lo pone abrir() (alSitio)
   // T0732 (R50): si atrás (o adelante) se queda en la misma sección, se le pregunta antes a ella (def.atras): la ficha abierta
   // se cierra (o se vuelve a abrir) sin pintar la sección de nuevo. Si no lo resuelve (false), se abre como siempre.
+  // T1130 · Con algo escrito a medias, Atrás no lo pierde: la sección lo dice con def.aMedias(), que da la función que pregunta
+  // (la misma de «Cancelar» y la ✕) o null si no hay nada que perder. Se vuelve a donde estaba y se pregunta; la sección cierra
+  // su ventana si dicen que sí.
+  var preguntaMedias = null;
+  atras(); // T1130: antes que el de abajo: Chrome llama a los popstate de window en el orden en que se apuntan, aunque sean de captura
   window.addEventListener('popstate', function () {
     if (!cred) return;
+    if (preguntaMedias) { preguntaMedias(); return; } // ya se ha vuelto adelante: ahora, la pregunta
+    if (abierta && abierta.def && typeof abierta.def.aMedias === 'function') {
+      var preg = null;
+      try { preg = abierta.def.aMedias(); } catch (e) {}
+      if (typeof preg === 'function') {
+        var plazo = window.setTimeout(function () { preguntaMedias(); }, 600); // si no hay a dónde volver, se pregunta igual
+        preguntaMedias = function () { window.clearTimeout(plazo); preguntaMedias = null; preg(); };
+        history.go(1);
+        return;
+      }
+    }
     var id = pedida() || menu()[0].id;
     if (abierta && abierta.id === id && abierta.def && typeof abierta.def.atras === 'function') {
       try { if (abierta.def.atras(history.state || {})) return; } catch (e) {}
@@ -1868,7 +2036,7 @@
       var c = credDe(r);
       if (cred && copiaDe(cred) !== copiaDe(c)) soltarTablas();
       guardar(c); borrarComo(); marco(c);
-    }, function (e) { borrar(); acceso(String(e.message).replace(/^ACCESO:\s*/, '')); });
+    }, function (e) { borrar(); acceso(window.UN.enClaro(e)); });
   }
 
   function arrancar() {
@@ -1877,7 +2045,7 @@
       var v = window.UG.volviendo;
       window.UG.volviendo = null;
       cargando('Entrando…');
-      v.then(function (vuelve) { if (vuelve) entrarYa(); else arrancar(); }, function (e) { acceso(String(e.message).replace(/^ACCESO:\s*/, '')); });
+      v.then(function (vuelve) { if (vuelve) entrarYa(); else arrancar(); }, function (e) { acceso(window.UN.enClaro(e)); });
       return;
     }
     // T0386: con la sesión de Supabase guardada pero sin saber aún quién eres (otro dispositivo, otra persona), se entra solo.

@@ -249,6 +249,9 @@ body.u-con-barra { padding-bottom: calc(var(--alto-barra) + var(--e1) + env(safe
   .sx.u-sx .sx-resto a[aria-current=page] { color: var(--color-principal-oscuro); border-left-color: var(--color-principal); background: var(--color-bloque); }
   .sx.u-sx .sx-resto a .bj-n { position: static; margin-left: auto; }
 }
+/* T1118: el nombre corto de una sección (seccion.corto), solo en la barra de abajo; en «Más» y en el menú del ordenador, entero. */
+.sx.u-sx .sx-corto { display: none; }
+@media (max-width: 699px) { .sx.u-sx .sx-in > a .sx-largo { display: none; } .sx.u-sx .sx-in > a .sx-corto { display: inline; } }
 @media (min-width: 700px) { .sx.u-sx .sx-resto { display: contents; } .sx.u-sx .sx-mas { display: none; } }
 /* T0723: se desplaza la página (html), no el body (T0224 lo hacía al revés). Así, como en una app de Apple, tocar arriba
    (sobre la hora) sube hasta arriba y Safari esconde sus barras al bajar. La barra va fija y por encima de la zona segura. */
@@ -919,7 +922,7 @@ body.sx-otra > *:not(.sx):not(#sx-panel):not(script):not(style):not(link):not(.v
 .u .u-f-n { font-weight: 500; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .u .u-f-l { display: block; font-size: var(--letra); color: var(--color-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u .u-f-l > span:not(:last-child) { margin-right: 10px; }
-.u .u-f-d { flex: none; max-width: 45%; display: inline-flex; flex-direction: column-reverse; align-items: flex-end; text-align: right; white-space: nowrap; font-weight: 500; font-variant-numeric: tabular-nums; }
+.u .u-f-d { flex: none; max-width: 45%; display: inline-flex; flex-direction: column-reverse; align-items: flex-end; text-align: right; white-space: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
 .u .u-f-d small { font-size: var(--letra-p); font-weight: 400; color: var(--color-suave); }
 .u .u-f-d.u-f-tarde, .u .u-f-d.u-f-tarde small { color: var(--color-error); }
 .u .u-f-d.u-f-suave { color: var(--color-suave); font-weight: 400; }

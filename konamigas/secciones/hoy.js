@@ -43,7 +43,14 @@
     premio: ['competición con premios por entregar', 'competiciones con premios por entregar'], // T0875
     avisar_cambio: ['cambio de hora sin avisar', 'cambios de hora sin avisar'], // T0831
     no_puede_dia: ['equipo que no puede y juega', 'equipos que no pueden y juegan'], // T0832
-    arbitro_no_puede: ['árbitro que no puede y pita', 'árbitros que no pueden y pitan'] // T0301
+    arbitro_no_puede: ['árbitro que no puede y pita', 'árbitros que no pueden y pitan'], // T0301
+    equipos_deuda_anterior: ['equipo debe de otros años', 'equipos deben de otros años'], // T0295
+    // T1120 · Los avisos de Equipos que urgen (hoy.equipos)
+    equipos_pocas: ['equipo con pocas jugadoras', 'equipos con pocas jugadoras'], equipos_sin_capitana: ['equipo sin capitana', 'equipos sin capitana'],
+    equipos_capitana_fuera: ['equipo con la capitana de baja', 'equipos con la capitana de baja'],
+    equipos_edad: ['jugadora por debajo de la edad mínima', 'jugadoras por debajo de la edad mínima'],
+    equipos_misma_liga: ['jugadora en dos equipos de la misma liga', 'jugadoras en dos equipos de la misma liga'],
+    equipos_tutor: ['jugadora sin la firma del tutor', 'jugadoras sin la firma del tutor']
   };
   /**
    * T1007 · Lo que para algo de hoy o mañana (un partido sin árbitro, una jornada sin gestor, un cambio sin avisar…), con el
@@ -130,8 +137,9 @@
       var con = xs.some(function (a) { return a.importe != null; });
       var sec = (xs[0].ir || {}).seccion;
       var ir = LISTA[sec] && /^cobro_/.test(t) ? LISTA[sec] : t === 'premio' ? { seccion: 'LIGAS', pestana: 'premios' } : (sec ? { seccion: sec } : null);
-      // T0875 · De los premios, el nombre de la competición (lo de antes de «:»); de lo demás, lo primero del detalle.
-      var nombres = xs.slice(0, 2).map(function (a) { return t === 'premio' ? String(a.titulo).split(':')[0] : a.detalle ? String(a.detalle).split(',')[0] : a.titulo; });
+      // T0875 · De los premios, el nombre de la competición (lo de antes de «: »); T1120 · de los avisos de Equipos, el del equipo o la
+      // jugadora, igual; de lo demás, lo primero del detalle.
+      var nombres = xs.slice(0, 2).map(function (a) { return t === 'premio' || /^equipos_/.test(t) ? String(a.titulo).split(': ')[0] : a.detalle ? String(a.detalle).split(',')[0] : a.titulo; });
       juntas[ix[0]] = {
         id: 'monton:' + t + ':' + xs[0].grupo, tipo: t, monton: xs.length,
         titulo: mayus(plural(xs.length, nom[0], nom[1])) + (con ? ': ' + euros(total) : ''),
@@ -526,16 +534,20 @@
         '<p class="hy-per hy-gris"><span>Este mes no has ' + (p.arbitro ? 'pitado' : 'gestionado') + ' ningún partido.</span></p>') + '</section>';
     // Por qué cobra lo que cobra.
     if (p.arbitro && n && n.nivel != null) html += '<section class="hy-ap"><h3><span>Por qué ' + euros(n.precio) + ' por partido</span></h3><p class="hy-per hy-texto">' + texto(porQue(n)) + '</p></section>';
-    // Lo que se le debe (y pedirlo por WhatsApp), o lo pagado de más.
-    if (Number(de.debe) > 0 || Number(de.de_mas) > 0) {
-      html += '<section class="hy-ap"><h3><span>' + (Number(de.debe) > 0 ? (o.como ? 'Le debemos' : 'Te debemos') : 'Pagado de más') + '</span></h3>' +
+    // Lo que se le debe (y pedirlo por WhatsApp).
+    if (Number(de.debe) > 0) {
+      html += '<section class="hy-ap"><h3><span>' + (o.como ? 'Le debemos' : 'Te debemos') + '</span></h3>' +
         (Number(de.debe_arbitraje) > 0 ? '<p class="hy-per"><span>De arbitraje</span><span class="hy-num">' + euros(de.debe_arbitraje) + '</span></p>' : '') +
         (Number(de.debe_gestion) > 0 ? '<p class="hy-per"><span>De gestión</span><span class="hy-num">' + euros(de.debe_gestion) + '</span></p>' : '') +
-        (Number(de.de_mas) > 0 ? '<p class="hy-per"><span>' + (Number(de.debe) > 0 ? 'Pagado de más (adelantos)' : 'Adelantado: se descuenta de lo próximo') + '</span><span class="hy-num">' + euros(de.de_mas) + '</span></p>' : '') +
         (Number(de.sin_tarifa) > 0 ? '<p class="hy-per hy-gris"><span>' + texto(plural(Number(de.sin_tarifa), 'partido sin tarifa todavía: no cuenta', 'partidos sin tarifa todavía: no cuentan')) + '</span></p>' : '') +
-        (Number(de.debe) > 0 ? (o.como ? (st.telefono ? '<p class="hy-boton"><a class="u-btn" target="_blank" rel="noopener" href="' + texto(enlaceWhatsApp(mensajeCobro(d, true), st.telefono)) + '">Mandarle el resumen por WhatsApp</a></p>' : '') :
-          '<p class="hy-boton"><a class="u-btn" target="_blank" rel="noopener" href="' + texto(enlaceWhatsApp(mensajeCobro(d, false))) + '">Pedir el cobro por WhatsApp</a></p>') : '') +
+        (o.como ? (st.telefono ? '<p class="hy-boton"><a class="u-btn" target="_blank" rel="noopener" href="' + texto(enlaceWhatsApp(mensajeCobro(d, true), st.telefono)) + '">Mandarle el resumen por WhatsApp</a></p>' : '') :
+          '<p class="hy-boton"><a class="u-btn" target="_blank" rel="noopener" href="' + texto(enlaceWhatsApp(mensajeCobro(d, false))) + '">Pedir el cobro por WhatsApp</a></p>') +
         '</section>';
+    }
+    // T1114 · Lo pagado de más, aparte de lo que se le debe.
+    if (Number(de.de_mas) > 0) {
+      html += '<section class="hy-ap"><h3><span>Pagado de más</span></h3>' +
+        '<p class="hy-per"><span>Se descuenta de lo próximo</span><span class="hy-num">' + euros(de.de_mas) + '</span></p></section>';
     }
     // Su caja.
     var cj = d.caja;
