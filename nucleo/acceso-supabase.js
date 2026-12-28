@@ -354,7 +354,31 @@
     return sb;
   }
 
-  /** Quién eres y qué ves, como lo da «entrar» del motor (lo que lee credDe de nucleo.js). */
+  /** Las secciones del montaje que ve quien tiene esos roles (sin «menuSi»). La administración, todas menos las «soloSuRol» (T1145:
+   *  lo de quien juega en Konamigas, que a quien no juega le saldría vacío). */
+  function seccionesDe(mios) {
+    var admin = mios.indexOf('admin') >= 0;
+    return (M.secciones || []).filter(function (s) {
+      return (admin && !s.soloSuRol) || s.perfiles === 'todos' || (Array.isArray(s.perfiles) && s.perfiles.some(function (p) { return mios.indexOf(p) >= 0; }));
+    });
+  }
+  /**
+   * T1125 · Mirar lo que ve otra persona («Ver lo que ve»), con sus permisos y sin poder cambiar nada: otra capa, que manda su id
+   * en cada lectura (US.crear, «como»). La base solo la deja a los socios. Si no contesta como esa persona (la base aún no lo
+   * sabe hacer), error: nunca se enseña lo propio como si fuera suyo. { persona, nombre, roles, secciones, llamar }.
+   */
+  function mirar(persona) {
+    persona = String(persona || '');
+    if (!persona) return Promise.reject(new Error('VALIDAR: falta la persona.'));
+    var suya = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso']), como: persona,
+      fetch: function (u, x) { return fetch(u, x); } });
+    return suya.rpc('mi_acceso', {}).then(function (yo) {
+      if (!yo || yo.persona !== persona) throw new Error('No se puede ver lo que ve esa persona.');
+      var roles = yo.roles || [], mios = roles.map(function (r) { return r.rol; });
+      return { persona: persona, nombre: yo.nombre, roles: roles, llamar: suya.llamar,
+        secciones: seccionesDe(mios).map(function (s) { return { id: s.id, titulo: tituloDe(s, mios) }; }) };
+    });
+  }
   /** T0386: la versión publicada y sus novedades (versiones.json, que deja «Publicar» en la carpeta principal de la plataforma, la de
    *  montaje.js: T1130, también desde sus páginas de dentro, /qr/, /catalogo/…). Sin él (local, DEV), ninguna. */
   function versiones() {
@@ -364,6 +388,7 @@
         .then(function (j) { return j && Array.isArray(j.versiones) ? j : null; }, function () { return null; });
     } catch (e) { return Promise.resolve(null); }
   }
+  /** Quién eres y qué ves, como lo da «entrar» del motor (lo que lee credDe de nucleo.js). */
   function entrar() {
     var vs = versiones();
     return capa().rpc('mi_acceso', {}).then(function (yo) { return vs.then(function (v) { return [yo, v]; }); }).then(function (x) {
@@ -375,9 +400,7 @@
       var mios = roles.map(function (r) { return r.rol; });
       var alto = roles.slice().sort(function (a, b) { return pos(orden, a.rol) - pos(orden, b.rol); })[0];
       var admin = mios.indexOf('admin') >= 0;
-      var suyas = (M.secciones || []).filter(function (s) {
-        return admin || s.perfiles === 'todos' || (Array.isArray(s.perfiles) && s.perfiles.some(function (p) { return mios.indexOf(p) >= 0; }));
-      });
+      var suyas = seccionesDe(mios);
       // T0838 · «menuSi»: una función de la base que dice si la sección sale en el menú de quien entra (Tareas, al árbitro que
       // tiene alguna). Si no contesta, sale: mejor de más que perderla.
       return Promise.all(suyas.map(function (s) {
@@ -396,6 +419,9 @@
       var secciones = x[6].map(function (s) {
         var o = { id: s.id, titulo: tituloDe(s, mios), icono: s.icono, web: s.web, version: s.version, config: s.config || {} };
         if (s.corto && o.titulo === s.titulo) o.corto = s.corto; // T1118: en la barra del móvil
+        var enMenu = menuDe(alto.rol).filter(function (m) { return m.id === s.id; })[0];
+        if (enMenu && enMenu.titulo) { o.titulo = enMenu.titulo; if (enMenu.corto) o.corto = enMenu.corto; else delete o.corto; } // T1145
+        else if (enMenu && enMenu.corto && o.titulo !== s.titulo) o.corto = enMenu.corto; // el de su otro nombre: «Mis partidos», «Partidos»
         if (s.base) o.base = s.base; // T0775: una sección de otro módulo (Mis telas y Ferias, las dos de Listado) carga el JS de ese y se registra con su id
         if (s.enPerfil) o.enPerfil = true;
         if (s.perfil) o.perfil = true; // T0823: pinta también su bloque en el Perfil del marco (perfil(el, ctx) de su JS)
@@ -404,6 +430,7 @@
         if (s.cifra) o.cifra = s.cifra; // T0412: el número del menú (nucleo.js · cifras)
         return o;
       }).filter(function (s) { return s.menu !== false; });
+      secciones = ordenar(secciones, menuDe(alto.rol));
       if (avisos) avisos.refrescar(); // T0432: sin esperar
       return {
         persona: yo.nombre, correo: bajo(yo.correo || correo), perfil: alto.nombre + (alto.ambito !== 'todo' && alto.ambito_id && !/^[A-Z]{1,4}\d{3,}$/.test(alto.ambito_id) ? ' en ' + alto.ambito_id : ''), // T0823: sin códigos («Árbitro», no «Árbitro en PAR000001»)
@@ -445,6 +472,15 @@
   function tituloDe(s, mios) {
     var t = s.titulos || {}, x = t[mios[0]];
     return x && mios.every(function (r) { return t[r] === x; }) ? x : s.titulo;
+  }
+  /** T1145 · El menú del papel más alto de quien entra (nucleo.menu del montaje): [{ id, titulo?, corto? }], en su orden. Sin él, []. */
+  function menuDe(rol) { return (M.menu && M.menu[rol]) || []; }
+  /** T1145 · Las secciones en ese orden; las que no nombra, detrás y como venían. */
+  function ordenar(secciones, menu) {
+    var ids = menu.map(function (m) { return m.id; });
+    function va(s) { return ids.indexOf(s.id) >= 0; }
+    return secciones.filter(va).sort(function (a, b) { return ids.indexOf(a.id) - ids.indexOf(b.id); })
+      .concat(secciones.filter(function (s) { return !va(s); }));
   }
   function pos(orden, rol) { var i = orden.indexOf(rol); return i < 0 ? 99 : i; }
 
@@ -493,6 +529,7 @@
     correos: correos,
     avisos: avisos,
     llamar: llamar,
+    mirar: mirar, // T1125
     seccion: function (api, cuerpo, clave) {
       return llamar(api, cuerpo).catch(function (e) {
         if (e.acceso) {

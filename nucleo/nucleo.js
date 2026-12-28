@@ -497,7 +497,18 @@
 
   /* ---------- pantallas de carga y de entrada ---------- */
 
-  function pantalla(html) { document.body.className = 'u'; document.body.innerHTML = '<div class="kz">' + html + '</div>'; }
+  /** T1137 · KANBAN.entrada: el nombre de lo que una web pone en su pantalla de entrar (window[nombre], cargado antes que este
+   *  archivo): { textos(frase) → la frase en otro idioma ('' si no la tiene), montar() → pone su cabecera, alCambiar(f) → f, al
+   *  cambiar de idioma }. Sin él (Telas, Utilo), la entrada es la de siempre. */
+  var ENT = (C.entrada && window[C.entrada]) || null, otraVez = null;
+  function te(s, o) {
+    return String((ENT && ENT.textos(s)) || s).replace(/\{([A-Z]+)\}/g, function (x, k) { return o && o[k] != null ? o[k] : x; });
+  }
+  if (ENT) ENT.alCambiar(function () { if ($('n-entrar') && otraVez) otraVez(); });
+  function pantalla(html) {
+    document.body.className = 'u'; document.body.innerHTML = '<div class="kz">' + html + '</div>';
+    if (ENT && $('n-entrar')) ENT.montar();
+  }
   function cargando(msg) { pantalla('<div class="kz-caja kz-centro" role="status"><div class="u-carga"></div><p>' + texto(msg || 'Cargando…') + '</p></div>'); }
   function falloPantalla(msg) {
     // T0948: sin onclick en línea (la CSP de la página no lo deja).
@@ -555,45 +566,47 @@
       guardar(c); borrarComo(); marco(c);
     }
     function paso1(msg) {
-      pantalla('<div class="kz-caja" id="n-entrar">' + bandaDev(ini.nucleo.dev) + '<h1>' + texto(titulo) + '</h1>' +
-        '<p class="kz-ayuda">' + texto(ant.persona ? 'Hola, ' + ant.persona.split(' ')[0] + '. Te enviamos un código a tu correo para volver a entrar.' :
-          'Escribe tu correo y te enviamos un código para entrar. Sin contraseñas.') + '</p>' +
-        '<form id="n-f-correo" class="kz-form" novalidate><label>Tu correo<input type="email" id="n-correo" autocomplete="email" inputmode="email" ' +
+      otraVez = function () { var i = $('n-correo'); if (i) correo = i.value; paso1(''); }; // T1137: en otro idioma, con el correo escrito
+      pantalla('<div class="kz-caja" id="n-entrar">' + bandaDev(ini.nucleo.dev) + '<h1>' + texto(te(titulo)) + '</h1>' +
+        '<p class="kz-ayuda">' + texto(ant.persona ? te('Hola, {N}. Te enviamos un código a tu correo para volver a entrar.', { N: ant.persona.split(' ')[0] }) :
+          te('Escribe tu correo y te enviamos un código para entrar. Sin contraseñas.')) + '</p>' +
+        '<form id="n-f-correo" class="kz-form" novalidate><label>' + te('Tu correo') + '<input type="email" id="n-correo" autocomplete="email" inputmode="email" ' +
           'autocapitalize="off" spellcheck="false" value="' + texto(correo) + '" required></label>' +
-        '<button type="submit" class="u-btn u-btn-accion">Enviarme un código</button></form>' +
-        (conGoogle ? '<p class="kz-o">o</p><button type="button" class="u-btn" id="n-google">' + (ant.persona ? 'Continuar con Google' : 'Entrar con Google') + '</button>' : '') +
-        '<p class="kz-aviso" id="n-aviso-entrar" role="alert">' + texto(msg || '') + '</p></div>');
+        '<button type="submit" class="u-btn u-btn-accion">' + te('Enviarme un código') + '</button></form>' +
+        (conGoogle ? '<p class="kz-o">' + te('o') + '</p><button type="button" class="u-btn" id="n-google">' + te(ant.persona ? 'Continuar con Google' : 'Entrar con Google') + '</button>' : '') +
+        '<p class="kz-aviso" id="n-aviso-entrar" role="alert">' + texto(te(msg || '')) + '</p></div>');
       var f = $('n-f-correo'), b = f.querySelector('button'), i = $('n-correo');
       f.onsubmit = function (e) {
         e.preventDefault();
-        b.disabled = true; b.textContent = 'Enviando…'; $('n-aviso-entrar').textContent = '';
+        b.disabled = true; b.textContent = te('Enviando…'); $('n-aviso-entrar').textContent = '';
         window.UG.pedirCodigo(i.value).then(function (c) { correo = c; paso2(''); }, function (x) {
-          b.disabled = false; b.textContent = 'Enviarme un código'; $('n-aviso-entrar').textContent = x.message; i.focus();
+          b.disabled = false; b.textContent = te('Enviarme un código'); $('n-aviso-entrar').textContent = te(x.message); i.focus();
         });
       };
       if (conGoogle) {
         var g = $('n-google');
         g.onclick = function () {
-          g.disabled = true; g.textContent = 'Entrando…';
+          g.disabled = true; g.textContent = te('Entrando…');
           window.UG.entrar().then(function () { return entrar(); }).then(listo, function (x) {
-            g.disabled = false; g.textContent = ant.persona ? 'Continuar con Google' : 'Entrar con Google';
-            $('n-aviso-entrar').textContent = window.UN.enClaro(x);
+            g.disabled = false; g.textContent = te(ant.persona ? 'Continuar con Google' : 'Entrar con Google');
+            $('n-aviso-entrar').textContent = te(window.UN.enClaro(x));
           });
         };
       }
       (i.value ? b : i).focus();
     }
     function paso2(msg) {
+      otraVez = function () { paso2(''); };
       var dev = !!ini.nucleo.dev;
-      pantalla('<div class="kz-caja" id="n-entrar">' + bandaDev(ini.nucleo.dev) + '<h1>' + texto(titulo) + '</h1>' +
-        '<p class="kz-ayuda">Te hemos enviado un código a <strong>' + texto(correo) + '</strong>. Escríbelo aquí: caduca en 10 minutos.</p>' +
-        '<form id="n-f-codigo" class="kz-form" novalidate><label>Código<input type="text" id="n-codigo" class="kz-codigo" inputmode="numeric" ' +
+      pantalla('<div class="kz-caja" id="n-entrar">' + bandaDev(ini.nucleo.dev) + '<h1>' + texto(te(titulo)) + '</h1>' +
+        '<p class="kz-ayuda">' + te('Te hemos enviado un código a {C}. Escríbelo aquí: caduca en 10 minutos.', { C: '<strong>' + texto(correo) + '</strong>' }) + '</p>' +
+        '<form id="n-f-codigo" class="kz-form" novalidate><label>' + te('Código') + '<input type="text" id="n-codigo" class="kz-codigo" inputmode="numeric" ' +
           'autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required></label>' +
-        '<button type="submit" class="u-btn u-btn-accion">Entrar</button></form>' +
-        '<p class="kz-aviso" id="n-aviso-entrar" role="alert">' + texto(msg || '') + '</p>' +
-        '<p class="kz-ayuda">¿No te llega? Mira en el correo no deseado. Si tampoco está, puede que ese correo no sea el que diste al apuntarte: pídeselo a quien te dio de alta.</p>' +
-        '<div class="kz-otros"><button type="button" class="u-btn" id="n-otro">Enviarme otro código</button>' +
-        '<button type="button" class="u-btn" id="n-cambiar">Usar otro correo</button></div>' +
+        '<button type="submit" class="u-btn u-btn-accion">' + te('Entrar') + '</button></form>' +
+        '<p class="kz-aviso" id="n-aviso-entrar" role="alert">' + texto(te(msg || '')) + '</p>' +
+        '<p class="kz-ayuda">' + te('¿No te llega? Mira en el correo no deseado. Si tampoco está, puede que ese correo no sea el que diste al apuntarte: pídeselo a quien te dio de alta.') + '</p>' +
+        '<div class="kz-otros"><button type="button" class="u-btn" id="n-otro">' + te('Enviarme otro código') + '</button>' +
+        '<button type="button" class="u-btn" id="n-cambiar">' + te('Usar otro correo') + '</button></div>' +
         (dev ? '<button type="button" class="u-btn" id="n-buzon">Ver el buzón de pruebas</button><div id="n-buzon-ver" class="kz-buzon" hidden></div>' : '') +
         '</div>');
       var f = $('n-f-codigo'), b = f.querySelector('button'), i = $('n-codigo');
@@ -607,20 +620,20 @@
       };
       f.onsubmit = function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        b.disabled = true; b.textContent = 'Entrando…'; $('n-aviso-entrar').textContent = '';
+        b.disabled = true; b.textContent = te('Entrando…'); $('n-aviso-entrar').textContent = '';
         window.UG.entrarConCodigo(correo, i.value).then(function () { return entrar(); }).then(listo, function (x) {
-          b.disabled = false; b.textContent = 'Entrar';
-          $('n-aviso-entrar').textContent = window.UN.enClaro(x);
+          b.disabled = false; b.textContent = te('Entrar');
+          $('n-aviso-entrar').textContent = te(window.UN.enClaro(x));
           i.select(); i.focus();
         });
       };
       $('n-otro').onclick = function () {
         var o = $('n-otro');
-        o.disabled = true; o.textContent = 'Enviando…';
+        o.disabled = true; o.textContent = te('Enviando…');
         window.UG.pedirCodigo(correo).then(function () {
-          o.textContent = 'Enviado: mira tu correo'; $('n-aviso-entrar').textContent = '';
-          setTimeout(function () { if ($('n-otro')) { o.disabled = false; o.textContent = 'Enviarme otro código'; } }, 30000);
-        }, function (x) { o.disabled = false; o.textContent = 'Enviarme otro código'; $('n-aviso-entrar').textContent = x.message; });
+          o.textContent = te('Enviado: mira tu correo'); $('n-aviso-entrar').textContent = '';
+          setTimeout(function () { if ($('n-otro')) { o.disabled = false; o.textContent = te('Enviarme otro código'); } }, 30000);
+        }, function (x) { o.disabled = false; o.textContent = te('Enviarme otro código'); $('n-aviso-entrar').textContent = te(x.message); });
       };
       $('n-cambiar').onclick = function () { paso1(''); };
       if (dev) {
@@ -894,6 +907,30 @@
     b.textContent = n ? String(n) : ''; b.hidden = !n;
   }
 
+  /* ---------- La app instalada en el iPhone: se desplaza el body ----------
+   * Si se desplaza la página (html), iOS a veces deja lo fijo (la barra de abajo, el «+», la cabecera) donde estaba antes de
+   * moverse, en mitad de la lista. Con html quieto no puede (como en T0224). Solo instalada: en Safari sigue desplazándose la
+   * página, para que esconda sus barras y tocar la hora suba (T0723). html.n-fija lleva los estilos (nucleo.css) y, con la app
+   * abierta, window.scrollTo, window.scrollY y document.scrollingElement son los del body: las secciones no tienen que saberlo. */
+  function fijarPagina() {
+    if (typeof navigator === 'undefined' || navigator.standalone !== true || Math.min(screen.width, screen.height) >= 700) return; // standalone: solo existe en iOS
+    var raiz = document.documentElement, irA = window.scrollTo, mover = window.scrollBy;
+    function conBarra() { return !!document.body && document.body.classList.contains('u-con-barra'); }
+    raiz.classList.add('n-fija');
+    window.scrollTo = function () { if (conBarra()) document.body.scrollTo.apply(document.body, arguments); else irA.apply(window, arguments); };
+    window.scrollBy = function () { if (conBarra()) document.body.scrollBy.apply(document.body, arguments); else mover.apply(window, arguments); };
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: function () { return (conBarra() ? document.body : raiz).scrollTop; } });
+    Object.defineProperty(document, 'scrollingElement', { configurable: true, get: function () { return conBarra() ? document.body : raiz; } });
+    // Para que el teclado no tape el campo, iOS sube también html, y a veces no lo baja al esconderlo.
+    document.addEventListener('focusout', function () {
+      setTimeout(function () {
+        var a = document.activeElement;
+        if (conBarra() && raiz.scrollTop && !(a && a.matches('input, textarea, select, [contenteditable]'))) irA.call(window, 0, 0);
+      }, 100);
+    });
+  }
+  fijarPagina();
+
   /* ---------- T1087 · el diseño nuevo, detrás de un interruptor ----------
    * KANBAN.disenoNuevo: true en la página de una app (las tres sobre Supabase, desde T1108, y el modo local) pone body.u-nuevo, de la que
    * cuelgan sus estilos, y carga nucleo/diseno.js. Sin él, ni la clase ni el archivo: la app sale como siempre. */
@@ -903,7 +940,7 @@
     if (window.UDiseno) { window.UDiseno.marco(); return; }
     if ($('n-diseno')) return; // ya se está cargando: al llegar, coge el marco que haya
     var sc = document.createElement('script');
-    sc.id = 'n-diseno'; sc.src = RAIZ + 'nucleo/diseno.js?v=3';
+    sc.id = 'n-diseno'; sc.src = RAIZ + 'nucleo/diseno.js?v=4';
     sc.onload = function () { if (cred && window.UDiseno) window.UDiseno.marco(); };
     sc.onerror = function () { sc.remove(); }; // sin él, buscar y filtrar siguen en su sitio de siempre
     document.head.appendChild(sc);
@@ -1572,6 +1609,7 @@
    * - aviso(texto): mensaje corto abajo de la pantalla. ponerTitulo(texto): cambia el título de la cabecera.
    * - abierta(): si la sección sigue abierta (para no pintar tarde en otra).
    * - enDirecto(tablas, f) (T0386, solo con Supabase; si no, null): f(tabla) en cuanto cambia algo en esas tablas de la base.
+   * - mirar(persona) (T1125, solo con Supabase; si no, null): lo que ve otra persona, solo para mirar (ver mirar, más abajo).
    * - personaId (T0387, solo con Supabase; si no, ''): el id de quien ha entrado, el de las columnas persona (ASIGNADO…).
    * - roles (T0417, solo con Supabase; si no, []): sus roles, [{ rol, ambito, ambito_id }], para no ofrecer lo que la base no le
    *   deja (en qué iniciativas es responsable). La que manda sigue siendo la base.
@@ -1615,8 +1653,49 @@
       ponerTitulo: function (t) { if (actual === s.id) $('n-titulo').textContent = t; },
       abierta: function () { return actual === s.id; },
       // T0386: con Supabase, enDirecto(tablas, f): f(tabla) en cuanto cambia algo en esas tablas de la base (null si no se puede).
-      enDirecto: window.UG && typeof window.UG.enDirecto === 'function' ? function (ts, f) { return window.UG.enDirecto(ts, f); } : null
+      enDirecto: window.UG && typeof window.UG.enDirecto === 'function' ? function (ts, f) { return window.UG.enDirecto(ts, f); } : null,
+      mirar: window.UG && typeof window.UG.mirar === 'function' ? function (persona) { return mirar(s, persona); } : null // T1125
     };
+  }
+
+  /**
+   * T1125 · ctx.mirar(persona) (solo con Supabase; si no, null): lo que ve otra persona, con sus permisos y sin poder cambiar
+   * nada, dentro de la sección que lo pide (anfitriona). Promesa de { nombre, roles, secciones: [{ id, titulo }], abrir }.
+   * abrir(id, el, op): esa sección, tal como la ve, en el; op.partido…, lo que pediría un enlace. Devuelve { cerrar } y hay que
+   * llamarla al salir. La sección recibe ctx.mirando = { nombre, …op }: quita sus botones, habla en tercera persona y no
+   * recuerda nada. Sus tablas son otras, solo en memoria: ni leen ni tocan la copia de quien mira.
+   */
+  function mirar(anfitriona, persona) {
+    return window.UG.mirar(persona).then(function (q) {
+      return { nombre: q.nombre, roles: q.roles, secciones: q.secciones, abrir: function (id, el, op) {
+        var suya = q.secciones.filter(function (x) { return x.id === id; })[0], s = suya && seccion(id);
+        var viva = true, def = null, T2 = null, oyen = [];
+        if (!s) return { cerrar: function () {} };
+        el.innerHTML = esqueleto('lista');
+        cargar(s).then(function (d) {
+          if (!viva || actual !== anfitriona.id) return;
+          T2 = window.UT.crear({ llamar: q.llamar, clave: 'mirando', persona: '', aviso: aviso });
+          T2.en('cambio', function (tabla, info) { oyen.forEach(function (f) { try { f(tabla, info); } catch (e) { if (window.console) console.error(e); } }); });
+          def = d;
+          el.innerHTML = '';
+          d.abrir(el, Object.assign(ctxDe(anfitriona), {
+            id: s.id, titulo: suya.titulo, config: s.config || {}, persona: q.nombre, autor: q.nombre, personaId: q.persona, correo: '', perfil: '', admin: false, roles: q.roles,
+            secciones: q.secciones, equipo: [], como: null, verComo: null, mirar: null, desde: null, tablas: T2, llamar: function (fn, args) { return q.llamar(fn, args); },
+            alCambiar: function (f) { oyen.push(f); }, recordar: null, ponerTitulo: function () {},
+            abierta: function () { return viva && actual === anfitriona.id; }, mirando: Object.assign({ nombre: q.nombre }, op || {})
+          }));
+        }).catch(function (e) {
+          if (viva) el.innerHTML = '<p>No se ha podido abrir ' + texto(suya.titulo) + '.</p><p class="u-nota">' + texto(window.UN.fallo(e)) + '</p>';
+        });
+        return { cerrar: function () {
+          if (!viva) return;
+          viva = false; oyen = [];
+          if (def && def.cerrar) { try { def.cerrar(); } catch (e) {} }
+          if (T2) T2.cerrar();
+          el.innerHTML = '';
+        } };
+      } };
+    });
   }
 
   /* ---------- T0682 · el uso de la app (nucleo/uso.js) ----------
