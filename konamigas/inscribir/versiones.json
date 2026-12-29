@@ -1,6 +1,14 @@
 {
-  "version": "5.50-1.7",
+  "version": "5.51-1.8",
   "versiones": [
+    {
+      "v": "5.51-1.8",
+      "fecha": "29/12/2026",
+      "novedades": [
+        "Lo que cambia otra persona del staff aparece en tu pantalla al momento, sin recargar.",
+        "Capitanas y jugadoras ven en Ligas todos los partidos y descansos de cada liga, como en la web, y al entrar se abre la suya."
+      ]
+    },
     {
       "v": "5.50-1.7",
       "fecha": "29/12/2026",
