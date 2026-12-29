@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ehdap9nQvz3hTOdgEghSC0zZU223okBKwRrq+D8ETyQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bizkhbuahaqmxmlrdios.supabase.co wss://bizkhbuahaqmxmlrdios.supabase.co https://kkeiitpfuxvosmiehftd.supabase.co wss://kkeiitpfuxvosmiehftd.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6nzesaWhBe3OjlaTtiFfmO1LyN0AhPSV7IRFhwJfF30='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bizkhbuahaqmxmlrdios.supabase.co wss://bizkhbuahaqmxmlrdios.supabase.co https://kkeiitpfuxvosmiehftd.supabase.co wss://kkeiitpfuxvosmiehftd.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Competiciones · Konamigas</title>
 <meta name="description" content="Calendario, resultados, clasificación y goleadoras de las ligas de Konamigas y de la Kopa.">
@@ -10,32 +10,38 @@
 <meta property="og:title" content="Competiciones · Konamigas">
 <meta property="og:description" content="Calendario, resultados, clasificación y goleadoras de las ligas de Konamigas y de la Kopa.">
 <!-- T0395: la consulta pública de Ligas de Konamigas (clientes/konamigas/competiciones de utilo-apps), sin entrar: calendario,
-     resultados, clasificación y goleadoras con la sección Ligas solo para ver (nucleo/publica-supabase.js). Lee con la clave
+     resultados, clasificación y goleadoras con su propia pantalla (publica.js, T1137) y los cálculos de la sección Ligas (nucleo/publica-supabase.js). Lee con la clave
      publishable solo lo que la base deja ver sin entrar, sin el robot de Apps Script. En producción, en
      app.konamigas.com/competiciones/ (T0337). montaje.js lo escribe node herramientas/montar.js konamigas/competiciones --web. Iconos, los de konamigas/. -->
 <link rel="apple-touch-icon" href="../icono-180.png?v=2">
 <link rel="icon" href="../icono-192.png?v=2">
 <meta name="theme-color" content="#020252">
 <link rel="stylesheet" href="../marca.css?v=9a82518974">
-<link rel="stylesheet" href="../../estilos/base.css?v=b332c39084">
-<link rel="stylesheet" href="publica.css?v=5463007df6"><!-- T1010: la marca entera (es pública) -->
+<link rel="stylesheet" href="../cabecera.css?v=486fcfec52"><!-- T1137: la cabecera, la misma que en Inscripciones -->
+<link rel="stylesheet" href="publica.css?v=f83e9deecb">
 <script>
   window.KANBAN = {
     clave: 'konamigas-competiciones',
     marca: 'konamigas',
     nombreApp: 'Konamigas',
-    logo: '../icono-192.png?v=2',
-    inicio: '../inscribir/',
-    palabra: 'Ligas',
-    pie: [['Inscribe a tu equipo ›', '../inscribir/'], ['Instagram @konamigasbarcelona', 'https://www.instagram.com/konamigasbarcelona/'],
-      ['Privacidad', '../inscribir/?f=privacidad'], ['Aviso legal', '../inscribir/?f=aviso-legal'], ['Protección de menores', '../inscribir/?f=proteccion']]
+    pantalla: 'KN_PUBLICA' // T1137: la pinta publica.js; la sección Ligas se carga por sus cálculos
   };
 </script>
 </head>
-<body class="u pub-k">
-<div class="kz"><div class="kz-caja kz-centro" role="status"><div class="u-carga"></div><p>Cargando las competiciones…</p></div></div>
-<script src="../direcciones.js?v=c20b4ca1d0"></script>
-<script src="montaje.js?v=aa1c748ea7"></script>
+<body class="kn-web">
+<header id="kn-cab" class="kn-cab" data-activa="ligas"><a class="kn-logo" href="./"><img src="../logotipo.svg?v=1" alt="Konamigas" width="190" height="22"></a></header>
+<main id="pub" aria-busy="true"><div class="w"><section class="panel" role="status" aria-label="Cargando las competiciones…"><i class="esq esq-fila"></i><i class="esq esq-fila"></i><i class="esq esq-fila"></i></section></div></main>
+<footer id="kn-pie"></footer>
+<script src="../direcciones.js?v=249a5ea19e"></script>
+<script src="../cabecera.js?v=a6195b956d"></script>
+<script src="../camiseta.js?v=4f998b93af"></script>
+<script src="tela.js?v=4dd9eb0a65"></script>
+<script src="textos.js?v=e58dc6c4a6"></script>
+<script src="datos.js?v=68da2e1b95"></script>
+<script src="historia.js?v=c52179d34f"></script><!-- T1138: las historias de Instagram -->
+<script src="plano.js?v=9d06693888"></script><!-- T1140: el plano del colegio -->
+<script src="publica.js?v=c04c4d9327"></script>
+<script src="montaje.js?v=af5de35917"></script>
 <script src="../../kanban4/tablas.js?v=94bf9cd77c"></script>
 <script src="../../nucleo/supabase.js?v=fbcefe3832"></script>
 <script src="../../nucleo/publica-supabase.js?v=8027398b4a"></script>

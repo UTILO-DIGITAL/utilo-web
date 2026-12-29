@@ -1,6 +1,22 @@
 {
-  "version": "5.48-1.7",
+  "version": "5.50-1.8",
   "versiones": [
+    {
+      "v": "5.50-1.8",
+      "fecha": "29/12/2026",
+      "novedades": [
+        "La cabecera de Ligas y de Inscripciones lleva ahora el logotipo de Konamigas.",
+        "La web de competiciones es nueva: cada jugadora busca su equipo, lo guarda y ve cuándo juega, su clasificación y su plantilla.",
+        "Competiciones, Inscripciones y la entrada de Mi portal comparten menú y están en castellano, catalán e inglés.",
+        "En Ajustes, «Ver lo que ve» enseña también los partidos de esa persona, solo para mirar.",
+        "Si un correo ya está en otra ficha, el aviso dice de quién es, y si es una ficha antigua de la misma persona se pueden unir.",
+        "Las jugadoras pueden compartir en historias de Instagram su próximo partido, el resultado, la clasificación, las goleadoras y su temporada.",
+        "El menú va según tu papel: los socios tienen a mano Equipos y Economía, los gestores Ligas y los árbitros sus partidos; lo de jugadora solo sale a quien juega.",
+        "En Economía › Ligas puedes comparar lo que ha dejado cada liga por equipo en todas las temporadas.",
+        "En Temporada se organiza la Supercopa: eliges los equipos, montas los cruces y las horas y la publicas cuando esté lista.",
+        "En la ficha de tu próximo partido en el Sagrado Corazón, un plano del colegio te enseña por dónde se entra y a qué pista vas."
+      ]
+    },
     {
       "v": "5.48-1.7",
       "fecha": "28/12/2026",
