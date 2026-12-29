@@ -117,6 +117,13 @@
     }, function (e) { renovando = null; throw e; });
     return renovando;
   }
+  /** T1160 · ¿Se puede pedir algo ya, sin renovar antes la sesión? Al volver a la app, renovarla con la red dormida se quedaría
+   *  colgado, y con ella todo lo demás (T0987). */
+  function sesionLista() {
+    if (S.sesionLocal) return true;
+    var s = leer();
+    return !renovando && !!s && !!s.access_token && s.expires_at - 60 > ahora();
+  }
   function accesoError(m) { var e = new Error(m); e.acceso = true; return e; }
 
   /**
@@ -357,7 +364,7 @@
   });
   var sb = null;
   function capa() {
-    if (!sb) sb = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso', 'mi_equipo']), servidor: servidor, cubos: cubos,
+    if (!sb) sb = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso', 'mi_equipo']), servidor: servidor, cubos: cubos, lista: sesionLista, // T1160
       fetch: function (u, x) { return fetch(u, x); } }); // el de la página (en las pruebas, el del navegador falso)
     return sb;
   }
@@ -446,7 +453,7 @@
         secciones: secciones, version: (ver && ver.version) || M.version || '', versiones: (ver && ver.versiones) || [], persona_id: yo.persona, roles: roles, equipo: equipo,
         perfilEnMenu: M.perfilEnMenu !== false,  // T0415: false, Perfil fuera del menú (con el nombre de la cabecera)
         uso: usoDe(M.uso, mios),                 // T1119: a dónde manda la web su uso (nucleo.uso), solo para los roles que apuntan
-        directo: M.directo || null,              // T0777: { tabla de la base: TABLA }, toda la app en directo (nucleo.js · enDirectoTodo)
+        directo: directoDe(M, mios),             // T0777: { tabla de la base: TABLA }, toda la app en directo (nucleo.js · enDirectoTodo)
         buscar: buscarDe(M.buscar, secciones)    // T1050: la lupa (nucleo.buscar), con los grupos de las secciones que ve
       };
     });
@@ -474,6 +481,12 @@
     var o = { app: u.app, url: e.url, clave: e.clave };
     if (u.sinTexto) o.sinTexto = true;
     return o;
+  }
+  /** T1163 · Quién escucha toda la app: con «directoPerfiles» (nucleo.directoPerfiles), solo quien tiene alguno. Las jugadoras de
+   *  Konamigas (miles) no tienen nada suyo en esas tablas: sus secciones escuchan lo que usan. */
+  function directoDe(m, mios) {
+    var ps = m.directoPerfiles;
+    return m.directo && (!Array.isArray(ps) || ps.some(function (p) { return mios.indexOf(p) >= 0; })) ? m.directo : null;
   }
   /** T0829 · El título de una sección para quien entra: el de sus «titulos» si todos sus roles dicen el mismo (Ligas es
    *  «Mis partidos» para quien solo arbitra); si no, el de siempre. */

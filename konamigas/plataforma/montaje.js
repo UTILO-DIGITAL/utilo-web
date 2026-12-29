@@ -41,7 +41,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Tareas",
    "icono": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"2\"/><path d=\"M8 8.5l1.5 1.5 2.5-2.5M8 14.5l1.5 1.5 2.5-2.5M14.5 9h2.5M14.5 15h2.5\"/>",
    "web": "konamigas/secciones/tablero.js",
-   "version": "5d8d6a5a7f",
+   "version": "15ee915188",
    "perfiles": [
     "socio",
     "gestor",
@@ -68,7 +68,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Partidos",
    "icono": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"15\" r=\"2.6\"/>",
    "web": "konamigas/secciones/miarea.js",
-   "version": "0267bb8f7f",
+   "version": "d7aa67c6c0",
    "perfiles": [
     "capitana",
     "jugadora"
@@ -87,7 +87,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Equipo",
    "icono": "<circle cx=\"9\" cy=\"9\" r=\"3\"/><circle cx=\"16.5\" cy=\"10\" r=\"2.5\"/><path d=\"M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M14.5 15c2.6-.4 4.8.9 5.6 3.5\"/>",
    "web": "konamigas/secciones/miequipo.js",
-   "version": "39ede7eedc",
+   "version": "a27f018428",
    "perfiles": [
     "capitana",
     "jugadora"
@@ -166,7 +166,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Economía",
    "icono": "<path d=\"M17.5 6.2A7 7 0 1 0 17.5 17.8\"/><path d=\"M4.5 10.5h9M4.5 13.5h9\"/>",
    "web": "konamigas/secciones/finanzas.js",
-   "version": "9a8b4da823",
+   "version": "c7d52a3500",
    "perfiles": [
     "socio"
    ],
@@ -241,7 +241,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ligas",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "6776150bf2",
+   "version": "1702f6412a",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -573,6 +573,562 @@ window.NUCLEO_MONTAJE = {
   ],
   "sinTexto": true
  },
+ "directo": {
+  "modelos": [
+   "MODELOS",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_STOCK",
+   "CAMISETAS_PEDIDOS",
+   "CAMISETAS_PROVEEDORES",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_COMPETICIONES",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_DISENOS"
+  ],
+  "colores": [
+   "COLORES",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_STOCK",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_PARTIDO"
+  ],
+  "modelos_competicion": [
+   "MODELOS_COMPETICION",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_COMPETICIONES",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_DISENOS"
+  ],
+  "catalogo": [
+   "CATALOGO",
+   "CAMISETAS_PROVEEDORES"
+  ],
+  "pedidos_lineas": [
+   "PEDIDOS_LINEAS",
+   "CAMISETAS_STOCK",
+   "CAMISETAS_PEDIDOS",
+   "CAMISETAS_PROVEEDORES",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_AVISOS"
+  ],
+  "temporadas": [
+   "TEMPORADAS",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_EQUIPOS",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_GANADO",
+   "TEMPORADA_NIVELES",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "POR_REVISAR"
+  ],
+  "formatos": "FORMATOS",
+  "competiciones": [
+   "COMPETICIONES",
+   "CLASIFICACION",
+   "LIGAS_RESUMEN",
+   "GOLEADORAS",
+   "EQUIPOS_DETALLE",
+   "PARTIDOS_PUBLICOS",
+   "GOLES_PUBLICOS",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_EQUIPOS",
+   "ECONOMIA_AVANCE",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_GANADO",
+   "TEMPORADA_NIVELES",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "BUSCAN_EQUIPO",
+   "POR_REVISAR",
+   "FOTOS_SIN_VINCULAR",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "COBROS_LISTA",
+   "COBROS_DESCUENTOS",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_COMPETICIONES",
+   "CAMISETAS_AVISOS",
+   "KOPA_CONJUNTA",
+   "PREMIOS_DETALLE",
+   "ECONOMIA_PREMIOS",
+   "CAMISETAS_DISENOS"
+  ],
+  "competiciones_origen": [
+   "COMPETICIONES_ORIGEN",
+   "ECONOMIA_RENTABILIDAD",
+   "CAMISETAS_DISENOS"
+  ],
+  "ligas": [
+   "LIGAS",
+   "CLASIFICACION",
+   "LIGAS_RESUMEN",
+   "GOLEADORAS",
+   "LIGAS_GESTIONADAS",
+   "EQUIPOS_DETALLE",
+   "PARTIDOS_PUBLICOS",
+   "GOLES_PUBLICOS",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_AVANCE",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_GANADO",
+   "TEMPORADA_NIVELES",
+   "TEMPORADA_CALENDARIOS_ANTERIORES",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_AVISOS",
+   "KOPA_CONJUNTA",
+   "PREMIOS_DETALLE"
+  ],
+  "instalaciones": "INSTALACIONES",
+  "campos": [
+   "CAMPOS",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_PARTIDO"
+  ],
+  "campos_temporada": [
+   "CAMPOS_TEMPORADA",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD"
+  ],
+  "campos_precios": [
+   "CAMPOS_PRECIOS",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD"
+  ],
+  "disponibilidad_campos": "DISPONIBILIDAD_CAMPOS",
+  "calendario": "CALENDARIO",
+  "huecos": [
+   "HUECOS",
+   "ECONOMIA_RENTABILIDAD"
+  ],
+  "dias_competicion": "DIAS_COMPETICION",
+  "partidos": [
+   "PARTIDOS",
+   "NOMBRES_JUGADORAS",
+   "CONTACTOS_CAPITANAS",
+   "CLASIFICACION",
+   "LIGAS_RESUMEN",
+   "GOLEADORAS",
+   "PARTIDOS_DETALLE",
+   "JORNADAS",
+   "EQUIPOS_DETALLE",
+   "PARTIDOS_PUBLICOS",
+   "GOLES_PUBLICOS",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_AVANCE",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_GANADO",
+   "TEMPORADA_NIVELES",
+   "TEMPORADA_CALENDARIOS_ANTERIORES",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_PARTIDO",
+   "KOPA_CONJUNTA",
+   "PREMIOS_DETALLE"
+  ],
+  "goles": [
+   "GOLES",
+   "GOLEADORAS",
+   "GOLES_PUBLICOS",
+   "PREMIOS_DETALLE"
+  ],
+  "sanciones": [
+   "SANCIONES",
+   "PARTIDOS_DETALLE",
+   "EQUIPOS_DETALLE",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_GANADO",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "COBROS_PENDIENTES"
+  ],
+  "staff": [
+   "STAFF",
+   "STAFF_NOMBRES",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_SALDOS",
+   "ECONOMIA_PENDIENTE",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_CAJA",
+   "STAFF_RESUMEN",
+   "STAFF_GANADO",
+   "STAFF_PAGOS",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "PERSONAS_TAREAS",
+   "TAREAS_ESPERAS",
+   "COBROS_EQUIPOS",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_PARTIDO"
+  ],
+  "disponibilidad_staff": "DISPONIBILIDAD_STAFF",
+  "config": [
+   "CONFIG",
+   "CLASIFICACION",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_RESULTADO",
+   "ECONOMIA_PENDIENTE",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_IVA",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_PAGOS",
+   "TEMPORADA_NIVELES",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "KOPA_CONJUNTA",
+   "PREMIOS_DETALLE",
+   "ECONOMIA_PREMIOS"
+  ],
+  "movimientos": [
+   "MOVIMIENTOS",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_SALDOS",
+   "ECONOMIA_RESULTADO",
+   "ECONOMIA_PENDIENTE",
+   "ECONOMIA_SIN_CATEGORIA",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_IVA",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_CAJA",
+   "STAFF_RESUMEN",
+   "STAFF_PAGOS",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "COBROS_LISTA",
+   "ECONOMIA_PREMIOS",
+   "CATEGORIAS_USO"
+  ],
+  "categorias": [
+   "CATEGORIAS",
+   "ECONOMIA_RESULTADO",
+   "ECONOMIA_PENDIENTE",
+   "ECONOMIA_SIN_CATEGORIA",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_IVA",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_PAGOS",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "ECONOMIA_PREMIOS"
+  ],
+  "cuentas": [
+   "CUENTAS",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_SALDOS",
+   "STAFF_CAJA",
+   "COBROS_LISTA"
+  ],
+  "contrapartes": [
+   "CONTRAPARTES",
+   "ECONOMIA_PENDIENTE",
+   "ECONOMIA_SIN_CATEGORIA",
+   "STAFF_RESUMEN",
+   "STAFF_PAGOS",
+   "CAMISETAS_PEDIDOS",
+   "CAMISETAS_PROVEEDORES",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_AVISOS"
+  ],
+  "facturas": [
+   "FACTURAS",
+   "ECONOMIA_PENDIENTE",
+   "COBROS_EQUIPOS",
+   "COBROS_LISTA",
+   "CAMISETAS_PEDIDOS",
+   "CAMISETAS_PROVEEDORES",
+   "CAMISETAS_AVISOS"
+  ],
+  "presupuestos": [
+   "PRESUPUESTOS",
+   "ECONOMIA_RESULTADO",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_PREMIOS"
+  ],
+  "tarifas": [
+   "TARIFAS",
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_GANADO",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "COBROS_DESCUENTOS",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_COMPETICIONES",
+   "CAMISETAS_AVISOS"
+  ],
+  "iva_trimestres": [
+   "IVA_TRIMESTRES",
+   "ECONOMIA_IVA"
+  ],
+  "extracto_banco": "EXTRACTO_BANCO",
+  "tareas_equipo": [
+   "TAREAS_EQUIPO",
+   "TAREAS_ESPERAS"
+  ],
+  "epicas_equipo": "EPICAS_EQUIPO",
+  "historial_tareas": "HISTORIAL_TAREAS",
+  "inscripciones_equipos": [
+   "INSCRIPCIONES_EQUIPOS",
+   "EQUIPOS_INSCRITOS",
+   "NOMBRES_JUGADORAS",
+   "CONTACTOS_CAPITANAS",
+   "CLASIFICACION",
+   "EQUIPOS_DETALLE",
+   "ECONOMIA_EQUIPOS",
+   "ECONOMIA_PENDIENTE",
+   "ECONOMIA_AVANCE",
+   "ECONOMIA_COMPETICIONES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "TEMPORADA_NIVELES",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "BUSCAN_EQUIPO",
+   "POR_REVISAR",
+   "FOTOS_SIN_VINCULAR",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "COBROS_LISTA",
+   "COBROS_DESCUENTOS",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_COMPETICIONES",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_PARTIDO",
+   "KOPA_CONJUNTA",
+   "PREMIOS_DETALLE"
+  ],
+  "fotos": [
+   "FOTOS",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "FOTOS_SIN_VINCULAR"
+  ],
+  "inscripciones_jugadoras": [
+   "PLANTILLAS",
+   "NOMBRES_JUGADORAS",
+   "GOLEADORAS",
+   "PARTIDOS_DETALLE",
+   "EQUIPOS_DETALLE",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "FOTOS_SIN_VINCULAR",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_COMPETICIONES",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_PARTIDO",
+   "PREMIOS_DETALLE"
+  ],
+  "jugadoras": [
+   "NOMBRES_JUGADORAS",
+   "CONTACTOS_CAPITANAS",
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "BUSCAN_EQUIPO",
+   "POR_REVISAR",
+   "FOTOS_SIN_VINCULAR",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_PARTIDO",
+   "PREMIOS_DETALLE"
+  ],
+  "proteccion_menores": [
+   "PERSONAS_AJUSTES"
+  ],
+  "staff_partida": [
+   "PERSONAS_AJUSTES",
+   "ECONOMIA_PRESUPUESTO",
+   "ECONOMIA_PRESUPUESTO_AVISOS",
+   "ECONOMIA_RENTABILIDAD",
+   "STAFF_RESUMEN",
+   "STAFF_GANADO"
+  ],
+  "equipos": [
+   "ECONOMIA_EQUIPOS",
+   "POR_REVISAR"
+  ],
+  "avisos_revisados": [
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS"
+  ],
+  "camisetas": [
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_STOCK",
+   "CAMISETAS_PEDIDOS",
+   "CAMISETAS_PROVEEDORES",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_COMPETICIONES",
+   "CAMISETAS_AVISOS",
+   "CAMISETAS_PARTIDO"
+  ],
+  "cobros": [
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "COBROS_LISTA"
+  ],
+  "descuentos": [
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "COBROS_EQUIPOS",
+   "COBROS_PENDIENTES",
+   "COBROS_DESCUENTOS"
+  ],
+  "packs": [
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_COMPETICIONES",
+   "CAMISETAS_AVISOS"
+  ],
+  "sin_equipo": [
+   "EQUIPOS_LISTA",
+   "LIGAS_RESUMEN_EQUIPOS",
+   "JUGADORAS_LISTA",
+   "EQUIPOS_AVISOS",
+   "BUSCAN_EQUIPO"
+  ],
+  "revisiones": [
+   "POR_REVISAR"
+  ],
+  "dependencias_tareas": [
+   "TAREAS_ESPERAS"
+  ],
+  "pedidos": [
+   "CAMISETAS_LISTA",
+   "CAMISETAS_EQUIPOS",
+   "CAMISETAS_STOCK",
+   "CAMISETAS_PEDIDOS",
+   "CAMISETAS_PROVEEDORES",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_AVISOS"
+  ],
+  "ajustes_stock": [
+   "CAMISETAS_STOCK",
+   "CAMISETAS_MODELOS",
+   "CAMISETAS_AVISOS"
+  ],
+  "premios": [
+   "PREMIOS_DETALLE",
+   "ECONOMIA_PREMIOS"
+  ]
+ },
+ "directoPerfiles": [
+  "admin",
+  "socio",
+  "gestor",
+  "arbitro",
+  "staff"
+ ],
  "esquema": {
   "zona": "Europe/Madrid",
   "tablas": {
@@ -4440,6 +4996,172 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "CARTA_USADA_FECHA",
       "tipo": "fecha"
+     }
+    ],
+    "restricciones": {}
+   },
+   "PARTIDOS_PUBLICOS": {
+    "db": "partidos_publicos",
+    "clave": "ID",
+    "de": "PARTIDOS",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_LIGA",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "LIGAS"
+     },
+     {
+      "nombre": "JORNADA",
+      "tipo": "numero",
+      "obligatoria": true
+     },
+     {
+      "nombre": "FECHA",
+      "tipo": "fecha",
+      "obligatoria": true
+     },
+     {
+      "nombre": "HORA",
+      "tipo": "hora",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_CAMPO",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "CAMPOS"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_LOCAL",
+      "tipo": "ref",
+      "ref": "INSCRIPCIONES_EQUIPOS"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_VISITANTE",
+      "tipo": "ref",
+      "ref": "INSCRIPCIONES_EQUIPOS"
+     },
+     {
+      "nombre": "GOLES_LOCAL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GOLES_VISITANTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "ESTADO",
+      "tipo": "lista",
+      "obligatoria": true,
+      "valores": [
+       "Programado",
+       "Jugado",
+       "Aplazado",
+       "Suspendido",
+       "Anulado",
+       "Libre"
+      ]
+     },
+     {
+      "nombre": "ANULADO_POR",
+      "tipo": "ref",
+      "ref": "INSCRIPCIONES_EQUIPOS"
+     },
+     {
+      "nombre": "ID_PARTIDO_ORIGEN",
+      "tipo": "ref",
+      "ref": "PARTIDOS"
+     },
+     {
+      "nombre": "APLAZADO_POR",
+      "tipo": "ref",
+      "ref": "INSCRIPCIONES_EQUIPOS"
+     },
+     {
+      "nombre": "FASE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "RONDA",
+      "tipo": "lista",
+      "valores": [
+       "Dieciseisavos",
+       "Octavos",
+       "Cuartos",
+       "Semifinal",
+       "Final",
+       "Tercer puesto"
+      ]
+     },
+     {
+      "nombre": "PUESTO_LOCAL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PUESTO_VISITANTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PENALTIS_LOCAL",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "PENALTIS_VISITANTE",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "CRUCE",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ORIGEN_LOCAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ORIGEN_VISITANTE",
+      "tipo": "texto"
+     }
+    ],
+    "restricciones": {}
+   },
+   "GOLES_PUBLICOS": {
+    "db": "goles_publicos",
+    "clave": "ID",
+    "de": "GOLES",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "id",
+      "obligatoria": true
+     },
+     {
+      "nombre": "ID_PARTIDO",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "PARTIDOS"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "ref",
+      "obligatoria": true,
+      "ref": "INSCRIPCIONES_EQUIPOS"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_JUGADORA",
+      "tipo": "ref",
+      "ref": "INSCRIPCIONES_JUGADORAS"
+     },
+     {
+      "nombre": "NOTAS",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}
