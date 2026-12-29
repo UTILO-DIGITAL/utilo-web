@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+5TiNeStjmqY/le7IM7GRMK//Xz7GGg6ing+fSfijPY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://kwrbgqozivazacbnipnp.supabase.co wss://kwrbgqozivazacbnipnp.supabase.co https://ytlccsxfyxpgdweakdwm.supabase.co wss://ytlccsxfyxpgdweakdwm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../mudanza.js?v=050d7bcab2"></script><!-- T1149: de utilo.digital a martacanela.com -->
 <title>Marta Canela · Reunión</title>
 <!-- T0793 · La reunión en el iPad del cliente: sin cuenta, con el código de 4 cifras que sale en el Mac de Marta (o su QR, que
      trae el código en ?c=). Con el código bueno, el Catálogo para marcas (el mismo catalogo.js y catalogo.css de telas/catalogo/,
@@ -19,8 +20,8 @@
 <meta name="theme-color" content="#FAFAF7">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../../marca.css?v=684af6950d">
-<link rel="stylesheet" href="../../catalogo/catalogo.css?v=a76e80c391">
-<link rel="stylesheet" href="reunion.css?v=9ef0ccd2e3">
+<link rel="stylesheet" href="../../catalogo/catalogo.css?v=fb1236ad89">
+<link rel="stylesheet" href="reunion.css?v=6e6bf3d3b4">
 <script>
   window.KANBAN = {
     clave: 'telas-reunion',
@@ -31,13 +32,14 @@
 </script>
 </head>
 <body class="ca ru-ipad">
-<div class="ca-env">
-  <header class="ca-cab ru-cab"><h1 class="ca-marca">Marta Canela</h1><p class="ru-con" id="ru-con" data-t="Reunión con Marta" hidden>Reunión con Marta</p><div class="ca-idioma" role="group" aria-label="Idioma · Language"><button type="button" data-idioma="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-idioma="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></header>
-</div>
+<div class="ru-arriba"><div class="ca-env">
+  <header class="ca-cab ru-cab"><h1 class="ca-marca">Marta Canela</h1><p class="ru-con" id="ru-con" data-t="Reunión con Marta" hidden>Reunión con Marta</p><button class="ru-tuyas" id="ru-tuyas" type="button" hidden></button><div class="ca-idioma" role="group" aria-label="Idioma · Language"><button type="button" data-idioma="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-idioma="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></header>
+</div></div>
 <div class="ca-barra" id="ca-barra" hidden><div class="ca-env">
   <div class="ca-filtros" id="ca-filtros" role="group" aria-label="Técnica" data-t-aria="Técnica"></div>
   <input id="ca-buscar" type="search" placeholder="Buscar color, lino, ikat…" aria-label="Buscar en el catálogo" data-t-placeholder="Buscar color, lino, ikat…" data-t-aria="Buscar en el catálogo" autocomplete="off">
 </div></div>
+<div class="ca-env"><div class="ru-ultimo" id="ru-ultimo" role="group" aria-label="Lo último" data-t-aria="Lo último" hidden></div></div><!-- T1151 -->
 <main class="ca-env ca-principal" id="ca-principal" hidden></main>
 <section class="ru-codigo" id="ru-codigo" aria-labelledby="ru-codigo-titulo">
   <h2 id="ru-codigo-titulo" data-t="Escribe el código que sale en la pantalla de Marta">Escribe el código que sale en la pantalla de Marta</h2>
@@ -50,16 +52,17 @@
     <span></span><button type="button" data-n="0">0</button><button type="button" data-borrar aria-label="Borrar" data-t-aria="Borrar">⌫</button>
   </div>
   <button class="ca-boton ca-principal-b" type="button" id="ru-ver" data-t="Ver el catálogo" hidden>Ver el catálogo</button>
-  <p class="ru-aviso" data-t="Mientras dure la reunión, Marta verá qué telas miras para prepararte una propuesta.">Mientras dure la reunión, Marta verá qué telas miras para prepararte una propuesta.</p>
+  <p class="ru-aviso" data-t="Mientras dure la reunión, Marta verá qué telas miras y cuáles te gustan para prepararte una propuesta.">Mientras dure la reunión, Marta verá qué telas miras y cuáles te gustan para prepararte una propuesta.</p>
 </section>
 <div class="ca-velo" id="ca-velo" hidden></div>
 <aside class="ca-ficha" id="ca-ficha" hidden role="dialog" aria-modal="true" aria-labelledby="ca-ficha-titulo"></aside>
-<script src="../montaje.js?v=3d8d66d3be"></script>
-<script src="../../ambientes/ambientes.js?v=e117664d2f"></script>
-<script src="../../catalogo/idioma.js?v=4ca794fcf5"></script>
-<script src="../../catalogo/catalogo.js?v=bb9d2a68a7"></script>
-<script src="sin-red.js?v=f7a7b0a0aa"></script><!-- T0802: guardar la página y las fotos en el iPad -->
-<script src="sin-red-ipad.js?v=b190fe8270"></script>
-<script src="reunion.js?v=c08dd1481a" data-supabase></script>
+<section class="ru-capa" id="ru-capa" role="dialog" aria-modal="true" aria-labelledby="ru-capa-titulo" hidden></section><!-- T1151: las telas que ha marcado -->
+<script src="../montaje.js?v=515f3f0170"></script>
+<script src="../../ambientes/ambientes.js?v=2639d4607f"></script>
+<script src="../../catalogo/idioma.js?v=1b77eeef6a"></script>
+<script src="../../catalogo/catalogo.js?v=c923b8554e"></script>
+<script src="sin-red.js?v=fe1930691a"></script><!-- T0802: guardar la página y las fotos en el iPad -->
+<script src="sin-red-ipad.js?v=e5cc99fe16"></script>
+<script src="reunion.js?v=871526d336" data-supabase></script>
 </body>
 </html>
