@@ -1,6 +1,14 @@
 {
-  "version": "5.48-1.31.1",
+  "version": "5.50-1.32",
   "versiones": [
+    {
+      "v": "5.50-1.32",
+      "fecha": "29/12/2026",
+      "novedades": [
+        "Economía: lo que paga Utilo, con sus suscripciones, cuánto suman al mes y al año, cuándo se renuevan y cuánto queda del tope de las que van según uso.",
+        "Puedes posponer una pregunta, una maqueta o una revisión hasta el día que elijas, con una nota, y ese día vuelve la primera."
+      ]
+    },
     {
       "v": "5.48-1.31.1",
       "fecha": "28/12/2026",
