@@ -1,6 +1,13 @@
 {
-  "version": "5.50-1.32",
+  "version": "5.51-1.33",
   "versiones": [
+    {
+      "v": "5.51-1.33",
+      "fecha": "29/12/2026",
+      "novedades": [
+        "Lo que cambia otra persona o haces en otro aparato sale en menos de un segundo, y al volver a la app ya está al día."
+      ]
+    },
     {
       "v": "5.50-1.32",
       "fecha": "29/12/2026",

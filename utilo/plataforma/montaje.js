@@ -16,7 +16,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Para mí",
    "icono": "<path d=\"M4 13h4l2 3h4l2-3h4\"/><path d=\"M6.5 5h11L20 13v6H4v-6z\"/>",
    "web": "utilo/secciones/parami.js",
-   "version": "bf29b2115f",
+   "version": "edc3769047",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -29,6 +29,7 @@ window.NUCLEO_MONTAJE = {
     "mirar_maqueta",
     "mover_tarea",
     "aplazar_otra_vez",
+    "github_estado",
     "crear_tarea"
    ],
    "servidor": [
@@ -43,7 +44,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Tareas",
    "icono": "<rect x=\"3\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/><rect x=\"10\" y=\"4\" width=\"5\" height=\"11\" rx=\"1\"/><rect x=\"17\" y=\"4\" width=\"4\" height=\"7\" rx=\"1\"/>",
    "web": "utilo/secciones/tablero.js",
-   "version": "99f4478c4d",
+   "version": "676d05f6e1",
    "perfiles": "todos",
    "config": {
     "VISTA": "ocho",
@@ -57,7 +58,8 @@ window.NUCLEO_MONTAJE = {
     "responder",
     "pedir_cambios",
     "revisar_luego",
-    "aplazar_otra_vez"
+    "aplazar_otra_vez",
+    "github_estado"
    ],
    "servidor": [
     "lanzar_autonomo",
@@ -71,7 +73,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Entregas",
    "icono": "<path d=\"M3 7l9-4 9 4-9 4-9-4z\"/><path d=\"M3 7v10l9 4 9-4V7\"/><path d=\"M12 11v10\"/>",
    "web": "utilo/secciones/entregas.js",
-   "version": "6779df63d0",
+   "version": "882ba9cfd7",
    "perfiles": "todos",
    "config": {
     "VISTA": "Mapa",
@@ -90,7 +92,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Bandeja",
    "icono": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 7l9 6 9-6\"/>",
    "web": "utilo/secciones/bandeja.js",
-   "version": "b1da32c2f2",
+   "version": "2cf04bef03",
    "perfiles": [
     "admin",
     "responsable",
@@ -138,7 +140,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Comercial",
    "icono": "<path d=\"M3 5h18l-7 8v6l-4 2v-8z\"/>",
    "web": "utilo/secciones/comercial.js",
-   "version": "8d9386cb3c",
+   "version": "f44da89818",
    "perfiles": [
     "admin",
     "responsable",
@@ -294,6 +296,50 @@ window.NUCLEO_MONTAJE = {
   "prod": "BHp2TxwWY_cf6BApFlnLVEwrXViN5kk9qwkIxVy5Yqkb1e70nVJLRyEOWrO9M7EETy-JSkRJubJA9xIxrwKS8Qw",
   "dev": "BKK7UkLS5LCg5hNvyTuKR0Sbdwentx7D5csANbABkx17N46j1F3Iqn_KjJQmS2h9kHJvN0_eiiyq7OMIsngdk5I",
   "local": "BJIfdofliPutdZdi__uArZkrZuoDUOb1nQXmW6ggslA7SUouH6vlFmG3J4VeOFdQyu_vpHnmTi49Ief8dxQUEX8"
+ },
+ "directo": {
+  "movimientos": "MOVIMIENTOS",
+  "suscripciones": "SUSCRIPCIONES",
+  "categorias": "CATEGORIAS",
+  "cuentas": "CUENTAS",
+  "contrapartes": "CONTRAPARTES",
+  "facturas": "FACTURAS",
+  "factura_lineas": "FACTURA_LINEAS",
+  "empresa": "EMPRESA",
+  "presupuestos": "PRESUPUESTOS",
+  "iniciativas": [
+   "INICIATIVAS",
+   "TABLERO"
+  ],
+  "empleados": [
+   "EMPLEADOS",
+   "TABLERO"
+  ],
+  "entregas": [
+   "ENTREGAS",
+   "TABLERO"
+  ],
+  "tareas": [
+   "TAREAS",
+   "TABLERO",
+   "BANDEJA"
+  ],
+  "dependencias": [
+   "DEPENDENCIAS",
+   "TABLERO"
+  ],
+  "bitacora": [
+   "BITACORA",
+   "TABLERO"
+  ],
+  "mensajes": "MENSAJES",
+  "servicios": "SERVICIOS",
+  "negocios": "NEGOCIOS",
+  "contactos": "CONTACTOS",
+  "propuestas": "PROPUESTAS",
+  "solicitudes": [
+   "BANDEJA"
+  ]
  },
  "esquema": {
   "zona": "Europe/Madrid",
