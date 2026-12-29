@@ -19,7 +19,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Hoy",
    "icono": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2 2 4-4\"/>",
    "web": "konamigas/secciones/hoy.js",
-   "version": "684681d206",
+   "version": "171ce3bb2a",
    "perfiles": [
     "socio",
     "gestor",
@@ -41,7 +41,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Tareas",
    "icono": "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"2\"/><path d=\"M8 8.5l1.5 1.5 2.5-2.5M8 14.5l1.5 1.5 2.5-2.5M14.5 9h2.5M14.5 15h2.5\"/>",
    "web": "konamigas/secciones/tablero.js",
-   "version": "080d56d9f7",
+   "version": "5d8d6a5a7f",
    "perfiles": [
     "socio",
     "gestor",
@@ -68,7 +68,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Partidos",
    "icono": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/><circle cx=\"12\" cy=\"15\" r=\"2.6\"/>",
    "web": "konamigas/secciones/miarea.js",
-   "version": "55410a4f05",
+   "version": "0267bb8f7f",
    "perfiles": [
     "capitana",
     "jugadora"
@@ -78,6 +78,7 @@ window.NUCLEO_MONTAJE = {
     "mi_area",
     "asistencia_decir"
    ],
+   "soloSuRol": true,
    "perfil": true
   },
   {
@@ -86,7 +87,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Equipo",
    "icono": "<circle cx=\"9\" cy=\"9\" r=\"3\"/><circle cx=\"16.5\" cy=\"10\" r=\"2.5\"/><path d=\"M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M14.5 15c2.6-.4 4.8.9 5.6 3.5\"/>",
    "web": "konamigas/secciones/miequipo.js",
-   "version": "0ad8a504c2",
+   "version": "39ede7eedc",
    "perfiles": [
     "capitana",
     "jugadora"
@@ -94,7 +95,8 @@ window.NUCLEO_MONTAJE = {
    "config": {},
    "api": [
     "mi_area"
-   ]
+   ],
+   "soloSuRol": true
   },
   {
    "id": "EQUIPOS",
@@ -102,7 +104,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Equipos",
    "icono": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16.5 14.3c2.4.1 4 1.7 4.5 4.6\"/>",
    "web": "konamigas/secciones/equipos.js",
-   "version": "aa4effc440",
+   "version": "d632edad9c",
    "perfiles": [
     "socio",
     "gestor"
@@ -164,7 +166,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Economía",
    "icono": "<path d=\"M17.5 6.2A7 7 0 1 0 17.5 17.8\"/><path d=\"M4.5 10.5h9M4.5 13.5h9\"/>",
    "web": "konamigas/secciones/finanzas.js",
-   "version": "679b13e680",
+   "version": "9a8b4da823",
    "perfiles": [
     "socio"
    ],
@@ -204,7 +206,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Camisetas",
    "icono": "<path d=\"M9 3.5L4 6l-1.5 4.5 3 1V20.5h13V11.5l3-1L20 6l-5-2.5c-.4 1.5-1.6 2.5-3 2.5s-2.6-1-3-2.5z\"/>",
    "web": "konamigas/secciones/equipaciones.js",
-   "version": "2b906f411d",
+   "version": "7d26cbe2ff",
    "perfiles": [
     "socio",
     "arbitro",
@@ -239,7 +241,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ligas",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "94f6cab58f",
+   "version": "6776150bf2",
    "perfiles": "todos",
    "config": {},
    "api": [
@@ -285,7 +287,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Temporada",
    "icono": "<circle cx=\"5.5\" cy=\"18\" r=\"2\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\"/><path d=\"M7.5 18h7a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6h7\"/>",
    "web": "konamigas/secciones/temporada.js",
-   "version": "cc9bcb9836",
+   "version": "f787b23fd9",
    "perfiles": [
     "socio"
    ],
@@ -307,7 +309,10 @@ window.NUCLEO_MONTAJE = {
     "kopa_grupos",
     "kopa_calendario",
     "kopa_calendario_quitar",
-    "kopa_mover_dia"
+    "kopa_mover_dia",
+    "supercopa_ver",
+    "supercopa_guardar",
+    "supercopa_publicar"
    ]
   },
   {
@@ -316,7 +321,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Ajustes",
    "icono": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>",
    "web": "konamigas/secciones/configuracion.js",
-   "version": "586f255b86",
+   "version": "94a62c5e79",
    "perfiles": [
     "socio"
    ],
@@ -324,6 +329,7 @@ window.NUCLEO_MONTAJE = {
    "api": [
     "ajustes_persona",
     "ajustes_baja",
+    "ajustes_unir",
     "ajustes_arbitro_horario",
     "proteccion_certificado",
     "ajustes_precio_campo",
@@ -338,7 +344,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "La web",
    "icono": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M3.5 12h17M12 3.5c2.6 2.4 3.8 5.3 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.3-3.8-8.5s1.2-6.1 3.8-8.5z\"/>",
    "web": "konamigas/secciones/laweb.js",
-   "version": "f15781ca38",
+   "version": "fbd6ed382a",
    "perfiles": [
     "socio"
    ],
@@ -353,7 +359,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Pedir a Utilo",
    "icono": "<path d=\"M4 5h16v11H9l-5 4z\"/><path d=\"M8 9h8M8 12h5\"/>",
    "web": "nucleo/secciones/pedir.js",
-   "version": "c173b50793",
+   "version": "79f679232b",
    "perfiles": [
     "socio"
    ],
@@ -375,7 +381,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Cómo se hace",
    "icono": "<path d=\"M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z\"/><path d=\"M4 21h16M8 7h8M8 11h5\"/>",
    "web": "konamigas/secciones/guias.js",
-   "version": "5970e08c9a",
+   "version": "896b25c00d",
    "perfiles": [],
    "config": {},
    "api": [],
@@ -383,6 +389,155 @@ window.NUCLEO_MONTAJE = {
    "perfil": true
   }
  ],
+ "menu": {
+  "admin": [
+   {
+    "id": "HOY"
+   },
+   {
+    "id": "TAREAS"
+   },
+   {
+    "id": "EQUIPOS"
+   },
+   {
+    "id": "ECONOMIA"
+   },
+   {
+    "id": "LIGAS"
+   },
+   {
+    "id": "CAMISETAS"
+   },
+   {
+    "id": "TEMPORADA"
+   },
+   {
+    "id": "AJUSTES"
+   },
+   {
+    "id": "LAWEB"
+   },
+   {
+    "id": "MIAREA",
+    "titulo": "Partidos que juego",
+    "corto": "Juego"
+   },
+   {
+    "id": "MIEQUIPO",
+    "titulo": "Mi equipo"
+   }
+  ],
+  "socio": [
+   {
+    "id": "HOY"
+   },
+   {
+    "id": "TAREAS"
+   },
+   {
+    "id": "EQUIPOS"
+   },
+   {
+    "id": "ECONOMIA"
+   },
+   {
+    "id": "LIGAS"
+   },
+   {
+    "id": "CAMISETAS"
+   },
+   {
+    "id": "TEMPORADA"
+   },
+   {
+    "id": "AJUSTES"
+   },
+   {
+    "id": "LAWEB"
+   },
+   {
+    "id": "MIAREA",
+    "titulo": "Partidos que juego",
+    "corto": "Juego"
+   },
+   {
+    "id": "MIEQUIPO",
+    "titulo": "Mi equipo"
+   }
+  ],
+  "gestor": [
+   {
+    "id": "HOY"
+   },
+   {
+    "id": "LIGAS"
+   },
+   {
+    "id": "EQUIPOS"
+   },
+   {
+    "id": "TAREAS"
+   },
+   {
+    "id": "CAMISETAS"
+   },
+   {
+    "id": "MIAREA",
+    "titulo": "Partidos que juego",
+    "corto": "Juego"
+   },
+   {
+    "id": "MIEQUIPO",
+    "titulo": "Mi equipo"
+   }
+  ],
+  "arbitro": [
+   {
+    "id": "HOY"
+   },
+   {
+    "id": "LIGAS",
+    "corto": "Partidos"
+   },
+   {
+    "id": "CAMISETAS"
+   },
+   {
+    "id": "TAREAS"
+   },
+   {
+    "id": "MIAREA",
+    "titulo": "Partidos que juego",
+    "corto": "Juego"
+   },
+   {
+    "id": "MIEQUIPO",
+    "titulo": "Mi equipo"
+   }
+  ],
+  "staff": [
+   {
+    "id": "HOY"
+   },
+   {
+    "id": "LIGAS",
+    "corto": "Partidos"
+   },
+   {
+    "id": "TAREAS"
+   },
+   {
+    "id": "MIAREA",
+    "titulo": "Partidos que juego",
+    "corto": "Juego"
+   },
+   {
+    "id": "MIEQUIPO",
+    "titulo": "Mi equipo"
+   }
+  ]
+ },
  "entrar": [
   "google",
   "codigo"
@@ -1155,6 +1310,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "CATEGORIA",
       "tipo": "texto"
+     },
+     {
+      "nombre": "PARTIDOS_SIN_EQUIPOS",
+      "tipo": "numero"
      }
     ],
     "restricciones": {
@@ -4393,6 +4552,14 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "MENORES_TEMPORADA",
       "tipo": "texto"
+     },
+     {
+      "nombre": "OTRA_FICHA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "OTRA_UNE",
+      "tipo": "booleano"
      }
     ],
     "restricciones": {}
@@ -5073,6 +5240,14 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "ORDEN",
       "tipo": "numero"
+     },
+     {
+      "nombre": "ACABADA",
+      "tipo": "booleano"
+     },
+     {
+      "nombre": "SIN_PAGOS",
+      "tipo": "texto"
      }
     ],
     "restricciones": {}
