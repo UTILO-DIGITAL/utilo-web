@@ -4,7 +4,8 @@
  * El marco (nucleo/nucleo.js) habla con «UG»: entrar, llamar al motor y la sesión. En una web cuyos datos están en Supabase
  * y no tiene motor (la plataforma de Utilo, clientes/utilo/plataforma), este archivo hace de UG en lugar de kanban4/google.js:
  * - Entrar con Google lo hace Supabase Auth (PKCE): la página va a Google y vuelve con un código, que se cambia por la
- *   sesión. La sesión (access_token y refresh_token) queda en el dispositivo y se renueva sola antes de caducar.
+ *   sesión. La sesión (access_token y refresh_token) queda en el dispositivo y se renueva sola antes de caducar y, T1186, si la
+ *   base contesta que la llave ha caducado. Solo se borra si Auth dice que ya no vale, no si falla la red o Auth.
  * - «entrar» del marco: quién eres y tus roles salen de mi_acceso() de la base. El perfil es tu rol más alto (en el orden de
  *   nucleo.perfiles de su config.json) y las secciones, las del montaje (montaje.js, de montar.js) que tus roles ven.
  *   T0774: si alguna lleva MIAS (Mías / Todas de Listado), también el equipo, de mi_equipo() de la base de ese cliente.
@@ -32,7 +33,7 @@
   var RAMA = (/\/dev-ramas\/([^/]+)\//.exec(location.pathname) || [])[1] || '';     // T0441: la rama de dev-ramas/<rama>/
   var P = C.supabaseLocal || (M.supabase || {})[ENTORNO] || {};
   var URL_SB = String(P.url || '').replace(/\/+$/, '');
-  var K = 'sb_' + (C.clave || 'negocio') + '_' + ENTORNO;      // la sesión de este dispositivo
+  var K = 'sb_' + (C.sesion || C.clave || 'negocio') + '_' + ENTORNO; // la sesión de este dispositivo; KANBAN.sesion (T1178), la de otra web del mismo sitio
   var KV = K + '_verificador';                                  // PKCE: lo que se guarda mientras se va a Google
 
   /* T0866 · En DEV cada pestaña lleva su persona: en la app «Utilo DEV» se prueban a la vez dos ramas o dos personas en el
@@ -83,7 +84,7 @@
 
   function auth(ruta, cuerpo) {
     return fetch(URL_SB + '/auth/v1/' + ruta, { method: 'POST', headers: { apikey: P.clave, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo || {}) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, estado: r.status, j: j }; }); });
   }
 
   /* ---------- PKCE ---------- */
@@ -101,16 +102,27 @@
   /* ---------- la sesión ---------- */
 
   var renovando = null;
-  /** El access_token vigente (con un minuto de margen); si ha caducado, se renueva con el refresh_token. */
-  function token() {
+  /**
+   * El access_token vigente (con un minuto de margen); si ha caducado, se renueva con el refresh_token. T1186 · usada: la llave
+   * que la base acaba de rechazar (401): esa no vale aunque por su hora parezca buena (el reloj del ordenador puede ir atrasado).
+   */
+  function token(usada) {
     if (S.sesionLocal) return S.sesionLocal(); // modo local
     var s = leer();
     if (!s || !s.refresh_token) return Promise.reject(accesoError('ACCESO: entra con tu cuenta de Google.'));
-    if (s.access_token && s.expires_at - 60 > ahora()) return Promise.resolve(s.access_token);
+    if (s.access_token && s.access_token !== usada && s.expires_at - 60 > ahora()) return Promise.resolve(s.access_token);
     if (renovando) return renovando;
     renovando = auth('token?grant_type=refresh_token', { refresh_token: s.refresh_token }).then(function (r) {
       renovando = null;
-      if (!r.ok || !r.j.access_token) { borrar(); throw accesoError('ACCESO: tu sesión ha caducado: vuelve a entrar.'); }
+      if (!r.ok || !r.j.access_token) {
+        // T1186: el refresh_token sirve una vez. Si mientras tanto lo ha usado otra pestaña, vale la sesión que ha dejado ella.
+        var otra = leer();
+        if (otra && otra.refresh_token && otra.refresh_token !== s.refresh_token) return token(usada);
+        // Un 5xx, un «demasiadas peticiones» o la página de una wifi no dicen que la sesión haya acabado: no se borra.
+        if (r.estado < 400 || r.estado >= 500 || r.estado === 408 || r.estado === 429) throw new Error('no se ha podido renovar la sesión, responde ' + r.estado);
+        borrar();
+        throw accesoError('ACCESO: tu sesión ha caducado: vuelve a entrar.');
+      }
       var n = sesionDe(r.j, s);
       guardar(n);
       return n.access_token;
@@ -124,7 +136,8 @@
     var s = leer();
     return !renovando && !!s && !!s.access_token && s.expires_at - 60 > ahora();
   }
-  function accesoError(m) { var e = new Error(m); e.acceso = true; return e; }
+  /** sinPapel (T1171): quien ha entrado bien pero no tiene nada que ver ({ nombre, correo }): la entrada dice a quién pedirlo. */
+  function accesoError(m, sinPapel) { var e = new Error(m); e.acceso = true; if (sinPapel) e.sinPapel = sinPapel; return e; }
 
   /**
    * Si la página vuelve de Google con ?code=…, se cambia por la sesión y se limpia la dirección. Devuelve una promesa:
@@ -157,8 +170,9 @@
 
   /**
    * Pide a Auth que envíe un código a ese correo. Se resuelve igual si el correo no tiene acceso (el hook no deja crear su
-   * usuario): así la página no dice qué correos son de alguien. Solo falla si el correo no tiene forma de correo, si se han
-   * pedido demasiados o si no hay conexión.
+   * usuario): así la página no dice qué correos son de alguien. Falla si el correo no tiene forma de correo, si se han pedido
+   * demasiados, si no hay conexión o, T1171, si el código no ha salido (el correo o Auth fallan): antes decía que sí. Ese lleva
+   * «reintentar», para que la entrada lo ofrezca.
    */
   function pedirCodigo(correo) {
     var c = bajo(correo);
@@ -167,7 +181,10 @@
       if (r.ok) return c;
       if (demasiados(r.j)) throw new Error('Has pedido muchos códigos seguidos: espera unos minutos y vuelve a pedirlo.');
       if (r.j && r.j.error_code === 'validation_failed') throw new Error('Escribe tu correo entero (nombre@dominio.com).');
-      return c; // sin acceso (el hook) u otro «no»: lo mismo que si se hubiera enviado
+      if (r.estado === 403) return c; // sin acceso (el hook): lo mismo que si se hubiera enviado
+      var x = new Error('No hemos podido enviarte el código. No es cosa tuya: vuelve a intentarlo en un momento.');
+      x.reintentar = true;
+      throw x;
     }, function () { throw new Error('No hay conexión: revisa internet y vuelve a pedir el código.'); });
   }
 
@@ -364,7 +381,7 @@
   });
   var sb = null;
   function capa() {
-    if (!sb) sb = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso', 'mi_equipo']), servidor: servidor, cubos: cubos, lista: sesionLista, // T1160
+    if (!sb) sb = window.US.crear({ url: URL_SB, clave: P.clave, token: token, renovar: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso', 'mi_equipo']), servidor: servidor, cubos: cubos, lista: sesionLista, // T1160
       fetch: function (u, x) { return fetch(u, x); } }); // el de la página (en las pruebas, el del navegador falso)
     return sb;
   }
@@ -385,7 +402,7 @@
   function mirar(persona) {
     persona = String(persona || '');
     if (!persona) return Promise.reject(new Error('VALIDAR: falta la persona.'));
-    var suya = window.US.crear({ url: URL_SB, clave: P.clave, token: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso']), como: persona,
+    var suya = window.US.crear({ url: URL_SB, clave: P.clave, token: token, renovar: token, esquema: M.esquema, funciones: funciones.concat(['mi_acceso']), como: persona,
       fetch: function (u, x) { return fetch(u, x); } });
     return suya.rpc('mi_acceso', {}).then(function (yo) {
       if (!yo || yo.persona !== persona) throw new Error('No se puede ver lo que ve esa persona.');
@@ -409,9 +426,9 @@
     return capa().rpc('mi_acceso', {}).then(function (yo) { return vs.then(function (v) { return [yo, v]; }); }).then(function (x) {
       var yo = x[0], ver = x[1];
       var correo = bajo((leer() || {}).correo || S.correoLocal || '');
-      if (!yo) throw accesoError('ACCESO: ' + (correo ? 'la cuenta ' + correo : 'tu cuenta') + ' no tiene acceso a ' + (M.negocio || 'esta web') + '. Pide que te lo den.');
+      if (!yo) throw accesoError('ACCESO: ' + (correo ? 'la cuenta ' + correo : 'tu cuenta') + ' no tiene acceso a ' + (M.negocio || 'esta web') + '. Pide que te lo den.', { nombre: '', correo: correo });
       var roles = yo.roles || [], orden = M.perfiles || [];
-      if (!roles.length) throw accesoError('ACCESO: ' + yo.nombre + ', todavía no tienes ningún rol en ' + (M.negocio || 'esta web') + '. Pide que te lo den.');
+      if (!roles.length) throw accesoError('ACCESO: ' + yo.nombre + ', todavía no tienes ningún rol en ' + (M.negocio || 'esta web') + '. Pide que te lo den.', { nombre: yo.nombre || '', correo: correo });
       var mios = roles.map(function (r) { return r.rol; });
       var alto = roles.slice().sort(function (a, b) { return pos(orden, a.rol) - pos(orden, b.rol); })[0];
       var admin = mios.indexOf('admin') >= 0;
@@ -552,16 +569,20 @@
     llamar: llamar,
     mirar: mirar, // T1125
     seccion: function (api, cuerpo, clave) {
+      var quien = (leer() || {}).correo || ''; // T1186: de antes de pedir, que si no se puede renovar la sesión ya no está
       return llamar(api, cuerpo).catch(function (e) {
         if (e.acceso) {
           // T0948 (F44): al cerrar por ACCESO, la copia de las tablas de esa persona tampoco se queda en el dispositivo.
           var yo = '';
-          try { yo = (JSON.parse(localStorage.getItem(clave) || 'null') || {}).correo || (leer() || {}).correo || ''; } catch (x) {}
+          try { yo = (JSON.parse(localStorage.getItem(clave) || 'null') || {}).correo || quien; } catch (x) { yo = quien; }
           borrar(); try { localStorage.removeItem(clave); } catch (x) {}
           var recargar = function () { location.reload(); };
           (yo && window.UT && window.UT.olvidar ? window.UT.olvidar(C.clave || 'negocio', yo) : Promise.resolve()).then(recargar, recargar);
         }
-        throw new Error(String(e.message || 'Error').replace(/^(SECCION|ACCESO):\s*/, ''));
+        var x = new Error(String(e.message || 'Error').replace(/^(SECCION|ACCESO):\s*/, ''));
+        if (e.supabase) x.supabase = e.supabase; // T1183: el código del error, para el uso (uso.js): no lleva datos de nadie
+        else if (e.name && e.name !== 'Error') x.supabase = { code: String(e.name), status: 0 };
+        throw x;
       });
     },
     conectar: function () { return Promise.resolve(); },

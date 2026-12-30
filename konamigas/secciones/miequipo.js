@@ -6,6 +6,8 @@
  * capitana, además: a quién le falta algo de la inscripción (dorsal, talla, documento, aceptar las normas, su tutor) y el
  * enlace para que sus jugadoras se inscriban en el equipo, para copiar; y del próximo partido (T0955), cuántas van y quién no
  * ha dicho si va, con un recordatorio para copiar al grupo de WhatsApp. Nunca el teléfono ni el documento de nadie más.
+ * T1178 · Quien juega lo ve en la página de su equipo de Competiciones (competiciones/mio.js, que usa de aquí enlace, whatsapp y
+ * telefono); esto se pinta en «Ver su área» (verarea.js), y la sección del menú lleva a esa página.
  * Los datos son los de public.mi_area() (20261211200000_mi_area.sql), que también usa Partidos: los pide miarea.js
  * (window.MIAREA.pedir) y se guardan una vez. Prueba: herramientas/probar-miarea.js.
  */
@@ -20,16 +22,6 @@
   function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
   /** Lo de Partidos (miarea.js): el recordatorio de «¿Vas?» de la capitana. */
   function MA() { return (typeof window !== 'undefined' && window.MIAREA) || (typeof require === 'function' ? require('./miarea.js') : null); }
-  // Si se entra directamente en Equipo, miarea.js aún no está: se carga de la misma carpeta (y con la misma versión) y se avisa.
-  var SRC = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : '';
-  function conMIAREA(f) {
-    if (MA()) { f(); return; }
-    if (!SRC) return;
-    var sc = document.createElement('script');
-    sc.src = SRC.replace(/miequipo\.js/, 'miarea.js');
-    sc.onload = function () { if (MA()) f(); };
-    document.head.appendChild(sc);
-  }
   var DIAS_PL = { Lunes: 'los lunes', Martes: 'los martes', 'Miércoles': 'los miércoles', Jueves: 'los jueves', Viernes: 'los viernes', 'Sábado': 'los sábados', Domingo: 'los domingos' };
 
   /** El enlace de la inscripción de jugadoras con el equipo ya puesto (el de la capitana, T0335). */
@@ -39,11 +31,24 @@
   /** «611 00 00 01»: el teléfono para leerlo (sin el +34). */
   function telefono(tel) { var n = String(tel || '').replace(/[^\d+]/g, '').replace(/^\+34/, ''); return /^\d{9}$/.test(n) ? n.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4') : String(tel || ''); }
 
+  var CON_ARTICULO = { dorsal: 'el dorsal', talla: 'la talla', documento: 'el documento' };
+  /** «dorsal, talla, documento» (mi_area.falta) → «el dorsal, la talla y el documento». */
+  function queFalta(f) {
+    var xs = String(f || '').split(', ').map(function (x) { return CON_ARTICULO[x] || x; });
+    return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
+  }
+  function esperaTutor(x) { return x.falta === 'esperando a su tutor'; }
   function htmlPersona(x, cap, ella) {
-    var falta = cap && x.falta;
-    return '<li><span class="ma-n">' + texto(x.dorsal || '—') + '</span><span class="ma-f-q">' + texto(x.nombre) + (x.yo && !ella ? ' (tú)' : '') +
-      (falta ? '<small>falta: ' + texto(x.falta) + '</small>' : '') + '</span>' +
-      (cap ? (falta ? '<span class="ma-falta">Falta</span>' : '<span class="ma-ok">Inscrita</span>') : '<span></span>') + '</li>';
+    var falta = cap && x.falta, tu = x.yo && !ella;
+    return '<li><span class="ma-n">' + texto(x.dorsal || '—') + '</span><span class="ma-f-q">' + texto(x.nombre) + (tu ? ' (tú)' : '') +
+      (falta ? '<small class="ma-falta">' + (esperaTutor(x) ? 'Espera a ' + (tu ? 'tu' : 'su') + ' tutor' : (tu ? 'Te' : 'Le') + ' falta ' + texto(queFalta(x.falta))) + '</small>' : '') + '</span></li>';
+  }
+  /** T1171 · Cuántas hay y a cuántas les falta algo (lo mismo a todas, dicho): lo primero que ve la capitana. */
+  function htmlCuantas(pl, faltan) {
+    var n = faltan.length, igual = n && faltan.every(function (x) { return x.falta === faltan[0].falta; }) && !esperaTutor(faltan[0]);
+    if (!pl.length) return '<div class="ma-sin"><b>Aún no se ha apuntado nadie</b><span>Pasa el enlace al grupo para que se inscriban.</span></div>';
+    return '<div class="ma-sin"><b>' + plural(pl.length, 'jugadora', 'jugadoras') + '</b><span>' + (!n ? (pl.length === 1 ? 'Tiene' : 'Todas tienen') + ' la inscripción completa.'
+      : (n === pl.length && n > 1 ? 'A todas les' : n === 1 ? 'A una le' : 'A ' + n + ' les') + ' falta ' + (igual && n === pl.length ? texto(queFalta(faltan[0].falta)) : 'algo') + '.') + '</span></div>';
   }
 
   /** T1170 · ¿Ha jugado ya algún partido? Sin ninguno, el puesto es un sorteo («1.ª, 0 puntos») y no se dice. */
@@ -54,7 +59,7 @@
     // T0959: d.viendo, lo mira un socio («Ver su área»): en tercera persona y sin botones para copiar.
     var cap = !!e.soy_capitana, pl = e.plantilla || [], ella = !!(d && d.viendo);
     var h = '<section class="ma-eq"><h2>' + texto(e.nombre) + '</h2><p class="ma-sub">' +
-      texto([e.liga_nombre || e.competicion, e.dia && String(e.liga_nombre || '').toLowerCase().indexOf(String(e.dia).toLowerCase()) < 0 ? DIAS_PL[e.dia] || e.dia : ''].filter(Boolean).join(', ') + (cap ? ', ' + plural(pl.length, 'jugadora', 'jugadoras') : '')) + '</p>';
+      texto([e.liga_nombre || e.competicion, e.dia && String(e.liga_nombre || '').toLowerCase().indexOf(String(e.dia).toLowerCase()) < 0 ? DIAS_PL[e.dia] || e.dia : ''].filter(Boolean).join(', ')) + '</p>';
     if (!e.liga) h += '<p class="ma-sin"><b>Aún sin liga</b><span>' + texto(e.estado === 'Solicitada' ? 'Konamigas está revisando la inscripción del equipo. Os dirá la liga, el día y la hora.' : 'Konamigas os dirá la liga, el día y la hora cuando cierre las ligas.') + '</span></p>';
     var datos = [];
     if (e.capitana && !e.capitana.yo) {
@@ -69,10 +74,11 @@
     if (cap && d && MA()) h += MA().htmlRecordar(e, d);
     if (cap) {
       var faltan = pl.filter(function (x) { return x.falta; }), bien = pl.filter(function (x) { return !x.falta; });
-      if (faltan.length) h += '<h3 class="ma-grupo">Les falta algo <span class="ma-c">' + faltan.length + '</span></h3><ul class="ma-lista ma-pers">' + faltan.map(function (x) { return htmlPersona(x, true, ella); }).join('') + '</ul>';
-      h += '<h3 class="ma-grupo">' + (faltan.length ? 'Inscritas' : 'Todas inscritas') + ' <span class="ma-c">' + bien.length + '</span></h3>' +
-        (bien.length ? '<ul class="ma-lista ma-pers">' + bien.map(function (x) { return htmlPersona(x, true, ella); }).join('') + '</ul>' : '<p class="u-vacio">Aún no se ha inscrito nadie.</p>') +
+      h += htmlCuantas(pl, faltan) +
         (ella ? '' : '<div class="n-botones ma-botones"><button type="button" class="u-btn u-btn-accion" data-ma-copiar="' + texto(e.id) + '">Copiar el enlace para inscribirse</button></div>');
+      [['Les falta algo', faltan], ['Con todo listo', bien]].forEach(function (g) {
+        if (g[1].length) h += '<h3 class="ma-grupo">' + g[0] + ' <span class="ma-c">' + g[1].length + '</span></h3><ul class="ma-lista ma-pers">' + g[1].map(function (x) { return htmlPersona(x, true, ella); }).join('') + '</ul>';
+      });
     } else {
       var otras = pl.filter(function (x) { return !x.yo; });
       h += '<h3 class="ma-grupo">Compañeras <span class="ma-c">' + otras.length + '</span></h3>' +
@@ -96,68 +102,6 @@
   if (!window.UN) return;
 
   window.UN.registrar('MIEQUIPO', {
-    abrir: function (el, ctx) {
-      var D = null;
-      el.classList.add('ma');
-      el.innerHTML = window.UN.esqueleto('bloques', [170, 56, 56, 56]); // T0990: el común del núcleo
-      // T1110 · Como Partidos: lo que llega mientras toca un botón no se lo quita (MIAREA.pintor, en cuanto está miarea.js).
-      var pinta = null, copiado = null;
-      function pintar(d) {
-        if (!ctx.abierta()) return;
-        D = d;
-        if (!pinta && MA() && MA().pintor) pinta = MA().pintor(el, function () { return ctx.abierta(); }, decirCopiado);
-        if (pinta) pinta(htmlEquipos(d));
-        else { el.innerHTML = htmlEquipos(d); decirCopiado(); }
-      }
-      /** «Copiado» en el botón que acaba de tocar, también si justo después se vuelve a pintar. */
-      function decirCopiado() {
-        [].forEach.call(el.querySelectorAll('[data-ma-recordar], [data-ma-copiar]'), function (b) {
-          var a = b.hasAttribute('data-ma-recordar') ? 'data-ma-recordar' : 'data-ma-copiar';
-          var si = !!copiado && copiado.a === a && copiado.id === b.getAttribute(a);
-          b.textContent = si ? 'Copiado: pégalo en el grupo' : a === 'data-ma-recordar' ? 'Copiar recordatorio para el grupo' : 'Copiar el enlace para inscribirse';
-        });
-      }
-      function hecho(a, id) {
-        var c = copiado = { a: a, id: id };
-        decirCopiado();
-        setTimeout(function () { if (copiado === c) { copiado = null; decirCopiado(); } }, 2500);
-      }
-      // Los datos, como Partidos (miarea.js); si su JS aún no está, se piden aquí, con lo guardado por Partidos al momento.
-      var k = 'konamigas-miarea:' + String(ctx.personaId || ctx.correo || ctx.persona || '');
-      var pedir = window.MIAREA && window.MIAREA.pedir ? window.MIAREA.pedir(ctx, pintar) : (function () {
-        try { var g = JSON.parse(localStorage.getItem(k) || 'null'); if (g && g.d) pintar(g.d); } catch (e) {}
-        return ctx.llamar('mi_area', [{}]).then(function (d) { try { localStorage.setItem(k, JSON.stringify({ d: d })); } catch (e) {} pintar(d); return d; });
-      })();
-      pedir.catch(function (e) {
-        if (!ctx.abierta()) return;
-        if (D) { ctx.aviso('No se ha podido poner al día. ' + fallo(e)); return; }
-        el.innerHTML = '<div class="ma-vacio"><h2>No se ha podido cargar tu equipo</h2><p>' + texto(fallo(e)) + '</p></div>';
-      });
-      // Lo que dicen sus jugadoras, en directo (la capitana ve al momento quién falta por decir si va).
-      var directo = null, cerrada = false;
-      conMIAREA(function () { if (cerrada || !ctx.abierta()) return; if (D) pintar(D); directo = MA().enDirecto(ctx, pintar); });
-      this._cerrar = function () { cerrada = true; if (directo) { directo.cerrar(); directo = null; } };
-      el.addEventListener('click', function (ev) {
-        var r = ev.target.closest ? ev.target.closest('[data-ma-recordar]') : null;
-        if (r && D) {
-          var p = (D.partidos || []).filter(function (x) { return x.id === r.getAttribute('data-ma-recordar'); })[0];
-          if (!p) return;
-          var txt = MA().recordatorio(p, location.origin + location.pathname);
-          var listo = function () { hecho('data-ma-recordar', p.id); };
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(listo, function () { ctx.aviso(txt); });
-          else ctx.aviso(txt);
-          return;
-        }
-        var b = ev.target.closest ? ev.target.closest('[data-ma-copiar]') : null;
-        if (!b || !D) return;
-        var e = (D.equipos || []).filter(function (x) { return x.id === b.getAttribute('data-ma-copiar'); })[0];
-        if (!e) return;
-        var url = new URL(enlace(e), location.href).href;
-        var msg = '¡Hola! Para jugar con ' + e.nombre + ' esta temporada, inscríbete aquí: ' + url;
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(function () { hecho('data-ma-copiar', e.id); }, function () { ctx.aviso(msg); });
-        else ctx.aviso(msg);
-      });
-    },
-    cerrar: function () { if (this._cerrar) this._cerrar(); }
+    abrir: function () { location.replace(window.DIRECCIONES.equipo); }
   });
 })();

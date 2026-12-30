@@ -381,7 +381,10 @@ body.u { box-sizing: border-box; min-height: 100vh; min-height: 100dvh; }
 .u .pr-reu-t { display: grid; min-width: 0; }
 .u .pr-reu-t b { font-weight: 500; }
 .u .pr-reu .u-nota { margin: 0; }
-.u .pr-reu-m { font-weight: 600; }
+.u .pr-reu-m { font-weight: 600; text-align: right; }
+.u .pr-reu-m .u-nota { display: block; font-weight: 400; }
+.u .pr-reu .pr-reu-de button { display: inline; width: auto; min-height: 0; padding: 0; text-decoration: underline; } /* T1175 */
+.u .pr-reu:has(.pr-reu-de) { border-top: 0; }
 .u .pr-msj { white-space: pre-line; margin: var(--e1) 0 0; padding: var(--e3); border-radius: var(--radio); background: var(--color-bloque); color: var(--color-texto); }
 /* T0775 · La muestra de la tela al lado del precio; «Llevar a una factura», un enlace (la acción principal es copiar). */
 .u .pr-cab { display: flex; align-items: center; gap: var(--e3); }
@@ -1692,6 +1695,14 @@ body.u-con-barra .u-cab h1 { color: var(--color-texto); }
 .u .li-vaviso { display: grid; gap: 2px; width: 100%; margin: 0 0 var(--e3); padding: var(--e2) var(--e3); text-align: left; cursor: pointer;
   border: 0; border-radius: 8px; background: color-mix(in srgb, var(--estado-ec, var(--color-enlace)) 9%, var(--color-superficie)); color: var(--color-texto); font: 600 var(--letra) / 1.25 var(--fuente-texto); }
 .u .li-vaviso .u-nota { font-weight: 400; }
+
+/* T1152 · Un botón de ACCIONES en su fila («Mandárselas»): en la tabla, delante de «Pasar»; en el móvil, debajo de la fila. */
+.u .li-enfila { min-height: 32px; padding: 0 var(--e3); white-space: nowrap; }
+.u .li-td-pa .li-enfila { margin-right: var(--e2); }
+.u .li-t-enfila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2); padding: 0 var(--e4) var(--e3); }
+.u .li-t-enfila > .li-ctx-b { font-size: var(--letra); }
+.u .li-t-ci .li-t-enfila { padding-left: calc(var(--e4) + 40px + var(--e3)); }
+@media (max-width: 639px) { .u .li-enfila { min-height: 44px; } }
 
 /* ---------- T1087 · El diseño nuevo en el móvil (body.u-nuevo) ----------
    Solo con KANBAN.disenoNuevo (las tres apps, T1108; nucleo/diseno.js): sin esa clase, nada de aquí se aplica. Solo cómo funciona: la

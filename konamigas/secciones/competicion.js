@@ -465,6 +465,9 @@
 
   /* ---------- avisar a las capitanas ---------- */
 
+  /** T1168 · Cómo se escribe a un equipo con la capitana menor (VIA de CONTACTOS_CAPITANAS). */
+  var NOTA_VIA = { Grupo: 'Es menor: escríbele en el grupo de capitanas', Contacto: 'Persona adulta del equipo', Falta: 'Es menor y falta la persona adulta: díselo a una socia' };
+
   /**
    * El WhatsApp para la capitana de un equipo cuando cambian sus partidos: un bloque por partido con cómo estaba y cómo queda
    * (lo que cambia, en negrita). a: { capitana, liga, partidos: [{ titulo, jornada, antes, ahora: { dia, hora, campo }, recupera }] }.
@@ -485,6 +488,25 @@
     });
     l.push('', '¡Gracias! Cualquier duda, me dices.');
     return l.join('\n');
+  }
+
+  /**
+   * T1172 · El WhatsApp para un árbitro al cambiar quién pita un partido. a: { nombre, entra (le toca; si no, deja de pitarlo),
+   * titulo, cual («jornada 14», «Semifinal de Oro»), dia (aaaa-mm-dd), hora, campo }.
+   */
+  function textoArbitro(a) {
+    var donde = [a.dia ? fechaLarga(a.dia) : '', a.hora ? 'a las ' + a.hora : '', a.campo ? 'en ' + a.campo : ''].filter(String).join(', ');
+    return ['Hola' + (a.nombre ? ' ' + a.nombre : '') + ', te escribo de Konamigas.', '', a.entra ? 'Te toca pitar un partido:' : 'Ya no te toca pitar este partido:',
+      '*' + a.titulo + '*' + (a.cual ? ' (' + a.cual + ')' : '')].concat(donde ? [donde] : [], ['', a.entra ? '¿Te va bien? ¡Gracias!' : '¡Gracias!']).join('\n');
+  }
+  /**
+   * T1172 · A quién avisar tras guardar un partido: [{ id, entra }], primero quien entra. Nadie si el árbitro no cambia, si el
+   * partido no está por jugar o ya ha pasado; quien guarda (yo) no se avisa a sí misma. antes y ahora: los ID_ARBITRO.
+   */
+  function arbitrosAvisar(antes, ahora, p, yo, dia) {
+    antes = String(antes || ''); ahora = String(ahora || '');
+    if (antes === ahora || p.ESTADO !== 'Programado' || !p.FECHA || String(p.FECHA) < dia) return [];
+    return [{ id: ahora, entra: true }, { id: antes, entra: false }].filter(function (x) { return x.id && x.id !== String(yo || ''); });
   }
 
   /* ---------- T0423 · LA HOJA DE FILTROS: igual en tablero.js y entregas.js (probar-plataforma.js comprueba que no se separan) ----------
@@ -802,7 +824,7 @@
     temporadaActual: temporadaActual, ligasDe: ligasDe, conMarcador: conMarcador, resultadoDe: resultadoDe, incompleto: incompleto, jornadas: jornadas,
     diasDeJuego: diasDeJuego, resumenDia: resumenDia, diaInicial: diaInicial, lunesDe: lunesDe, cuentaPartidos: cuentaPartidos, sinActa: sinActa, vaLiga: vaLiga, nombreEnDia: nombreEnDia, descansan: descansan, conPublicas: conPublicas, ligaMia: ligaMia, equiposDe: equiposDe, golesEquipo: golesEquipo,
     queEs: queEs, faseDe: faseDe, ganaLado: ganaLado, bloquesFase: bloquesFase, bloquesPuestos: bloquesPuestos, quedaLiga: quedaLiga, crucesBloque: crucesBloque, huecoFase: huecoFase, sancionesDe: sancionesDe, dineroSancion: dineroSancion, multaDe: multaDe, staffDe: staffDe, coloresDe: coloresDe, jugadorasDe: jugadorasDe,
-    plantilla: plantilla, ligasArbitro: ligasArbitro, esSoloArbitro: esSoloArbitro, clasificacion: clasificacion, resumenGoles: resumenGoles, goleadoras: goleadoras, golesJugadora: golesJugadora, textoAviso: textoAviso,
+    plantilla: plantilla, ligasArbitro: ligasArbitro, esSoloArbitro: esSoloArbitro, clasificacion: clasificacion, resumenGoles: resumenGoles, goleadoras: goleadoras, golesJugadora: golesJugadora, textoAviso: textoAviso, textoArbitro: textoArbitro, arbitrosAvisar: arbitrosAvisar,
     grupoHoja: grupoHoja, lista: lista, elegirEn: elegirEn, conBandera: conBandera, TABLAS: TABLAS, CAMBIA: CAMBIA };
   if (typeof window === 'undefined' || !window.UN) { if (typeof module !== 'undefined') module.exports = CALC; return; }
 
@@ -2543,11 +2565,48 @@
             }
             var pantalla = {};
             Object.keys(c).forEach(function (k) { if (k !== 'causa') pantalla[k.toUpperCase()] = c[k]; });
+            var queda = Object.assign({}, p, pantalla), quienes = gestiona ? arbitrosAvisar(p.ID_ARBITRO, c.id_arbitro, queda, staff.yo, hoy()) : [];
             cerrar(true);
-            guardar('ligas_partido', { partido: p.ID, cambios: c }, { tabla: 'PARTIDOS', id: p.ID, cambios: pantalla }).then(function (r) {
+            var guardando = guardar('ligas_partido', { partido: p.ID, cambios: c }, { tabla: 'PARTIDOS', id: p.ID, cambios: pantalla });
+            if (quienes.length) { avisarArbitros(queda, quienes, guardando); return; }
+            guardando.then(function (r) {
               if (ctx.abierta()) ctx.aviso(r && r.sanciones && c.estado === 'Anulado' ? 'Partido guardado: apuntada su sanción.' : 'Partido guardado.');
             }, nada);
           };
+        });
+      }
+
+      /**
+       * T1172 · Al cambiar el árbitro de un partido: el mensaje escrito para quien entra y para quien deja de pitarlo, con su
+       * WhatsApp (o para copiarlo, sin teléfono en su ficha). Lo manda la persona; «Ahora no» solo cierra. No queda apuntado.
+       */
+      function avisarArbitros(p, quienes, guardando) {
+        var l = quienes.map(function (x) {
+          var s = M.ix.staff[x.id] || {}, m = textoArbitro({ nombre: persona(x.id), entra: x.entra, titulo: titulo(p), cual: faseDe(p) || (num(p.JORNADA) ? 'jornada ' + p.JORNADA : ''),
+            dia: p.FECHA, hora: p.HORA, campo: p.ID_CAMPO ? campoLargo(p.ID_CAMPO) : '' });
+          return { nombre: persona(x.id), entra: x.entra, m: m, enlace: wa(s.TELEFONO, m) };
+        });
+        ventana('<h2 id="lg-vt">' + texto('Avisa a ' + l.map(function (x) { return x.nombre; }).join(' y a ')) + '</h2><p class="lg-avisar-ya" role="status" id="lg-guardado"><b>Guardando el partido…</b></p>' +
+          '<ul class="lg-capitanas" id="lg-arbs">' + l.map(function (x, i) {
+            var cl = 'u-btn' + (i ? '' : ' u-btn-accion');
+            return '<li><span class="lg-arb"><b>' + texto(x.nombre) + '</b><small>' + (x.entra ? 'Le toca pitar' : 'Ya no lo pita') + (x.enlace ? '' : '. Sin teléfono en su ficha') + '</small></span>' +
+              (x.enlace ? '<a class="' + cl + '" href="' + texto(x.enlace) + '" target="_blank" rel="noopener" data-arb="' + i + '">WhatsApp</a>' : '<button type="button" class="' + cl + '" data-arb="' + i + '">Copiar</button>') +
+              '<p class="lg-msg">' + texto(x.m).replace(/\*([^*\n]+)\*/g, '<b>$1</b>') + '</p></li>';
+          }).join('') + '</ul>' + botones('<button type="button" class="u-btn" data-cerrar>Ahora no</button>'), function () {
+          var g = vent.querySelector('#lg-guardado'), lista = vent.querySelector('#lg-arbs'), cierra = vent.querySelector('[data-cerrar]');
+          vent.onclick = function (e) {
+            var b = e.target.closest('[data-arb]'); if (!b) return;
+            var x = l[+b.getAttribute('data-arb')], hecho = function () { cierra.textContent = 'Cerrar'; };
+            if (x.enlace) { hecho(); return; }
+            (navigator.clipboard ? navigator.clipboard.writeText(x.m) : Promise.reject()).then(function () { b.textContent = 'Copiado'; hecho(); }, function () { ctx.aviso('No se ha podido copiar: selecciónalo a mano'); });
+          };
+          guardando.then(function () { if (g.isConnected) g.querySelector('b').textContent = 'Partido guardado'; else if (ctx.abierta()) ctx.aviso('Partido guardado.'); }, function (e) {
+            if (!g.isConnected) return;
+            g.className = 'lg-avisar-ya lg-avisar-mal';
+            vent.querySelector('h2').textContent = 'No se ha guardado el partido';
+            g.innerHTML = '<b>Sigue como estaba: no avises a nadie.</b><span>' + texto(limpio(e)) + '</span>';
+            lista.remove(); cierra.textContent = 'Cerrar';
+          });
         });
       }
 
@@ -2570,6 +2629,10 @@
        * (ligas_no_pueden_avisada): las que quedan sin marcar salen en Hoy. o.yaAvisadas: las que ya lo estaban; o.reabrir: la
        * lista de un cambio ya guardado (sin «Guardando…»).
        */
+      function copiarMsg(t) {
+        var mal = function () { ctx.aviso('No se ha podido copiar: selecciónalo a mano'); };
+        try { navigator.clipboard.writeText(t).then(function () { ctx.aviso('Copiado: pégalo en el grupo de capitanas'); }, mal); } catch (e) { mal(); }
+      }
       function avisar(cambios, guardando, ok, o) {
         o = o || {};
         var eqs = equiposDe(cambios.map(function (c) { return c.p; })), fallo = false;
@@ -2590,10 +2653,12 @@
         };
         var lista = function (caps) {
           return '<ul class="lg-capitanas">' + eqs.map(function (eq) {
-            var c = caps ? caps[eq] || {} : {}, m = mensaje(eq, c.NOMBRE), enlace = wa(c.TELEFONO, m);
+            var c = caps ? caps[eq] || {} : {}, m = mensaje(eq, c.A_QUIEN || c.NOMBRE), grupo = c.VIA === 'Grupo', enlace = grupo ? '' : wa(c.TELEFONO, m);
             return '<li><label class="u-check"><input type="checkbox" data-avisada="' + texto(eq) + '"><span class="lg-eqt">' + punto(eq) + '<span><b>' + texto(equipo(eq)) + '</b>' +
-              '<small>' + texto(!caps ? 'Buscando a su capitana…' : c.NOMBRE ? c.NOMBRE + (c.TELEFONO ? ', ' + c.TELEFONO : ', sin teléfono') : 'Sin capitana en la inscripción') + '</small></span></span></label>' +
-              (enlace ? '<a class="u-btn" href="' + texto(enlace) + '" target="_blank" rel="noopener" data-wa="' + texto(eq) + '">WhatsApp</a>' : '') + '<p class="lg-msg">' + texto(m).replace(/\*([^*\n]+)\*/g, '<b>$1</b>') + '</p></li>';
+              '<small>' + texto(!caps ? 'Buscando a su capitana…' : c.NOMBRE ? (c.A_QUIEN || c.NOMBRE) + (c.TELEFONO ? ', ' + c.TELEFONO : grupo ? '' : ', sin teléfono') : 'Sin capitana en la inscripción') + '</small>' +
+              // T1168 · Con capitana menor: en el grupo si su tutor da permiso; si no, a la persona adulta del equipo.
+              (NOTA_VIA[c.VIA] ? '<small>' + NOTA_VIA[c.VIA] + '</small>' : '') + '</span></span></label>' +
+              (enlace ? '<a class="u-btn" href="' + texto(enlace) + '" target="_blank" rel="noopener" data-wa="' + texto(eq) + '">WhatsApp</a>' : grupo ? '<button type="button" class="u-btn" data-wa="' + texto(eq) + '" data-copiar-msg="' + texto(m) + '">Copiar para el grupo</button>' : '') + '<p class="lg-msg">' + texto(m).replace(/\*([^*\n]+)\*/g, '<b>$1</b>') + '</p></li>';
           }).join('') + '</ul>';
         };
         ventana('<h2 id="lg-vt">Avisa a las capitanas</h2><p class="lg-avisar-ya" role="status" id="lg-guardado"><b>' + (o.reabrir ? 'Falta avisar a alguna capitana' : 'Guardando el cambio…') + '</b><span>' +
@@ -2601,7 +2666,7 @@
           '<div id="lg-caps">' + lista(null) + '</div>' + botones('<button type="button" class="u-btn u-btn-accion" id="lg-hecho">Cerrar</button>'), function () {
           var marcadas = {}, avisado = false;
           (o.yaAvisadas || []).forEach(function (eq) { marcadas[eq] = 1; var c = vent.querySelector('[data-avisada="' + eq + '"]'); if (c) c.checked = true; });
-          vent.onclick = function (e) { var a = e.target.closest('[data-wa]'); if (a) { var eq = a.getAttribute('data-wa'), c = vent.querySelector('[data-avisada="' + eq + '"]'); if (c) { if (!c.checked) apuntar(eq, true); c.checked = true; marcadas[eq] = 1; } } };
+          vent.onclick = function (e) { var a = e.target.closest('[data-wa]'); if (a) { if (a.hasAttribute('data-copiar-msg')) copiarMsg(a.getAttribute('data-copiar-msg')); var eq = a.getAttribute('data-wa'), c = vent.querySelector('[data-avisada="' + eq + '"]'); if (c) { if (!c.checked) apuntar(eq, true); c.checked = true; marcadas[eq] = 1; } } };
           vent.onchange = function (e) { var c = e.target.closest('[data-avisada]'); if (c) { marcadas[c.getAttribute('data-avisada')] = c.checked ? 1 : 0; apuntar(c.getAttribute('data-avisada'), c.checked); } };
           T.leer(['CONTACTOS_CAPITANAS']).then(function () {
             var caja = vent.querySelector('#lg-caps');
