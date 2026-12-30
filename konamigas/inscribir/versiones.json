@@ -1,6 +1,24 @@
 {
-  "version": "5.51-1.8",
+  "version": "5.52-1.9",
   "versiones": [
+    {
+      "v": "5.52-1.9",
+      "fecha": "30/12/2026",
+      "novedades": [
+        "Si el código para entrar no se puede enviar, la pantalla lo dice y deja volver a intentarlo, con el WhatsApp de Konamigas a mano.",
+        "Las capitanas ven de un vistazo a cuántas jugadoras les falta algo para completar la inscripción y qué le falta a cada una.",
+        "En su Perfil, cada jugadora ve el nombre con el que sale en la web.",
+        "La ficha de cada partido en la web se lee de un vistazo en el móvil y se comparte con un botón, por WhatsApp, en historias o copiando el enlace.",
+        "Si la capitana es menor, su madre, padre o tutor decide al autorizarla si puede estar en el grupo de WhatsApp de capitanas; si no, los avisos van a la persona adulta del equipo.",
+        "En la ficha del equipo puedes cambiar ese permiso cuando te lo digan, apuntando quién lo ha dicho.",
+        "La web de Konamigas se abre en Competiciones, sin tener que entrar, y desde lo tuyo llegas a Competiciones e Inscripciones.",
+        "El staff tiene su propia web y su propio icono, Konamigas Staff, separados de lo de las jugadoras.",
+        "Tu perfil está más ordenado: el correo y los avisos, en una fila cada uno, y lo que casi nunca se usa, plegado.",
+        "Al volver a la app después de mucho rato, sigues dentro sin tener que entrar otra vez.",
+        "Cada equipo tiene una sola página, y si juegas en él puedes decir ahí si vas al partido y ver quién va.",
+        "Si tienes dos partidos a la vez, eliges a cuál vas una sola vez y el otro equipo lo ve."
+      ]
+    },
     {
       "v": "5.51-1.8",
       "fecha": "29/12/2026",
