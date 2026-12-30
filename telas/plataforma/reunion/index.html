@@ -9,7 +9,7 @@
 <!-- T0793 · La reunión en el iPad del cliente: sin cuenta, con el código de 4 cifras que sale en el Mac de Marta (o su QR, que
      trae el código en ?c=). Con el código bueno, el Catálogo para marcas (el mismo catalogo.js y catalogo.css de telas/catalogo/,
      y lo mismo que puede ver una marca: catalogo.datos() de la base) y el cliente se mueve libre por él; lo que mira se lo cuenta a
-     Marta (reunion_contar) y, si Marta le enseña una tela, se abre sola (reunion_estado, cada 2 s). Maqueta con el visto bueno de
+     Marta (reunion_contar) y, si Marta le propone una tela, le sale un aviso (reunion_estado, cada 2 s; T1173). Maqueta con el visto bueno de
      Javi (T0793). Las funciones, en clientes/telas/supabase/migrations/20261225150000_reunion_ipad.sql. -->
 <link rel="manifest" href="manifest.webmanifest?v=1">
 <link rel="apple-touch-icon" href="icono-180.png?v=1">
@@ -20,8 +20,8 @@
 <meta name="theme-color" content="#FAFAF7">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../../marca.css?v=684af6950d">
-<link rel="stylesheet" href="../../catalogo/catalogo.css?v=fb1236ad89">
-<link rel="stylesheet" href="reunion.css?v=6e6bf3d3b4">
+<link rel="stylesheet" href="../../catalogo/catalogo.css?v=9e4dd2566d">
+<link rel="stylesheet" href="reunion.css?v=372a887426">
 <script>
   window.KANBAN = {
     clave: 'telas-reunion',
@@ -57,12 +57,13 @@
 <div class="ca-velo" id="ca-velo" hidden></div>
 <aside class="ca-ficha" id="ca-ficha" hidden role="dialog" aria-modal="true" aria-labelledby="ca-ficha-titulo"></aside>
 <section class="ru-capa" id="ru-capa" role="dialog" aria-modal="true" aria-labelledby="ru-capa-titulo" hidden></section><!-- T1151: las telas que ha marcado -->
-<script src="../montaje.js?v=515f3f0170"></script>
+<div class="ru-propuesta" id="ru-propuesta" role="status" hidden></div><!-- T1173: la tela que le propone Marta -->
+<script src="../montaje.js?v=ebb44cbd62"></script>
 <script src="../../ambientes/ambientes.js?v=2639d4607f"></script>
-<script src="../../catalogo/idioma.js?v=1b77eeef6a"></script>
-<script src="../../catalogo/catalogo.js?v=c923b8554e"></script>
-<script src="sin-red.js?v=fe1930691a"></script><!-- T0802: guardar la página y las fotos en el iPad -->
-<script src="sin-red-ipad.js?v=e5cc99fe16"></script>
-<script src="reunion.js?v=871526d336" data-supabase></script>
+<script src="../../catalogo/idioma.js?v=975bc40c09"></script>
+<script src="../../catalogo/catalogo.js?v=76983662d4"></script>
+<script src="sin-red.js?v=113b504d79"></script><!-- T0802: guardar la página y las fotos en el iPad -->
+<script src="sin-red-ipad.js?v=57d72813e4"></script>
+<script src="reunion.js?v=3f06119241" data-supabase></script>
 </body>
 </html>
