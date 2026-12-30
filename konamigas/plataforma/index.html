@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kvDZESreicZzfBkrr7aAM7s+d5UrKd4TBPXJA1UOCfU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bizkhbuahaqmxmlrdios.supabase.co wss://bizkhbuahaqmxmlrdios.supabase.co https://kkeiitpfuxvosmiehftd.supabase.co wss://kkeiitpfuxvosmiehftd.supabase.co https://wpjcdszlkzxbmqkqyjsn.supabase.co https://vguojgqeoaaowktbagbm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wHMzjYU624uyymGVwOak9tEpnuvcUZ1eePSZDn6fAN4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bizkhbuahaqmxmlrdios.supabase.co wss://bizkhbuahaqmxmlrdios.supabase.co https://kkeiitpfuxvosmiehftd.supabase.co wss://kkeiitpfuxvosmiehftd.supabase.co https://wpjcdszlkzxbmqkqyjsn.supabase.co https://vguojgqeoaaowktbagbm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Konamigas</title>
 <!-- T0394: la parte operativa de Konamigas sobre Supabase (clientes/konamigas/plataforma de utilo-apps), sin Apps Script: el
@@ -29,7 +29,9 @@
     marca: 'konamigas',
     nombreApp: 'Konamigas',
     entrada: 'KN_ENTRADA', // T1137: la entrada, con la cabecera de las webs y en tres idiomas
+    contacto: { whatsapp: '34613072544', correo: 'konamigasbarcelona@gmail.com' }, // T1171: a quién escribir
     disenoNuevo: true, // T1108: el diseño nuevo
+    web: 'jugadoras', // T1177: la de jugadoras (webs.js); la del staff, en staff/. Sin sesión, a Competiciones (direcciones.js)
     supabase: true
   };
 </script>
@@ -38,11 +40,12 @@
 <div class="kz"><div class="kz-caja kz-centro" role="status"><div class="u-carga"></div><p>Cargando…</p></div></div>
 <script src="../direcciones.js?v=5022bfeb30"></script>
 <script src="../cabecera.js?v=04c53ac5ea"></script>
-<script src="../entrada.js?v=ce19e0a674"></script>
-<script src="montaje.js?v=a471a0e780"></script>
+<script src="../entrada.js?v=98db84f25d"></script>
+<script src="montaje.js?v=a6c4d5000d"></script>
 <script src="../../kanban4/tablas.js?v=d62f86b397"></script>
 <script src="../../nucleo/supabase.js?v=f327ccd47b"></script>
 <script src="../../nucleo/acceso-supabase.js?v=a8f63ce399"></script>
+<script src="../webs.js?v=7a9b6f0188"></script>
 <script src="../camiseta.js?v=4f998b93af"></script>
 <script src="../../nucleo/nucleo.js?v=25c51fa190"></script>
 </body>

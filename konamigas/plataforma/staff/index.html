@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pZFIXOfJtSOxEFcxxI95Et3ibQ/Vdzv/LVRYFkfMLxA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://bizkhbuahaqmxmlrdios.supabase.co wss://bizkhbuahaqmxmlrdios.supabase.co https://kkeiitpfuxvosmiehftd.supabase.co wss://kkeiitpfuxvosmiehftd.supabase.co https://wpjcdszlkzxbmqkqyjsn.supabase.co https://vguojgqeoaaowktbagbm.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Konamigas Staff</title>
+<!-- T1177: la web del staff de Konamigas (árbitros, gestores y socias), con su dirección y su icono: app.konamigas.com/staff/
+     (web-dominio.js, «tambien» en clientes/konamigas/plataforma/config.json). Es la misma plataforma que la de jugadoras (la
+     carpeta de arriba): el mismo montaje.js y la misma sesión (KANBAN.clave); lo que sale en cada una lo dice ../../webs.js. -->
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="icono-180.png?v=1">
+<link rel="icon" href="icono-192.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Konamigas Staff">
+<meta name="theme-color" content="#FAFBFE">
+<link rel="stylesheet" href="../../marca.css?v=9a82518974">
+<link rel="stylesheet" href="../../cabecera.css?v=f2af1546aa">
+<link rel="stylesheet" href="../../../estilos/base.css?v=312821d363">
+<style>html, body { overscroll-behavior-x: none; }</style>
+<script>
+  window.KANBAN = {
+    clave: 'konamigas-plataforma', // la misma que la de jugadoras: se entra una vez en las dos
+    marca: 'konamigas',
+    nombreApp: 'Konamigas Staff',
+    contacto: { whatsapp: '34613072544', correo: 'konamigasbarcelona@gmail.com' }, // T1171: a quién escribir
+    disenoNuevo: true, // T1108: el diseño nuevo
+    web: 'staff', // T1177: la del staff (webs.js)
+    supabase: true
+  };
+</script>
+</head>
+<body class="u">
+<div class="kz"><div class="kz-caja kz-centro" role="status"><div class="u-carga"></div><p>Cargando…</p></div></div>
+<script src="../../direcciones.js?v=5022bfeb30"></script>
+<script src="../montaje.js?v=a6c4d5000d"></script>
+<script src="../../../kanban4/tablas.js?v=d62f86b397"></script>
+<script src="../../../nucleo/supabase.js?v=f327ccd47b"></script>
+<script src="../../../nucleo/acceso-supabase.js?v=a8f63ce399"></script>
+<script src="../../webs.js?v=7a9b6f0188"></script>
+<script src="../../camiseta.js?v=4f998b93af"></script>
+<script src="../../../nucleo/nucleo.js?v=25c51fa190"></script>
+</body>
+</html>
