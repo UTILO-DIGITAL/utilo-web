@@ -1,6 +1,19 @@
 {
-  "version": "5.52-1.9",
+  "version": "5.54-1.10",
   "versiones": [
+    {
+      "v": "5.54-1.10",
+      "fecha": "31/12/2026",
+      "novedades": [
+        "En la web de competiciones eliges tu liga por día y nivel, y ves de qué liga es cada partido.",
+        "Al compartir un partido por WhatsApp va una imagen con las dos camisetas y un texto para animar a venir.",
+        "Hoy te dice qué hacer primero y agrupa el resto por secciones, y el Resumen de Economía se lee entero en el móvil.",
+        "La página de inscripciones enseña qué noches tienen sitio y cuántas plazas quedan, y se puede elegir más de una antes de apuntar al equipo.",
+        "En tu equipo ves quién va al próximo partido, y puedes copiar un recordatorio para el grupo.",
+        "Si eres capitana, ves de un vistazo qué le falta a tu equipo: pagos, datos y sanciones.",
+        "Puedes buscar otros equipos y seguirlos para saber cuándo juegan y cómo quedan."
+      ]
+    },
     {
       "v": "5.52-1.9",
       "fecha": "30/12/2026",
