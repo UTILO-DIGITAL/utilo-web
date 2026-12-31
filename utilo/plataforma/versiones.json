@@ -1,6 +1,14 @@
 {
-  "version": "5.53-1.34.1",
+  "version": "5.54-1.35",
   "versiones": [
+    {
+      "v": "5.54-1.35",
+      "fecha": "31/12/2026",
+      "novedades": [
+        "Puedes marcar que el IVA de un gasto no lo recuperas, para que cuente entero en el beneficio.",
+        "Puedes apuntar lo que te devuelven de un gasto, entero o en parte, desde el propio gasto."
+      ]
+    },
     {
       "v": "5.53-1.34.1",
       "fecha": "31/12/2026",
