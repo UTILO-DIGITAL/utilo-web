@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../../mudanza.js?v=050d7bcab2"></script><!-- T1149: de utilo.digital a martacanela.com -->
 <title>Marta Canela · Reunión</title>
-<!-- T0793 · La reunión en el iPad del cliente: sin cuenta, con el código de 4 cifras que sale en el Mac de Marta (o su QR, que
-     trae el código en ?c=). Con el código bueno, el Catálogo para marcas (el mismo catalogo.js y catalogo.css de telas/catalogo/,
+<!-- T0793 · La reunión en el iPad del cliente: sin cuenta, con el código de 6 cifras que sale en el Mac de Marta (o su QR, que
+     trae una clave larga detrás del #; T1225). Con el código bueno, el Catálogo para marcas (el mismo catalogo.js y catalogo.css de telas/catalogo/,
      y lo mismo que puede ver una marca: catalogo.datos() de la base) y el cliente se mueve libre por él; lo que mira se lo cuenta a
      Marta (reunion_contar) y, si Marta le propone una tela, le sale un aviso (reunion_estado, cada 2 s; T1173). Maqueta con el visto bueno de
      Javi (T0793). Las funciones, en clientes/telas/supabase/migrations/20261225150000_reunion_ipad.sql. -->
@@ -21,7 +21,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="../../marca.css?v=684af6950d">
 <link rel="stylesheet" href="../../catalogo/catalogo.css?v=9e4dd2566d">
-<link rel="stylesheet" href="reunion.css?v=372a887426">
+<link rel="stylesheet" href="reunion.css?v=6658a364b5">
 <script>
   window.KANBAN = {
     clave: 'telas-reunion',
@@ -34,7 +34,9 @@
 <body class="ca ru-ipad">
 <div class="ru-arriba"><div class="ca-env">
   <header class="ca-cab ru-cab"><h1 class="ca-marca">Marta Canela</h1><p class="ru-con" id="ru-con" data-t="Reunión con Marta" hidden>Reunión con Marta</p><button class="ru-tuyas" id="ru-tuyas" type="button" hidden></button><div class="ca-idioma" role="group" aria-label="Idioma · Language"><button type="button" data-idioma="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" data-idioma="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div></header>
-</div></div>
+</div>
+<div class="ru-corte" id="ru-corte" hidden><div class="ca-env"><p role="status" data-t="Sin conexión. Puedes seguir mirando telas.">Sin conexión. Puedes seguir mirando telas.</p><button class="ca-boton" type="button" data-nuevo data-t="Empezar de nuevo">Empezar de nuevo</button></div></div><!-- T1225 -->
+</div>
 <div class="ca-barra" id="ca-barra" hidden><div class="ca-env">
   <div class="ca-filtros" id="ca-filtros" role="group" aria-label="Técnica" data-t-aria="Técnica"></div>
   <input id="ca-buscar" type="search" placeholder="Buscar color, lino, ikat…" aria-label="Buscar en el catálogo" data-t-placeholder="Buscar color, lino, ikat…" data-t-aria="Buscar en el catálogo" autocomplete="off">
@@ -43,7 +45,7 @@
 <main class="ca-env ca-principal" id="ca-principal" hidden></main>
 <section class="ru-codigo" id="ru-codigo" aria-labelledby="ru-codigo-titulo">
   <h2 id="ru-codigo-titulo" data-t="Escribe el código que sale en la pantalla de Marta">Escribe el código que sale en la pantalla de Marta</h2>
-  <div class="ru-cajas" id="ru-cajas" aria-live="polite"><span></span><span></span><span></span><span></span></div>
+  <div class="ru-cajas" id="ru-cajas" aria-live="polite"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <p class="ru-error" id="ru-error" role="alert" hidden></p>
   <div class="ru-teclado" id="ru-teclado">
     <button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button>
@@ -58,12 +60,15 @@
 <aside class="ca-ficha" id="ca-ficha" hidden role="dialog" aria-modal="true" aria-labelledby="ca-ficha-titulo"></aside>
 <section class="ru-capa" id="ru-capa" role="dialog" aria-modal="true" aria-labelledby="ru-capa-titulo" hidden></section><!-- T1151: las telas que ha marcado -->
 <div class="ru-propuesta" id="ru-propuesta" role="status" hidden></div><!-- T1173: la tela que le propone Marta -->
-<script src="../montaje.js?v=98a3ce645c"></script>
+<div class="ru-sigues" id="ru-sigues" role="dialog" aria-labelledby="ru-sigues-titulo" hidden><h2 id="ru-sigues-titulo" data-t="¿Sigues mirando?">¿Sigues mirando?</h2><p data-t="Si llegas ahora, empieza de nuevo y marca las telas que te gusten.">Si llegas ahora, empieza de nuevo y marca las telas que te gusten.</p>
+  <div><button class="ca-boton ca-principal-b" type="button" data-sigo data-t="Seguir mirando">Seguir mirando</button><button class="ca-boton" type="button" data-nuevo data-t="Empezar de nuevo">Empezar de nuevo</button></div></div><!-- T1225: sin conexión, tras un rato sin tocarlo -->
+<script src="../../../nucleo/bordes.js?v=8b6fb96ca0"></script><!-- T1243: sin el gesto de atrás y adelante -->
+<script src="../montaje.js?v=f1ef3ce7e1"></script>
 <script src="../../ambientes/ambientes.js?v=b9d3fb9fe3"></script>
-<script src="../../catalogo/idioma.js?v=975bc40c09"></script>
+<script src="../../catalogo/idioma.js?v=5c532757d3"></script>
 <script src="../../catalogo/catalogo.js?v=76983662d4"></script>
 <script src="sin-red.js?v=113b504d79"></script><!-- T0802: guardar la página y las fotos en el iPad -->
-<script src="sin-red-ipad.js?v=57d72813e4"></script>
-<script src="reunion.js?v=3f06119241" data-supabase></script>
+<script src="sin-red-ipad.js?v=4a2d332763"></script>
+<script src="reunion.js?v=7913633552" data-supabase></script>
 </body>
 </html>
