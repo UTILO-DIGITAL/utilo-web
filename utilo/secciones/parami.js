@@ -46,6 +46,10 @@
  * T1201 · Lo pendiente y lo que está en curso, arriba: en el móvil, En curso va justo detrás de lo que te espera. Las incidencias,
  * debajo de En curso y en una línea (la última y cuántas más) que se abre al tocarla; sin ninguna abierta, no hay bloque. El aviso
  * «Toca publicar» no sale entre ellas si ya está el bloque Por publicar. En curso, en filas juntas.
+ * T1229 · En el ordenador, a la izquierda lo que hace él (Lo primero, Atrasado, las entregas por cerrar, Por publicar y lo demás que le espera) y
+ * a la derecha lo que viene (Lo siguiente, En curso). Una atrasada lleva su pregunta y tres botones según cómo está: seguir (Bloqueada, con qué
+ * ha cambiado: mover_tarea), su sesión (En curso) o empezar una (En cola); otra fecha (cambiar_tarea, el deadline) y descartar. Una Bloqueada
+ * no es lo primero: va la última de Atrasado, desde el día de su fecha.
  * T0427: kanban.css se pide con la versión de esta sección: cambia con ella (las etiquetas de la Bandeja que saltan de línea).
  */
 (function () {
@@ -288,15 +292,15 @@
       .sort(function (a, b) { return dia(a.DEADLINE).localeCompare(dia(b.DEADLINE)) || String(a.ID).localeCompare(String(b.ID)); });
   }
 
-  /** T1102 · Lo atrasado: sus tareas abiertas con la fecha pasada, la que más arriba. Sin las hechas (Aprobada o cerradas), las
+  /** T1102 · Lo atrasado: sus tareas abiertas con la fecha pasada, la que más arriba (T1229: las Bloqueadas, al final y ya desde el día de su fecha). Sin las hechas (Aprobada o cerradas), las
    *  aplazadas (vuelven su día), las que esperan a otra persona (a esa le salen) ni lo que ya sale en Te espera o en Maquetas (vistas: { id: 1 }), que allí dice su fecha en rojo. */
   function atrasadas(filas, yo, hoy, vistas) {
     if (!yo) return [];
     hoy = hoy || hoyIso(); vistas = vistas || {};
     return (filas || []).filter(function (t) {
       var d = dia(t.DEADLINE);
-      return t.ASIGNADO === yo && d && d < hoy && !vistas[t.ID] && !(t.EN_MANOS_TIPO === 'persona' && t.EN_MANOS_DE && t.EN_MANOS_DE !== yo && t.ESTADO !== 'En curso') && ['Aprobada', 'Entregada', 'Descartada', 'Aplazada'].indexOf(t.ESTADO) < 0;
-    }).sort(function (a, b) { return dia(a.DEADLINE).localeCompare(dia(b.DEADLINE)) || String(a.ID).localeCompare(String(b.ID)); });
+      return t.ASIGNADO === yo && d && (d < hoy || (t.ESTADO === 'Bloqueada' && d === hoy)) && !vistas[t.ID] && !(t.EN_MANOS_TIPO === 'persona' && t.EN_MANOS_DE && t.EN_MANOS_DE !== yo && t.ESTADO !== 'En curso') && ['Aprobada', 'Entregada', 'Descartada', 'Aplazada'].indexOf(t.ESTADO) < 0;
+    }).sort(function (a, b) { return (a.ESTADO === 'Bloqueada') - (b.ESTADO === 'Bloqueada') || dia(a.DEADLINE).localeCompare(dia(b.DEADLINE)) || String(a.ID).localeCompare(String(b.ID)); });
   }
   /** T1102 · Lo primero que toca, una sola cosa: el primer bloque que tenga algo, en este orden, o ''.
    *  Delante, lo que tiene parado a alguien (un cliente con prisa, una pregunta o revisión, una maqueta); después, lo demás que te
@@ -409,6 +413,8 @@
     if (movil === undefined) movil = esMovil();
     return movil ? (web ? web[1] : '') : mac ? mac[1] : web ? web[1] : '';
   }
+  /** T1229 · Abre en la app de Claude (la del ordenador) una sesión nueva con la tarea ya escrita; '' si no es de Claude Code. */
+  function sesionNueva(t) { return !t || !t.ID || (t.HERRAMIENTA && t.HERRAMIENTA !== 'Claude Code') ? '' : 'claude://code/new?q=' + encodeURIComponent('Empieza la ' + t.ID); }
   /** T1195 · ¿Es un móvil o una tableta? (El iPad dice que es un Mac, pero con dedos.) */
   function esMovil() {
     var n = typeof navigator === 'undefined' ? {} : navigator, ua = String(n.userAgent || '');
@@ -425,8 +431,9 @@
   function prDe(docs) {
     var r = null;
     String(docs || '').split('\n').forEach(function (l) {
-      var m = /^\s*PR\b[^#\n]*#(\d+)\s*:?\s*(https?:\/\/\S+)/.exec(l);
-      if (m) r = { numero: Number(m[1]), url: m[2] };
+      // T1202: solo una PR de GitHub, y el número, el de su dirección (no el que ponga delante).
+      var m = /^\s*PR\b[^#\n]*#\d+\s*:?\s*(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/(\d+))(?![\w\/-])/.exec(l);
+      if (m) r = { numero: Number(m[2]), url: m[1] };
     });
     return r;
   }
@@ -511,7 +518,7 @@
   }
 
   var CALC = { porCerrar: porCerrar, listas: listas, resumenDe: resumenDe, porCliente: porCliente, tandaCuenta: tandaCuenta, tandaVa: tandaVa, comercialHoy: comercialHoy, siguiente: siguiente, porque: porque, zonaComun: zonaComun, LIMITES: LIMITES,
-    solicitudes: solicitudes, lanzar: lanzar, esperan: esperan, cuenta: cuenta, vuelveHoy: vuelveHoy, masTarde: masTarde, atajosDia: atajosDia, maquetas: maquetas, aplazadas: aplazadas, tocaba: tocaba, atajosAplazar: atajosAplazar, sesionDe: sesionDe, propuestaDe: propuestaDe, cambios: cambios, siguientes: siguientes, avisos: avisos, atrasadas: atrasadas, primero: primero, vencio: vencio, enCurso: enCurso, resumen: resumen, prDe: prDe, pedidoDe: pedidoDe, hace: hace, diasEntre: diasEntre, hoyIso: hoyIso,
+    solicitudes: solicitudes, lanzar: lanzar, esperan: esperan, cuenta: cuenta, vuelveHoy: vuelveHoy, masTarde: masTarde, atajosDia: atajosDia, maquetas: maquetas, aplazadas: aplazadas, tocaba: tocaba, atajosAplazar: atajosAplazar, sesionDe: sesionDe, sesionNueva: sesionNueva, propuestaDe: propuestaDe, cambios: cambios, siguientes: siguientes, avisos: avisos, atrasadas: atrasadas, primero: primero, vencio: vencio, enCurso: enCurso, resumen: resumen, prDe: prDe, pedidoDe: pedidoDe, hace: hace, diasEntre: diasEntre, hoyIso: hoyIso,
     incidencias: incidencias, veces: veces, enlaceDe: enlaceDe, etiquetaGithub: etiquetaGithub, conAviso: conAviso, loArregla: loArregla, aunNo: aunNo, conGithub: conGithub };
   if (typeof window === 'undefined' || !window.UN) { if (typeof module !== 'undefined') module.exports = CALC; return; }
 
@@ -530,6 +537,7 @@
   // T0924 · Los iconos de las Aplazadas que vuelven: un reloj (cuándo), la cola, el calendario y descartar.
   var ICO_RELOJ = '<svg class="u-icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var ICO_COLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l3 3-3 3"/></svg>';
+  var ICO_SEGUIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var ICO_CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   var ICO_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   // T1154 · Los botones de una tarjeta: la ficha, dejarla para mañana y para otro día (ICO_CAL).
@@ -669,7 +677,7 @@
         if (tarde) dentro += '<span class="pm-meta"><span class="pm-dl vencida">' + tarde + '</span></span>';
         return '<li class="pm-c ' + clase + (ses ? ' con-ses' : '') + '" data-tarjeta="' + texto(t.ID) + '"' + (/data-desliza-boton/.test(despues || '') ? ' data-desliza="Mañana"' : '') + '>' +
           (ses ? '<a class="pm-ses" ' + irSesion(ses) + ' title="Abrir su sesión en Claude" aria-label="Abrir la sesión de ' + texto(t.ID) + ' en Claude">' + ICO_SESION + '</a>' : '') +
-          '<a class="pm-t" href="' + ficha(t) + '" data-sx="TABLERO">' +
+          '<a class="pm-t" href="' + ficha(t) + '" data-sx="TABLERO" data-encima>' +
           '<span class="pm-top"><span class="pm-id">' + texto(t.ID) + '</span>' +
             (t.ENTREGA_CORTA ? '<span class="pm-ent">' + texto(t.ENTREGA_CORTA) + '</span>' : '') +
             (varias ? '<span class="pm-ini">' + texto((ini && ini.NOMBRE) || t.INICIATIVA) + '</span>' : '') + '</span>' +
@@ -680,10 +688,54 @@
       function acciones(t, fuera) {
         var id = texto(t.ID), no = enviando[t.ID] ? ' disabled' : '';
         return '<div class="u-accs">' + (fuera ? '<a class="u-acc" href="' + texto(fuera.url) + '" target="_blank" rel="noopener" aria-label="' + texto(fuera.que) + '">' + ICO_FUERA + texto(fuera.txt) + '</a>' : '') +
-          '<a class="u-acc" href="' + ficha(t) + '" data-sx="TABLERO" aria-label="Abrir la ficha de ' + id + '">' + ICO_FICHA + 'Ficha</a>' +
+          '<a class="u-acc" href="' + ficha(t) + '" data-sx="TABLERO" data-encima aria-label="Abrir la ficha de ' + id + '">' + ICO_FICHA + 'Ficha</a>' +
           '<button type="button" class="u-acc" data-desliza-boton data-manana="' + id + '"' + no + ' aria-label="Dejar ' + id + ' para mañana">' + ICO_MANANA + 'Mañana</button>' +
           '<button type="button" class="u-acc" data-otro-dia="' + id + '"' + no + ' aria-label="Dejar ' + id + ' para otro día">' + ICO_CAL + 'Otro día</button></div>';
       }
+      /** T0924, T1229 · Los tres botones de una tarea que hay que decidir (una Aplazada que vuelve, una atrasada) y la caja que abren.
+       *  o: pregunta; primero, el primer botón ('cola', 'seguir' o su HTML); fecha, la pregunta del día; dias, los atajos; guardar. */
+      function mandos(t, o) {
+        var id = String(t.ID), modo = aplazar[id] || '', ocupado = !!enviando[id], manana = atajosDia(hoyIso())[0].el;
+        var boton = function (que, ico, txt) {
+          return '<button type="button" class="u-btn pm-apl-b" data-apl="' + que + '" data-id="' + texto(id) + '" aria-pressed="' + (modo === que ? 'true' : 'false') + '"' +
+            (ocupado ? ' disabled' : '') + '>' + ico + '<span>' + texto(txt) + '</span></button>';
+        };
+        var despues = '<div class="pm-apl">' +
+          '<p class="pm-apl-pre">' + texto(o.pregunta) + '</p>' +
+          '<div class="pm-apl-bs">' + (o.primero === 'cola' ? boton('cola', ICO_COLA, ocupado && !modo ? 'Moviendo…' : 'A la cola') : o.primero === 'seguir' ? boton('seguir', ICO_SEGUIR, 'Seguir') : o.primero || '') + boton('fecha', ICO_CAL, 'Otra fecha') + boton('descartar', ICO_X, 'Descartar') + '</div>';
+        if (modo === 'fecha') {
+          despues += '<div class="pm-apl-caja"><p class="pm-apl-lab">' + texto(o.fecha) + '</p><div class="pm-apl-dias">' + o.dias.map(function (a) {
+            return '<button type="button" class="pm-apl-dia" data-apl-el="' + a.el + '" data-id="' + texto(id) + '"' + (ocupado ? ' disabled' : '') + '>' + texto(a.txt) + '<small>' + texto(diaCorto(a.el)) + '</small></button>';
+          }).join('') + '<button type="button" class="pm-apl-dia" data-apl-otro="' + texto(id) + '" aria-pressed="' + (aplazar[id + '_otro'] ? 'true' : 'false') + '"' + (ocupado ? ' disabled' : '') + '>Otro día<small>en el calendario</small></button></div>' +
+            (aplazar[id + '_otro'] ? '<form class="pm-apl-otro" data-apl-form="fecha" data-id="' + texto(id) + '"><label class="u-oculto" for="pm-f-' + texto(id) + '">Nueva fecha para volver a mirar ' + texto(id) + '</label>' +
+              '<input id="pm-f-' + texto(id) + '" type="date" min="' + manana + '" value="' + texto(borrador['f' + id] || '') + '"' + (ocupado ? ' disabled' : '') + '>' +
+              '<button class="u-btn" type="submit"' + (ocupado ? ' disabled' : '') + '>' + (ocupado ? 'Guardando…' : o.guardar) + '</button></form>' : '') + '</div>';
+        }
+        if (modo === 'seguir') {
+          despues += '<form class="pm-apl-caja" data-apl-form="seguir" data-id="' + texto(id) + '"><label class="pm-apl-lab" for="pm-r-' + texto(id) + '">¿Qué ha cambiado?</label>' +
+            '<textarea id="pm-r-' + texto(id) + '" rows="2" placeholder="Lo que te han dicho o lo que ha llegado"' + (ocupado ? ' disabled' : '') + '>' + texto(borrador[id] || '') + '</textarea>' +
+            '<div class="pm-apl-fin"><button type="button" class="u-btn u-btn-texto" data-apl="seguir" data-id="' + texto(id) + '">Cancelar</button>' +
+            '<button class="u-btn" type="submit"' + (ocupado ? ' disabled' : '') + '>' + (ocupado ? 'Moviendo…' : 'A la cola') + '</button></div></form>';
+        }
+        if (modo === 'descartar') {
+          despues += '<form class="pm-apl-caja" data-apl-form="descartar" data-id="' + texto(id) + '"><label class="pm-apl-lab" for="pm-r-' + texto(id) + '">¿Por qué ya no se hace?</label>' +
+            '<div class="pm-apl-motivos">' + MOTIVOS_DESCARTE.map(function (m) { return '<button type="button" class="pm-chip" data-apl-motivo="' + texto(m) + '" data-id="' + texto(id) + '"' + (ocupado ? ' disabled' : '') + '>' + texto(m) + '</button>'; }).join('') + '</div>' +
+            '<textarea id="pm-r-' + texto(id) + '" rows="2" placeholder="O escríbelo con tus palabras"' + (ocupado ? ' disabled' : '') + '>' + texto(borrador[id] || '') + '</textarea>' +
+            '<div class="pm-apl-fin"><button type="button" class="u-btn u-btn-texto" data-apl="descartar" data-id="' + texto(id) + '">Cancelar</button>' +
+            '<button class="u-btn pm-apl-desc" type="submit"' + (ocupado ? ' disabled' : '') + '>' + (ocupado ? 'Descartando…' : 'Descartar ' + texto(id)) + '</button></div></form>';
+        }
+        return despues + '</div>';
+      }
+      /** T1229 · Una atrasada, con su pregunta según cómo está: nunca sale sin algo que hacer con ella. */
+      function mandosTarde(t, hoy) {
+        var ses = sesionDe(t), bl = t.ESTADO === 'Bloqueada', cola = t.ESTADO === 'En cola', nueva = cola && !esMovil() ? sesionNueva(t) : '';
+        var ir = function (url, txt, ico) { return '<a class="u-btn pm-apl-b" ' + irSesion(url) + '>' + (ico || ICO_SESION) + '<span>' + txt + '</span></a>'; };
+        var abrirFicha = '<a class="u-btn pm-apl-b" href="' + ficha(t) + '" data-sx="TABLERO" data-encima>' + ICO_FICHA + '<span>Su ficha</span></a>';
+        return mandos(t, { pregunta: bl ? '¿Ya se puede seguir?' : cola ? '¿La empezamos?' : t.ESTADO === 'Esperando' ? 'Espera a otra tarea. ¿Qué hacemos con ella?' : '¿Cómo seguimos?',
+          primero: bl ? 'seguir' : nueva ? ir(nueva, 'Empezar', ICO_SEGUIR) : ses ? ir(ses, 'Su sesión') : abrirFicha,
+          fecha: bl ? '¿Cuándo vuelves a preguntar?' : '¿Para cuándo la dejamos?', dias: atajosDia(hoy), guardar: 'Cambiar' });
+      }
+
       /** T0933 · «La dejaste para hoy», con su nota. */
       function notaDeHoy(t) { return '<span class="pm-q">' + texto(t.REVISAR_LUEGO_POR ? 'La dejaste para hoy: «' + t.REVISAR_LUEGO_POR + '».' : 'La dejaste para hoy.') + '</span>'; }
 
@@ -701,7 +753,7 @@
         var a = aprob[String(t.ID)] || {};
         if (a.paso === 'mirando') return 'Mirando la PR…';
         if (a.paso === 'aprobando') return 'Aprobando…';
-        if (a.paso === 'confirmar') return a.pr ? '¿Fusionar la PR #' + a.pr + '? Sí' : '¿Aprobarla? Sí';
+        if (a.paso === 'confirmar') return a.vistas && a.vistas.length > 1 ? '¿Fusionar sus ' + a.vistas.length + ' PR? Sí' : a.pr ? '¿Fusionar la PR ' + a.pr + '? Sí' : '¿Aprobarla? Sí';
         return prDe(t.DOCUMENTOS_RELEVANTES) ? 'Aprobar y fusionar' : 'Aprobar';
       }
 
@@ -772,7 +824,7 @@
         return porCliente(ts).map(function (g) {
           var ini = ctx.tablas.fila(TI, g.ini);
           return plegable(clave + g.ini, (ini && ini.NOMBRE) || g.ini || 'Sin iniciativa', g.ts.length, '<ul>' + g.ts.map(function (t) {
-            return '<li><a href="' + ficha(t) + '" data-sx="TABLERO">' + texto(t.TITULO) + '</a></li>'; }).join('') + '</ul>', abre);
+            return '<li><a href="' + ficha(t) + '" data-sx="TABLERO" data-encima>' + texto(t.TITULO) + '</a></li>'; }).join('') + '</ul>', abre);
         }).join('');
       }
       /** Quien lleva una iniciativa (responsable o admin) cierra sus entregas: como en Entregas; la base lo vuelve a mirar. */
@@ -831,7 +883,7 @@
           cifra('pm-sig', r.enCola, 'en tu cola', r.autonomas ? uno(r.autonomas, 'autónoma', 'autónomas') : '') + '</div>';
         if (lanzarId) h += '<div class="pm-lanzar" role="status"><p><b>' + texto(lanzarId) + '</b> vuelve a la cola y es autónoma. Para que el agente la haga ya, ' +
           'pulsa «Que lo haga Claude» en su ficha; si no, espera a que alguien la empiece.</p>' +
-          '<div class="pm-lanzar-b"><a class="u-btn" href="?s=tablero&amp;t=' + encodeURIComponent(lanzarId) + '" data-sx="TABLERO">Abrir la ficha</a>' +
+          '<div class="pm-lanzar-b"><a class="u-btn" href="?s=tablero&amp;t=' + encodeURIComponent(lanzarId) + '" data-sx="TABLERO" data-encima>Abrir la ficha</a>' +
           '<button type="button" class="u-btn u-btn-texto" data-lanzar-no>Ahora no</button></div></div>';
 
         // T0412 · Las solicitudes de los clientes, delante: lo que pide un cliente lleva su tiempo esperando.
@@ -853,8 +905,8 @@
             (cuanto ? '<span class="pm-hace">' + texto(cuanto) + '</span>' : '') + '</span>' +
             (pedido ? '<span class="pm-q">' + texto(pedido.length > 160 ? pedido.slice(0, 159).replace(/\s+\S*$/, '') + '…' : pedido) + '</span>' : '');
           var despues = '<div class="pm-acc">' + (t.AUTONOMA
-            ? '<a class="u-btn" href="' + ficha(t) + '" data-sx="TABLERO">Que lo rehaga Claude</a>'
-            : '<a class="u-btn" href="' + ficha(t) + '" data-sx="TABLERO">Abrir la ficha</a><span class="pm-orden">En una sesión: /empezar ' + texto(t.ID) + '</span>') + '</div>';
+            ? '<a class="u-btn" href="' + ficha(t) + '" data-sx="TABLERO" data-encima>Que lo rehaga Claude</a>'
+            : '<a class="u-btn" href="' + ficha(t) + '" data-sx="TABLERO" data-encima>Abrir la ficha</a><span class="pm-orden">En una sesión: /empezar ' + texto(t.ID) + '</span>') + '</div>';
           return tarjeta(t, 's-pr', dentro, despues, varias);
         });
         // T0924 · Las Aplazadas que ya toca volver a mirar, en su propio apartado de Te espera: cuándo tocaba, por qué se
@@ -866,29 +918,7 @@
           var dentro = '<span class="pm-apl-cuando' + (hoyToca ? '' : ' tarde') + '">' + ICO_RELOJ + '<b>' + texto(cuando) + '</b>' +
               (desde ? '<span>· aplazada ' + texto(desde.replace(/^desde /, 'hace ').replace(/^hace ayer$/, 'ayer')) + '</span>' : '') + '</span>' +
             (t.MOTIVO ? '<span class="pm-apl-por">' + texto(String(t.MOTIVO).length > 160 ? String(t.MOTIVO).slice(0, 159).replace(/\s+\S*$/, '') + '…' : t.MOTIVO) + '</span>' : '');
-          var boton = function (que, ico, txt) {
-            return '<button type="button" class="u-btn pm-apl-b" data-apl="' + que + '" data-id="' + texto(id) + '" aria-pressed="' + (modo === que ? 'true' : 'false') + '"' +
-              (ocupado ? ' disabled' : '') + '>' + ico + '<span>' + texto(txt) + '</span></button>';
-          };
-          var despues = '<div class="pm-apl">' +
-            '<p class="pm-apl-pre">¿Qué hacemos con ella?</p>' +
-            '<div class="pm-apl-bs">' + boton('cola', ICO_COLA, ocupado && !modo ? 'Moviendo…' : 'A la cola') + boton('fecha', ICO_CAL, 'Otra fecha') + boton('descartar', ICO_X, 'Descartar') + '</div>';
-          if (modo === 'fecha') {
-            despues += '<div class="pm-apl-caja"><p class="pm-apl-lab">¿Cuándo la vuelves a mirar?</p><div class="pm-apl-dias">' + atajosAplazar(hoy).map(function (a) {
-              return '<button type="button" class="pm-apl-dia" data-apl-el="' + a.el + '" data-id="' + texto(id) + '"' + (ocupado ? ' disabled' : '') + '>' + texto(a.txt) + '<small>' + texto(diaCorto(a.el)) + '</small></button>';
-            }).join('') + '<button type="button" class="pm-apl-dia" data-apl-otro="' + texto(id) + '" aria-pressed="' + (aplazar[id + '_otro'] ? 'true' : 'false') + '"' + (ocupado ? ' disabled' : '') + '>Otro día<small>en el calendario</small></button></div>' +
-              (aplazar[id + '_otro'] ? '<form class="pm-apl-otro" data-apl-form="fecha" data-id="' + texto(id) + '"><label class="u-oculto" for="pm-f-' + texto(id) + '">Nueva fecha para volver a mirar ' + texto(id) + '</label>' +
-                '<input id="pm-f-' + texto(id) + '" type="date" min="' + manana + '" value="' + texto(borrador['f' + id] || '') + '"' + (ocupado ? ' disabled' : '') + '>' +
-                '<button class="u-btn" type="submit"' + (ocupado ? ' disabled' : '') + '>' + (ocupado ? 'Aplazando…' : 'Aplazar') + '</button></form>' : '') + '</div>';
-          }
-          if (modo === 'descartar') {
-            despues += '<form class="pm-apl-caja" data-apl-form="descartar" data-id="' + texto(id) + '"><label class="pm-apl-lab" for="pm-r-' + texto(id) + '">¿Por qué ya no se hace?</label>' +
-              '<div class="pm-apl-motivos">' + MOTIVOS_DESCARTE.map(function (m) { return '<button type="button" class="pm-chip" data-apl-motivo="' + texto(m) + '" data-id="' + texto(id) + '"' + (ocupado ? ' disabled' : '') + '>' + texto(m) + '</button>'; }).join('') + '</div>' +
-              '<textarea id="pm-r-' + texto(id) + '" rows="2" placeholder="O escríbelo con tus palabras"' + (ocupado ? ' disabled' : '') + '>' + texto(borrador[id] || '') + '</textarea>' +
-              '<div class="pm-apl-fin"><button type="button" class="u-btn u-btn-texto" data-apl="descartar" data-id="' + texto(id) + '">Cancelar</button>' +
-              '<button class="u-btn pm-apl-desc" type="submit"' + (ocupado ? ' disabled' : '') + '>' + (ocupado ? 'Descartando…' : 'Descartar ' + texto(id)) + '</button></div></form>';
-          }
-          return tarjeta(t, 's-pr', dentro, despues + '</div>', varias);
+          return tarjeta(t, 's-pr', dentro, mandos(t, { pregunta: '¿Qué hacemos con ella?', primero: 'cola', fecha: '¿Cuándo la vuelves a mirar?', dias: atajosAplazar(hoy), guardar: 'Aplazar' }), varias);
         });
         var nEs = es.length + ss.length + cp.length + ap.length;
         var lEsperan = es.map(function (t) {
@@ -972,7 +1002,8 @@
             (t.AUTONOMA ? ICO_AUTO : '') + // T0319: el robot de la tarjeta del tablero, no una etiqueta más
             '<span class="u-chip" title="Prioridad">' + texto(t.P) + '</span>' + (t.T ? '<span class="u-chip" title="Tamaño">' + texto(t.T) + '</span>' : '') +
             (t.HERRAMIENTA ? '<span class="u-chip pm-herr">' + texto(t.HERRAMIENTA) + '</span>' : '<span class="u-chip pm-sin">Sin herramienta</span>') + '</span>' +
-            '<span class="pm-por">' + texto(p.porque) + '</span>', '', varias);
+            '<span class="pm-por">' + texto(p.porque) + '</span>',
+            esMovil() || !sesionNueva(t) ? '' : '<div class="pm-acc"><a class="u-btn" ' + irSesion(sesionNueva(t)) + '>' + ICO_SEGUIR + 'Empezar</a></div>', varias);
         };
         // T0448 · Comercial: tus próximos pasos de hoy y los vencidos, solo si hay.
         var cm = COMERCIAL ? comercialHoy(ctx.tablas.filas(TN), yo, hoy) : [];
@@ -989,12 +1020,13 @@
           var cmTarde = cm.filter(function (n) { return dia(n.FECHA_PROXIMO) < hoy; });
           cm = cm.filter(function (n) { return dia(n.FECHA_PROXIMO) >= hoy; });
           var lAtrasadas = at.map(function (t) {
-            return tarjeta(t, 's-bl', '<span class="pm-meta"><span class="pm-dl vencida">' + vencio(t.DEADLINE, hoy) + '</span><span>' + texto(t.ESTADO) + '</span>' +
-              (t.EMPLEADO ? '<span>la lleva ' + texto(deQuien(t)) + '</span>' : '') + '</span>', '', varias);
+            return tarjeta(t, 's-bl', '<span class="pm-meta"><span class="pm-dl vencida">' + (vencio(t.DEADLINE, hoy) || 'Toca hoy') + '</span><span>' + texto(t.ESTADO) + '</span>' +
+              (t.EMPLEADO ? '<span>la lleva ' + texto(deQuien(t)) + '</span>' : '') + '</span>' +
+              (t.ESTADO === 'Bloqueada' && (t.MOTIVO || t.MOTIVO_BLOQUEO) ? '<span class="pm-apl-por">' + texto(t.MOTIVO || t.MOTIVO_BLOQUEO) + '</span>' : ''), mandosTarde(t, hoy), varias);
           }), lNegocios = cmTarde.map(negocio);
           var cual = primero({ urgentes: ss.filter(function (x) { return x.URGENTE; }).length, esperan: es.length, maquetas: mq.length, solicitudes: ss.length, cambios: cp.length,
             maquetaHoy: mq.length && vuelveHoy(mq[0], hoy), esperaHoy: es.length && vuelveHoy(es[0], hoy),
-            aplazadas: ap.length, atrasadas: at.length, comercial: lNegocios.length, ahora: sg.ahora.length });
+            aplazadas: ap.length, atrasadas: at.filter(function (t) { return t.ESTADO !== 'Bloqueada'; }).length, comercial: lNegocios.length, ahora: sg.ahora.length });
           var de = { urgentes: lSols, esperan: lEsperan, maquetas: lMaquetas, solicitudes: lSols, cambios: lCambios, aplazadas: lAplazadas, atrasadas: lAtrasadas, comercial: lNegocios };
           var una = cual === 'ahora' ? propuesta(sg.ahora.shift()) : cual ? de[cual].shift() : '';
           var lTe = lSols.concat(lCambios, lEsperan), quedan = lTe.length + lAplazadas.length, tarde2 = lAtrasadas.concat(lNegocios);
@@ -1002,16 +1034,17 @@
           izq = bloque('pm-primero', 'Lo primero', 0, una ? '<ul class="pm-l">' + una + '</ul>' : '<div class="pm-libre">' + ICO_BIEN + '<p><b>Nada te espera.</b> Ni tienes nada atrasado.</p></div>') +
             (movil ? htmlListas(fs) : '') +
             (tarde2.length ? bloque('pm-atrasado', 'Atrasado', tarde2.length, '<ul class="pm-l">' + tarde2.join('') + '</ul>', ' pm-avisos') : '') +
+            (movil ? '' : htmlListas(fs) + tanda) + // T1229: lo que hace él, a la izquierda
             (quedan ? bloque('pm-espera', 'También te esperan', quedan, (lTe.length ? '<ul class="pm-l">' + lTe.join('') + '</ul>' : '') +
               (lAplazadas.length ? '<h3 class="pm-h3 pm-apl-h">Aplazadas que vuelven <span class="pm-n">' + lAplazadas.length + '</span></h3><ul class="pm-l">' + lAplazadas.join('') + '</ul>' : '')) : '') +
             (lMaquetas.length ? bloque('pm-maquetas', 'Maquetas para ver', lMaquetas.length, '<ul class="pm-l">' + lMaquetas.join('') + '</ul>') : '') + izq;
         }
         if (ar.length) izq += bloque('pm-arregla', 'Lo arregla Claude', 0, '<ul class="pm-arr">' + ar.map(function (t) {
-          return '<li data-tarjeta="' + texto(t.ID) + '"><a href="' + ficha(t) + '" data-sx="TABLERO"><b>' + texto(t.ID + ' ' + t.TITULO) + '</b><span>' + texto(loArregla(t, GH[t.ID])) + '</span></a></li>';
+          return '<li data-tarjeta="' + texto(t.ID) + '"><a href="' + ficha(t) + '" data-sx="TABLERO" data-encima><b>' + texto(t.ID + ' ' + t.TITULO) + '</b><span>' + texto(loArregla(t, GH[t.ID])) + '</span></a></li>';
         }).join('') + '</ul>');
         // T1193 · Una fila por propuesta: la tarea y qué acerca. Sin hueco, se dice en una línea y salen igual.
         var filaSig = function (p) {
-          return '<li><a class="pc-f" href="' + ficha(p.t) + '" data-sx="TABLERO"><span><b>' + texto(p.t.TITULO) + (p.t.AUTONOMA ? ' ' + ICO_AUTO : '') + '</b><span class="pc-s">' + texto(p.t.ID + ' · ' + p.porque) + '</span></span>' + ICO_SIGUE + '</a></li>';
+          return '<li><a class="pc-f" href="' + ficha(p.t) + '" data-sx="TABLERO" data-encima><span><b>' + texto(p.t.TITULO) + (p.t.AUTONOMA ? ' ' + ICO_AUTO : '') + '</b><span class="pc-s">' + texto(p.t.ID + ' · ' + p.porque) + '</span></span>' + ICO_SIGUE + '</a></li>';
         };
         var cuerpoSig;
         if (!r.enCola) cuerpoSig = '<p class="pm-vacio">No tienes nada en cola.</p>';
@@ -1022,7 +1055,7 @@
           else if (sg.despues.length) cuerpoSig += '<p class="pm-vacio">Todo lo de tu cola choca con algo que ya está abierto: mira abajo con qué.</p>';
           else cuerpoSig += '<p class="pm-vacio">Nada de tu cola se puede empezar todavía.</p>';
           if (sg.despues.length) cuerpoSig += '<h3 class="pm-h3">Después, en serie</h3><ul class="pm-serie">' + sg.despues.map(function (d) {
-            return '<li><a href="' + ficha(d.t) + '" data-sx="TABLERO"><b>' + texto(d.t.ID) + '</b> ' + texto(d.t.TITULO) + '</a>' +
+            return '<li><a href="' + ficha(d.t) + '" data-sx="TABLERO" data-encima><b>' + texto(d.t.ID) + '</b> ' + texto(d.t.TITULO) + '</a>' +
               '<span>Cuando acabe ' + texto(d.tras.ID) + ': las dos tocan ' + texto(d.zona) + '.</span></li>';
           }).join('') + '</ul>';
           cuerpoSig += '<a class="pm-mas" href="?s=tablero" data-sx="TABLERO">Ver toda tu cola en Tareas (' + r.enCola + ')</a>';
@@ -1037,9 +1070,9 @@
             (t.EMPLEADO ? '<span>la lleva ' + texto(deQuien(t)) + '</span>' : '') +
             (dl ? '<span class="pm-dl' + (q <= 7 ? ' pronto' : '') + '">para el ' + fechaEs(dl) + '</span>' : '') + '</span>', '', varias);
         }).join('') + '</ul>' : '<p class="pm-vacio">' + ((NUEVO ? at : av).length ? 'Nada más en curso.' : 'No tienes nada en curso.') + '</p>');
-        // T1076 · Por publicar: en el móvil, después; en el ordenador, arriba de la segunda columna. T1193: y las entregas por cerrar.
+        // T1076 · Por publicar: en el móvil, después; en el ordenador, en la primera columna (T1229). T1193: y las entregas por cerrar.
         if (esEstrecha()) izq = (NUEVO ? '' : htmlListas(fs)) + izq + hCurso + hInc + tanda;
-        else cen = htmlListas(fs) + tanda + cen;
+        else if (!NUEVO) cen = htmlListas(fs) + tanda + cen;
         if (av.length && !NUEVO) der += bloque('pm-avisos', 'Avisos', av.length, '<ul class="pm-l">' + av.map(function (t) {
           var n = diasEntre(dia(t.DEADLINE), hoy);
           return tarjeta(t, 's-bl', '<span class="pm-meta"><span class="pm-dl vencida">Deadline el ' + fechaEs(t.DEADLINE) + ' · ' +
@@ -1050,7 +1083,7 @@
         var mt = masTarde(fs, yo, hoy);
         if (mt.length) der += '<section class="pm-b tb-luego" id="pm-tarde"><button type="button" class="tb-luego-h" data-tarde aria-expanded="' + TARDE_VER + '">Más tarde <span class="n">' + mt.length + '</span><svg class="u-icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
           (TARDE_VER ? '<ul class="pm-tarde-l">' + mt.map(function (t) {
-            return '<li data-tarjeta="' + texto(t.ID) + '"><a href="' + ficha(t) + '" data-sx="TABLERO"><b>Vuelve el ' + texto(diaLargo(t.REVISAR_LUEGO)) + '</b><span>' + texto(t.ID + ' ' + t.TITULO) + '</span>' +
+            return '<li data-tarjeta="' + texto(t.ID) + '"><a href="' + ficha(t) + '" data-sx="TABLERO" data-encima><b>Vuelve el ' + texto(diaLargo(t.REVISAR_LUEGO)) + '</b><span>' + texto(t.ID + ' ' + t.TITULO) + '</span>' +
               (t.REVISAR_LUEGO_POR ? '<span>«' + texto(t.REVISAR_LUEGO_POR) + '»</span>' : '') + '</a>' +
               '<button type="button" class="u-acc u-acc-fila" data-traer="' + texto(t.ID) + '"' + (enviando[t.ID] ? ' disabled' : '') + ' aria-label="Traer ya ' + texto(t.ID) + '">Traerla ya</button></li>';
           }).join('') + '</ul>' : '') + '</section>';
@@ -1224,14 +1257,15 @@
               r = r || {};
               if (!r.puede) { delete aprob[id]; if (ctx.abierta()) ctx.aviso('Aún no se puede aprobar ' + id + ': ' + (r.motivos || []).join('; ') + '.'); return; }
               var abiertas = (r.prs || []).filter(function (p) { return p.estado === 'abierta'; });
-              aprob[id] = { paso: 'confirmar', pr: abiertas.length === 1 ? abiertas[0].numero : 0 };
+              aprob[id] = { paso: 'confirmar', vistas: abiertas.map(function (p) { return { url: p.url, sha: p.sha }; }),
+                pr: abiertas.length === 1 ? (abiertas[0].repo && abiertas[0].repo !== 'utilo-apps' ? 'de ' + abiertas[0].repo + ' ' : '') + '#' + abiertas[0].numero : '' };
             }, function (e) {
               var por = /^No se puede aprobar T\d+: (.*?)\.?$/.exec(String(e.message).replace(/^\w+:\s*/, ''));
               fallo(por ? '' : 'No se ha podido mirar la PR: ')(por ? { message: 'Aún no se puede aprobar ' + id + ': ' + por[1] + '.' } : e);
             }).then(function () { if (ctx.abierta()) pintar(); });
           }
-          aprob[id] = { paso: 'aprobando', pr: a.pr }; pintar();
-          return ctx.llamar('aprobar', [{ tarea: id, probar: false }]).then(function (r) {
+          aprob[id] = { paso: 'aprobando', pr: a.pr, vistas: a.vistas }; pintar();
+          return ctx.llamar('aprobar', [{ tarea: id, probar: false, vistas: a.vistas }]).then(function (r) {
             r = r || {};
             var n = r.fusionadas || 0;
             return hecho(id + ' aprobada' + (n ? ' y ' + (n === 1 ? 'su PR, fusionada' : 'sus ' + n + ' PR, fusionadas') : '') + '. Su sesión hace los pasos finales sola.' +
@@ -1256,13 +1290,17 @@
         if (que === 'fecha' && !valor) { if (caja) caja.focus(); ctx.aviso('Elige el día en que se vuelve a mirar.'); return; }
         if (que === 'fecha' && valor <= hoyIso()) { if (caja) caja.focus(); ctx.aviso('La nueva fecha es a partir de mañana.'); return; }
         if (que === 'descartar' && !valor) { if (caja) caja.focus(); ctx.aviso('Escribe por qué ya no se hace.'); return; }
+        if (que === 'seguir' && !valor) { if (caja) caja.focus(); ctx.aviso('Escribe qué ha cambiado, en una línea.'); return; }
         enviando[id] = true; pintar();
-        var p = que === 'fecha' ? ctx.llamar('aplazar_otra_vez', [{ tarea: id, el: valor }])
+        var t = ctx.tablas.fila(T, id) || {}, apl = t.ESTADO === 'Aplazada';
+        var p = que === 'fecha' && !apl ? ctx.llamar('cambiar_tarea', [{ tarea: id, campos: { deadline: valor } }])
+          : que === 'seguir' ? ctx.llamar('mover_tarea', [{ tarea: id, estado: 'En cola', texto: 'Ya puede seguir: ' + valor }])
+          : que === 'fecha' ? ctx.llamar('aplazar_otra_vez', [{ tarea: id, el: valor }])
           : ctx.llamar('mover_tarea', [que === 'cola' ? { tarea: id, estado: 'En cola', texto: 'Vuelve de Aplazada: toca volver a mirarla' }
             : { tarea: id, estado: 'Descartada', motivo: valor, texto: 'Descartada al volver a mirarla: ' + valor }]);
         p.then(function () {
           delete aplazar[id]; delete aplazar[id + '_otro']; delete borrador[id]; delete borrador['f' + id];
-          if (ctx.abierta()) ctx.aviso(que === 'cola' ? id + ' vuelve a la cola.' : que === 'fecha' ? id + ' se vuelve a mirar el ' + fechaEs(valor) + '.' : id + ' descartada.');
+          if (ctx.abierta()) ctx.aviso(que === 'cola' || que === 'seguir' ? id + ' vuelve a la cola.' : que === 'fecha' ? id + (apl || t.ESTADO === 'Bloqueada' ? ' se vuelve a mirar el ' : ' pasa al ') + fechaEs(valor) + '.' : id + ' descartada.');
           return ctx.tablas.refrescar([T], true);
         }, function (e) {
           if (ctx.abierta()) ctx.aviso('No se ha podido: ' + String(e.message).replace(/^\w+:\s*/, ''));
