@@ -19,6 +19,8 @@
   var VERSION = (function () { var s = document.currentScript && document.currentScript.src; var m = s && /[?&]v=([^&]+)/.exec(s); return m ? m[1] : '1'; })();
   var ICO_RECARGAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
   var ICO_VOLVER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  /** T1207 · La ✕ del móvil: ahí la ficha es una hoja y su barra lleva el ID y la ✕ (estilos/nucleo-2.css); en el ordenador, «‹ Volver a …». */
+  var ICO_X = '<svg class="fx-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
   function texto(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function leerLocal(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
@@ -203,7 +205,7 @@
           return n === 'ASIGNADO' ? (String(t.ASIGNADO || '').trim() || 'Sin asignar') : String(t[n] == null ? '' : t[n]).trim();
         }).filter(String);
         var x = [];
-        if (t.ESTADO === CERRADA) { if (t.FECHA_CIERRE) x.push('<div class="x">' + texto(etiqueta('FECHA_CIERRE')) + ' ' + fechaEs(t.FECHA_CIERRE) + '</div>'); }
+        if (t.ESTADO === CERRADA) { if (t.FECHA_CIERRE) x.push('<div class="x">' + texto(etiqueta('FECHA_CIERRE') + ' ' + fechaEs(t.FECHA_CIERRE)) + '</div>'); }
         else {
           var d = dias(t.DEADLINE);
           if (d !== null) x.push('<div class="x' + (d < 0 ? ' venc' : '') + '">' + (d < 0 ? 'Vencida: ' : d === 0 ? 'Vence hoy: ' : 'Vence el ') + fechaEs(t.DEADLINE) + '</div>');
@@ -411,7 +413,7 @@
         if (t.P) tags.push('<span class="ftag p' + String(t.P).length + '" title="' + texto(etiqueta('P')) + '">' + texto(etiqueta('P')) + ' ' + texto(t.P) + '</span>');
         if (t.T) tags.push('<span class="ftag" title="' + texto(etiqueta('T')) + '">' + texto(etiqueta('T')) + ' ' + texto(t.T) + '</span>');
         caja.innerHTML =
-          '<div class="barra"><button type="button" class="volver" data-cerrar>' + ICO_VOLVER + 'Volver al tablero</button></div>' +
+          '<div class="barra"><span class="n" aria-hidden="true">' + texto(t._nueva ? 'Creando…' : id) + '</span><button type="button" class="volver" data-cerrar>' + ICO_VOLVER + ICO_X + '<span>Volver al tablero</span></button></div>' +
           '<div class="cab"><div class="id"><span class="n">' + texto(t._nueva ? 'Creando…' : id) + '</span>' + (t._pendiente ? '<span class="chip">Guardando</span>' : '') + '</div><h1 id="kb-f-tit">' + texto(t.TITULO) + '</h1></div>' +
           '<div class="fmeta">' + tags.join('') + '</div>' +
           (elim

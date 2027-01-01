@@ -510,8 +510,9 @@
   }
 
   /* ---------- T0423 · LA HOJA DE FILTROS: igual en tablero.js y entregas.js (probar-plataforma.js comprueba que no se separan) ----------
-   * Cada filtro es un grupo de botones. Los de «varias» (iniciativa, entrega, persona…) dejan elegir más de uno: «Todas» quita
-   * lo elegido. Un grupo con más de HOJA_MAX opciones enseña las primeras (y las elegidas), «Ver las otras N» y un buscador; las
+   * Cada filtro es un grupo de botones. Los de «varias» (iniciativa, entrega, persona…) dejan elegir más de uno: «Todas» quita lo
+   * elegido (con sinTodas, T1208, sin ese botón: sin ninguno elegido, todas). Un filtro largo (entrega, épica) es una línea con lo elegido y «›»
+   * (lineaHoja), que abre su lista dentro de la hoja (listaHoja; abiertos.sub dice cuál). Un grupo con más de HOJA_MAX opciones enseña las primeras (y las elegidas), «Ver las otras N» y un buscador; las
    * opciones «al buscar» (p. ej. las entregas ya cerradas) solo salen buscándolas. */
   var HOJA_MAX = 8;
   function sinTildes(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
@@ -525,7 +526,7 @@
     if (i >= 0) l.splice(i, 1); else l.push(String(v));
     return l;
   }
-  /** Un grupo de la hoja. o: { k, t, vs: [[valor, texto, alBuscar]], sel, varias, abierto, buscar }. */
+  /** Un grupo de la hoja. o: { k, t, vs: [[valor, texto, alBuscar]], sel, varias, sinTodas, abierto, buscar }. */
   function grupoHoja(o) {
     var sel = o.varias ? lista(o.sel) : [String(o.sel)];
     var larga = o.vs.filter(function (x) { return !x[2]; }).length > HOJA_MAX, mas = 0, k = 0;
@@ -537,7 +538,7 @@
       return '<button type="button" class="en-chip" data-g="' + texto(o.k) + '" data-v="' + texto(x[0]) + '" data-txt="' + texto(sinTildes(x[1])) + '"' +
         ' aria-pressed="' + p + '"' + (oculta ? ' data-oculta hidden' : '') + '>' + texto(x[1]) + '</button>';
     });
-    if (o.varias) bs.unshift('<button type="button" class="en-chip" data-g="' + texto(o.k) + '" data-v="" aria-pressed="' + !sel.length + '">Todas</button>');
+    if (o.varias && !o.sinTodas) bs.unshift('<button type="button" class="en-chip" data-g="' + texto(o.k) + '" data-v="" aria-pressed="' + !sel.length + '">Todas</button>');
     var buscador = larga || vs.some(function (x) { return x[2]; });
     return '<div class="en-grupo" data-grupo="' + texto(o.k) + '"><h3 class="en-hoja-h">' + texto(o.t) +
         (o.varias && sel.length ? ' <span class="en-hoja-cu">' + (sel.length === 1 ? '1 elegida' : sel.length + ' elegidas') + '</span>' : '') + '</h3>' +
@@ -546,10 +547,27 @@
       (mas ? '<button type="button" class="en-hoja-mas" data-gmas="' + texto(o.k) + '">' + (mas === 1 ? 'Ver otra' : 'Ver las otras ' + mas) + '</button>' : '') +
       '<p class="en-hoja-nada" hidden>Ninguna con ese nombre.</p></div>';
   }
+  /** T1208 · Un filtro largo, en una línea: su nombre, lo elegido («Todas», una por su nombre o «2 elegidas») y «›». o: { k, t, vs, sel }. */
+  function lineaHoja(o) {
+    var sel = lista(o.sel), una = o.vs.filter(function (x) { return String(x[0]) === sel[0]; })[0];
+    return '<button type="button" class="en-linea" data-sub="' + texto(o.k) + '"><span>' + texto(o.t) + '</span><span class="en-linea-v' + (sel.length ? ' puesto' : '') + '">' +
+      texto(!sel.length ? 'Todas' : sel.length > 1 ? sel.length + ' elegidas' : una ? una[1] : sel[0]) + '</span><span class="en-linea-f" aria-hidden="true">›</span></button>';
+  }
+  /** T1208 · La lista de un filtro largo: una casilla por opción, con su dato a la derecha. o: { k, t, vs: [[valor, texto, alBuscar, dato]], sel, buscar }. */
+  function listaHoja(o) {
+    var sel = lista(o.sel), buscador = o.vs.length > HOJA_MAX || o.vs.some(function (x) { return x[2]; });
+    return '<div class="en-grupo en-sub" data-grupo="' + texto(o.k) + '">' +
+      (buscador ? '<input type="search" class="en-hoja-busca" data-gbusca="' + texto(o.k) + '" placeholder="' + texto(o.buscar || 'Buscar') + '" aria-label="' + texto(o.buscar || 'Buscar') + '" autocomplete="off">' : '') +
+      '<div role="group" aria-label="' + texto(o.t) + '">' + o.vs.map(function (x) {
+        var p = sel.indexOf(String(x[0])) >= 0;
+        return '<button type="button" class="en-op" data-g="' + texto(o.k) + '" data-v="' + texto(x[0]) + '" data-txt="' + texto(sinTildes(x[1])) + '" aria-pressed="' + p + '"' + (x[2] && !p ? ' data-oculta hidden' : '') + '>' +
+          '<span class="en-op-t">' + texto(x[1]) + '</span><span class="en-op-n">' + texto(x[3] == null ? '' : x[3]) + '</span><span class="en-op-c" aria-hidden="true"></span></button>';
+      }).join('') + '</div><p class="en-hoja-nada" hidden>Ninguna con ese nombre.</p></div>';
+  }
   /** Buscar dentro de un grupo: salen las que coinciden (también las «al buscar») y las elegidas. */
   function buscarEnGrupo(input) {
     var q = sinTildes(input.value.trim()), g = input.closest('.en-grupo'), n = 0;
-    [].forEach.call(g.querySelectorAll('.en-chip[data-txt]'), function (b) {
+    [].forEach.call(g.querySelectorAll('[data-txt]'), function (b) {
       var ve = q ? b.getAttribute('aria-pressed') === 'true' || q.split(/\s+/).every(function (p) { return b.getAttribute('data-txt').indexOf(p) >= 0; }) : !b.hasAttribute('data-oculta');
       b.hidden = !ve; if (ve) n++;
     });
@@ -571,7 +589,14 @@
       if (!velo.classList.contains('en-hoja')) return;
       var m = ev.target.closest('[data-gmas]');
       if (m) { var g = m.getAttribute('data-gmas'); o.abiertos[g] = 1; repintarHoja(form, o.pintar, ''); return; }
-      var b = ev.target.closest('.en-chip[data-g]');
+      var sub = ev.target.closest('[data-sub]'), atras = ev.target.closest('[data-atras]');
+      if (sub || atras) { // T1208: entrar en la lista de un filtro, o volver a los filtros
+        var de = o.abiertos.sub; o.abiertos.sub = sub ? sub.getAttribute('data-sub') : '';
+        o.pintar(); form.scrollTop = 0;
+        var f = form.querySelector(sub ? '[data-atras]' : '[data-sub="' + de + '"]'); if (f) f.focus();
+        return;
+      }
+      var b = ev.target.closest('.en-chip[data-g], .en-op[data-g]');
       if (b) {
         var k = b.getAttribute('data-g'), v = b.getAttribute('data-v');
         o.elegir(k, v);
@@ -1465,13 +1490,15 @@
           '<small>Del ' + a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' de ' + MESES_LARGOS[a.getMonth()]) + ' al ' + b.getDate() + ' de ' + MESES_LARGOS[b.getMonth()] + (b.getFullYear() === deIso(h).getFullYear() ? '' : ' de ' + b.getFullYear()) + '</small></div>' +
           '<button type="button" class="u-btn u-btn-icono" data-sem="' + sumarDias(S.sem, 7) + '" aria-label="Semana siguiente"' + (S.sem >= aqui && (!ultima || S.sem >= lunesDe(ultima)) ? ' disabled' : '') + '>›</button>' +
           (esta ? '' : '<button type="button" class="u-btn u-btn-texto" data-sem="' + aqui + '">Volver a esta semana</button>') + '</div>';
-        var r = cuentaPartidos([].concat.apply([], dias.map(function (x) { return x.ps; })), h, rec), hay = dias.some(function (x) { return x.ps.length; });
+        var r = cuentaPartidos([].concat.apply([], dias.map(function (x) { return x.ps; })), h, rec), hay = dias.some(function (x) { return x.ps.length; }), motivo = '';
         var pend = (actas.length ? '<button type="button" data-pend="actas">' + nDe(actas.length, 'acta sin cerrar', 'actas sin cerrar') + '</button>' : '') +
           (sinFecha.length ? '<button type="button" data-pend="aplazados">' + nDe(sinFecha.length, 'aplazado sin fecha', 'aplazados sin fecha') + '</button>' : '');
-        pend = pend ? '<div class="lg-spend">' + pend + '</div>' : '';
+        // T1211 · Es de toda la temporada: lo dice, y en una semana que aún no ha llegado no sale.
+        pend = pend && S.sem <= aqui ? '<div class="lg-spend"><small>Pendiente de toda la temporada</small>' + pend + '</div>' : '';
         if (hay) out += '<div class="lg-sres"><div class="lg-sjug"><b class="u-cifra">' + r.jugado + ' de ' + r.total + '</b> ' + (r.total === 1 ? 'partido jugado' : 'partidos jugados') + barraSemana(r) + '</div>' + pend + '</div>';
         else {
-          var sig = fechas.filter(function (f) { return f > fin; })[0], motivo = dias.map(function (x) { return (M.ix.cal[x.f] || {}).MOTIVO; }).filter(Boolean)[0];
+          var sig = fechas.filter(function (f) { return f > fin; })[0];
+          motivo = sig && dias.map(function (x) { return (M.ix.cal[x.f] || {}).MOTIVO; }).filter(Boolean)[0];
           out += '<div class="lg-svuelve"><div><b>' + texto(sig ? (motivo ? motivo + ': no hay partidos' : 'No hay partidos esta semana') : !primera ? 'Todavía no hay partidos' : actas.length || sinFecha.length ? 'No quedan más partidos con fecha' : 'La temporada ha acabado') + '</b>' +
             (sig ? '<span>' + (primera > fin ? 'La temporada empieza el ' : 'Se vuelve a jugar el ') + texto(fechaLarga(sig)) + '</span>' : !primera ? '<span>El calendario de cada liga se hace en Temporada.</span>' : '') + '</div>' +
             (sig ? '<button type="button" class="u-btn" data-sem="' + lunesDe(sig) + '">Ver la semana del ' + deIso(lunesDe(sig)).getDate() + '</button>' : '') + '</div>' + pend;
@@ -1486,7 +1513,9 @@
           if (casa < 0 && l.kopa && l.todos.length) casa = deIso(l.todos.map(function (p) { return p.FECHA; }).sort()[0]).getDay();
           // Su día se enseña aunque no juegue; una Kopa con partidos esta semana, solo donde los tiene.
           l.casa = casa < 0 || (l.kopa && Object.keys(l.dias).length) ? '' : sumarDias(S.sem, (casa + 6) % 7);
-          l.av = [l.ps.filter(function (p) { return sinActa(p, h); }).length, l.ps.filter(function (p) { return sinFechaNueva(p, rec); }).length];
+          // T1211 · Lo pendiente de cada liga es lo de la semana que se ve, no lo de toda la temporada.
+          var deSem = l.ps.filter(function (p) { return p.FECHA >= S.sem && p.FECHA <= fin; });
+          l.av = [deSem.filter(function (p) { return sinActa(p, h); }).length, deSem.filter(function (p) { return sinFechaNueva(p, rec); }).length];
         });
         var enMarcha = ligas.some(function (l) { return l.va.fase === 'marcha'; });
         var enSuDia = function (l) { return Object.keys(l.dias).length || ((!enMarcha || l.va.fase === 'marcha') && l.casa); };
@@ -1509,7 +1538,7 @@
           if (!ls.length) vacios.push(DIAS[dt.getDay()].toLowerCase()); else if (pasado) ya++;
           var prox = x.ps.length ? '' : ls.map(function (l) { return l.ps.map(function (p) { return p.FECHA; }).filter(function (f) { return f > x.f; }).sort()[0]; }).filter(Boolean).sort()[0];
           var dice = x.ps.length ? comoVa(rx) : prox ? (ls.every(function (l) { return l.va.fase === 'antes'; }) ? 'Empieza' : 'Vuelve') + ' el ' + deIso(prox).getDate() + ' de ' + MESES_LARGOS[deIso(prox).getMonth()] : ls.length ? 'Sin partidos' : '';
-          var esp = especial(x.f);
+          var esp = !hay && motivo && (M.ix.cal[x.f] || {}).MOTIVO === motivo ? '' : especial(x.f); // T1211: ya lo dice el aviso de arriba
           return '<div class="lg-sdia' + (x.f === h ? ' lg-hoy' : '') + (pasado ? ' lg-sya' : '') + (ls.length ? '' : ' lg-svacio') + '"><button type="button" class="lg-sdia-cab" data-diasem="' + x.f + '"' + (x.ps.length ? '' : ' disabled') + '>' +
             '<span><b><span class="' + (ls.length ? '' : 'lg-slargo') + '">' + DIAS[dt.getDay()] + '</span>' + (ls.length ? '' : '<span class="lg-scorto">' + mayus(DIAS_CORTOS[dt.getDay()]) + '</span>') + ' ' + dt.getDate() + '</b>' + (x.f === h ? '<em>Hoy</em>' : '') + '</span>' +
             '<small>' + texto(dice) + '</small>' + (esp ? '<small class="lg-sfest">' + texto(ls.length ? esp : esp.split(':')[0]) + '</small>' : '') + barraSemana(rx) + '</button>' +

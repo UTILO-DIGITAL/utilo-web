@@ -1,6 +1,20 @@
 {
-  "version": "5.54-1.10",
+  "version": "5.55-1.11",
   "versiones": [
+    {
+      "v": "5.55-1.11",
+      "fecha": "01/01/2027",
+      "novedades": [
+        "En Ligas, cada semana avisa solo de sus actas y sus aplazados, y lo pendiente de toda la temporada va aparte.",
+        "En el ordenador, las secciones ocupan toda la pantalla también después de pasar por Hoy.",
+        "En Economía, cada categoría enseña cuánto lleva gastado de su presupuesto, y la ficha de un movimiento, de quién a quién va el dinero.",
+        "En Equipos, la capitana lleva brazalete en su camiseta.",
+        "Guarda los equipos que sigues sin tener que entrar y ve su próximo partido nada más abrir Competiciones.",
+        "La página de cada equipo enseña su próximo partido y contra quién juega cada noche.",
+        "En la ficha de cada partido sale el nombre de quien arbitra.",
+        "En Inscripciones se ve primero lo que tiene plazas, y al elegir vas directa al paso siguiente."
+      ]
+    },
     {
       "v": "5.54-1.10",
       "fecha": "31/12/2026",
