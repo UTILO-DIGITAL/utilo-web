@@ -1417,8 +1417,30 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .aj5-check input { width: 20px; height: 20px; accent-color: var(--color-principal); }
 /* T0904 · El papel de una factura emitida: una hoja en pequeño, su nombre, «Ver el PDF», «Mandar al equipo» y a quién se mandó */
 /* T1051 · Para la gestoría: lo que falta y los botones, con el margen del apartado. */
-.u .ec5-gest { padding: var(--e2) var(--e3) 0; }
-.u .ec5-gest .aj5-toca { margin: 0 0 var(--e2); }
+/* T1214 · Gestoría: lo que sale del trimestre, lo que falta y el 303. */
+.u .ec5-trim { justify-content: space-between; }
+.u .ec5-trim select { font-weight: 600; }
+.u .ec5-ges { margin: 0 0 var(--e4); padding: var(--e4); background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); font-size: var(--letra); }
+.u .ec5-ges > small { display: block; font-size: var(--letra); color: var(--color-suave); }
+.u .ec5-ges-n { display: block; font: 800 var(--tam-display)/1.15 var(--fuente-titulos); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.u .ec5-ges p { margin: var(--e1) 0 0; }
+.u .ec5-ges p b { white-space: nowrap; }
+.u .n-ventana .ec5-dl { margin-top: 0; }
+.u .ec5-ges p.ec5-mand { margin-top: var(--e3); }
+.u .ec5-ges .n-botones { margin-top: var(--e3); }
+.u .ec5-ges .aj5-dl { margin-top: var(--e3); }
+.u .ec5-ges .aj5-dl, .u .n-ventana .ec5-dl { display: block; margin-bottom: 0; margin-inline: 0; padding: 0; border-top: 1px solid var(--color-linea); }
+.u .ec5-ges .aj5-dl > div, .u .n-ventana .ec5-dl > div { display: flex; justify-content: space-between; gap: var(--e3); padding: 7px 0; border-bottom: 1px solid var(--color-linea); }
+.u .ec5-ges .aj5-dl dt, .u .n-ventana .ec5-dl dt { font-size: var(--letra); }
+.u .ec5-ges .aj5-dl dt small { display: block; font-size: var(--letra-p); }
+.u .ec5-ges .aj5-dl dd, .u .n-ventana .ec5-dl dd { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.u .ec5-cambios { margin: var(--e3) 0 0; }
+.u .ec5-cambios ul { margin: var(--e1) 0 0; padding: 0; list-style: none; }
+.u .ec5-cambios li { overflow-wrap: anywhere; }
+.u .ec5-nr { padding: var(--e2) var(--e3); font-weight: 600; align-items: flex-start; }
+.u .ec5-nr input { flex: none; }
+.u .ec5-nr small { display: block; font-weight: 400; font-size: var(--letra-p); color: var(--color-suave); }
+.u .ec5-303 .n-botones { padding: var(--e2) var(--e3); }
 .u .ec5-papel { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--e3); align-items: start; }
 .u .ec5-papel b { display: block; }
 .u .ec5-papel small { display: block; color: var(--color-suave); font-size: var(--letra); }
@@ -1440,20 +1462,62 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .aj5-chips input:focus-visible + span, .u .aj5-seg input:focus-visible + span { outline: 3px solid var(--color-principal-oscuro); outline-offset: 2px; }
 .u .aj5-nuevo { display: grid; gap: var(--e2); margin: 0 0 var(--e3); }
 .u .aj5-nuevo input, .u .aj5-nuevo select { min-height: 44px; border: 1.5px solid var(--color-borde-campo); border-radius: var(--radio); padding: 0 var(--e3); font: inherit; width: 100%; }
-/* Temporada: una tarjeta por competición con sus cuatro pasos de preparar. */
-.u .aj5-comp { background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); padding: var(--e3) var(--e4); margin: 0 0 var(--e3); transition: border-color .6s, box-shadow .6s; scroll-margin-top: 84px; } /* bajo la cabecera fija del móvil (68 px) */
+/* T1212 · Temporada por fases: lo de toda la temporada arriba y una línea por competición (.tp-co) con sus fases, lo que toca ahora
+   y, abierta, sus pasos (.tp-den). Cada paso: verde hecho, ocre por hacer, círculo vacío si aún no se puede; rojo, premios tarde. */
+.u .tp-gr { margin: var(--e4) 0 var(--e2); font: 700 var(--letra-m) / 1.3 var(--fuente-texto); }
+.u .tp-caja { background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); }
+.u .tp-tem { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); gap: 0 var(--e2); padding: 0 var(--e2); }
+.u .tp-comp { transition: box-shadow .6s; scroll-margin-top: 84px; border-radius: var(--radio); } /* bajo la cabecera fija del móvil (68 px) */
+.u .tp-comp + .tp-comp { border-top: 1px solid var(--color-linea); }
 /* T0864 · La competición a la que se llega desde Hoy, marcada un momento. */
-.u .aj5-comp.tp-marcada { border-color: var(--color-principal); box-shadow: 0 0 0 2px var(--color-principal); }
-.u .aj5-comp-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e3); margin: 0 0 var(--e3); }
-.u .aj5-comp-cab h2 { margin: 0; font-size: var(--letra-g); }
-.u .aj5-pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); gap: var(--e2); }
-.u .aj5-paso { display: flex; gap: var(--e2); align-items: flex-start; text-align: left; padding: var(--e2) var(--e3); border: 1px solid var(--color-linea); border-left: 4px solid var(--estado-pr);
-  border-radius: var(--radio); background: var(--color-fondo); color: var(--color-texto); font: inherit; font-size: var(--letra); cursor: pointer; text-decoration: none; min-height: 44px; }
-.u .aj5-paso.ok { border-left-color: var(--estado-co); }
-.u .aj5-paso .u-icono { color: var(--estado-pr); margin-top: 2px; }
-.u .aj5-paso.ok .u-icono { color: var(--estado-co); }
-.u .aj5-paso b { display: block; }
-@media (hover: hover) { .u .aj5-paso:hover { background: var(--color-bloque); } }
+.u .tp-comp.tp-marcada { box-shadow: 0 0 0 2px var(--color-principal); }
+.u .tp-co { display: grid; gap: var(--e2); padding: 0 var(--e3) var(--e3); }
+.u .tp-co h3 { margin: 0; min-width: 0; }
+.u .tp-ab { display: flex; gap: var(--e3); align-items: center; width: 100%; min-height: 56px; padding: var(--e2) 0; background: none; border: 0; color: inherit; font: 700 var(--letra-m) / 1.3 var(--fuente-texto); text-align: left; cursor: pointer; }
+.u .tp-ab > span { flex: 1; min-width: 0; }
+.u .tp-ab small { display: block; font-weight: 400; font-size: var(--letra); color: var(--color-suave); }
+.u .tp-ab i { flex: none; order: 2; width: 9px; height: 9px; margin: 0 var(--e1); border: solid var(--color-suave); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.u .tp-ab[aria-expanded="true"] i { transform: rotate(45deg); }
+.u .tp-fas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--e1); font-size: var(--letra); color: var(--color-suave); }
+.u .tp-fas span { border-top: 5px solid var(--color-linea); padding-top: 3px; white-space: nowrap; }
+.u .tp-fas .ok { border-color: var(--estado-co); }
+.u .tp-fas .falta { border-color: var(--estado-pr); }
+.u .tp-fas .ya { border-color: var(--color-principal); color: var(--color-texto); font-weight: 700; }
+.u .tp-toca { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-width: 0; }
+.u .tp-toca > span { min-width: 0; }
+.u .tp-toca b { display: block; }
+.u .tp-toca small { display: block; font-size: var(--letra); color: var(--color-suave); }
+.u .tp-toca .u-btn { flex: none; }
+.u .tp-pa { display: flex; gap: var(--e3); align-items: flex-start; width: 100%; min-height: 48px; padding: var(--e2); background: none; border: 0; border-radius: var(--radio); color: inherit; font: inherit; line-height: 1.35; text-align: left; text-decoration: none; cursor: pointer; }
+.u .tp-pa[disabled] { cursor: default; }
+.u .tp-pa > span { min-width: 0; }
+.u .tp-pa b { display: block; font-weight: 600; }
+.u .tp-pa small { display: block; font-size: var(--letra); color: var(--color-suave); }
+.u .tp-pa i { flex: none; position: relative; width: 16px; height: 16px; margin-top: 3px; border: 2px solid var(--color-borde-campo); border-radius: 50%; }
+.u .tp-pa.ok b { color: var(--color-suave); font-weight: 500; }
+.u .tp-pa.ok i { border-color: var(--estado-co); background: var(--estado-co); }
+.u .tp-pa.ok i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 7px; height: 4px; border: solid var(--color-superficie); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.u .tp-pa.falta i { border-color: var(--estado-pr); background: radial-gradient(var(--estado-pr) 40%, transparent 45%); }
+.u .tp-pa.falta small { color: var(--estado-pr); }
+.u .tp-pa.tarde i { border-color: var(--color-error); background: radial-gradient(var(--color-error) 40%, transparent 45%); }
+.u .tp-pa.tarde small { color: var(--color-error); }
+@media (hover: hover) { .u .tp-pa:not([disabled]):hover { background: var(--color-tarjeta, var(--color-bloque)); } .u .tp-den .tp-pa:not([disabled]):hover { background: var(--color-superficie); } }
+.u .tp-den { padding: var(--e1) var(--e3) var(--e3); background: var(--color-tarjeta, var(--color-bloque)); border-radius: 0 0 var(--radio) var(--radio); }
+.u .tp-fa { padding: var(--e2) 0; }
+.u .tp-fa + .tp-fa { border-top: 1px solid var(--color-linea); }
+.u .tp-fa h4 { margin: 0; padding: var(--e1) 0; font: 700 var(--letra) / 1.4 var(--fuente-texto); }
+.u .tp-cuenta { margin-top: var(--e2); padding: var(--e3); background: var(--color-tarjeta, var(--color-bloque)); border-radius: var(--radio); }
+.u .tp-cuenta strong { display: block; font-size: var(--letra-g); }
+.u .tp-otros > div { display: flex; align-items: center; gap: var(--e3); min-height: 44px; }
+.u .tp-otros > div b { margin-left: auto; }
+@media (min-width: 900px) {
+  .u .tp-co { grid-template-columns: minmax(150px, 1fr) 270px minmax(0, 1.9fr); gap: 0 var(--e5); align-items: center; padding-bottom: 0; }
+  .u .tp-ab { min-height: 72px; }
+  .u .tp-ab i { order: 0; }
+  .u .tp-fa { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: var(--e3); }
+  .u .tp-fa h4 { padding-top: 9px; }
+  .u .tp-fa > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--e3); }
+}
 .u .aj5-traer { max-width: 640px; }
 @media (min-width: 900px) {
   .u .aj5 { padding: var(--e4) var(--e5) var(--e7); }
@@ -1636,17 +1700,10 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
    calendario de una liga, Avisar, Colores, la vista Semana y el mes de Fechas. Mismas piezas que .aj5; los colores de estado,
    cada uno para una cosa: verde va, naranja le falta algo, rojo no puede. */
 .u .tp-modo { flex: 0 0 auto; }
-.u .tp-despues { margin-top: var(--e2); }
-/* T0875 · El paso Cierre (los premios): gris si aún no hay nada que hacer, rojo con la competición acabada y algo sin entregar. */
-.u .aj5-paso.tp-nada { border-left-color: var(--estado-ni); } .u .aj5-paso.tp-nada .u-icono { color: var(--estado-ni); }
-.u .aj5-paso.tp-tarde { border-left-color: var(--color-error); color: var(--color-error); } .u .aj5-paso.tp-tarde .u-icono { color: var(--color-error); }
-.u .aj5-paso.tp-tarde b { color: var(--color-texto); }
 .u .tp-pest { display: flex; flex-wrap: wrap; margin: 0 0 var(--e3); border-bottom: 1px solid var(--color-linea); }
 .u .tp-pest button, .u .tp-cu-modo .u-pestanas button { min-height: 44px; background: none; border: 0; border-bottom: 2px solid transparent; padding: 0 var(--e3); font: inherit; cursor: pointer; }
 .u .tp-pest [aria-selected="true"], .u .tp-cu-modo [aria-selected="true"] { font-weight: 700; border-bottom-color: var(--color-accion); }
 .u .tp-link { background: none; border: 0; padding: 0; font: inherit; color: var(--color-principal); text-decoration: underline; cursor: pointer; }
-/* T0909 · «Traer los equipos de …» en el paso Inscribir de una incluida, debajo de lo que dice. */
-.u .aj5-paso .tp-link { display: block; margin-top: var(--e1); padding: 0; text-align: left; }
 .u .tp-aviso { border: 1px solid var(--color-linea); border-left: 4px solid var(--c); border-radius: var(--radio); padding: var(--e2) var(--e3); margin: var(--e2) 0; font-size: var(--letra); background: var(--color-superficie); }
 .u .tp-aviso b { display: block; }
 .u .tp-aviso span { color: var(--color-suave); }
@@ -2128,8 +2185,6 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u h2 + .lg-de { margin-top: -6px; }
 
 /* ---------- T0312 · la Supercopa en Temporada: quién va, los cruces y sus horas (usa .lg-cu-l del cuadro de Ligas) ---------- */
-.u .aj5-paso.tp-nada { border-left-color: var(--color-borde-campo); cursor: default; }
-.u .aj5-paso.tp-nada .u-icono { color: var(--color-suave); }
 .u .tp-sc-ligas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--e4) var(--e5); align-items: start; margin: 0 0 var(--e4); }
 .u .tp-sc-liga h3 { font-size: var(--letra); margin: 0; padding: 0 0 var(--e1); border-bottom: 2px solid var(--color-principal); }
 .u .tp-sc-liga > small { display: block; font-size: var(--letra-p); padding: var(--e2) 0 0; }
@@ -2201,11 +2256,6 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .cm6-linea { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e3); font-size: var(--letra); }
 .u .cm6-linea small { display: block; font-size: var(--letra-p); color: var(--color-suave); }
 .u .cm6-linea b { font-variant-numeric: tabular-nums; }
-/* En el móvil, los botones de una competición (hasta tres) bajan debajo de su texto, para que no lo aplasten. */
-@media (max-width: 699px) {
-  .u .cm6-comp { flex-wrap: wrap; }
-  .u .cm6 .cm6-comp > .aj5-fin { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--e2); margin-left: 0; padding-left: 0; text-align: left; }
-}
 .u .cm6-muestra { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--m); border: 1px solid var(--color-linea); vertical-align: -1px; margin-right: 4px; }
 .u .cm6-dorsal { flex: none; width: 2.2em; text-align: center; font: 800 var(--letra-g)/1 var(--fuente-display, var(--fuente-titulos)); color: var(--color-principal); }
 .u .cm6-dorsal-g { width: auto; font-size: var(--tam-display); margin-right: var(--e1); }
@@ -2258,6 +2308,17 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .cm6-paso-n b { min-width: 2em; text-align: center; font-size: var(--letra-g); }
 .u .cm6-paso-n .u-btn { width: 44px; min-height: 44px; font-size: var(--letra-g); padding: 0; justify-content: center; }
 .u .cm6-tit { font-size: var(--letra-g); margin: 0 0 var(--e3); }
+/* La tarjeta de Temporada › Ligas por día y el botón de «Tus partidos» en Camisetas (los pasos de Temporada, desde T1212, en .tp-pa). */
+.u .aj5-comp { background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); padding: var(--e3) var(--e4); margin: 0 0 var(--e3); }
+.u .aj5-comp-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e3); margin: 0 0 var(--e3); }
+.u .aj5-comp-cab h2 { margin: 0; font-size: var(--letra-g); }
+.u .aj5-paso { display: flex; gap: var(--e2); align-items: flex-start; text-align: left; padding: var(--e2) var(--e3); border: 1px solid var(--color-linea); border-left: 4px solid var(--estado-pr);
+  border-radius: var(--radio); background: var(--color-fondo); color: var(--color-texto); font: inherit; font-size: var(--letra); cursor: pointer; text-decoration: none; min-height: 44px; }
+.u .aj5-paso.ok { border-left-color: var(--estado-co); }
+.u .aj5-paso .u-icono { color: var(--estado-pr); margin-top: 2px; }
+.u .aj5-paso.ok .u-icono { color: var(--estado-co); }
+.u .aj5-paso b { display: block; }
+@media (hover: hover) { .u .aj5-paso:hover { background: var(--color-bloque); } }
 .u .cm6-partido { width: 100%; margin: 0 0 var(--e2); }
 .u .cm6-partido small { display: block; color: var(--color-suave); }
 .u .cm6-rivales { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); margin: 0 0 var(--e2); }
@@ -2337,7 +2398,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .cm6-colores button::before { content: ""; display: block; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; background: var(--m); border: 1px solid var(--color-borde-campo); }
 .u .cm6-colores [aria-pressed=true]::before { box-shadow: 0 0 0 2px var(--color-superficie), 0 0 0 4px var(--color-principal); }
 .u .cm6-panel h3 { margin: var(--e4) 0 var(--e2); font-size: var(--letra-m); }
-.u .cm6-sitio { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 8em; gap: var(--e2); align-items: center; margin: 0 0 var(--e2); }
+.u .cm6-sitio { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 9em; gap: var(--e2); align-items: center; margin: 0 0 var(--e2); }
 .u .cm6-sitio select, .u .cm6-sp input[type=text] { width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--e2); border: 1.5px solid var(--color-borde-campo); border-radius: var(--radio); background: var(--color-superficie); color: var(--color-texto); font: inherit; font-size: var(--letra-m); }
 .u .cm6-sp { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; margin: 0 0 var(--e2); }
 .u .cm6-sp input[type=text] { flex: 1 1 9em; width: auto; }
@@ -2347,6 +2408,53 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .cm6-subir:focus-within { outline: 3px solid var(--color-principal-oscuro); outline-offset: 2px; }
 .u .cm6-adj { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e2); padding: var(--e2) 0; border-bottom: 1px solid var(--color-linea); }
 .u .cm6-adj small { display: block; font-size: var(--letra); color: var(--color-suave); }
+/* T1213 · Las cuatro vistas de Diseños: cada competición con su camiseta (al tocarla, lo suyo), los colores y quién hace cada uno. */
+.u .cm6-vistas { margin-bottom: var(--e4); }
+.u .cm6-vistas .cm6-chip { min-height: 44px; }
+.u .cm6-cos, .u .cm6-quien { max-width: 820px; }
+.u .cm6-co { border-bottom: 1px solid var(--color-linea); }
+.u .cm6-co-b { display: flex; align-items: center; gap: var(--e3); width: 100%; min-height: 64px; padding: var(--e2) 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.u .cm6-co-b > .kc { width: 44px; }
+.u .cm6-co-t { flex: 1 1 auto; min-width: 0; }
+.u .cm6-co-b b { display: block; font-size: var(--letra-m); }
+.u .cm6-co-b small { display: block; font-size: var(--letra); color: var(--color-suave); }
+.u .cm6-co-b small.cm6-ambar, .u .cm6-gama small.cm6-ambar { color: var(--estado-pr); }
+.u .cm6-co-n { flex: none; text-align: right; font-size: var(--letra); color: var(--color-suave); }
+.u .cm6-co-n b { color: var(--color-texto); font-variant-numeric: tabular-nums; }
+.u .cm6-co-b[aria-expanded=true] > .u-icono { transform: rotate(90deg); }
+.u .cm6-co-d { padding: 0 0 var(--e4) 56px; }
+.u .cm6-co-d .aj5-dl { padding: 0 0 var(--e3); }
+.u .cm6-co-d dd small { display: block; font-size: var(--letra-p); font-weight: 400; color: var(--color-suave); }
+.u .cm6-co-d .aj5-suave { margin: 0 0 var(--e3); }
+.u .cm6-co-d .n-botones { display: flex; flex-flow: row wrap; gap: var(--e2); margin: 0; }
+.u .cm6-gama { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--e4) var(--e3); align-items: start; margin: 0 0 var(--e4); }
+.u .cm6-gama button { padding: var(--e1); border: 0; border-radius: var(--radio); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.u .cm6-gama .kc { width: 84px; margin-bottom: var(--e1); }
+.u .cm6-gama b { display: block; font-size: var(--letra-m); }
+.u .cm6-gama small { display: block; font-size: var(--letra); color: var(--color-suave); }
+.u .cm6-precios { display: flex; align-items: center; gap: var(--e2); margin: 0 0 var(--e3); font-size: var(--letra); }
+.u .cm6-precios select { min-height: 44px; }
+.u .cm6-quien { overflow-x: auto; } .u .cm6-quien + .aj5-nota { margin-bottom: var(--e3); }
+.u .cm6-quien table { width: 100%; border-collapse: collapse; font-size: var(--letra); }
+.u .cm6-quien th { padding: var(--e2); text-align: left; font-weight: 600; }
+.u .cm6-quien thead th { vertical-align: bottom; border-bottom: 1px solid var(--color-borde-campo); }
+.u .cm6-quien th small { display: block; font-size: var(--letra-p); font-weight: 400; color: var(--color-suave); }
+.u .cm6-quien th:first-child { position: sticky; left: 0; padding-left: 0; background: var(--color-fondo); white-space: nowrap; }
+.u .cm6-quien tbody th, .u .cm6-quien td { border-bottom: 1px solid var(--color-linea); }
+.u .cm6-quien td { padding: 0; }
+.u .cm6-quien td button { width: 100%; min-height: 48px; padding: var(--e1) var(--e2); border: 0; background: none; text-align: left; font: inherit; color: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.u .cm6-quien td small { display: block; font-size: var(--letra-p); color: var(--color-suave); }
+.u .cm6-quien td .cm6-no { color: var(--color-suave); }
+.u .cm6-telas { display: flex; flex: 1 1 100%; gap: var(--e3); }
+.u .cm6-telas span { font-size: var(--letra); color: var(--color-suave); }
+.u .cm6-telas svg { display: block; width: 120px; height: 64px; margin-bottom: var(--e1); border: 1px solid var(--color-linea); border-radius: var(--radio); }
+.u .cm6-co-b:focus-visible, .u .cm6-gama button:focus-visible, .u .cm6-quien td button:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: -3px; }
+@media (hover: hover) { .u .cm6-co-b:hover, .u .cm6-gama button:hover, .u .cm6-quien td button:hover { background: var(--color-bloque); } }
+@media (max-width: 699px) {
+  .u .cm6-vistas { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+  .u .cm6-co-d { padding-left: 0; }
+  .u .cm6-co-d .aj5-dl:not(.cm6-co-pack) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 899px) { .u .cm6-dis { grid-template-columns: minmax(0, 1fr); gap: var(--e3); } .u .cm6-lados .kc { width: min(100%, 150px); } }
 @media (max-width: 699px) {
   .u .cm6-filtro { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -2355,7 +2463,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
   .u .cm6-filtro button { padding: var(--e2); } .u .cm6-filtro button:nth-child(4) { border-left: 0; }
   .u .cm6-fila-f { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--e4)) var(--e3) 0; padding: 2px var(--e4) 2px 0; scrollbar-width: none; }
   .u .cm6-fila-f .cm6-sel { flex: none; min-height: 44px; font-size: var(--letra-m); } .u .cm6-fila-f .u-btn { flex: none; order: -1; }
-  .u .cm6-sp input[type=text] { flex-basis: 100%; } .u .cm6-sitio { grid-template-columns: minmax(0, 1fr) 8em; } .u .cm6-sitio label { grid-column: 1 / -1; }
+  .u .cm6-sp input[type=text] { flex-basis: 100%; } .u .cm6-sitio { grid-template-columns: minmax(0, 1fr) 9em; } .u .cm6-sitio label { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) { .u .cm6-solo-movil { display: none; } }
 @media (max-width: 899px) { .u .cm6-solo-pc { display: none; } .u .cm6-chips { flex-wrap: nowrap; overflow-x: auto; } .u .cm6-chip { flex: none; } }
@@ -2468,7 +2576,7 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .hy-primero-t { margin: 0; padding: var(--e3) var(--e4) 0; font: 400 var(--letra)/1.4 var(--fuente-texto); color: var(--color-suave); }
 .u .hy-uno { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e3) var(--e4); align-items: center; padding: var(--e1) var(--e4) var(--e4); }
 .u .hy-uno-n { grid-template-columns: auto minmax(0, 1fr) auto; }
-.u .hy-uno .hy-n { min-width: 0; font-size: 44px; font-weight: 800; }
+.u .hy-uno .hy-n, .u .hy-azul .hy-gran { min-width: 0; font-size: 44px; font-weight: 800; }
 .u .hy-uno-t { min-width: 0; }
 .u .hy-uno-t > * { display: block; overflow-wrap: anywhere; }
 .u .hy-uno-t b { font-size: 18px; font-weight: 600; line-height: 1.25; }
@@ -2500,15 +2608,11 @@ html.gs-sin-scroll, html.gs-sin-scroll body { overflow: hidden !important; }
 .u .hy-varias > summary:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: -3px; }
 .u .hy-varias .hy-lista { border-width: 1px 0 0; border-radius: 0; background: color-mix(in srgb, var(--color-texto) 3%, var(--color-superficie)); }
 .u .hy-varias .hy-lista .hy-fila { padding-left: calc(var(--e3) * 2 + 34px); }
-.u .hy-plegado > summary, .u .hy-por > summary, .u .hy-pagos > summary { list-style: none; cursor: pointer; }
-.u .hy-plegado > summary::-webkit-details-marker, .u .hy-por > summary::-webkit-details-marker, .u .hy-pagos > summary::-webkit-details-marker { display: none; }
+.u .hy-plegado > summary { list-style: none; cursor: pointer; }
+.u .hy-plegado > summary::-webkit-details-marker { display: none; }
 .u .hy-plegado > summary { min-height: 44px; align-items: center; margin: 0; padding: 0 2px; }
 .u .hy-abajo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .u details[open] > summary .hy-abajo svg { transform: rotate(180deg); }
-.u .hy-caja { background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); overflow: hidden; margin: 0; }
-.u .hy-por > summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 var(--e3); font-size: 12px; color: var(--color-suave); }
-.u .hy-por .hy-lista { border: 0; border-top: 1px solid var(--color-linea); border-radius: 0; }
-.u .hy-nota { padding: var(--e3); font-size: 14px; color: var(--color-suave); }
 .u .hy-nada { display: flex; flex-direction: column; align-items: center; gap: var(--e1); text-align: center; margin: 0 0 var(--e4); padding: var(--e5) var(--e4);
   border: 1px dashed var(--color-linea); border-radius: var(--radio); background: var(--color-superficie); }
 .u .hy-nada b { font-size: 16px; }
@@ -2543,28 +2647,59 @@ body.va-mirando .sx:not(.va-sx) { display: none; }
 /* «Tu perfil» (en el Perfil del marco) y «Su perfil» (mirando como otra): apartados con la etiqueta a la izquierda y la cifra a la derecha. */
 .u .hy-perfil { margin: 0 0 var(--e4); max-width: 560px; }
 .u .hy-papeles { margin: 0 0 var(--e4); color: var(--color-suave); font-size: var(--letra); }
-.u .hy-ap { margin: 0 0 var(--e3); background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); overflow: hidden; }
-.u .hy-ap h3 { display: flex; justify-content: space-between; align-items: center; gap: var(--e3); margin: 0; min-height: 40px; padding: 0 var(--e3);
-  border-bottom: 1px solid var(--color-linea); font: 700 var(--letra-p)/1.4 var(--fuente-texto); color: var(--color-texto); text-transform: none; }
-.u .hy-ap h3 small { font-weight: 400; color: var(--color-suave); font-size: var(--letra-p); }
-.u .hy-ap h3 .u-btn-texto { min-height: 40px; padding: 0; font-size: var(--letra-p); }
-.u .hy-pagos:not([open]) h3 { border-bottom: 0; }
-.u .hy-per { display: flex; justify-content: space-between; align-items: center; gap: var(--e3); margin: 0; min-height: 40px; padding: var(--e1) var(--e3); font-size: var(--letra); }
-.u .hy-per + .hy-per { border-top: 1px solid var(--color-linea); }
-.u .hy-per small { display: block; font-size: var(--letra-p); color: var(--color-suave); }
-.u .hy-num { flex: none; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-.u .hy-grande { font-size: var(--letra-m); font-weight: 700; }
-.u .hy-total { font-weight: 700; }
-.u .hy-gris { color: var(--color-suave); font-size: var(--letra-p); }
-.u .hy-texto { display: block; padding: var(--e2) var(--e3); font-size: var(--letra); color: var(--color-suave); line-height: 1.45; }
-.u .hy-boton { margin: 0; padding: var(--e2) var(--e3) var(--e3); }
-.u .hy-form { padding: var(--e3); }
+/* T1244 · La portada (lo que se le debe, en grande sobre el azul) y sus apartados, que se abren dentro. */
+.u .hy-azul { margin: 0 0 var(--e4); padding: var(--e4); border-radius: var(--radio); background: var(--color-principal); color: var(--color-sobre-principal); }
+.u .hy-azul h3 { margin: 0; font: 600 var(--letra-m)/1.3 var(--fuente-texto); color: inherit; text-transform: none; }
+.u .hy-azul p { margin: var(--e1) 0 0; font-size: var(--letra); color: var(--color-sobre-menu); }
+.u .hy-azul .hy-gran { margin: 2px 0 0; font-family: var(--fuente-titulos); line-height: 1.1; color: var(--color-destacado); font-variant-numeric: tabular-nums; }
+.u .hy-azul .u-btn { width: 100%; min-height: 48px; margin-top: var(--e3); justify-content: center; }
+.u .hy-pie { margin: var(--e3) 2px; font-size: var(--letra); line-height: 1.45; color: var(--color-suave); }
+.u .hy-perfil .hy-fila { display: flex; gap: var(--e3); min-height: 60px; }
+.u .hy-perfil .hy-ir { margin-left: 0; }
+.u .hy-num { flex: none; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.u .hy-num small { display: block; font-size: var(--letra-p); font-weight: 400; color: var(--color-suave); }
+.u .hy-mov { display: flex; align-items: center; gap: var(--e3); min-height: 56px; padding: var(--e2) var(--e3); }
+.u .hy-mov .u-btn-texto { flex: none; min-height: 44px; }
+.u .hy-lista summary.hy-mov { list-style: none; cursor: pointer; }
+.u .hy-lista summary.hy-mov::-webkit-details-marker { display: none; }
+.u .hy-lista summary.hy-mov:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: -3px; }
+.u .hy-dentro { list-style: none; margin: 0; padding: 0 0 0 var(--e3); border-top: 1px solid var(--color-linea); background: var(--color-tarjeta); }
+.u .hy-dentro > li + li { border-top: 1px solid var(--color-linea); }
+/* Con un apartado abierto, lo demás del Perfil del marco no sale: es una pantalla propia, con su flecha. */
+.u .n-pf:has(.hy-sub) > :not(.u-perfil), .u .n-pf:has(.hy-sub) > .u-perfil > :not(.n-perfil-secc), .u .n-perfil-secc:has(.hy-sub) > :not(:has(.hy-sub)) { display: none; }
+.u .hy-sub-cab { display: flex; align-items: center; gap: var(--e1); min-height: 48px; margin: 0 0 var(--e3); scroll-margin-top: 80px; }
+.u .hy-sub-cab h2 { margin: 0; font: 800 var(--letra-g)/1.2 var(--fuente-titulos); text-transform: none; outline: 0; }
+.u .hy-atras { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 0 0 -12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.u .hy-atras:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: -3px; }
+.u .hy-sel { display: flex; gap: var(--e1); margin: 0 0 var(--e3); padding: var(--e1); border-radius: var(--radio); background: var(--color-tarjeta-cab); }
+.u .hy-sel button { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--e1); border: 0; border-radius: var(--radio); background: none; color: inherit; font: 500 var(--letra)/1.2 var(--fuente-texto); cursor: pointer; }
+.u .hy-sel button[aria-pressed=true] { background: var(--color-principal); color: var(--color-sobre-principal); font-weight: 600; }
+.u .hy-sel-2 { padding: 0; gap: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--color-linea); }
+.u .hy-sel-2 button { border-bottom: 3px solid transparent; border-radius: 0; }
+.u .hy-sel-2 button[aria-pressed=true] { background: none; color: inherit; border-color: var(--color-accion); }
+.u .hy-sel button:focus-visible, .u .hy-semana button:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: 1px; }
+.u .hy-ancho { width: 100%; min-height: 48px; margin: var(--e3) 0 0; justify-content: center; }
+.u .hy-sueltos { margin-top: var(--e5); }
+.u .hy-sueltos .u-btn-texto { font: 500 var(--letra)/1.2 var(--fuente-texto); }
+/* Cuándo puedes: un día por fila con las horas a las que se juega. Marcada, sobre el azul y con su ✓ (no solo el color). */
+.u .hy-semana { background: var(--color-superficie); border: 1px solid var(--color-linea); border-radius: var(--radio); }
+.u .hy-dia { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--e2); padding: var(--e2) var(--e3); }
+.u .hy-dia + .hy-dia { border-top: 1px solid var(--color-linea); }
+.u .hy-dia-n { display: flex; flex-direction: column; justify-content: center; min-height: 44px; max-height: 60px; padding: 0; border: 0; background: none; color: inherit; font: 400 var(--letra) var(--fuente-texto); text-align: left; }
+.u button.hy-dia-n { cursor: pointer; }
+.u .hy-dia-n b { font-weight: 600; }
+.u .hy-dia-n small { font-size: var(--letra-p); color: var(--color-suave); }
+.u .hy-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--e1); }
+.u .hy-h { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 1px solid var(--color-suave); border-radius: var(--radio); background: var(--color-superficie); color: var(--color-suave); font: 500 var(--letra)/1 var(--fuente-texto); font-variant-numeric: tabular-nums; }
+.u button.hy-h { cursor: pointer; }
+.u .hy-h svg { display: none; flex: none; width: 14px; height: 14px; }
+.u .hy-h[aria-pressed=true], .u .hy-h[data-si=true] { background: var(--color-principal); border-color: var(--color-principal); color: var(--color-sobre-principal); font-weight: 600; }
+.u .hy-h[aria-pressed=true] svg, .u .hy-h[data-si=true] svg { display: block; color: var(--color-destacado); }
+.u .hy-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.u .hy-form { padding: 0; }
+.u .hy-nuevo { padding: var(--e3); border: 1px solid var(--color-linea); border-radius: var(--radio); background: var(--color-superficie); }
 .u .hy-form .u-campo + .u-nota { margin: var(--e1) 0 var(--e4); }
 .u .hy-form .n-botones { margin-top: var(--e5); }
-/* T0301 · «Cuándo puedes»: los días como interruptores (los de Ligas), dos campos por fila y el aviso de lo que queda fuera. */
-.u .hy-dias { border: 0; padding: 0; margin: 0 0 var(--e3); min-width: 0; }
-.u .hy-dias .lg-fila-chips { flex-wrap: wrap; overflow: visible; }
-.u .hy-dias .lg-fila-chips button { min-width: 44px; }
 .u .hy-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e3); }
 .u .hy-aviso { margin: var(--e2) 0 0; padding: var(--e2) var(--e3); border-radius: var(--radio); background: var(--color-pendiente-fondo); color: var(--color-texto); font-size: var(--letra-p); line-height: 1.45; }
 .u .hy-form .n-botones .u-btn-texto { margin-right: auto; }
@@ -2774,6 +2909,37 @@ body.va-mirando .sx:not(.va-sx) { display: none; }
   .u .lg-sliga > span small:last-child { text-align: right; }
   .u .lg-stira { gap: 4px; }
 }
+
+/* T1244 · Ligas para árbitros y gestores: «Tus partidos» y las listas con las camisetas de la web pública. */
+.u .lg-vista { max-width: 30rem; }
+.u .lg-cam { display: block; width: 38px; height: 34px; margin: 0 auto var(--e1); }
+.u .lg-cam-sin path { fill: var(--color-linea); }
+.u .lg-par { grid-template-columns: minmax(0, 1fr) minmax(84px, auto) minmax(0, 1fr); grid-template-areas: "l c v" "a a a"; align-items: start; padding: var(--e3) var(--e2); text-align: center; }
+.u .lg-par .lg-pl, .u .lg-par .lg-pv { display: block; text-align: center; font-size: var(--letra); }
+.u .lg-par .lg-pc { display: flex; flex-direction: column; align-items: center; align-self: center; min-width: 0; padding: 0; background: none; color: inherit; }
+.u .lg-par .lg-pc b { font: 700 var(--letra-g)/1.1 var(--fuente-titulos); }
+.u .lg-par .lg-pc small { font-size: var(--letra-p); font-weight: 400; color: var(--color-suave); }
+.u .lg-papel { font-size: var(--letra-p); }
+.u .lg-dia-t { margin: var(--e5) 0 var(--e2); font: 700 var(--letra-m)/1.3 var(--fuente-titulos); }
+.u .lg-plega { margin: 0 0 var(--e3); border: 1px solid var(--color-linea); border-radius: var(--radio); background: var(--color-superficie); overflow: hidden; }
+.u .lg-plega .lg-lista { display: block; margin: 0; padding: 0 var(--e3); }
+.u .lg-plega .lg-p:last-child { border-bottom: 0; }
+.u .lg-plega > .u-btn { margin: var(--e2) var(--e3) var(--e3); }
+.u .lg-abre, .u .lg-gest { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); width: 100%; min-height: 48px; padding: var(--e2) var(--e3); border: 0; background: none; color: inherit; font: 400 var(--letra-m)/1.3 var(--fuente-texto); text-align: left; cursor: pointer; }
+.u .lg-abre::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 3px; border: solid var(--color-suave); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.u .lg-abre[aria-expanded=true]::after { transform: translateY(2px) rotate(-135deg); }
+.u .lg-gest { border-top: 1px solid var(--color-linea); padding: var(--e3) var(--e2); }
+.u .lg-gest:first-child { border-top: 0; }
+.u .lg-gest small { display: block; margin-top: 2px; font-size: var(--letra); color: var(--color-suave); }
+.u .lg-pill { display: inline-flex; align-items: center; gap: var(--e2); min-height: 44px; margin: 0 0 var(--e3); padding: 0 var(--e4); border: 0; border-radius: 22px; background: var(--color-tarjeta-cab); color: inherit; font: 600 var(--letra)/1.2 var(--fuente-texto); cursor: pointer; }
+.u .lg-tus { max-width: 44rem; }
+.u .lg-tus .lg-lista { display: block; }
+.u .lg-duelo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--e2); margin: var(--e3) 0 0; text-align: center; font-size: var(--letra); }
+.u .lg-duelo > span > b { overflow-wrap: anywhere; }
+.u .lg-duelo .lg-cam { width: 60px; height: 54px; }
+.u .lg-duelo .lg-med { display: flex; flex-direction: column; align-items: center; }
+.u .lg-duelo .lg-med b { font: 800 var(--tam-display)/1.1 var(--fuente-titulos); color: var(--color-destacado); }
+.u .lg-abre:focus-visible, .u .lg-gest:focus-visible, .u .lg-pill:focus-visible { outline: 3px solid var(--color-principal-oscuro); outline-offset: -3px; }
 
 /* ---------- T1087 · El diseño nuevo en el móvil (body.u-nuevo; lo común, en nucleo-2.css) ----------
    Los filtros de cada día, en una fila que se desliza, con el puesto marcado. */

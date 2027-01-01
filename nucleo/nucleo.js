@@ -363,6 +363,10 @@
   }
 
   if (typeof window === 'undefined') { if (typeof module !== 'undefined') module.exports = { fila: fila, filaDato: filaDato, icono: icono, ICONOS: ICONOS, plano: plano, trozos: trozos, casaCodigo: casaCodigo, nombreCorto: nombreCorto, esqueleto: esqueleto, cumpleCifra: cumpleCifra, nombreCifra: nombreCifra, fallo: fallo, enClaro: enClaro, nombresDe: nombresDe, miaCifra: miaCifra, versionesSinVer: versionesSinVer, novedadesCortas: novedadesCortas, repartoNovedades: repartoNovedades, escucharTodo: escucharTodo, valorOrden: valorOrden, tipoColumna: tipoColumna, siguienteSentido: siguienteSentido, ordenFilas: ordenFilas }; return; }
+  // T1242: sin zoom en ninguna plataforma. El iPhone no hace caso del viewport con el pellizco: se quita aquí, y el doble toque, en nucleo.css.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+    document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+  });
   var C = window.KANBAN || {};
   var CLAVE = 'nucleo_' + (C.clave || 'negocio');
   // Raíz de utilo-web (…/utilo-web/): de aquí cuelgan nucleo/, kanban4/, estilos/ y la carpeta de cada negocio.
@@ -1887,6 +1891,7 @@
       usoAhora = U.crear({
         app: c.uso.app, url: c.uso.url, clave: c.uso.clave, correo: c.correo, persona: c.persona, perfil: c.perfil, version: c.version, sinTexto: !!c.uso.sinTexto,
         aparato: U.aparato(navigator, window.innerWidth),
+        firmar: window.UG && window.UG.usoPase ? function () { return window.UG.usoPase(c.uso); } : null, // T1222: sin él (con motor), va sin firmar
         local: /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:'
       });
       usoCargando = false;
@@ -1907,7 +1912,7 @@
     setTimeout(function () {
       if (usoCargando !== c.correo) return;
       var sc = document.createElement('script');
-      sc.src = RAIZ + 'nucleo/uso.js?v=5'; // T1119: sin el texto de los avisos donde se pide (se arma aquí: la huella no lo cambia)
+      sc.src = RAIZ + 'nucleo/uso.js?v=6'; // T1222: con su pase (se arma aquí: la huella no lo cambia)
       sc.onload = listo;
       sc.onerror = function () { if (usoCargando === c.correo) { usoCargando = false; usoPend = []; } };
       document.head.appendChild(sc);

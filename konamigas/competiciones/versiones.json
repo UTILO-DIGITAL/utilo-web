@@ -1,6 +1,29 @@
 {
-  "version": "5.55-1.11",
+  "version": "5.56-1.12",
   "versiones": [
+    {
+      "v": "5.56-1.12",
+      "fecha": "01/01/2027",
+      "novedades": [
+        "En la página de cada equipo, la capitana lleva su brazalete y la plantilla se abre por ella.",
+        "Al entrar, cada jugadora ve Competiciones con su liga ya elegida, y puede quitarla cuando quiera.",
+        "En Inscripciones, cada liga sale con su nombre, con quién se juega, qué noche y desde cuándo.",
+        "Árbitros y gestores ven en su perfil todo lo que han generado partido a partido, qué se les ha pagado y cuándo, y todos los movimientos de su caja.",
+        "Árbitros y gestores tienen «Partidos», con su próximo partido, lo que gestionan cada día y las ligas con las camisetas de cada equipo.",
+        "El staff puede marcar días sueltos en los que no puede, y se tiene en cuenta al poner árbitro.",
+        "En el iPhone, deslizar desde el borde ya no te saca de la pantalla en la que estás: se vuelve con los botones de la app.",
+        "En Camisetas › Diseños eliges el tamaño del dorsal: pequeño, medio o grande.",
+        "Al subir el logo de un sponsor ves cómo queda en una camiseta clara y en una oscura, con un solo archivo.",
+        "Camisetas › Diseños se reparte en Modelos, Competiciones, Colores y Proveedores, y los precios de cada proveedor salen uno al lado del otro.",
+        "En Economía hay una pestaña Gestoría: dice lo que sale a pagar o a compensar cada trimestre, qué facturas faltan y qué ha cambiado desde que se mandó.",
+        "Un gasto se puede marcar como «Este IVA no lo recupero» o «Me lo han devuelto», entero o en parte, y las cuentas y lo que recibe la gestoría se ajustan solos.",
+        "En Temporada, cada competición dice en qué punto está y qué toca hacer ahora, y su precio se pone y se cambia ahí mismo.",
+        "Cada jugadora ve en su perfil todas sus temporadas, sus equipos y sus goles, y puede abrir la ficha de cualquier otra desde el buscador.",
+        "Inscribir a un equipo va por pasos cortos, y si ya jugabais solo tenéis que repasar vuestros datos.",
+        "En «Buscar equipo» eliges si buscas equipo o si os faltan jugadoras, y cada capitana puede decir cuántas le faltan al suyo.",
+        "Si ya has entrado en la app, al apuntarte a una competición tus datos ya están puestos y solo los repasas."
+      ]
+    },
     {
       "v": "5.55-1.11",
       "fecha": "01/01/2027",

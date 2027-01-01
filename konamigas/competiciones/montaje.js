@@ -11,7 +11,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Competiciones",
    "icono": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4\"/><path d=\"M12 13v4M9 20h6\"/>",
    "web": "konamigas/secciones/competicion.js",
-   "version": "a71f9b4cc5",
+   "version": "53d1540371",
    "config": {},
    "api": []
   }
@@ -810,6 +810,10 @@ window.NUCLEO_MONTAJE = {
      {
       "nombre": "COMPLETA",
       "tipo": "booleano"
+     },
+     {
+      "nombre": "ES_CAPITANA",
+      "tipo": "booleano"
      }
     ],
     "restricciones": {}
@@ -943,6 +947,42 @@ window.NUCLEO_MONTAJE = {
      },
      {
       "nombre": "PUESTO",
+      "tipo": "numero"
+     }
+    ],
+    "restricciones": {}
+   },
+   "HISTORIAL_JUGADORAS": {
+    "db": "historial_jugadoras",
+    "clave": "ID",
+    "soloLeer": true,
+    "columnas": [
+     {
+      "nombre": "ID",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_JUGADORA",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "ID_INSCRIPCION_EQUIPO",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "DORSAL",
+      "tipo": "texto"
+     },
+     {
+      "nombre": "PARTIDOS",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "GOLES",
+      "tipo": "numero"
+     },
+     {
+      "nombre": "SIN_APUNTAR",
       "tipo": "numero"
      }
     ],
