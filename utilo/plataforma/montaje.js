@@ -158,16 +158,12 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Uso",
    "icono": "<path d=\"M4 20V10\"/><path d=\"M10 20V4\"/><path d=\"M16 20v-7\"/><path d=\"M22 20H2\"/>",
    "web": "utilo/secciones/uso.js",
-   "version": "4ea097c13c",
+   "version": "28cbe066a9",
    "perfiles": [
     "admin",
     "responsable"
    ],
    "config": {
-    "NO_CUENTAN": [
-     "utilo.digital@gmail.com",
-     "javier.canela3@gmail.com"
-    ],
     "SECCIONES": {
      "telas": [
       "Hoy",
@@ -223,7 +219,7 @@ window.NUCLEO_MONTAJE = {
    "titulo": "Economía",
    "icono": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.6a4 4 0 1 0 0 6.8M7.5 10.5h6M7.5 13.5h6\"/>",
    "web": "nucleo/secciones/economia.js",
-   "version": "1d062ca42e",
+   "version": "bdb4e4aa41",
    "perfiles": [
     "admin"
    ],

@@ -1,6 +1,13 @@
 {
-  "version": "5.55-1.35.1",
+  "version": "5.57-1.36",
   "versiones": [
+    {
+      "v": "5.57-1.36",
+      "fecha": "01/01/2027",
+      "novedades": [
+        "En el iPhone, deslizar desde el borde ya no te saca de la pantalla en la que estás: se vuelve con los botones de la app."
+      ]
+    },
     {
       "v": "5.55-1.35.1",
       "fecha": "01/01/2027",
